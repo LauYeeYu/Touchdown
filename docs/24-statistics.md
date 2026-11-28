@@ -153,24 +153,24 @@ Decided (G13). Stamps mark things done in the log: a 747 flown, an aircraft phot
 
 | Stamp | Earned by | Ink |
 |---|---|---|
-| Queen of the Skies | A flight on a 747 (the `B747` family). | flown |
-| Superjumbo | A flight on an A380 (`A388`). | flown |
+| Queen of the Skies | A flight on a 747 (the `B747` family). The emblem is the 747-400 from the side, its hump with the upper deck's windows. | flown |
+| Superjumbo | A flight on an A380 (`A388`). The emblem is the A380 from the side, both decks' windows the length of it. | flown |
 | Flying Pencil | A flight on an A340-600 (`A346`), named for its long, slim fuselage. The emblem is the A340-600. | flown |
 | Atari Ferrari | A flight on a 757 (the `B757` family), pilots' name for its sports car climb and its early glass cockpit. The emblem is the 757 flown, the -200 until one is. | flown |
 | Baby Boeing | A flight on a 737 (the `B737` family), named when the first 737s looked a smaller 707 or 727. German uses Lufthansa's name for its 737s, "Bobby". The emblem is the 737 flown, the -200 until one is. | flown |
-| Engines turn or passengers swim | A flight on a 767 (the `B767` family), the first airliner to carry passengers under ETOPS, the rules for twin-engined jets far from an airport (TWA, Boston to Paris, 1985). The name is pilots' joke on the letters of ETOPS. The emblem is the 767 flown, the -200 until one is. | flown |
+| Engines turn or passengers swim | A flight on a 767 (the `B767` family), the first airliner to carry passengers under ETOPS, the rules for twin-engined jets far from an airport (TWA, Boston to Paris, 1985). The name is pilots' joke on the letters of ETOPS. The emblem is the 767-200 high over open sea, no land in sight. | flown |
 | Triple Seven | A flight on a 777 (the `B777` family), a 777X included, which also earns Worth the wait. The emblem is the 777 flown, the -200 until one is. | flown |
 | Dreamliner | A flight on a 787 (the `B787` family), by Boeing's own name for it. The emblem is the 787 flown, the -8 until one is. | flown |
 | Zorro mask | A flight on an A350 (the `A350` family), named for the black frame round its cockpit windows. The emblem is the A350 flown, the -900 until one is. | flown |
 | Pride of Seattle | A flight on a Boeing designed in Seattle and first flown before the head office moved to Chicago in 2001: the 707 and 720, 727, 737 up to the -900, 747 up to the -400, 757, 767, 777-200 and -300 (`SEATTLE_BOEINGS` in `packages/core/src/stamps/boeing.ts`). Not the 717, the 777-300ER and -200LR, the 787, the 747-8, the 737 MAX or the 777X. A fond look back at Boeing, never a joke about its accidents. The emblem is Seattle's skyline: the Space Needle, the towers downtown and Mount Rainier behind them. | flown |
-| Worth the wait | A flight on a 777X, the 777-8 or the 777-9 (`B778`, `B779`), launched in 2013 to enter service in 2020, and years late. The emblem is the type flown, the 777-9 until one is. | flown |
+| Worth the wait | A flight on a 777X, the 777-8 or the 777-9 (`B778`, `B779`), launched in 2013 to enter service in 2020, and years late. The emblem is the 777X head-on at the gate, its wingtips folded up. | flown |
 | Douglas in disguise | A flight on a 717 (`B712`), designed by McDonnell Douglas as the MD-95 and given Boeing's name after the merger. | flown |
 | Four engines | A flight on a four-engined type. | flown |
-| Full family | Flights on an A318, an A319, an A320 and an A321, the A319, A320 and A321 counting as ceo or neo. Parts: the four. | flown |
+| Full family | Flights on an A318, an A319, an A320 and an A321, the A319, A320 and A321 counting as ceo or neo. Parts: the four. The emblem is the four from above, side by side at their true lengths. | flown |
 | Fresh off the line | A flight on an aircraft delivered 30 days before or less, or, without a delivery date, first flown 60 days before or less. | flown |
 | Veteran | A flight on an aircraft first flown 30 years before or more. | flown |
 | Old friend | The fifth flight on the same aircraft. | flown |
-| Both sides of the fence | A flight on an aircraft also photographed, in either order: earned by the later of the two. | both |
+| Both sides of the fence | A flight on an aircraft also photographed, in either order: earned by the later of the two. The emblem is an A320 just over an airport fence. | both |
 | Supersonic (hidden) | A flight on Concorde or the Tu-144. | flown |
 
 ### The globe
@@ -184,7 +184,7 @@ Decided (G13). Stamps mark things done in the log: a 747 flown, an aircraft phot
 | Ultra long haul | A flight of 14,000 km or more. | flown |
 | Short hop | A flight between airports less than 120 km apart, on the great circle between them whatever its track or distance, so Helsinki–Tallinn (101 km) and Tenerife North–Gran Canaria (112 km) count. | flown |
 | Thin air | A flight to or from an airport 3,000 m (9,843 ft) above sea level or higher. | flown |
-| Below sea level (hidden) | A flight to or from an airport below sea level. | flown |
+| Below sea level (hidden) | A flight to or from an airport below sea level. The emblem is the sea against a dike, higher than the land where an A320 waits. | flown |
 | Six continents | Flights to or from Africa, Asia, Europe, North America, South America and Oceania. Parts: the six. An airport's continent is its country's ([Continents](#continents)). | flown |
 | Antarctica (hidden) | A flight to or from an airport in Antarctica. | flown |
 | Around the world | 40,075 km flown in all, the Earth's circumference at the Equator. | flown |
@@ -195,10 +195,10 @@ Decided (G13). Stamps mark things done in the log: a 747 flown, an aircraft phot
 
 | Stamp | Earned by | Ink |
 |---|---|---|
-| Maho Beach | A sighting at Princess Juliana, St Maarten (SXM). | spotted |
+| Maho Beach | A sighting at Princess Juliana, St Maarten (SXM). The emblem is a jet, gear down, a few metres over the beach, the sea and a palm behind it. | spotted |
 | Tricky approaches | A flight to or from Paro (PBH), Lukla (LUA), St Barthélemy (SBH), Gibraltar (GIB) or Madeira (FNC). Parts: the five. | flown |
-| Beach landing (hidden) | A flight to or from Barra (BRR), whose runway is the beach. | flown |
-| Kai Tak (hidden) | A flight to or from Hong Kong on a day before 6 July 1998, when Kai Tak closed. | flown |
+| Beach landing (hidden) | A flight to or from Barra (BRR), whose runway is the beach. The emblem is a Twin Otter on the sand, the sea behind it and the windsock. | flown |
+| Kai Tak (hidden) | A flight to or from Hong Kong on a day before 6 July 1998, when Kai Tak closed. The emblem is the checkerboard on its hill with the striped mast beside it, and a 747 in its right turn over the rooftops. | flown |
 
 ### Flights and spotting
 

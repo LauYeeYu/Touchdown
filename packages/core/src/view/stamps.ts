@@ -61,7 +61,17 @@ export type StampGlyph =
   | "palette"
   | "bug"
   | "languages"
-  | "seattle";
+  | "seattle"
+  | "checkerboard"
+  | "maho"
+  | "jumbo"
+  | "doubleDecker"
+  | "twinOverSea"
+  | "a320Family"
+  | "barra"
+  | "fence"
+  | "foldedWingtips"
+  | "dike";
 
 /** Inside the stamp: a type's silhouette, an airport's code (in the chosen code style), a few characters or a drawing. */
 export type StampEmblem = { kind: "type"; code: string } | { kind: "airport"; id: string } | { kind: "text"; text: string } | { kind: "glyph"; glyph: StampGlyph };
@@ -289,8 +299,8 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
 
   // ---------- Aircraft ----------
   const family = (x: FlightIn) => ref.familyIdOf(x.type);
-  flightStamp("queen", "aircraft", { kind: "type", code: "B744" }, (x) => family(x) === "B747");
-  flightStamp("superjumbo", "aircraft", { kind: "type", code: "A388" }, (x) => x.type === "A388");
+  flightStamp("queen", "aircraft", { kind: "glyph", glyph: "jumbo" }, (x) => family(x) === "B747");
+  flightStamp("superjumbo", "aircraft", { kind: "glyph", glyph: "doubleDecker" }, (x) => x.type === "A388");
   flightStamp("flyingPencil", "aircraft", { kind: "type", code: "A346" }, (x) => x.type === "A346");
   // A family's own stamp shows the type flown, so a 757-300 shows the longer one, and the given type until one is.
   const familyStamp = (id: string, familyId: string, code: string) => {
@@ -299,7 +309,7 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   };
   familyStamp("atariFerrari", "B757", "B752");
   familyStamp("babyBoeing", "B737", "B732");
-  familyStamp("etops", "B767", "B762");
+  flightStamp("etops", "aircraft", { kind: "glyph", glyph: "twinOverSea" }, (x) => family(x) === "B767");
   familyStamp("tripleSeven", "B777", "B772");
   familyStamp("dreamliner", "B787", "B788");
   familyStamp("zorroMask", "A350", "A359");
@@ -307,7 +317,7 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   const seattle = first(flights, (x) => !!x.type && SEATTLE_BOEINGS.includes(x.type));
   add({ id: "prideOfSeattle", group: "aircraft", ink: "flown", emblem: { kind: "glyph", glyph: "seattle" }, by: seattle });
   const late = first(flights, (x) => !!x.type && TRIPLE_SEVEN_X.includes(x.type));
-  add({ id: "worthTheWait", group: "aircraft", ink: "flown", emblem: { kind: "type", code: late?.type ?? "B779" }, by: late });
+  add({ id: "worthTheWait", group: "aircraft", ink: "flown", emblem: { kind: "glyph", glyph: "foldedWingtips" }, by: late });
   flightStamp("douglasInDisguise", "aircraft", { kind: "type", code: "B712" }, (x) => x.type === "B712");
   const four = first(flights, (x) => ref.type(x.type)?.engineCount === 4);
   add({ id: "fourEngines", group: "aircraft", ink: "flown", emblem: { kind: "type", code: four?.type ?? "A343" }, by: four });
@@ -317,7 +327,7 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
     ["A320", ["A320", "A20N"]],
     ["A321", ["A321", "A21N"]],
   ];
-  add({ id: "fullFamily", group: "aircraft", ink: "flown", emblem: { kind: "type", code: "A320" }, ...parted("type", true, SIZES.map(([key, codes]) => ({ key, hit: first(flights, (x) => !!x.type && codes.includes(x.type)) }))) });
+  add({ id: "fullFamily", group: "aircraft", ink: "flown", emblem: { kind: "glyph", glyph: "a320Family" }, ...parted("type", true, SIZES.map(([key, codes]) => ({ key, hit: first(flights, (x) => !!x.type && codes.includes(x.type)) }))) });
   flightStamp("freshOffTheLine", "aircraft", { kind: "glyph", glyph: "fresh" }, (x) => {
     const day = x.rec.day;
     const a = x.airframe;
@@ -341,13 +351,13 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   for (const x of sightings) if (x.airframe && !firstSeen.has(x.airframe.id)) firstSeen.set(x.airframe.id, x);
   const flownFirst = new Map<string, FlightIn>();
   for (const x of flights) if (x.airframe && !flownFirst.has(x.airframe.id)) flownFirst.set(x.airframe.id, x);
-  let fence: { hit: Hit; type: string | null } | null = null;
+  let fence: Hit | null = null;
   for (const [id, f] of flownFirst) {
     const s = firstSeen.get(id);
     const both = s ? later(f, s) : null;
-    if (both && (!fence || byTime(both, fence.hit) < 0)) fence = { hit: both, type: f.type ?? s!.type };
+    if (both && (!fence || byTime(both, fence) < 0)) fence = both;
   }
-  add({ id: "bothSides", group: "aircraft", ink: "both", emblem: { kind: "type", code: fence?.type ?? "A320" }, by: fence?.hit ?? null });
+  add({ id: "bothSides", group: "aircraft", ink: "both", emblem: { kind: "glyph", glyph: "fence" }, by: fence });
   flightStamp("supersonic", "aircraft", { kind: "type", code: "CONC" }, (x) => x.type === "CONC" || x.type === "T144", true);
 
   // ---------- The globe ----------
@@ -377,7 +387,7 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   });
   const THIN = 3000 / 0.3048;
   flightStamp("thinAir", "globe", { kind: "glyph", glyph: "mountain" }, (x) => x.airports.some((a) => (a.elevationFt ?? 0) >= THIN));
-  flightStamp("belowSeaLevel", "globe", { kind: "glyph", glyph: "waves" }, (x) => x.airports.some((a) => a.elevationFt !== null && a.elevationFt < 0), true);
+  flightStamp("belowSeaLevel", "globe", { kind: "glyph", glyph: "dike" }, (x) => x.airports.some((a) => a.elevationFt !== null && a.elevationFt < 0), true);
   add({
     id: "sixContinents",
     group: "globe",
@@ -400,15 +410,15 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   add({ id: "andBack", group: "globe", ink: "flown", emblem: { kind: "glyph", glyph: "moonBack" }, by: reached[2] ?? null });
 
   // ---------- Places ----------
-  sightingStamp("mahoBeach", "places", airportEmblem("TNCM"), (x) => x.airport?.icao === "TNCM");
+  sightingStamp("mahoBeach", "places", { kind: "glyph", glyph: "maho" }, (x) => x.airport?.icao === "TNCM");
   const TRICKY = ["VQPR", "VNLK", "TFFJ", "LXGB", "LPMA"];
   const tricky = TRICKY.flatMap((icao) => {
     const id = airportId(icao);
     return id ? [{ key: id, icao, hit: first(flights, (x) => x.airports.some((a) => a.icao === icao)) }] : [];
   });
   add({ id: "trickyApproaches", group: "places", ink: "flown", emblem: airportEmblem((tricky.find((p) => p.hit) ?? tricky[0])?.icao ?? "VQPR"), ...parted("airport", false, tricky) });
-  flightStamp("beachLanding", "places", airportEmblem("EGPR"), (x) => x.airports.some((a) => a.icao === "EGPR"), true);
-  flightStamp("kaiTak", "places", airportEmblem("VHHH"), (x) => !!x.rec.day && x.rec.day < "1998-07-06" && x.airports.some((a) => a.icao === "VHHH"), true);
+  flightStamp("beachLanding", "places", { kind: "glyph", glyph: "barra" }, (x) => x.airports.some((a) => a.icao === "EGPR"), true);
+  flightStamp("kaiTak", "places", { kind: "glyph", glyph: "checkerboard" }, (x) => !!x.rec.day && x.rec.day < "1998-07-06" && x.airports.some((a) => a.icao === "VHHH"), true);
 
   // ---------- Flights ----------
   flightStamp("redEye", "flights", { kind: "glyph", glyph: "redEye" }, (x) => {

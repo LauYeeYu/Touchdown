@@ -82,19 +82,20 @@ describe("stamps earned by one flight", () => {
     expect(got.get("atariFerrari")!.emblem).toEqual({ kind: "type", code: "B753" });
   });
 
-  it("gives the 737, 767, 777, 787 and A350 a stamp each, showing the type flown", () => {
+  it("gives the 737, 767, 777, 787 and A350 a stamp each, the 767's a jet over the sea and the others the type flown", () => {
     const store = newStore();
     const IDS: [string, string][] = [
       ["babyBoeing", "B732"],
-      ["etops", "B762"],
       ["tripleSeven", "B772"],
       ["dreamliner", "B788"],
       ["zorroMask", "A359"],
     ];
     for (const [id, code] of IDS) expect(of(store).get(id)!.emblem).toEqual({ kind: "type", code });
+    expect(of(store).get("etops")!.emblem).toEqual({ kind: "glyph", glyph: "twinOverSea" });
     const at = (day: string, typeCode: string) => flight(store, { scheduledDate: day, typeCode, fromAirportId: "ap_egll", toAirportId: "ap_kjfk" });
     at("2024-01-01", "A320");
-    const flown = [at("2024-01-02", "B38M"), at("2024-01-03", "B763"), at("2024-01-04", "B779"), at("2024-01-05", "B788"), at("2024-01-06", "A359")];
+    const flown = [at("2024-01-02", "B38M"), at("2024-01-04", "B779"), at("2024-01-05", "B788"), at("2024-01-06", "A359")];
+    const twin = at("2024-01-03", "B763");
     at("2024-01-07", "B738");
     at("2024-01-08", "B778");
     const got = of(store);
@@ -102,8 +103,10 @@ describe("stamps earned by one flight", () => {
       expect(earned(got.get(id))).toBe(flown[i]!.id);
       expect(got.get(id)!.emblem).toEqual({ kind: "type", code: flown[i]!.typeCode });
     });
+    expect(earned(got.get("etops"))).toBe(twin.id);
+    expect(got.get("etops")!.emblem).toEqual({ kind: "glyph", glyph: "twinOverSea" });
     // The 777-9 is a 777 too, so it earns Triple Seven as well as Worth the wait.
-    expect(earned(got.get("worthTheWait"))).toBe(flown[2]!.id);
+    expect(earned(got.get("worthTheWait"))).toBe(flown[1]!.id);
   });
 
   it("keeps Pride of Seattle for the Boeings designed there before 2001", () => {
@@ -124,7 +127,7 @@ describe("stamps earned by one flight", () => {
     at("2024-01-08", "B779");
     const got = of(store);
     expect(earned(got.get("worthTheWait"))).toBe(late.id);
-    expect(got.get("worthTheWait")!.emblem).toEqual({ kind: "type", code: "B778" });
+    expect(got.get("worthTheWait")!.emblem).toEqual({ kind: "glyph", glyph: "foldedWingtips" });
   });
 
   it("counts a planned flight only once its time has passed, and says what it would earn", () => {
@@ -240,7 +243,7 @@ describe("stamps over several records", () => {
     expect(earned(of(store).get("oldFriend"))).toBe(flights[4]!.id);
     const seen = store.insert("sightings", { seenOn: "2022-03-15", airframeId: plane.id, registration: "G-ZZZB" });
     expect(of(store).get("bothSides")!.by).toEqual({ table: "sightings", id: seen.id, day: "2022-03-15" });
-    expect(of(store).get("bothSides")!.emblem).toEqual({ kind: "type", code: "A320" });
+    expect(of(store).get("bothSides")!.emblem).toEqual({ kind: "glyph", glyph: "fence" });
   });
 
   it("counts registers and a big day among the sightings", () => {

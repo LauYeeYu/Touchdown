@@ -59,6 +59,13 @@
   fill: currentColor;
 }
 
+/* Where one drawing in a stamp overlaps another (Full family's four aircraft), a line of the page's paper round the
+   nearer one keeps them apart. A class, not a style attribute, which the site's policy refuses. */
+.stamp__gap {
+  stroke: var(--paper);
+  paint-order: stroke;
+}
+
 .stamp__glyph {
   overflow: visible;
   fill: none;
