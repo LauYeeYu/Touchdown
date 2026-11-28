@@ -45,7 +45,6 @@ export type StampGlyph =
   | "longHaul"
   | "hop"
   | "mountain"
-  | "waves"
   | "continents"
   | "snow"
   | "world"
