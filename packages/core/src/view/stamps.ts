@@ -60,7 +60,8 @@ export type StampGlyph =
   | "flag"
   | "palette"
   | "bug"
-  | "languages";
+  | "languages"
+  | "seattle";
 
 /** Inside the stamp: a type's silhouette, an airport's code (in the chosen code style), a few characters or a drawing. */
 export type StampEmblem = { kind: "type"; code: string } | { kind: "airport"; id: string } | { kind: "text"; text: string } | { kind: "glyph"; glyph: StampGlyph };
@@ -304,7 +305,7 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   familyStamp("zorroMask", "A350", "A359");
   // Boeing, fondly: its Seattle years, the 777-9 that took its time, and the Douglas that took its name.
   const seattle = first(flights, (x) => !!x.type && SEATTLE_BOEINGS.includes(x.type));
-  add({ id: "prideOfSeattle", group: "aircraft", ink: "flown", emblem: { kind: "type", code: seattle?.type ?? "B703" }, by: seattle });
+  add({ id: "prideOfSeattle", group: "aircraft", ink: "flown", emblem: { kind: "glyph", glyph: "seattle" }, by: seattle });
   const late = first(flights, (x) => !!x.type && TRIPLE_SEVEN_X.includes(x.type));
   add({ id: "worthTheWait", group: "aircraft", ink: "flown", emblem: { kind: "type", code: late?.type ?? "B779" }, by: late });
   flightStamp("douglasInDisguise", "aircraft", { kind: "type", code: "B712" }, (x) => x.type === "B712");

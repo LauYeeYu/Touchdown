@@ -118,7 +118,7 @@ describe("stamps earned by one flight", () => {
     at("2024-01-05", "B744");
     at("2024-01-06", "B752");
     expect(earned(of(store).get("prideOfSeattle"))).toBe(seattle.id);
-    expect(of(store).get("prideOfSeattle")!.emblem).toEqual({ kind: "type", code: "B763" });
+    expect(of(store).get("prideOfSeattle")!.emblem).toEqual({ kind: "glyph", glyph: "seattle" });
     expect(earned(of(store).get("worthTheWait"))).toBeNull();
     const late = at("2024-01-07", "B778");
     at("2024-01-08", "B779");
