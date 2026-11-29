@@ -1,15 +1,17 @@
 // A stamp, drawn as a passport stamp (DESIGN.md, "Stamps"; docs/31, "Stamps"): a ring in the stamp's ink, two half
 // circles so a stamp of both inks is gold and blue, the emblem inside (the type's silhouette, an airport's code, a few
 // characters or a drawing), a line of words above it and the date below. Earned, it is tilted a little, always by
-// the same angle; not yet, it is a dashed outline without words.
+// the same angle, and printed in a rubber stamp's uneven ink (StampInk.tsx); not yet, it is a dashed outline without
+// words.
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { makerName, type Stamp } from "@touchdown/core/view";
 import { useApp } from "../data/context.tsx";
 import { primaryCode } from "../lib/codes.ts";
 import { STAMP_GLYPHS } from "../lib/stampGlyphs.tsx";
 import { useTypeInfo } from "../lib/typeInfo.ts";
 import { drawingOf } from "./Silhouette.tsx";
+import { hashOf, StampInk } from "./StampInk.tsx";
 
 /** The months as passports and park stamps print them, after ICAO's passports (Doc 9303): three letters, in English. */
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -22,15 +24,14 @@ export function stampDate(day: string): string {
 
 /** The same small tilt for a stamp every time, from its id: up to 6° either way, never quite upright. */
 function tiltOf(id: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  const a = ((h >>> 0) % 1000) / 1000;
+  const a = (hashOf(id) % 1000) / 1000;
   return Math.round((a * 2 - 1) * 60) / 10 || 2;
 }
 
 export function StampMark({ stamp, size = 128, words = true }: { stamp: Stamp; size?: number; words?: boolean }) {
   const { app } = useApp();
   const info = useTypeInfo();
+  const uid = useId();
   const { emblem } = stamp;
   const earned = !!stamp.by;
   const drawing = useMemo(() => (emblem.kind === "type" ? drawingOf(emblem.code, info, app.ref) : null), [emblem, info, app.ref]);
@@ -47,6 +48,9 @@ export function StampMark({ stamp, size = 128, words = true }: { stamp: Stamp; s
   // A small stamp (a flight's page) keeps one thick ring and a larger emblem, so it still reads at 28px.
   const tiny = size < 64;
   const [at, side] = tiny ? [22, 84] : [36, 56];
+  // An earned stamp is printed in ink, but not a small one, where the ink's texture would be finer than a pixel.
+  const ink = earned && !tiny ? `stamp-ink-${uid.replace(/[^\w-]/g, "")}` : null;
+  const move = shift ? `translate(0 ${shift})` : undefined;
   let mark: React.ReactNode = null;
   if (drawing) {
     const [x0, y0, x1, y1] = drawing.extent;
@@ -78,27 +82,37 @@ export function StampMark({ stamp, size = 128, words = true }: { stamp: Stamp; s
       style={earned ? ({ "--tilt": `${tiltOf(stamp.id)}deg` } as React.CSSProperties) : undefined}
       aria-hidden="true"
     >
-      <path className="stamp__ring stamp__ring--a" d="M64 4A60 60 0 0 0 64 124" />
-      <path className="stamp__ring stamp__ring--b" d="M64 4A60 60 0 0 1 64 124" />
-      {earned && !tiny && (
-        <>
-          <path className="stamp__inner stamp__ring--a" d="M64 10A54 54 0 0 0 64 118" />
-          <path className="stamp__inner stamp__ring--b" d="M64 10A54 54 0 0 1 64 118" />
-        </>
+      {ink && (
+        <defs>
+          <StampInk id={ink} seed={hashOf(stamp.id) % 997} />
+        </defs>
       )}
-      <g transform={shift ? `translate(0 ${shift})` : undefined}>
-        {top && (
-          <text className="stamp__words" x={64} y={31} textAnchor="middle">
-            {top}
-          </text>
+      <g filter={ink ? `url(#${ink})` : undefined}>
+        <path className="stamp__ring stamp__ring--a" d="M64 4A60 60 0 0 0 64 124" />
+        <path className="stamp__ring stamp__ring--b" d="M64 4A60 60 0 0 1 64 124" />
+        {earned && !tiny && (
+          <>
+            <path className="stamp__inner stamp__ring--a" d="M64 10A54 54 0 0 0 64 118" />
+            <path className="stamp__inner stamp__ring--b" d="M64 10A54 54 0 0 1 64 118" />
+          </>
         )}
-        {mark}
-        {date && (
-          <text className="stamp__words" x={64} y={103} textAnchor="middle">
-            {date}
-          </text>
-        )}
+        <g transform={move}>{mark}</g>
       </g>
+      {(top || date) && (
+        // The words in the same ink without its gaps, so they stay readable.
+        <g transform={move} filter={ink ? `url(#${ink}-words)` : undefined}>
+          {top && (
+            <text className="stamp__words" x={64} y={31} textAnchor="middle">
+              {top}
+            </text>
+          )}
+          {date && (
+            <text className="stamp__words" x={64} y={103} textAnchor="middle">
+              {date}
+            </text>
+          )}
+        </g>
+      )}
     </svg>
   );
 }
