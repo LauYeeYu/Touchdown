@@ -11,6 +11,9 @@ export const nameFixes: NameFixes = {
     operators: {
       // Andes Líneas Aéreas (Q491770): Wikidata's Chinese label is Austral Líneas Aéreas'.
       op_ans: "安第斯航空",
+      // United Airlines (Q174769): Wikidata's 联合航空 is the Taiwan and Hong Kong name. Mainland China calls it 美联航,
+      // in full 美国联合航空, to tell it from China United Airlines (中国联合航空, op_cua): Chinese Wikipedia, 联合航空.
+      op_ual: "美国联合航空",
     },
   },
   "zh-TW": {
