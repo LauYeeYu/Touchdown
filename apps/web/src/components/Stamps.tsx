@@ -188,6 +188,9 @@ export function HomeStamps() {
         <h2 className="section__title" id="stamps-title">
           {t("stamps.home.title")}
         </h2>
+        <Link className="link-arrow" to="/stats" search={{ tab: "stamps" }}>
+          {t("stamps.home.all")} <Icon name="arrow-right" />
+        </Link>
       </div>
       <ul className="stamps__row">
         {earned.map((b) => (
@@ -200,9 +203,6 @@ export function HomeStamps() {
           </li>
         ))}
       </ul>
-      <Link className="link-arrow" to="/stats" search={{ tab: "stamps" }}>
-        {t("stamps.home.all")} <Icon name="arrow-right" />
-      </Link>
     </section>
   );
 }
