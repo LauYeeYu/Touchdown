@@ -42,11 +42,19 @@ export interface FigureSpot {
   aircraft?: number;
 }
 
-/** One figure of the statistics: "Time in the air", "72h 05m", "across 14 flights". */
+/** One figure of the statistics: "Time in the air", "72h 5m", "across 14 flights". */
 export interface FigureStat {
   label: string;
   value: string;
+  /** The value in runs, drawn in its place: a unit set smaller and lighter, apart from its figures (figureWords.ts, `durationStat`). */
+  runs?: ValueRun[];
   detail?: string;
+}
+
+/** A run of a figure's value: figures, or a unit after them. */
+export interface ValueRun {
+  text: string;
+  unit?: boolean;
 }
 
 /** What a figure shows, whatever its size, theme and format. */
@@ -449,6 +457,33 @@ export function projectionFor(f: Figure, area: [[number, number], [number, numbe
 export const STAT = { label: 18, value: 34, detail: 17, gap: 44, rowGap: 22 };
 
 /**
+ * A value's units as the pages' Duration sets them (`.dur__u`): 72% of the figures' size, weight 500, in the second
+ * ink, and a little apart from the figures before them (6% of their size), so "207h" does not read as one word but the
+ * unit stays nearer its figures than the next ones. The same gap goes between a Chinese unit and the figures after it
+ * ("207 时 8 分"), as a page's `text-autospace` sets it.
+ */
+export const UNIT = { size: 0.72, weight: 500, gap: 0.06 };
+
+/**
+ * A value laid out from its left at `size` and `weight`: each run's offset, type and width, a unit's gap before it,
+ * all squeezed together when wider than `maxWidth`, so the value keeps its shape.
+ */
+export function valueRuns(s: Pick<FigureStat, "value" | "runs">, size: number, weight: number, maxWidth?: number) {
+  let x = 0;
+  const runs = s.runs ?? [{ text: s.value }];
+  const placed = runs.map((r, i) => {
+    const after = runs[i - 1];
+    if (r.unit || (after?.unit && /\p{Script=Han}$/u.test(after.text) && /^[A-Za-z0-9]/.test(r.text))) x += size * UNIT.gap;
+    const run = { text: r.text, unit: !!r.unit, x, size: r.unit ? size * UNIT.size : size, weight: r.unit ? UNIT.weight : weight };
+    const w = measure(r.text, run.size, run.weight);
+    x += w;
+    return { ...run, w };
+  });
+  const k = maxWidth && x > maxWidth ? maxWidth / x : 1;
+  return { width: x * k, runs: placed.map((r) => ({ ...r, x: r.x * k, maxWidth: k < 1 ? r.w * k : undefined })) };
+}
+
+/**
  * The statistics as a grid between `left` and `right`: as few rows as fit, the tiles shared evenly between them (seven
  * as four and three, never six and one), the first rows taking any one over. The columns share the room equally, as
  * the pages' figures do, or when a tile is wider than its share each column is as wide as its widest tile, so the
@@ -457,7 +492,7 @@ export const STAT = { label: 18, value: 34, detail: 17, gap: 44, rowGap: 22 };
 export function statTiles(stats: FigureStat[], u: number, left: number, right: number) {
   const room = right - left;
   const gap = STAT.gap * u;
-  const widths = stats.map((s) => Math.min(460 * u, Math.max(measure(s.label, STAT.label * u, 600), measure(s.value, STAT.value * u, 700), s.detail ? measure(s.detail, STAT.detail * u, 400) : 0)));
+  const widths = stats.map((s) => Math.min(460 * u, Math.max(measure(s.label, STAT.label * u, 600), valueRuns(s, STAT.value * u, 700).width, s.detail ? measure(s.detail, STAT.detail * u, 400) : 0)));
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   /** The tiles' indices in `count` rows, shared as evenly as they go. */
   const share = (count: number) => {
@@ -600,7 +635,7 @@ function lay(f: Figure, p: Painter, land: FeatureCollection) {
       const y = statsTop + i * (tiles.rowHeight + tiles.rowGap);
       for (const tile of row) {
         p.text(tile.s.label, tile.x, y + 15 * u, { size: STAT.label * u, weight: 600, fill: c.ink3, maxWidth: tile.w });
-        p.text(tile.s.value, tile.x, y + 52 * u, { size: STAT.value * u, weight: 700, fill: c.ink, maxWidth: tile.w });
+        for (const r of valueRuns(tile.s, STAT.value * u, 700, tile.w).runs) p.text(r.text, tile.x + r.x, y + 52 * u, { size: r.size, weight: r.weight, fill: r.unit ? c.ink2 : c.ink, maxWidth: r.maxWidth });
         if (tile.s.detail) p.text(tile.s.detail, tile.x, y + 76 * u, { size: STAT.detail * u, weight: 400, fill: c.ink2, maxWidth: tile.w });
       }
     });

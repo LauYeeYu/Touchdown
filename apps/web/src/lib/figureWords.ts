@@ -5,8 +5,8 @@
 
 import { flightName, flightStats, flownDistances, greatCircleKm, phaseIndex, sightingStats, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
 import { extensionPercent, inPeriod, routeExtension } from "@touchdown/core/view";
-import { list, t } from "@touchdown/i18n";
-import type { FigureStat } from "./figure.ts";
+import { list, rich, t } from "@touchdown/i18n";
+import type { FigureStat, ValueRun } from "./figure.ts";
 import { airlineLabel, clock, dayMonthYear, dayShort, distance, durShort, localDay, modelLabel, nf, offsetLabel, typeName } from "./format.ts";
 import { trackIndex } from "./mapdata.ts";
 import { aircraftViews, sortedFlights, type FlightView } from "./views.ts";
@@ -22,6 +22,16 @@ export interface FigureWords {
   title: string;
   subtitle: string;
   stats: FigureStat[];
+}
+
+/** A length of time as a figure's value, "207h 8m", in runs from the message the pages' Duration sets. */
+export function durationStat(min: number): Pick<FigureStat, "value" | "runs"> {
+  const total = Math.round(min);
+  const h = Math.floor(total / 60);
+  const unit = (parts: (string | ValueRun)[]): ValueRun => ({ text: parts.map((p) => (typeof p === "string" ? p : p.text)).join(""), unit: true });
+  const parts = h > 0 ? rich<"ui.duration.hoursMinutes", ValueRun>("ui.duration.hoursMinutes", { h: nf.format(h), m: String(total % 60) }, { unit }) : rich<"ui.duration.minutes", ValueRun>("ui.duration.minutes", { m: String(total) }, { unit });
+  const runs = parts.map((p) => (typeof p === "string" ? { text: p } : p)).filter((r) => r.text);
+  return { value: runs.map((r) => r.text).join(""), runs };
 }
 
 /** A flight's model as the settings name it, else its type. */
@@ -44,7 +54,7 @@ export function flightWords(d: LogData, v: FlightView): FigureWords {
   const stats = [
     f.takeoffAt ? { label: t("flights.detail.time.takeoff", { code: v.fromCode }), value: clock(f.takeoffAt), detail: when(f.takeoffAt) } : null,
     f.landingAt ? { label: t("flights.detail.time.landing", { code: v.toCode }), value: clock(f.landingAt), detail: when(f.landingAt) } : null,
-    v.min !== null ? { label: t("flights.detail.time.inAir"), value: durShort(v.min) } : null,
+    v.min !== null ? { label: t("flights.detail.time.inAir"), ...durationStat(v.min) } : null,
     v.km !== null ? { label: t("flights.detail.distance.label", { basis }), value: distance(v.km, unit), detail: basis === "track" && greatCircle !== null ? t("flights.detail.time.greatCircle", { distance: distance(greatCircle, unit) }) : undefined } : null,
     extension ? { label: t("flights.detail.extension.label"), value: extensionPercent(extension.percent), detail: t("flights.detail.extension.detail", { extra: distance(extension.extraKm, unit) }) } : null,
     f.registration || f.typeCode || f.model ? { label: t("flights.figure.stat.aircraft"), value: f.registration ?? typeText, detail: [f.registration ? typeText : null, airline].filter(Boolean).join(" · ") || undefined } : null,
@@ -130,7 +140,7 @@ export function periodWords(d: LogData, year: string, p: Period, places: number,
   const stats = [
     views.length ? { label: t("stats.flights.flights"), value: nf.format(views.length), detail: km > 0 ? distance(km, unit) : undefined } : null,
     ss.aircraft.value ? { label: t("spotting.facts.aircraft"), value: nf.format(ss.aircraft.value), detail: t("home.figure.places", { count: places }) } : null,
-    ...facts.map((x) => ({ label: x.label, value: x.text, detail: x.detail })),
+    ...facts.map((x) => ({ label: x.label, value: x.text, ...(x.kind === "time" && x.minutes ? durationStat(x.minutes) : {}), detail: x.detail })),
   ];
   return {
     title: t("home.figure.title", { period: year === "all" ? "all" : "year", year }),

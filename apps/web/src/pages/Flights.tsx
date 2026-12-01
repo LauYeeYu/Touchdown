@@ -11,7 +11,7 @@ import { routeCodes } from "../lib/codes.ts";
 import { inPeriod, usePeriod } from "../lib/period.ts";
 import { sortedFlights, type FlightView } from "../lib/views.ts";
 import { mapFlights, trackIndex, trackInfo } from "../lib/mapdata.ts";
-import { airlineLabel, dateOnly, distance, durShort, monthNames, nf } from "../lib/format.ts";
+import { airlineLabel, dateOnly, distance, monthNames, nf } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { HelpTip } from "../components/HelpTip.tsx";
 import { PeriodControl } from "../components/PeriodControl.tsx";
@@ -27,6 +27,7 @@ import { download } from "../lib/download.ts";
 import { ShareButton } from "../components/ShareDialog.tsx";
 import { periodVideo } from "../lib/videoContent.ts";
 import type { FigureContent } from "../lib/figure.ts";
+import { durationStat } from "../lib/figureWords.ts";
 import { headline } from "../lib/i18n.tsx";
 
 type Highlight = { kind: "id" | "route"; key: string } | null;
@@ -94,7 +95,7 @@ export function Flights() {
     const [a, b] = route ? routeCodes(route.key, ref, " ").split(" ") : [];
     const stats = [
       { label: t("stats.flights.flights"), value: nf.format(shownCounted.length), detail: km > 0 ? distance(km, unit) : undefined },
-      st.minutes.value > 0 ? { label: t("home.facts.time"), value: durShort(st.minutes.value), detail: t("home.facts.timeDetail", { count: shownCounted.length - st.minutes.leftOut }) } : null,
+      st.minutes.value > 0 ? { label: t("home.facts.time"), ...durationStat(st.minutes.value), detail: t("home.facts.timeDetail", { count: shownCounted.length - st.minutes.leftOut }) } : null,
       far?.km ? { label: t("home.facts.longest"), value: `${far.fromCode} → ${far.toCode}`, detail: [distance(far.km, unit), flightName(far.f)].filter(Boolean).join(" · ") } : null,
       route && route.count > 1 ? { label: t("flights.facts.topRoute"), value: `${a} ⇄ ${b}`, detail: t("common.count.times", { count: route.count }) } : null,
       company ? { label: t("home.facts.airline", { count: st.byAirline.top.length }), value: list(st.byAirline.top.map((id) => airlineLabel(id, ref))), detail: t("common.count.flights", { count: company.count }) } : null,

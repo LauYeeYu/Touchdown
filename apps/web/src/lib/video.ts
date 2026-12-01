@@ -14,8 +14,9 @@ import type { Feature, FeatureCollection } from "geojson";
 import { haversineKm } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
 import type { MapFlight } from "../components/maps.tsx";
-import { CODE, COLOURS, drawMark, landNow, loadFonts, loadLand, MAX_LABELS, measure, overlaps, projectionFor, sans, spaced, STAT, statTiles, WIDE, type Box, type Colours, type FigureStat, type FigureTheme } from "./figure.ts";
-import { dateOnly, distance, durShort, nf } from "./format.ts";
+import { CODE, COLOURS, drawMark, landNow, loadFonts, loadLand, MAX_LABELS, measure, overlaps, projectionFor, sans, spaced, STAT, statTiles, valueRuns, WIDE, type Box, type Colours, type FigureStat, type FigureTheme } from "./figure.ts";
+import { durationStat } from "./figureWords.ts";
+import { dateOnly, distance, nf } from "./format.ts";
 import { AIRLINER_TOP, isGap, type TrackSample } from "./trackStatus.ts";
 import { camAt, camFor, clamp, easeInOut, easeOut, followCamera, planMoves, ramped, routeCamera, smoother, tickerChanges, timeline, union, type Cam, type Rect } from "./videoPlan.ts";
 import { mp4, type Mp4Sample, type Mp4Track } from "./mp4.ts";
@@ -121,7 +122,7 @@ function wordsOf(c: VideoContent): string {
   const labels = [t("stats.flights.flights"), t("home.facts.time"), t("stats.flights.airports"), t("spotting.facts.aircraft"), t("data.track.altitude"), t("data.track.groundSpeed"), t("flights.detail.distance.label", { basis: "track" }), t("flights.detail.distance.label", { basis: "other" })];
   const stats = (c.stats ?? []).flatMap((s) => [s.label, s.value, s.detail ?? ""]);
   const codes = [...c.legs.flatMap((l) => [l.fromCode, l.toCode]), ...(c.sightings ?? []).map((s) => s.code)];
-  return spaced([c.title, c.subtitle ?? "", ...months, ...labels, ...stats, ...codes, "0123456789,.:·hm ftkt", "Touchdown"].join(" "));
+  return spaced([c.title, c.subtitle ?? "", ...months, ...labels, ...stats, ...codes, "0123456789,.:·ftkt", durationStat(61).value, "Touchdown"].join(" "));
 }
 
 /** Everything a video needs before it is drawn: the fine land and the typeface for its words. */
@@ -230,7 +231,7 @@ function drawTiles(ctx: CanvasRenderingContext2D, f: Frame, tiles: Tiles, values
     for (const tile of row) {
       const s = values[i++] ?? tile.s;
       text(ctx, s.label, tile.x, y + 15 * u, { size: STAT.label * u, weight: 600, fill: c.ink3, maxWidth: tile.w, alpha });
-      text(ctx, s.value, tile.x, y + 52 * u, { size: STAT.value * u, weight: 700, fill: c.ink, maxWidth: tile.w, alpha });
+      for (const r of valueRuns(s, STAT.value * u, 700, tile.w).runs) text(ctx, r.text, tile.x + r.x, y + 52 * u, { size: r.size, weight: r.weight, fill: r.unit ? c.ink2 : c.ink, maxWidth: r.maxWidth, alpha });
       if (s.detail) text(ctx, s.detail, tile.x, y + 76 * u, { size: STAT.detail * u, weight: 400, fill: c.ink2, maxWidth: tile.w, alpha });
     }
   });
@@ -434,7 +435,7 @@ function periodScene(content: VideoContent, o: VideoOptions): Scene {
     [
       legs.length ? { label: t("stats.flights.flights"), value: nf.format(flights) } : null,
       legs.length && totalKm > 0 ? { label: t("flights.detail.distance.label", { basis: "other" }), value: dist(km, unit) } : null,
-      totalMin > 0 ? { label: t("home.facts.time"), value: durShort(min) } : null,
+      totalMin > 0 ? { label: t("home.facts.time"), ...durationStat(min) } : null,
       legs.length ? { label: t("stats.flights.airports"), value: nf.format(airports) } : null,
       sightings.length ? { label: t("spotting.facts.aircraft"), value: nf.format(spotted) } : null,
     ].filter((x): x is FigureStat => x !== null);
@@ -963,7 +964,7 @@ function flightScene(content: VideoContent, o: VideoOptions): Scene {
   // Height and speed only where they were recorded: across a stretch with no positions, a dash.
   const figures = (minutes: number | null, alt: number | null, speed: number | null, km: number): FigureStat[] =>
     [
-      minutes !== null ? { label: t("home.facts.time"), value: durShort(Math.max(0, minutes)) } : null,
+      minutes !== null ? { label: t("home.facts.time"), ...durationStat(Math.max(0, minutes)) } : null,
       hasAlt ? { label: t("data.track.altitude"), value: alt === null ? "—" : feet(Math.max(0, Math.round(alt / 100) * 100)) } : null,
       hasSpeed ? { label: t("data.track.groundSpeed"), value: speed === null ? "—" : knots(Math.max(0, Math.round(speed))) } : null,
       { label: t("flights.detail.distance.label", { basis: "track" }), value: dist(km, unit) },
