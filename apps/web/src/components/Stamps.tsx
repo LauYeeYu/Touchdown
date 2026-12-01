@@ -169,14 +169,20 @@ export function StampsTab() {
   );
 }
 
-/** Home's latest stamps, five on a desktop and three on a phone, with All stamps. Nothing before the first. */
+/** The most stamps Home's row shows, at the page's full width (stamps.css). */
+const HOME_STAMPS = 8;
+
+/**
+ * Home's latest stamps, with All stamps: one line of as many as the width has room for, three on a phone and eight at
+ * the page's full width (stamps.css hides those past the line). Nothing before the first.
+ */
 export function HomeStamps() {
   const list = useStamps();
-  const earned = latestEarned(list).slice(0, 5);
+  const earned = latestEarned(list).slice(0, HOME_STAMPS);
   const toPress = useToPress(list);
   if (!earned.length) return null;
   return (
-    <section className="section" aria-labelledby="stamps-title">
+    <section className="section home-stamps" aria-labelledby="stamps-title">
       <div className="section__head">
         <h2 className="section__title" id="stamps-title">
           {t("stamps.home.title")}
