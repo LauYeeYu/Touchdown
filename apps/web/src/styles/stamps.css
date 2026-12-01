@@ -331,23 +331,23 @@
 
 /* ---------- Home ---------- */
 
-/* One line of the latest stamps, as many as the section's width has room for in columns at least 120px wide (n columns
-   and their 12px gaps take 132n - 12px): three on a phone, down to the 96px of a stamp, and eight at the page's full
-   width. Home gives eight, and those past the line are not shown. */
+/* One line of the latest stamps at the Stamps tab's size and in its columns, as many as the section's width has room
+   for in columns at least 148px wide (n columns and their 16px gaps take 164n - 16px): two on a phone and six at the
+   page's full width. Home gives six, and those past the line are not shown. */
 .home-stamps {
   container-type: inline-size;
 }
 
 .stamps__row {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 24px 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 32px 16px;
   margin: 0 0 20px;
   padding: 0;
   list-style: none;
 }
 
-@container (width < 312px) {
+@container (width < 476px) {
   .stamps__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -357,7 +357,7 @@
   }
 }
 
-@container (312px <= width < 516px) {
+@container (476px <= width < 640px) {
   .stamps__row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -367,7 +367,7 @@
   }
 }
 
-@container (516px <= width < 648px) {
+@container (640px <= width < 804px) {
   .stamps__row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -377,7 +377,7 @@
   }
 }
 
-@container (648px <= width < 780px) {
+@container (804px <= width < 968px) {
   .stamps__row {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
@@ -387,35 +387,11 @@
   }
 }
 
-@container (780px <= width < 912px) {
-  .stamps__row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .stamps__row > :nth-child(n + 7) {
-    display: none;
-  }
-}
-
-@container (912px <= width < 1044px) {
-  .stamps__row {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-
-  .stamps__row > :nth-child(n + 8) {
-    display: none;
-  }
-}
-
-.stamp-cell--small .stamp-cell__name {
-  margin-top: 10px;
-  font-size: 0.875rem;
-}
-
-.stamp-cell--small .stamp-cell__date {
+.home-stamps .stamp-cell__date {
   margin-top: 2px;
   font-size: 0.8125rem;
-  color: var(--ink-3);
+  line-height: 1.4;
+  color: var(--ink-2);
 }
 
 /* ---------- A flight's page and Coming up ---------- */

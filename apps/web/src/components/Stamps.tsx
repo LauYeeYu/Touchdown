@@ -170,11 +170,12 @@ export function StampsTab() {
 }
 
 /** The most stamps Home's row shows, at the page's full width (stamps.css). */
-const HOME_STAMPS = 8;
+const HOME_STAMPS = 6;
 
 /**
- * Home's latest stamps, with All stamps: one line of as many as the width has room for, three on a phone and eight at
- * the page's full width (stamps.css hides those past the line). Nothing before the first.
+ * Home's latest stamps, with All stamps: the Stamps tab's large stamps, their words and date printed in them, in one
+ * line of as many as the width has room for, two on a phone and six at the page's full width (stamps.css hides those
+ * past the line). Nothing before the first.
  */
 export function HomeStamps() {
   const list = useStamps();
@@ -190,9 +191,9 @@ export function HomeStamps() {
       </div>
       <ul className="stamps__row">
         {earned.map((b) => (
-          <li key={b.id} className={`stamp-cell stamp-cell--small stamp-cell--${b.ink}`}>
+          <li key={b.id} className={`stamp-cell stamp-cell--${b.ink}`}>
             <StampHold stamp={b} press={toPress.has(b.id)}>
-              <StampMark stamp={b} size={96} />
+              <StampMark stamp={b} />
             </StampHold>
             <p className="stamp-cell__name">{stampName(b)}</p>
             {b.by?.day && <p className="stamp-cell__date">{dayMonthYear(b.by.day)}</p>}
