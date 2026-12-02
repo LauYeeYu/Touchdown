@@ -844,6 +844,8 @@ export interface StorageRow {
   tokenCiphertext: string;
   tokenIv: string;
   status: "ok" | "broken";
+  /** When the key in use was made: connecting again makes a new one. */
+  createdAt: string;
 }
 
 async function saveStorageKey(s: Server, accountId: string, externalAccount: string, scope: string, refreshToken: string, nowIso: string) {
@@ -895,8 +897,19 @@ async function storage(request: Request, s: Server, url: URL, now: number, sessi
   const row = await s.db.first<StorageRow>("SELECT * FROM storage_connections WHERE accountId = ?", [me.id]);
 
   if (method === "GET" && path === "/api/storage") {
-    const accepted = await s.db.first("SELECT accountId FROM consents WHERE accountId = ? AND termsVersion = ?", [me.id, TERMS_VERSION]);
-    return json(200, { available: standardOn(s), termsVersion: TERMS_VERSION, accepted: !!accepted, connected: !!row, account: row?.externalAccount ?? null, status: row?.status ?? null });
+    const consent = await s.db.first<{ acceptedAt: string }>("SELECT acceptedAt FROM consents WHERE accountId = ? AND termsVersion = ?", [me.id, TERMS_VERSION]);
+    // The dates for Settings (docs/32, "Settings in Standard mode"): when the current terms were accepted, and when the
+    // key in use was made.
+    return json(200, {
+      available: standardOn(s),
+      termsVersion: TERMS_VERSION,
+      accepted: !!consent,
+      acceptedAt: consent?.acceptedAt ?? null,
+      connected: !!row,
+      account: row?.externalAccount ?? null,
+      connectedAt: row?.createdAt ?? null,
+      status: row?.status ?? null,
+    });
   }
 
   if (method === "POST" && path === "/api/storage/terms") {

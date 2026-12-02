@@ -670,12 +670,16 @@ describe("Standard mode's storage key", () => {
   it("needs the terms first, then keeps the key encrypted and gives the browser short-lived access", async () => {
     const { s, owner, google, connect } = await standardSite();
     expect((await call(s, owner, "GET", "/auth/site")).json.standard).toBe(true);
-    expect((await call(s, owner, "GET", "/api/storage")).json).toMatchObject({ available: true, termsVersion: 2, accepted: false, connected: false });
+    expect((await call(s, owner, "GET", "/api/storage")).json).toMatchObject({ available: true, termsVersion: 2, accepted: false, acceptedAt: null, connected: false, connectedAt: null });
     expect((await connect()).location).toBe("/settings?storage-error=terms");
     expect((await call(s, owner, "POST", "/api/storage/terms", { version: 99 })).status).toBe(409);
     expect((await call(s, owner, "POST", "/api/storage/terms", { version: 2 })).status).toBe(200);
     expect((await connect()).location).toBe("/settings?storage=connected");
-    expect((await call(s, owner, "GET", "/api/storage")).json).toMatchObject({ accepted: true, connected: true, account: "owner@gmail.example", status: "ok" });
+    const connected = (await call(s, owner, "GET", "/api/storage")).json;
+    expect(connected).toMatchObject({ accepted: true, connected: true, account: "owner@gmail.example", status: "ok" });
+    // Settings shows when the terms were accepted and the key made.
+    expect(connected.acceptedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(connected.connectedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     // The Google account connected for Standard also signs in from now on.
     expect((await call(s, owner, "GET", "/auth/me")).json.google).toBe("owner@gmail.example");
 
@@ -721,7 +725,7 @@ describe("Standard mode's storage key", () => {
 
     expect((await call(s, owner, "POST", "/api/storage/disconnect")).status).toBe(200);
     expect(google.revoked).toEqual(["refresh-2"]);
-    expect((await call(s, owner, "GET", "/api/storage")).json).toMatchObject({ connected: false, accepted: false });
+    expect((await call(s, owner, "GET", "/api/storage")).json).toMatchObject({ connected: false, accepted: false, acceptedAt: null, connectedAt: null });
     expect((await call(s, owner, "POST", "/api/storage/token")).status).toBe(404);
   });
 
