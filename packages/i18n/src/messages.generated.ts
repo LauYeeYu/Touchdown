@@ -76,12 +76,14 @@ export interface MessageArgs {
   "account.members.name": { name: "text"; role: "choice" };
   "account.members.details": { email: "text"; methods: "choice"; when: "text" };
   "account.members.resetLink": {};
-  "account.members.removeConfirm": { name: "text" };
+  "account.members.removeConfirm.title": { name: "text" };
+  "account.members.removeConfirm.text": { name: "text" };
   "account.members.removed": { name: "text" };
   "account.members.suspend": {};
   "account.members.reinstate": {};
   "account.members.suspendedTag": {};
-  "account.members.suspendConfirm": { name: "text" };
+  "account.members.suspendConfirm.title": { name: "text" };
+  "account.members.suspendConfirm.text": { name: "text" };
   "account.members.suspended": { name: "text" };
   "account.members.reinstated": { name: "text" };
   "account.members.stamps": { name: "text" };

@@ -1,7 +1,8 @@
 // A question put to the user before a change, in the app's card (the Share dialog's, DESIGN.md "Confirmations"): what
 // is asked, what the change does, the change's button and Cancel, with an optional picture of what changes beside the
-// words. Cancel has the focus, so Enter pressed by mistake changes nothing, and Escape and the backdrop cancel too.
-// The change runs from the dialog: it stays open while it runs, and says so there if it fails.
+// words. A change that cannot be undone (removing an account) has the danger button, as in the row it is asked from.
+// Cancel has the focus, so Enter pressed by mistake changes nothing, and Escape and the backdrop cancel too. The change
+// runs from the dialog: it stays open while it runs, and says so there if it fails.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { t } from "@touchdown/i18n";
@@ -13,12 +14,14 @@ interface Props {
   text: string;
   /** The change's button: says what it does ("Give stamp"). */
   action: string;
+  /** The change cannot be undone: its button is the danger one. */
+  danger?: boolean;
   art?: ReactNode;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }
 
-export function ConfirmDialog({ title, text, action, art, onConfirm, onClose }: Props) {
+export function ConfirmDialog({ title, text, action, danger, art, onConfirm, onClose }: Props) {
   const { ref, close, props } = useModal(onClose);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export function ConfirmDialog({ title, text, action, art, onConfirm, onClose }: 
       </div>
       {problem && <p className="field__hint field__hint--bad">{problem}</p>}
       <div className="share-dialog__foot">
-        <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => void confirm()}>
+        <button type="button" className={`btn ${danger ? "btn--danger" : "btn--primary"} btn--small`} disabled={busy} onClick={() => void confirm()}>
           {busy && <Icon name="loader-circle" />}
           {action}
         </button>

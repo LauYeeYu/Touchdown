@@ -389,6 +389,8 @@ function PeopleSection({ me, app }: { me: Me; app: AppData }) {
   const [note, setNote] = useState("");
   const [made, setMade] = useState<{ link: Link; for: string } | null>(null);
   const [reset, setReset] = useState<{ link: Link; name: string } | null>(null);
+  // Suspend and Remove ask first, in the app's confirmation.
+  const [asking, setAsking] = useState<{ person: Person; to: "suspend" | "remove" } | null>(null);
   const load = () => void account.people().then(setData, (e: unknown) => toast(message(e)));
   useEffect(load, []);
   if (!data) return null;
@@ -480,31 +482,11 @@ function PeopleSection({ me, app }: { me: Me; app: AppData }) {
                     {t("account.members.reinstate")}
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--small"
-                    onClick={() => {
-                      if (!window.confirm(t("account.members.suspendConfirm", { name: p.name }))) return;
-                      void account.suspend(p.id).then(() => {
-                        toast(t("account.members.suspended", { name: p.name }));
-                        load();
-                      }, (e: unknown) => toast(message(e)));
-                    }}
-                  >
+                  <button type="button" className="btn btn--quiet btn--small" aria-haspopup="dialog" onClick={() => setAsking({ person: p, to: "suspend" })}>
                     {t("account.members.suspend")}
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="btn btn--quiet btn--small btn--danger"
-                  onClick={() => {
-                    if (!window.confirm(t("account.members.removeConfirm", { name: p.name }))) return;
-                    void account.remove(p.id).then(() => {
-                      toast(t("account.members.removed", { name: p.name }));
-                      load();
-                    }, (e: unknown) => toast(message(e)));
-                  }}
-                >
+                <button type="button" className="btn btn--quiet btn--small btn--danger" aria-haspopup="dialog" onClick={() => setAsking({ person: p, to: "remove" })}>
                   {t("common.remove")}
                 </button>
               </div>
@@ -513,6 +495,33 @@ function PeopleSection({ me, app }: { me: Me; app: AppData }) {
         ))}
       </ul>
       {reset && <LinkBox link={reset.link} note={t("account.members.resetNote", { name: reset.name, until: when(reset.link.expiresAt) })} />}
+      {asking?.to === "suspend" && (
+        <ConfirmDialog
+          title={t("account.members.suspendConfirm.title", { name: asking.person.name })}
+          text={t("account.members.suspendConfirm.text", { name: asking.person.name })}
+          action={t("account.members.suspend")}
+          onConfirm={async () => {
+            await account.suspend(asking.person.id);
+            toast(t("account.members.suspended", { name: asking.person.name }));
+            load();
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {asking?.to === "remove" && (
+        <ConfirmDialog
+          title={t("account.members.removeConfirm.title", { name: asking.person.name })}
+          text={t("account.members.removeConfirm.text", { name: asking.person.name })}
+          action={t("common.remove")}
+          danger
+          onConfirm={async () => {
+            await account.remove(asking.person.id);
+            toast(t("account.members.removed", { name: asking.person.name }));
+            load();
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </>
   );
 }
