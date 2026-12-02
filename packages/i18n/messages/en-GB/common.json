@@ -13,6 +13,7 @@
   "count.points": "{count, plural, one {#\u00a0point} other {#\u00a0points}}",
   "save": "Save",
   "cancel": "Cancel",
+  "close": "Close",
   "back": "Back",
   "done": "Done",
   "add": "Add",

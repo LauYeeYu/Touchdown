@@ -294,11 +294,11 @@ The CLI cannot manage links yet: its session reaches only `/auth/me`, sign-out a
 
 ### Settings in Standard mode
 
-Proposed, apart from the line on links, which is built:
-- **Data mode:** the current mode, and "Change".
-- **Shared links:** how many, and "Manage links", which opens Shared links (built).
-- **Storage connection:** the backend, the account, connected since, and status, with Reconnect. Disconnecting means leaving Standard.
-- **Terms:** the version accepted and when, with a way to read them again.
+Decided, built (`pages/SettingsPage.tsx`), under Sync mode, each a line with its icon:
+- **Data mode:** the current mode, and choosing another.
+- **Shared links:** how many, and "Manage links", which opens Shared links.
+- **Storage connection:** "Connected to Google Drive as … since …", the day the key in use was made (connecting again makes a new one). A key that no longer works shows in the sync's own line instead, with "Connect Google Drive again". Disconnecting means leaving Standard.
+- **Terms:** "You accepted version 2 of Standard mode's terms on …", with "Read them", which opens them in their dialog with only Close. Once the terms have changed, "Standard mode's terms have changed since you accepted them", with "Read the new terms", which opens them with "Accept the new terms" and "Not now".
 
 ### Later
 

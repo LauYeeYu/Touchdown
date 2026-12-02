@@ -91,7 +91,7 @@ Built outside the phases: the aircraft types pages ([31](31-ui.md), "Aircraft ty
   - Every write leaves the flights' private columns empty, two devices moving private data at once end with one `flight_private` row per flight, and a deleted record's link says it is no longer shared while an aircraft's link follows a merge (tests).
   - No token appears in logs, responses or the browser (test with a canary token).
   - The share page serves nothing but one link's content.
-- Status: built, with each link's preview for chat apps added since. Left: Settings' lines on the storage connection and the terms accepted ([32](32-modes-and-sharing.md), "Settings in Standard mode"), and what [32](32-modes-and-sharing.md), "Later", lists.
+- Status: built, with each link's preview for chat apps and Settings' lines on the storage connection and the terms accepted added since. Left: what [32](32-modes-and-sharing.md), "Later", lists.
 
 ## Phase 9: The command line on a par with the web app
 

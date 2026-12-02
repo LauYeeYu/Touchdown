@@ -10,16 +10,19 @@ export interface StandardStatus {
   /** The site offers Standard (it has the encryption key and Google configured). */
   available: boolean;
   termsVersion: number;
-  /** The current terms were accepted. */
+  /** The current terms were accepted, and when. */
   accepted: boolean;
+  acceptedAt: string | null;
   connected: boolean;
-  /** The Google account the key belongs to. */
+  /** The Google account the key belongs to, and when the key was made. */
   account: string | null;
+  connectedAt: string | null;
   status: "ok" | "broken" | null;
 }
 
 export const standard = {
-  status: () => call<StandardStatus>("GET", "/api/storage"),
+  // A server older than the app (at the moment of a deploy) sends no dates, which then means none.
+  status: () => call<StandardStatus>("GET", "/api/storage").then((st) => ({ ...st, acceptedAt: st.acceptedAt ?? null, connectedAt: st.connectedAt ?? null })),
   accept: (version: number) => call("POST", "/api/storage/terms", { version }),
   /** Revoke the key with Google and delete it, with the terms accepted. */
   disconnect: () => call("POST", "/api/storage/disconnect"),

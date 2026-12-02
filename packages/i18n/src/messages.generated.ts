@@ -1386,6 +1386,7 @@ export interface MessageArgs {
   "common.count.points": { count: "number" };
   "common.save": {};
   "common.cancel": {};
+  "common.close": {};
   "common.back": {};
   "common.done": {};
   "common.add": {};
@@ -2748,6 +2749,10 @@ export interface MessageArgs {
   "settings.reference.source.wikidata": {};
   "settings.reference.source.touchdown": {};
   "settings.shares.line": { "<link>": "tag"; count: "number" };
+  "settings.standard.connected": { account: "text"; date: "text"; named: "choice" };
+  "settings.standard.terms": { "<read>": "tag"; date: "text"; version: "text" };
+  "settings.standard.termsChanged": { "<read>": "tag" };
+  "settings.standard.termsAccept": {};
   "settings.shares.lineLoading": { "<link>": "tag" };
   "settings.cli.login.title": {};
   "settings.cli.login.badAddress": {};

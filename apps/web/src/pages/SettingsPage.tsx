@@ -1,7 +1,7 @@
 // Settings (docs/31-ui.md): account and, for the owner, people (docs/33), display, sync mode (docs/32), data
 // (backup, restore, CSV, delete), family overrides, sources. The agent check's settings belong to the CLI on each computer (docs/22).
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { backupZip, readBackup, tableCsv, tableRows, todayIn, toUtcIso, writeXlsx, type Settings, type XlsxCell } from "@touchdown/core";
 import { dateOnly, dayMonthYear, myFr24Flights } from "@touchdown/core/view";
@@ -12,7 +12,7 @@ import { chooseStorage, placeName, type StorageKind } from "../data/connection.t
 import { account } from "../data/account.ts";
 import { canUseFolders } from "../data/folder.ts";
 import { loadGoogle, SignInCancelled } from "../data/google.ts";
-import { familyName, momentLabel } from "../lib/format.ts";
+import { familyName, momentDay, momentLabel } from "../lib/format.ts";
 import { tx } from "../lib/i18n.tsx";
 import { Icon } from "../lib/icons.tsx";
 import { Field, Segmented, TextInput } from "../components/form.tsx";
@@ -141,6 +141,7 @@ function WhereTheLogLives({ app }: { app: AppData }) {
         />
       )}
       {chosen === current && current === "standard" && <SharedLinksLine />}
+      {chosen === current && current === "standard" && std && <StandardLines std={std} onAccepted={() => void standard.status().then(setStd, () => undefined)} />}
       {choosing && (
         <>
           <h3 className="form-subsection">{t("settings.storage.title")}</h3>
@@ -699,6 +700,72 @@ export function SettingsPage() {
         <li>{t("settings.reference.credits")}</li>
       </ul>
     </div>
+  );
+}
+
+/**
+ * In Standard mode (docs/32, "Settings in Standard mode"): the Google account whose key the server holds and since when,
+ * and the terms accepted and when, with a way to read them again, or to read and accept them once they have changed. A
+ * key that no longer works shows in the sync's own line, with "Connect Google Drive again".
+ */
+function StandardLines({ std, onAccepted }: { std: StandardStatus; onAccepted: () => void }) {
+  const [reading, setReading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const read = (text: ReactNode) => (
+    <button type="button" className="link-btn" aria-haspopup="dialog" onClick={() => setReading(true)}>
+      {text}
+    </button>
+  );
+  const accept = () => {
+    setBusy(true);
+    setProblem(null);
+    void standard.accept(std.termsVersion).then(
+      () => {
+        setBusy(false);
+        setReading(false);
+        onAccepted();
+      },
+      (e: unknown) => {
+        setBusy(false);
+        setProblem(e instanceof Error ? e.message : String(e));
+      },
+    );
+  };
+  return (
+    <>
+      {std.connected && std.status === "ok" && std.connectedAt && (
+        <p className="status-line">
+          <Icon name="cloud" />
+          <span>{t("settings.standard.connected", { named: std.account ? "yes" : "no", account: std.account ?? "", date: momentDay(Date.parse(std.connectedAt)) })}</span>
+        </p>
+      )}
+      {std.accepted && std.acceptedAt && (
+        <p className="status-line">
+          <Icon name="file" />
+          <span>{tx("settings.standard.terms", { version: std.termsVersion, date: momentDay(Date.parse(std.acceptedAt)) }, { read })}</span>
+        </p>
+      )}
+      {!std.accepted && (
+        <p className="status-line">
+          <Icon name="file" />
+          <span>{tx("settings.standard.termsChanged", {}, { read })}</span>
+        </p>
+      )}
+      <StandardTerms
+        open={reading}
+        busy={busy}
+        problem={problem}
+        readOnly={std.accepted}
+        acceptLabel={t("settings.standard.termsAccept")}
+        busyLabel={t("settings.standard.termsAccept")}
+        onAccept={accept}
+        onDecline={() => {
+          setReading(false);
+          setProblem(null);
+        }}
+      />
+    </>
   );
 }
 

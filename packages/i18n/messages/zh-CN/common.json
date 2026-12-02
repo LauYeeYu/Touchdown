@@ -13,6 +13,7 @@
   "count.points": "{count, plural, other {#个点}}",
   "save": "保存",
   "cancel": "取消",
+  "close": "关闭",
   "back": "返回",
   "done": "完成",
   "add": "添加",
