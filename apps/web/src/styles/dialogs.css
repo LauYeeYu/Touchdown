@@ -66,6 +66,10 @@
   background: var(--paper);
   color: var(--ink);
   box-shadow: var(--shadow-pop);
+  /* Drawn as a layer of its own at all times, as it is while it moves: the browser centres the card on half a pixel
+     at times, and drawn into the page there, an image in it lands a pixel off its own hairline. So nothing shifts as a
+     movement ends. */
+  will-change: transform;
 }
 
 .share-dialog::backdrop {
