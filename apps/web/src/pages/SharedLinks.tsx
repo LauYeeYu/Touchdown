@@ -2,7 +2,7 @@
 // with its address to copy, how often it was opened, and Stop sharing. The whole log is shared from here. In Private
 // and Local there are no links: the page says they need Standard mode.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { recordTitle } from "@touchdown/core/view";
 import { sentenceGap, t } from "@touchdown/i18n";
@@ -58,6 +58,8 @@ export function SharedLinks() {
   const on = app.connection?.mode === "standard";
   const list = useShares(on);
   const [sharingLog, setSharingLog] = useState(false);
+  // The button Share grows out of and goes back into.
+  const shareLogButton = useRef<HTMLButtonElement>(null);
   // The counts as they are now, each time the page opens.
   useEffect(() => {
     if (on) void loadShares().catch(() => {});
@@ -115,13 +117,13 @@ export function SharedLinks() {
       )}
       {!logLink && (
         <div className="button-row">
-          <button type="button" className="btn btn--quiet" onClick={() => setSharingLog(true)}>
+          <button ref={shareLogButton} type="button" className="btn btn--quiet" onClick={() => setSharingLog(true)}>
             <Icon name="share-2" />
             {t("sharing.log.share")}
           </button>
         </div>
       )}
-      {sharingLog && <ShareDialog kind="log" subject={null} onClose={() => setSharingLog(false)} />}
+      {sharingLog && <ShareDialog kind="log" subject={null} from={() => shareLogButton.current} onClose={() => setSharingLog(false)} />}
 
       {!list ? (
         <p className="form-sub">{t("sharing.reading")}</p>

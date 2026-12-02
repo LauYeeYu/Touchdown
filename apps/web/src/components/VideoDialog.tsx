@@ -13,7 +13,7 @@ import { chooseCodec, defaultSeconds, makeScene, makeVideo, prepareVideo, videoP
 import { Icon } from "../lib/icons.tsx";
 import { nf } from "../lib/format.ts";
 import { Select } from "./Select.tsx";
-import { useModal } from "../lib/dialog.ts";
+import { openModal, useModal } from "../lib/dialog.ts";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 import { localJson, setLocalValue } from "../lib/localValue.ts";
 
@@ -47,9 +47,12 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
  * `onSent` runs once the video was shared or downloaded, as the dialog leaves: the Share dialog under it leaves with
  * it. Cancel, Escape and the backdrop run `onClose` only.
  */
-export function VideoDialog({ content, fileName, onClose, onSent }: { content: VideoContent; fileName: string; onClose: () => void; onSent?: () => void }) {
+export function VideoDialog({ content, fileName, from, onClose, onSent }: { content: VideoContent; fileName: string; from?: () => Element | null; onClose: () => void; onSent?: () => void }) {
   // Escape and the backdrop leave as Cancel does: a video being made stops when the dialog has gone (the effect below).
-  const { ref: dialog, close: leave, props: dialogProps } = useModal(onClose);
+  // Opened from Share's tile, it opens out of the tile, its map becoming the preview's stage, and goes back into it
+  // unless the video was sent (lib/dialog.ts).
+  const stage = () => holder.current?.querySelector(".video-preview__stage") ?? null;
+  const { ref: dialog, close: leave, props: dialogProps } = useModal(onClose, from, stage);
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [choice, setChoice] = useState<Choice>(stored);
@@ -79,7 +82,7 @@ export function VideoDialog({ content, fileName, onClose, onSent }: { content: V
   const viewLabel = useId();
 
   useEffect(() => {
-    dialog.current?.showModal();
+    openModal(dialog.current, from?.(), stage());
     void prepareVideo(content).then(() => setReady(true));
     return () => stop.current?.abort();
     // The content is taken when the dialog opens, and stays.
@@ -243,6 +246,7 @@ export function VideoDialog({ content, fileName, onClose, onSent }: { content: V
       <div ref={holder} className="figure-preview video-preview">
         <div
           className="video-preview__stage"
+          data-morph-inset="12"
           role="img"
           aria-label={t("flights.video.preview")}
           style={{ aspectRatio: `${VIDEO_SIZES[choice.size].width + 24} / ${VIDEO_SIZES[choice.size].height + 24}` }}

@@ -80,7 +80,8 @@
 .terms-dialog {
   transition:
     opacity 200ms var(--ease),
-    transform 260ms var(--ease);
+    transform 260ms var(--ease),
+    box-shadow 200ms var(--ease);
 }
 
 .share-dialog::backdrop,
@@ -109,6 +110,56 @@
   .terms-dialog::backdrop {
     transition: none;
   }
+}
+
+/* A card opened from a part of the page opens out of it and goes back into it (lib/dialog.ts, `openModal` and
+   `leave`): Share from its button, the image and the video from their tiles. Its clip takes the part's shape, so its
+   shadow waits until it has opened and then fades in. Opening, its own motion takes the place of the arrival's, while
+   the page still dims under it. Going back, the card takes no presses and the dimming fades as it closes. */
+.share-dialog[data-growing] {
+  box-shadow: none;
+  transition: none;
+}
+
+.share-dialog[data-shrinking] {
+  box-shadow: none;
+  pointer-events: none;
+  transition: none;
+}
+
+/* While a card opens out of a part of the page or goes back into it, its own content fades in or out with `--morph`
+   (lib/dialog.ts), so only the part carried in it shows at first: a copy of a tile's map, which rides to the preview,
+   or of a button, which fades as the card opens (`ghostOf`). */
+@property --morph {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.share-dialog[data-growing] > :not(.dialog-ghost),
+.share-dialog[data-shrinking] > :not(.dialog-ghost) {
+  opacity: var(--morph);
+}
+
+.dialog-ghost {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dialog-ghost > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.share-dialog[data-shrinking]::backdrop {
+  opacity: 0;
+  transition-duration: 240ms;
 }
 
 .share-dialog__title {

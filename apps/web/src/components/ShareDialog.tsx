@@ -4,7 +4,7 @@
 // send or stop, and opens the image and the video of it (components/FigureDialog.tsx, VideoDialog.tsx). A link is
 // public: anyone with the address can open it, without signing in, until it is stopped.
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { Link } from "@tanstack/react-router";
 import type { ShareKind } from "@touchdown/core/share";
 import { sentenceGap, t } from "@touchdown/i18n";
@@ -23,7 +23,7 @@ import type { Scene, VideoContent } from "../lib/video.ts";
 import { FigureDialog } from "./FigureDialog.tsx";
 import { VideoDialog } from "./VideoDialogLazy.tsx";
 import { StandardTerms, TERMS_VERSION } from "./StandardTerms.tsx";
-import { useModal } from "../lib/dialog.ts";
+import { openModal, useModal } from "../lib/dialog.ts";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -101,14 +101,16 @@ export function ShareButton({ icon = false, ...props }: ShareProps & { icon?: bo
   useEffect(() => {
     if (owner && ownerName === undefined) void readOwner();
   }, [owner]);
+  // The button the dialog opens out of and goes back into.
+  const button = useRef<HTMLButtonElement>(null);
   if (app.readOnly) return null;
   const link = props.kind === "flights" ? null : linkFor(list, props.kind, props.subject ?? null);
-  const dialog = open && <ShareDialog {...props} onClose={() => setOpen(false)} />;
+  const dialog = open && <ShareDialog {...props} from={() => button.current} onClose={() => setOpen(false)} />;
   if (icon) {
     const label = props.kind === "flights" ? t("sharing.flights.share") : link ? t("sharing.log.shared") : t("sharing.log.share");
     return (
       <>
-        <button type="button" className="icon-btn share-log" aria-label={label} title={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <button ref={button} type="button" className="icon-btn share-log" aria-label={label} title={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
           <Icon name={link ? "link" : "share-2"} />
         </button>
         {dialog}
@@ -117,7 +119,7 @@ export function ShareButton({ icon = false, ...props }: ShareProps & { icon?: bo
   }
   return (
     <>
-      <button type="button" className="btn btn--quiet btn--small" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <button ref={button} type="button" className="btn btn--quiet btn--small" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <Icon name={link ? "link" : "share-2"} />
         {link ? t("sharing.button.shared") : t("sharing.button.share")}
       </button>
@@ -134,12 +136,21 @@ type MadeImage = { content: FigureContent; name: (ext: string) => string };
  * need it, with the way to Settings, after the image and the video), and the image and the video as two tiles of equal
  * weight, each with its map drawn small, opening its own dialog over this one. A file shared or downloaded closes both.
  */
-export function ShareDialog({ kind, subject = null, anchor = null, image, video, year = null, onClose }: ShareProps & { onClose: () => void }) {
+export function ShareDialog({ kind, subject = null, anchor = null, image, video, year = null, from, onClose }: ShareProps & { from?: () => Element | null; onClose: () => void }) {
   const { app } = useApp();
   const standard = app.connection?.mode === "standard";
   const linkKind = kind === "flights" ? null : kind;
+  // A file shared or downloaded closes this dialog with its own: then neither goes back into what opened it.
+  const sent = useRef(false);
   // The terms and the image and video dialogs open over this one: their Escape and their closing are theirs (`useModal`).
-  const { ref: dialog, close, props: dialogProps } = useModal(onClose);
+  // It opens out of the button that opened it, and goes back into it (lib/dialog.ts).
+  const { ref: dialog, close, props: dialogProps } = useModal(onClose, () => (sent.current ? null : (from?.() ?? null)));
+  const done = () => {
+    sent.current = true;
+    close();
+  };
+  const imagePicture = useRef<HTMLSpanElement>(null);
+  const videoPicture = useRef<HTMLSpanElement>(null);
   const list = useShares(standard && linkKind !== null);
   const link = linkKind ? linkFor(list, linkKind, subject) : null;
   const [busy, setBusy] = useState(false);
@@ -171,7 +182,7 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
     else toast(t("flights.figure.failed"));
   };
   useEffect(() => {
-    dialog.current?.showModal();
+    openModal(dialog.current, from?.());
     // The dialog itself takes the focus, not its first button: the image and the video are of equal weight, so
     // neither is chosen for Enter.
     dialog.current?.focus();
@@ -319,13 +330,14 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
   // The image and the video side by side, neither above the other: each says what it is, so no title over them.
   const filesSection = (
     <div className={`share-section share-tiles${video ? "" : " share-tiles--one"}`}>
-      <FileTile kind="image" label={t("sharing.file.image", period)} line={t("sharing.file.image.line")} content={made === undefined ? undefined : (made?.content ?? null)} onOpen={() => void openImage()} />
+      <FileTile kind="image" label={t("sharing.file.image", period)} line={t("sharing.file.image.line")} content={made === undefined ? undefined : (made?.content ?? null)} picture={imagePicture} onOpen={() => void openImage()} />
       {video && (
         <FileTile
           kind="video"
           label={t("sharing.file.video", period)}
           line={t("sharing.file.video.line")}
           content={made === undefined ? undefined : (made?.content ?? null)}
+          picture={videoPicture}
           film={video.content}
           onOpen={() => setFilm({ content: video.content(), name: video.name })}
         />
@@ -345,8 +357,8 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
           {link ? t("common.done") : t("common.cancel")}
         </button>
       </div>
-      {figure && <FigureDialog content={figure.content} fileName={figure.name} onClose={() => setFigure(null)} onSent={close} />}
-      {film && <VideoDialog content={film.content} fileName={film.name} onClose={() => setFilm(null)} onSent={close} />}
+      {figure && <FigureDialog content={figure.content} fileName={figure.name} from={() => (sent.current ? null : imagePicture.current)} onClose={() => setFigure(null)} onSent={done} />}
+      {film && <VideoDialog content={film.content} fileName={film.name} from={() => (sent.current ? null : videoPicture.current)} onClose={() => setFilm(null)} onSent={done} />}
       <StandardTerms
         open={terms}
         busy={busy}
@@ -404,13 +416,14 @@ const HOLD_MS = 900;
  * on a shimmer until drawn, and a file with no map to show keeps the panel with its icon. The video's has a play button
  * and a bar a third run. While the pointer is over it, or it has the keyboard's focus, the video itself plays there,
  * the whole of it in `RUN_MS`, the bar keeping up and the play button gone, then the picture comes back. Not with
- * reduced motion.
+ * reduced motion. `picture` is the frame its dialog opens out of, its map carried to the preview.
  */
 function FileTile({
   kind,
   label,
   line,
   content,
+  picture,
   film,
   onOpen,
 }: {
@@ -418,6 +431,7 @@ function FileTile({
   label: string;
   line: string;
   content: FigureContent | null | undefined;
+  picture: RefObject<HTMLSpanElement | null>;
   film?: () => VideoContent;
   onOpen: () => void;
 }) {
@@ -508,7 +522,7 @@ function FileTile({
       onFocus={video ? (e) => e.currentTarget.matches(":focus-visible") && play() : undefined}
       onBlur={video ? stop : undefined}
     >
-      <span className={`share-tile__picture${state}`} aria-hidden="true">
+      <span ref={picture} className={`share-tile__picture${state}`} aria-hidden="true">
         <span ref={box} className="share-tile__map" />
         {content === null && <Icon name={kind === "image" ? "image" : "film"} />}
         {video && (

@@ -11,7 +11,7 @@ import { canEncode, drawFigure, figureFile, FIGURE_FORMATS, FIGURE_SIZES, MAX_LA
 import { Icon } from "../lib/icons.tsx";
 import { nf } from "../lib/format.ts";
 import { Select } from "./Select.tsx";
-import { useModal } from "../lib/dialog.ts";
+import { openModal, useModal } from "../lib/dialog.ts";
 import { localJson, setLocalValue } from "../lib/localValue.ts";
 
 interface Choice {
@@ -45,8 +45,10 @@ function stored(): Choice {
  * `onSent` runs once the file was shared or downloaded, as the dialog leaves: the Share dialog under it leaves with it.
  * Cancel, Escape and the backdrop run `onClose` only.
  */
-export function FigureDialog({ content, fileName, onClose, onSent }: { content: FigureContent; fileName: (ext: string) => string; onClose: () => void; onSent?: () => void }) {
-  const { ref: dialog, close, props: dialogProps } = useModal(onClose);
+export function FigureDialog({ content, fileName, from, onClose, onSent }: { content: FigureContent; fileName: (ext: string) => string; from?: () => Element | null; onClose: () => void; onSent?: () => void }) {
+  // Opened from Share's tile, it opens out of the tile, its map becoming the preview, and goes back into it unless the
+  // file was sent (lib/dialog.ts).
+  const { ref: dialog, close, props: dialogProps } = useModal(onClose, from, () => holder.current);
   const holder = useRef<HTMLDivElement>(null);
   const [choice, setChoice] = useState<Choice>(stored);
   const [ready, setReady] = useState(false);
@@ -70,7 +72,7 @@ export function FigureDialog({ content, fileName, onClose, onSent }: { content: 
   const shareable = useMemo(() => canShareFile(name, FIGURE_FORMATS[format].type), [name, format]);
 
   useEffect(() => {
-    dialog.current?.showModal();
+    openModal(dialog.current, from?.(), holder.current);
     void prepareFigure(content).then(() => setReady(true));
     // The content is taken when the dialog opens, and stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -173,7 +175,7 @@ export function FigureDialog({ content, fileName, onClose, onSent }: { content: 
       <h2 id="figure-title" className="share-dialog__title">
         {t("flights.figure.dialog.title", { share: shareable ? "yes" : "no" })}
       </h2>
-      <div ref={holder} className="figure-preview" role="img" aria-label={t("flights.figure.preview")}>
+      <div ref={holder} className="figure-preview" role="img" aria-label={t("flights.figure.preview")} data-morph-inset="16">
         <p className="share-dialog__meta">{t("flights.figure.drawing")}</p>
       </div>
       <div className="figure-options">

@@ -3,7 +3,9 @@
 // list in the card is open (a select's options) closes that list only.
 //
 // A dialog arrives and leaves with a short fade (app.css, "Dialogs arriving and leaving"): its arrival is CSS alone,
-// and `leave` holds it on the screen while it fades out, before it closes and its page takes it away.
+// and `leave` holds it on the screen while it fades out, before it closes and its page takes it away. One opened from
+// a part of the page (Share from its button, the image and the video from their tiles) opens out of that part instead,
+// and goes back into it when it is closed without being used (`openModal`, `leave`'s `into`).
 
 import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent, type SyntheticEvent } from "react";
 import { reducedMotion } from "./reducedMotion.ts";
@@ -43,14 +45,169 @@ export function useBackdropClose(close: () => void) {
 /** Milliseconds a dialog takes to leave (app.css, `[data-leaving]`). */
 export const LEAVE_MS = 160;
 
+/** Milliseconds a dialog takes to open out of what opened it, and to go back into it. */
+export const GROW_MS = 460;
+export const SHRINK_MS = 300;
+
+/** Material's emphasised deceleration, for a card opening out of a part of the page, and its acceleration going back. */
+const EASE_OUT = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+const EASE_IN = "cubic-bezier(0.3, 0, 0.8, 0.15)";
+
+/** A box in a card, from its padding box, with its corners. */
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  radius: number;
+}
+
+/** How a card lies over a part of the page while it opens out of it (`lay`). */
+interface Laid {
+  /** The card's clip: the part's own shape and size, then the whole card. */
+  window: string;
+  whole: string;
+  /** The move that puts that window over the part. */
+  move: string;
+  /** Where the part is carried in the card: from its window to what it becomes there. */
+  from: Box;
+  to: Box;
+}
+
+/** An element's corner radius in pixels: a percentage of its shorter side, and never more than half of it. */
+function radiusOf(el: Element, r: DOMRect): number {
+  const v = getComputedStyle(el).borderTopLeftRadius;
+  const px = v.endsWith("%") ? (parseFloat(v) / 100) * Math.min(r.width, r.height) : parseFloat(v);
+  return Math.min(px || 0, r.width / 2, r.height / 2);
+}
+
+/**
+ * How a card opens out of a part of the page (Material's container transform): its clip starts as a window of the
+ * part's size and corners, the card moved so the window lies on the part, then opens to the whole card as the card
+ * moves to its place. Nothing is scaled. The window sits on `inner`'s centre, what the part becomes in the card (Share's
+ * map becomes the preview), else on the card's, and the part is carried to the picture there: the inner box inset by
+ * its `data-morph-inset`, its own shape fitted in, else the whole card.
+ */
+function lay(d: HTMLDialogElement, part: Element, inner: Element | null): Laid | null {
+  const a = part.getBoundingClientRect();
+  const b = d.getBoundingClientRect();
+  if (!a.width || !a.height || !b.width || !b.height) return null;
+  const t = inner?.getBoundingClientRect();
+  const into = t && t.width && t.height ? t : null;
+  const cx = into ? into.left - b.left + into.width / 2 : b.width / 2;
+  const cy = into ? into.top - b.top + into.height / 2 : b.height / 2;
+  const left = cx - a.width / 2;
+  const top = cy - a.height / 2;
+  const r0 = radiusOf(part, a);
+  const r1 = parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0;
+  // The ghost's boxes are from the card's padding box, which scrolls with its content.
+  const ox = d.scrollLeft - d.clientLeft;
+  const oy = d.scrollTop - d.clientTop;
+  let to: Box = { left: ox, top: oy, width: b.width, height: b.height, radius: r1 };
+  if (into) {
+    const pad = Number((inner as HTMLElement).dataset.morphInset ?? 0);
+    const k = Math.min((into.width - 2 * pad) / a.width, (into.height - 2 * pad) / a.height);
+    const w = a.width * k;
+    const h = a.height * k;
+    to = { left: cx - w / 2 + ox, top: cy - h / 2 + oy, width: w, height: h, radius: 6 };
+  }
+  return {
+    window: `inset(${top}px ${b.width - left - a.width}px ${b.height - top - a.height}px ${left}px round ${r0}px)`,
+    whole: `inset(0px 0px 0px 0px round ${r1}px)`,
+    move: `translate(${a.left - b.left - left}px, ${a.top - b.top - top}px)`,
+    from: { left: left + ox, top: top + oy, width: a.width, height: a.height, radius: r0 },
+    to,
+  };
+}
+
+/**
+ * The part of the page carried in the card while it opens or goes back: a copy of the picture it shows (a canvas), or
+ * of the part itself on the page's paper (a button). Inert, and gone once the card has opened or closed.
+ */
+function ghostOf(part: Element): { el: HTMLElement; picture: boolean } {
+  const el = document.createElement("div");
+  el.className = "dialog-ghost";
+  el.inert = true;
+  const shown = [...part.querySelectorAll("canvas")].filter((c) => c.width && Number(getComputedStyle(c).opacity) > 0.5).pop();
+  if (shown) {
+    const c = document.createElement("canvas");
+    c.width = shown.width;
+    c.height = shown.height;
+    c.getContext("2d")?.drawImage(shown, 0, 0);
+    el.classList.add("dialog-ghost--picture");
+    el.append(c);
+  } else {
+    const copy = part.cloneNode(true) as HTMLElement;
+    copy.removeAttribute("id");
+    copy.classList.add("dialog-ghost__copy");
+    el.append(copy);
+  }
+  return { el, picture: !!shown };
+}
+
+const frame = (b: Box): Keyframe => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, borderRadius: `${b.radius}px` });
+
+/**
+ * Open a modal dialog. With `from`, a part of the page still on the screen, the card opens out of that part (`lay`),
+ * carrying it along: a picture rides to the picture it becomes, `inner`, and hands over to it at the end; a button's
+ * copy fades as the card opens. `data-growing` keeps the CSS arrival off, as a transition would win over this. At
+ * once with reduced motion.
+ */
+export function openModal(d: HTMLDialogElement | null, from?: Element | null, inner?: Element | null) {
+  if (!d || d.open) return;
+  const moving = !!from?.isConnected && !reducedMotion();
+  if (moving) d.setAttribute("data-growing", "");
+  d.showModal();
+  const laid = moving ? lay(d, from!, inner ?? null) : null;
+  if (!laid) return d.removeAttribute("data-growing");
+  const ghost = ghostOf(from!);
+  d.append(ghost.el);
+  const done = () => {
+    ghost.el.remove();
+    d.removeAttribute("data-growing");
+  };
+  const timing = { duration: GROW_MS, easing: EASE_OUT };
+  d.animate([{ transform: laid.move, clipPath: laid.window }, { transform: "none", clipPath: laid.whole }], timing).finished.then(done, done);
+  ghost.el.animate([frame(laid.from), frame(laid.to)], timing);
+  // The fades on the clock, not the easing. The card's own content (`--morph`, dialogs.css) fades in as it opens, so
+  // what it shows never doubles the part carried in it: a picture stays whole until it lies on the picture it becomes,
+  // then hands over to it; a button's copy goes as the card opens.
+  const clock = { duration: GROW_MS, easing: "linear" };
+  d.animate(ghost.picture ? [{ "--morph": 0 }, { "--morph": 0, offset: 0.3 }, { "--morph": 1, offset: 0.85 }, { "--morph": 1 }] : [{ "--morph": 0 }, { "--morph": 0, offset: 0.15 }, { "--morph": 1, offset: 0.7 }, { "--morph": 1 }], clock);
+  ghost.el.animate(ghost.picture ? [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], clock);
+}
+
 /**
  * Close a modal dialog as it leaves: the card and its backdrop fade out (`data-leaving`), then it closes and `then`
- * runs. At once with reduced motion, or when it is not open. Asked again while it leaves, it does nothing more.
+ * runs. With `into`, a part of the page still on the screen, the card goes back into that part, the way it opened
+ * run backwards (`inner` as for `openModal`), as its backdrop fades (`data-shrinking`). At once with reduced motion,
+ * or when it is not open. Asked again while it leaves, it does nothing more.
  */
-export function leave(d: HTMLDialogElement | null, then?: () => void) {
+export function leave(d: HTMLDialogElement | null, then?: () => void, into?: Element | null, inner?: Element | null) {
   if (!d?.open) return then?.();
-  if (d.hasAttribute("data-leaving")) return;
+  if (d.hasAttribute("data-leaving") || d.hasAttribute("data-shrinking")) return;
   const still = reducedMotion();
+  const laid = !still && into?.isConnected ? lay(d, into, inner ?? null) : null;
+  if (laid) {
+    d.setAttribute("data-shrinking", "");
+    const ghost = ghostOf(into!);
+    d.append(ghost.el);
+    const gone = () => {
+      d.close();
+      ghost.el.remove();
+      d.removeAttribute("data-shrinking");
+      then?.();
+    };
+    // Held at its end until it closes, so it does not flash back first.
+    const timing = { duration: SHRINK_MS, easing: EASE_IN, fill: "forwards" as const };
+    d.animate([{ transform: "none", clipPath: laid.whole }, { transform: laid.move, clipPath: laid.window }], timing).finished.then(gone, gone);
+    ghost.el.animate([frame(laid.to), frame(laid.from)], timing);
+    // The opening's fades backwards: the card's content goes, the part comes back.
+    const clock = { duration: SHRINK_MS, easing: "linear", fill: "forwards" as const };
+    d.animate([{ "--morph": 1 }, { "--morph": 0, offset: 0.45 }, { "--morph": 0 }], clock);
+    ghost.el.animate(ghost.picture ? [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], clock);
+    return;
+  }
   d.setAttribute("data-leaving", "");
   window.setTimeout(
     () => {
@@ -67,9 +224,10 @@ export function leave(d: HTMLDialogElement | null, then?: () => void) {
  * A modal dialog that leaves before its page takes it away: `ref` for the `<dialog>`, `close` for everything that
  * closes it (its buttons, a save), and `props` for Escape and the backdrop, which leave the same way. `onClose` runs
  * once, after it has left. Escape, a close or a click that comes up from a dialog inside it (React passes events on
- * through its tree, as from the image dialog over the Share dialog) is that dialog's, not this one's.
+ * through its tree, as from the image dialog over the Share dialog) is that dialog's, not this one's. `into`, asked as
+ * it leaves, is the part of the page it goes back into, and `inner` what that part became in it (`leave`).
  */
-export function useModal(onClose: () => void) {
+export function useModal(onClose: () => void, into?: () => Element | null, inner?: () => Element | null) {
   const ref = useRef<HTMLDialogElement>(null);
   const latest = useRef(onClose);
   useEffect(() => {
@@ -81,7 +239,11 @@ export function useModal(onClose: () => void) {
     gone.current = true;
     latest.current();
   }, []);
-  const close = useCallback(() => leave(ref.current, end), [end]);
+  const target = useRef({ into, inner });
+  useEffect(() => {
+    target.current = { into, inner };
+  });
+  const close = useCallback(() => leave(ref.current, end, target.current.into?.(), target.current.inner?.()), [end]);
   const backdrop = useBackdropClose(close);
   const own = (e: SyntheticEvent<HTMLDialogElement>) => e.target === e.currentTarget;
   const props = {
