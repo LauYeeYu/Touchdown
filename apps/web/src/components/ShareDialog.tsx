@@ -4,7 +4,7 @@
 // send or stop, and opens the image and the video of it (components/FigureDialog.tsx, VideoDialog.tsx). A link is
 // public: anyone with the address can open it, without signing in, until it is stopped.
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { ShareKind } from "@touchdown/core/share";
 import { sentenceGap, t } from "@touchdown/i18n";
@@ -18,7 +18,7 @@ import { tx } from "../lib/i18n.tsx";
 import { Icon } from "../lib/icons.tsx";
 import { toast } from "./overlay.tsx";
 import { sendPreview, shareFigure } from "../lib/preview.ts";
-import type { FigureContent } from "../lib/figure.ts";
+import { drawFigure, pageTheme, prepareFigure, type FigureContent } from "../lib/figure.ts";
 import type { VideoContent } from "../lib/video.ts";
 import { FigureDialog } from "./FigureDialog.tsx";
 import { VideoDialog } from "./VideoDialogLazy.tsx";
@@ -125,10 +125,13 @@ export function ShareButton({ icon = false, ...props }: ShareProps & { icon?: bo
   );
 }
 
+/** The image Share offers, worked out: what it shows and its file's name. */
+type MadeImage = { content: FigureContent; name: (ext: string) => string };
+
 /**
  * The Share dialog: the link, in Standard mode, with "All shared links" beside its buttons (elsewhere a line saying links
- * need it, with the way to Settings, after the image and the video), and the image and the video, each opening its own
- * dialog over this one. A file shared or downloaded closes both.
+ * need it, with the way to Settings, after the image and the video), and the image and the video as two tiles of equal
+ * weight, each with its map drawn small, opening its own dialog over this one. A file shared or downloaded closes both.
  */
 export function ShareDialog({ kind, subject = null, anchor = null, image, video, year = null, onClose }: ShareProps & { onClose: () => void }) {
   const { app } = useApp();
@@ -143,7 +146,6 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
   const [terms, setTerms] = useState(false);
   const [termsProblem, setTermsProblem] = useState<string | null>(null);
   const linkTitle = useId();
-  const filesTitle = useId();
   // A whole log's pages name the account's owner, so the dialog says so: left out if the name cannot be read.
   const named = kind === "log" && standard;
   const [owner, setOwner] = useState<string | null | undefined>(named ? ownerName : null);
@@ -152,17 +154,33 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
   const [unread, setUnread] = useState(false);
   const ready = (list !== null || unread) && owner !== undefined;
   // The image or the video dialog over this one; this dialog stays under it until a file is sent.
-  const [figure, setFigure] = useState<{ content: FigureContent; name: (ext: string) => string } | null>(null);
+  const [figure, setFigure] = useState<MadeImage | null>(null);
   const [film, setFilm] = useState<{ content: VideoContent; name: string } | null>(null);
+  // The image, worked out once when the dialog opens: the tiles draw its map, and Image opens it. Undefined while it is
+  // worked out, null when there is none.
+  const [made, setMade] = useState<MadeImage | null | undefined>(undefined);
+  const makeImage = async (): Promise<MadeImage | null> => {
+    if (image) return { content: image.content(), name: image.name };
+    if (!linkKind) return null;
+    return shareFigure(app, { kind: linkKind, subject }).catch(() => null);
+  };
   const openImage = async () => {
-    if (image) return setFigure({ content: image.content(), name: image.name });
-    if (!linkKind) return;
-    const made = await shareFigure(app, { kind: linkKind, subject }).catch(() => null);
-    if (made) setFigure(made);
+    const m = made ?? (await makeImage());
+    if (m) setFigure(m);
     else toast(t("flights.figure.failed"));
   };
   useEffect(() => {
     dialog.current?.showModal();
+    // The dialog itself takes the focus, not its first button: the image and the video are of equal weight, so
+    // neither is chosen for Enter.
+    dialog.current?.focus();
+    let live = true;
+    void makeImage().then((m) => live && setMade(m));
+    return () => {
+      live = false;
+    };
+    // The image is worked out for what the dialog opened on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (named) void readOwner().then(setOwner);
@@ -297,28 +315,24 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
       )}
     </section>
   );
+  // The image and the video side by side, neither above the other: each says what it is, so no title over them.
   const filesSection = (
-    <section className="share-section" aria-labelledby={filesTitle}>
-      <h3 className="share-section__title" id={filesTitle}>
-        {t("sharing.section.files", { video: video ? "yes" : "no" })}
-      </h3>
-      <div className="share-section__actions">
-        <button type="button" className={`btn ${filesFirst ? "btn--primary" : "btn--quiet"} btn--small`} aria-haspopup="dialog" onClick={() => void openImage()}>
-          <Icon name="image" />
-          {t("sharing.file.image", period)}
-        </button>
-        {video && (
-          <button type="button" className="btn btn--quiet btn--small" aria-haspopup="dialog" onClick={() => setFilm({ content: video.content(), name: video.name })}>
-            <Icon name="film" />
-            {t("sharing.file.video", period)}
-          </button>
-        )}
-      </div>
-    </section>
+    <div className={`share-section share-tiles${video ? "" : " share-tiles--one"}`}>
+      <FileTile kind="image" label={t("sharing.file.image", period)} line={t("sharing.file.image.line")} content={made === undefined ? undefined : (made?.content ?? null)} onOpen={() => void openImage()} />
+      {video && (
+        <FileTile
+          kind="video"
+          label={t("sharing.file.video", period)}
+          line={t("sharing.file.video.line")}
+          content={made === undefined ? undefined : (made?.content ?? null)}
+          onOpen={() => setFilm({ content: video.content(), name: video.name })}
+        />
+      )}
+    </div>
   );
 
   return (
-    <dialog ref={dialog} className="share-dialog" aria-labelledby="share-title" {...dialogProps}>
+    <dialog ref={dialog} className="share-dialog share-dialog--share" aria-labelledby="share-title" tabIndex={-1} {...dialogProps}>
       <h2 id="share-title" className="share-dialog__title">
         {t("sharing.dialog.title", { kind })}
       </h2>
@@ -355,5 +369,79 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
         onDecline={() => setTerms(false)}
       />
     </dialog>
+  );
+}
+
+/**
+ * The picture a tile shows, drawn once for both: the image without its statistics, too small to read there. The video's
+ * frames have the same title and logo over the same map.
+ */
+const tilePictures = new WeakMap<FigureContent, { key: string; canvas: HTMLCanvasElement }>();
+
+function tilePicture(content: FigureContent, width: number, height: number): HTMLCanvasElement {
+  const theme = pageTheme();
+  const key = `${width}x${height}|${theme}`;
+  let made = tilePictures.get(content);
+  if (made?.key !== key) {
+    made = { key, canvas: drawFigure({ ...content, stats: undefined, width, height, theme }) };
+    tilePictures.set(content, made);
+  }
+  const copy = document.createElement("canvas");
+  copy.width = width;
+  copy.height = height;
+  copy.getContext("2d")?.drawImage(made.canvas, 0, 0);
+  return copy;
+}
+
+/**
+ * Image or Video: one button, the map the file shows drawn small over its name and a line on what it is. The video's
+ * has a play button and a bar a third run. The map waits on a shimmer until drawn, and a file with no map to show keeps
+ * the panel with its icon.
+ */
+function FileTile({ kind, label, line, content, onOpen }: { kind: "image" | "video"; label: string; line: string; content: FigureContent | null | undefined; onOpen: () => void }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  const lineId = useId();
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !content) return;
+    let live = true;
+    void prepareFigure(content).then(() => {
+      if (!live || !el.clientWidth || !el.clientHeight) return;
+      const dpr = window.devicePixelRatio || 1;
+      const canvas = tilePicture(content, Math.round(el.clientWidth * dpr), Math.round(el.clientHeight * dpr));
+      canvas.className = "share-tile__canvas";
+      el.replaceChildren(canvas);
+      setDrawn(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [content]);
+  const state = drawn ? " is-drawn" : content === null ? " is-empty" : "";
+  return (
+    <button type="button" className={`share-tile share-tile--${kind}`} aria-haspopup="dialog" aria-describedby={lineId} onClick={onOpen}>
+      <span className={`share-tile__picture${state}`} aria-hidden="true">
+        <span ref={box} className="share-tile__map" />
+        {content === null && <Icon name={kind === "image" ? "image" : "film"} />}
+        {kind === "video" && content !== null && (
+          <>
+            <span className="share-tile__play">
+              <Icon name="play" />
+            </span>
+            <span className="share-tile__bar">
+              <span />
+            </span>
+          </>
+        )}
+      </span>
+      <span className="share-tile__name">
+        <Icon name={kind === "image" ? "image" : "film"} />
+        {label}
+      </span>
+      <span className="share-tile__line" id={lineId}>
+        {line}
+      </span>
+    </button>
   );
 }

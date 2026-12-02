@@ -2841,9 +2841,10 @@ export interface MessageArgs {
   "sharing.create": {};
   "sharing.all": {};
   "sharing.section.link": {};
-  "sharing.section.files": { video: "choice" };
   "sharing.file.image": { period: "choice"; year: "text" };
   "sharing.file.video": { period: "choice"; year: "text" };
+  "sharing.file.image.line": {};
+  "sharing.file.video.line": {};
   "sharing.terms.accept": {};
   "sharing.stop.button": {};
   "sharing.stop.confirm": { kind: "choice" };

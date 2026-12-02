@@ -417,6 +417,245 @@
   gap: 10px;
 }
 
+/* Share itself is wider than the cards made from it, for the tiles of its image and video. */
+.share-dialog--share {
+  width: min(42rem, calc(100vw - 32px));
+  padding: 24px 28px 20px;
+}
+
+.share-dialog--share .share-dialog__title {
+  margin-bottom: 18px;
+}
+
+/* The card itself holds the focus when it opens, so it draws no ring: the ring is for what can be pressed. */
+.share-dialog--share:focus-visible {
+  outline: none;
+}
+
+.share-dialog--share .share-section + .share-section {
+  margin-top: 22px;
+  padding-top: 20px;
+}
+
+/* The image and the video (ShareDialog.tsx, FileTile): two tiles of equal weight side by side, each a button on the
+   tonal surface holding the file's map drawn small, then its name and a line on what it is. Under the pointer a tile
+   only changes shade, as a linked card does (DESIGN.md, "Elevation & Depth"): its fill mixes in 9% ink, 12% pressed,
+   darker on the light theme and lighter on the dark one. No rise, no shadow, the picture as it is. Alone (a sighting
+   has no video), the tile lays its picture beside its words. */
+.share-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.share-tile {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface-low);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 300ms var(--ease);
+}
+
+.share-tile:hover {
+  background: color-mix(in srgb, var(--surface-low), var(--ink) 9%);
+}
+
+.share-tile:active {
+  background: color-mix(in srgb, var(--surface-low), var(--ink) 12%);
+}
+
+.share-tile__picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--paper-3) 30%, var(--shimmer) 50%, var(--paper-3) 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+  color: var(--ink-3);
+}
+
+.share-tile__picture.is-drawn,
+.share-tile__picture.is-empty {
+  background: var(--surface-highest);
+  animation: none;
+}
+
+/* A hairline inside the picture's edge, so a light map stands apart from the light tile and a dark one from the dark. */
+.share-tile__picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+  pointer-events: none;
+}
+
+.share-tile__map,
+.share-tile__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.share-tile__picture > .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.share-tile__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.share-tile__name .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-2);
+}
+
+.share-tile__line {
+  padding: 0 4px 0 30px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* The video's map: a play button at its centre, and along its foot a bar a third run. */
+.share-tile__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+  color: var(--paper);
+  translate: -50% -50%;
+}
+
+.share-tile__play .icon {
+  width: 18px;
+  height: 18px;
+  margin-left: 3px;
+  fill: currentColor;
+}
+
+/* Along the frame's foot, edge to edge as a player's is, under the video's own figures. */
+.share-tile__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.share-tile__bar > span {
+  display: block;
+  height: 100%;
+  background: color-mix(in srgb, var(--ink) 78%, transparent);
+  transform: scaleX(0.34);
+  transform-origin: left;
+}
+
+.share-tiles--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.share-tiles--one .share-tile {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 18px;
+  padding: 10px 18px 10px 10px;
+}
+
+.share-tiles--one .share-tile__picture {
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+
+.share-tiles--one .share-tile__name {
+  align-self: end;
+}
+
+.share-tiles--one .share-tile__line {
+  align-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-tile__picture {
+    animation: none;
+  }
+
+  .share-tile {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .share-dialog--share {
+    padding: 20px 18px 16px;
+  }
+
+  .share-tiles {
+    gap: 10px;
+  }
+
+  .share-tile {
+    padding: 8px 8px 12px;
+    border-radius: 16px;
+  }
+
+  .share-tile__line {
+    padding-left: 4px;
+  }
+
+  .share-tile__play {
+    width: 34px;
+    height: 34px;
+  }
+
+  .share-tile__play .icon {
+    width: 14px;
+    height: 14px;
+    margin-left: 2px;
+  }
+
+
+  .share-tiles--one .share-tile {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 8px 12px;
+  }
+
+  .share-tiles--one .share-tile__picture {
+    grid-row: auto;
+    margin-bottom: 10px;
+  }
+}
+
 /* The daily copies in the user's storage (CopiesDialog): a row for each, its date and its buttons, hairlines between,
    the list scrolling inside the card when it is long. */
 .copies {
