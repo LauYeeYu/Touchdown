@@ -1896,6 +1896,9 @@ export interface MessageArgs {
   "guide.issues.figure.rule": {};
   "guide.issues.figure.text": { date: "text"; flight: "text" };
   "guide.issues.figure.fix": { date: "text" };
+  "guide.stamps.title": {};
+  "guide.stamps.earn": {};
+  "guide.stamps.where": { "<link>": "tag" };
   "guide.sharing.title": {};
   "guide.sharing.how": {};
   "guide.sharing.anyone": {};

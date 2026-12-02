@@ -1,15 +1,18 @@
 // Getting started (docs/31-ui.md, "Getting started"): the first steps for someone new to Touchdown, such as a friend
 // the owner invited. Each step is a short text beside a diagram of what it does, drawn from the app's own parts (its
-// icons, tonal surfaces, the map's track and great circle, a finding, the Add menu), so the page can be read at a
-// glance. The diagrams repeat the text, so screen readers skip them.
+// icons, tonal surfaces, the map's track and great circle, a finding, the Add menu, stamps), so the page can be read at
+// a glance. The diagrams repeat the text, so screen readers skip them.
 
 import { useId, type ReactNode } from "react";
+import { dayMonthYear, stampName, type StampRecord } from "@touchdown/core/view";
 import { sentenceGap, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { Icon, type IconName } from "../lib/icons.tsx";
 import { useApp } from "../data/context.tsx";
 import { dateOnly, FIELD_LABEL } from "../lib/format.ts";
 import { tx } from "../lib/i18n.tsx";
+import { useStamps } from "../components/Stamps.tsx";
+import { StampMark } from "../components/StampMark.tsx";
 
 type Mode = "standard" | "private" | "local";
 const modeName = (m: Mode): string => ({ standard: t("guide.mode.standard"), private: t("guide.mode.private"), local: t("guide.mode.local") })[m];
@@ -67,6 +70,12 @@ export function Guide() {
       <Step title={t("guide.issues.title")} figure={<IssueFigure />}>
         <p>{tx("guide.issues.list", {}, { link: (text) => <Link to="/issues">{text}</Link> })}</p>
         <p>{t("guide.issues.fix")}</p>
+      </Step>
+
+      <Step title={t("guide.stamps.title")} figure={<StampsFigure />}>
+        <p>{t("guide.stamps.earn")}</p>
+        <p>{tx("guide.stamps.where", {}, { link: (text) => <Link to="/stats" search={{ tab: "stamps" }}>{text}</Link> })}</p>
+        <p>{t("stamps.hiddenNote")}</p>
       </Step>
 
       <Step title={t("guide.sharing.title")} figure={<ShareFigure />}>
@@ -316,6 +325,37 @@ function IssueFigure() {
         </span>
       </span>
     </div>
+  );
+}
+
+/** The day the figure's earned stamps show, made up. */
+const STAMPED = "2025-03-14";
+
+/**
+ * Three stamps as the Stamps tab shows them, taken from core's list whatever the log holds: one a flight earned and one
+ * a sighting earned, both dated a made-up day, and one still to earn.
+ */
+function StampsFigure() {
+  const list = useStamps();
+  const shown: [string, StampRecord["table"] | null][] = [
+    ["equator", "flights"],
+    ["factory.boeing", "sightings"],
+    ["queen", null],
+  ];
+  const stamps = shown.flatMap(([id, table]) => {
+    const stamp = list.find((b) => b.id === id);
+    return stamp ? [{ ...stamp, by: table ? { table, id: "", day: STAMPED } : null }] : [];
+  });
+  return (
+    <ul className="gstamps">
+      {stamps.map((s) => (
+        <li key={s.id} className={`gstamps__cell gstamps__cell--${s.by ? s.ink : "not-yet"}`}>
+          <StampMark stamp={s} />
+          <span className="gstamps__name">{stampName(s)}</span>
+          <span className="gstamps__sub">{s.by?.day ? dayMonthYear(s.by.day) : t("stamps.notYet")}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
