@@ -19,11 +19,12 @@ import { Icon } from "../lib/icons.tsx";
 import { toast } from "./overlay.tsx";
 import { sendPreview, shareFigure } from "../lib/preview.ts";
 import { drawFigure, pageTheme, prepareFigure, type FigureContent } from "../lib/figure.ts";
-import type { VideoContent } from "../lib/video.ts";
+import type { Scene, VideoContent } from "../lib/video.ts";
 import { FigureDialog } from "./FigureDialog.tsx";
 import { VideoDialog } from "./VideoDialogLazy.tsx";
 import { StandardTerms, TERMS_VERSION } from "./StandardTerms.tsx";
 import { useModal } from "../lib/dialog.ts";
+import { reducedMotion } from "../lib/reducedMotion.ts";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -325,6 +326,7 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
           label={t("sharing.file.video", period)}
           line={t("sharing.file.video.line")}
           content={made === undefined ? undefined : (made?.content ?? null)}
+          film={video.content}
           onOpen={() => setFilm({ content: video.content(), name: video.name })}
         />
       )}
@@ -393,14 +395,40 @@ function tilePicture(content: FigureContent, width: number, height: number): HTM
   return copy;
 }
 
+/** The video run through in its tile while the pointer is over it, then held on its last frame before it starts again. */
+const RUN_MS = 4000;
+const HOLD_MS = 900;
+
 /**
- * Image or Video: one button, the map the file shows drawn small over its name and a line on what it is. The video's
- * has a play button and a bar a third run. The map waits on a shimmer until drawn, and a file with no map to show keeps
- * the panel with its icon.
+ * Image or Video: one button, the map the file shows drawn small over its name and a line on what it is. The map waits
+ * on a shimmer until drawn, and a file with no map to show keeps the panel with its icon. The video's has a play button
+ * and a bar a third run. While the pointer is over it, or it has the keyboard's focus, the video itself plays there,
+ * the whole of it in `RUN_MS`, the bar keeping up and the play button gone, then the picture comes back. Not with
+ * reduced motion.
  */
-function FileTile({ kind, label, line, content, onOpen }: { kind: "image" | "video"; label: string; line: string; content: FigureContent | null | undefined; onOpen: () => void }) {
+function FileTile({
+  kind,
+  label,
+  line,
+  content,
+  film,
+  onOpen,
+}: {
+  kind: "image" | "video";
+  label: string;
+  line: string;
+  content: FigureContent | null | undefined;
+  film?: () => VideoContent;
+  onOpen: () => void;
+}) {
   const box = useRef<HTMLSpanElement>(null);
+  const screen = useRef<HTMLCanvasElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
   const [drawn, setDrawn] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const run = useRef<{ stop: () => void } | null>(null);
+  // The video's scene, made once: what it shows does not change while the dialog is open.
+  const scene = useRef<Promise<Scene | null> | null>(null);
   const lineId = useId();
   useEffect(() => {
     const el = box.current;
@@ -418,18 +446,78 @@ function FileTile({ kind, label, line, content, onOpen }: { kind: "image" | "vid
       live = false;
     };
   }, [content]);
-  const state = drawn ? " is-drawn" : content === null ? " is-empty" : "";
+  useEffect(() => () => run.current?.stop(), []);
+
+  const play = () => {
+    const el = screen.current;
+    if (!film || !el || run.current || reducedMotion()) return;
+    let on = true;
+    let frame = 0;
+    run.current = {
+      stop: () => {
+        on = false;
+        cancelAnimationFrame(frame);
+        run.current = null;
+        setPlaying(false);
+        bar.current?.style.removeProperty("--at");
+      },
+    };
+    // The video's code and its fine land load the first time, as for the video's own dialog.
+    scene.current ??= import("../lib/video.ts").then(async (v) => {
+      const c = film();
+      await v.prepareVideo(c);
+      return v.makeScene(c, { ...v.VIDEO_SIZES.landscape, theme: pageTheme(), seconds: v.defaultSeconds(c) });
+    }).catch(() => null);
+    void scene.current.then((sc) => {
+      if (!on || !sc || !el.clientWidth) return;
+      const dpr = window.devicePixelRatio || 1;
+      el.width = Math.round(el.clientWidth * dpr);
+      el.height = Math.round(el.clientHeight * dpr);
+      const ctx = el.getContext("2d");
+      if (!ctx) return;
+      const k = el.width / sc.width;
+      const start = performance.now();
+      const tick = (now: number) => {
+        if (!on) return;
+        const at = Math.min(1, ((now - start) % (RUN_MS + HOLD_MS)) / RUN_MS);
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        sc.draw(ctx, at * sc.duration);
+        bar.current?.style.setProperty("--at", String(at));
+        frame = requestAnimationFrame(tick);
+      };
+      tick(start);
+      setPlaying(true);
+    });
+  };
+  const stop = () => run.current?.stop();
+
+  const state = `${drawn ? " is-drawn" : content === null ? " is-empty" : ""}${playing ? " is-playing" : ""}`;
+  const video = kind === "video" && content !== null;
   return (
-    <button type="button" className={`share-tile share-tile--${kind}`} aria-haspopup="dialog" aria-describedby={lineId} onClick={onOpen}>
+    <button
+      type="button"
+      className={`share-tile share-tile--${kind}`}
+      aria-haspopup="dialog"
+      aria-describedby={lineId}
+      onClick={() => {
+        stop();
+        onOpen();
+      }}
+      onPointerEnter={video ? play : undefined}
+      onPointerLeave={video ? stop : undefined}
+      onFocus={video ? (e) => e.currentTarget.matches(":focus-visible") && play() : undefined}
+      onBlur={video ? stop : undefined}
+    >
       <span className={`share-tile__picture${state}`} aria-hidden="true">
         <span ref={box} className="share-tile__map" />
         {content === null && <Icon name={kind === "image" ? "image" : "film"} />}
-        {kind === "video" && content !== null && (
+        {video && (
           <>
+            <canvas ref={screen} className="share-tile__film" />
             <span className="share-tile__play">
               <Icon name="play" />
             </span>
-            <span className="share-tile__bar">
+            <span ref={bar} className="share-tile__bar">
               <span />
             </span>
           </>
