@@ -23,7 +23,7 @@ import type { Scene, VideoContent } from "../lib/video.ts";
 import { FigureDialog } from "./FigureDialog.tsx";
 import { VideoDialog } from "./VideoDialogLazy.tsx";
 import { StandardTerms, TERMS_VERSION } from "./StandardTerms.tsx";
-import { openModal, readiness, useModal } from "../lib/dialog.ts";
+import { openModal, opened, readiness, useModal } from "../lib/dialog.ts";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -419,7 +419,7 @@ const HOLD_MS = 900;
 
 /**
  * Image or Video: one button, the map the file shows drawn small over its name and a line on what it is. The map waits
- * on a shimmer until drawn, and a file with no map to show keeps the panel with its icon. The video's has a play button
+ * on a shimmer until drawn, once the dialog has opened, and a file with no map to show keeps the panel with its icon. The video's has a play button
  * and a bar a third run. While the pointer is over it, or it has the keyboard's focus, the video itself plays there,
  * the whole of it in `RUN_MS`, the bar keeping up and the play button gone, then the picture comes back. Not with
  * reduced motion. `picture` is the frame its dialog opens out of, its map carried to the preview.
@@ -454,14 +454,17 @@ function FileTile({
     const el = box.current;
     if (!el || !content) return;
     let live = true;
-    void prepareFigure(content).then(() => {
-      if (!live || !el.clientWidth || !el.clientHeight) return;
-      const dpr = window.devicePixelRatio || 1;
-      const canvas = tilePicture(content, Math.round(el.clientWidth * dpr), Math.round(el.clientHeight * dpr));
-      canvas.className = "share-tile__canvas";
-      el.replaceChildren(canvas);
-      setDrawn(true);
-    });
+    // Drawn once the dialog has opened: the map takes longer than a frame to draw, and would stop its movement.
+    void prepareFigure(content)
+      .then(() => opened(el))
+      .then(() => {
+        if (!live || !el.clientWidth || !el.clientHeight) return;
+        const dpr = window.devicePixelRatio || 1;
+        const canvas = tilePicture(content, Math.round(el.clientWidth * dpr), Math.round(el.clientHeight * dpr));
+        canvas.className = "share-tile__canvas";
+        el.replaceChildren(canvas);
+        setDrawn(true);
+      });
     return () => {
       live = false;
     };

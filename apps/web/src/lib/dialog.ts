@@ -184,10 +184,19 @@ function movements(d: HTMLDialogElement, ghost: { el: HTMLElement; picture: bool
 }
 
 /**
- * Each dialog opening out of a part of the page, until it has opened: how to stop that opening, and whether it is still
- * held on its first frame (`openModal`'s `ready`).
+ * Each dialog opening out of a part of the page, until it has opened (`opened`): how to stop that opening, and whether
+ * it is still held on its first frame (`openModal`'s `ready`).
  */
-const opening = new WeakMap<Element, { stop: () => void; held: () => boolean }>();
+const opening = new WeakMap<Element, { done: Promise<void>; stop: () => void; held: () => boolean }>();
+
+/**
+ * Resolves once the dialog holding `el` has opened, its shadow come in; at once when it is not opening. Work too heavy
+ * for a frame waits for it, so it never holds the movement up (Share's tiles drawing their map).
+ */
+export function opened(el: Element | null | undefined): Promise<void> {
+  const d = el?.closest("dialog");
+  return (d && opening.get(d)?.done) || Promise.resolve();
+}
 
 /** A promise and what resolves it: what a dialog waits for before it opens (`openModal`'s `ready`). */
 export function readiness(): { done: Promise<void>; resolve: () => void } {
@@ -247,10 +256,13 @@ export function openModal(d: HTMLDialogElement | null, from?: Element | null, in
     await card.finished.catch(() => undefined);
     if (stopped || card.playState !== "finished") return;
     stop();
+    // Its shadow comes in once it has opened (dialogs.css): the opening ends with it.
+    void getComputedStyle(d).boxShadow;
+    await Promise.all(d.getAnimations().map((a) => a.finished.catch(() => undefined)));
   };
   if (ready && !start(true)) return d.removeAttribute("data-growing");
   const done = run();
-  const record = { stop, held: () => held };
+  const record = { done, stop, held: () => held };
   opening.set(d, record);
   void done.finally(() => {
     if (opening.get(d) === record) opening.delete(d);
