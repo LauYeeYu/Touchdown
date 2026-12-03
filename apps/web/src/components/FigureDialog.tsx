@@ -11,7 +11,7 @@ import { canEncode, drawFigure, figureFile, FIGURE_FORMATS, FIGURE_SIZES, MAX_LA
 import { Icon } from "../lib/icons.tsx";
 import { nf } from "../lib/format.ts";
 import { Select } from "./Select.tsx";
-import { openModal, useModal } from "../lib/dialog.ts";
+import { openModal, readiness, useModal } from "../lib/dialog.ts";
 import { localJson, setLocalValue } from "../lib/localValue.ts";
 
 interface Choice {
@@ -47,9 +47,10 @@ function stored(): Choice {
  */
 export function FigureDialog({ content, fileName, from, onClose, onSent }: { content: FigureContent; fileName: (ext: string) => string; from?: () => Element | null; onClose: () => void; onSent?: () => void }) {
   // Opened from Share's tile, it opens out of the tile, its map becoming the preview, and goes back into it unless the
-  // file was sent (lib/dialog.ts).
+  // file was sent (lib/dialog.ts). It opens once the preview is drawn, so the map hands over to it.
   const { ref: dialog, close, props: dialogProps } = useModal(onClose, from, () => holder.current);
   const holder = useRef<HTMLDivElement>(null);
+  const [drawn] = useState(readiness);
   const [choice, setChoice] = useState<Choice>(stored);
   const [ready, setReady] = useState(false);
   const [resized, setResized] = useState(0);
@@ -72,7 +73,7 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
   const shareable = useMemo(() => canShareFile(name, FIGURE_FORMATS[format].type), [name, format]);
 
   useEffect(() => {
-    openModal(dialog.current, from?.(), holder.current);
+    openModal(dialog.current, from?.(), holder.current, drawn.done);
     void prepareFigure(content).then(() => setReady(true));
     // The content is taken when the dialog opens, and stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -116,7 +117,8 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
     box.replaceChildren(canvas);
-  }, [ready, resized, choice.size, choice.theme, withStats, withCodes, content]);
+    drawn.resolve();
+  }, [drawn, ready, resized, choice.size, choice.theme, withStats, withCodes, content]);
 
   // Share or download the file, made for these choices unless it was made already. A file that took too long to make
   // for the press waits for another (`waiting`).

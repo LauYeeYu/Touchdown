@@ -48,6 +48,8 @@ export const LEAVE_MS = 160;
 /** Milliseconds a dialog takes to open out of what opened it, and to go back into it. */
 export const GROW_MS = 460;
 export const SHRINK_MS = 300;
+/** Milliseconds a card waits for what it opens to (`openModal`'s `ready`) before it opens anyway. */
+const HOLD_MS = 600;
 
 /** Material's emphasised deceleration, for a card opening out of a part of the page, and its acceleration going back. */
 const EASE_OUT = "cubic-bezier(0.05, 0.7, 0.1, 1)";
@@ -182,36 +184,95 @@ function movements(d: HTMLDialogElement, ghost: { el: HTMLElement; picture: bool
 }
 
 /**
+ * Each dialog opening out of a part of the page, until it has opened: how to stop that opening, and whether it is still
+ * held on its first frame (`openModal`'s `ready`).
+ */
+const opening = new WeakMap<Element, { stop: () => void; held: () => boolean }>();
+
+/** A promise and what resolves it: what a dialog waits for before it opens (`openModal`'s `ready`). */
+export function readiness(): { done: Promise<void>; resolve: () => void } {
+  let resolve!: () => void;
+  const done = new Promise<void>((r) => (resolve = r));
+  return { done, resolve };
+}
+
+/**
  * Open a modal dialog. With `from`, a part of the page still on the screen, the card opens out of that part (`lay`),
  * carrying it along: a picture rides to the picture it becomes, `inner`, and hands over to it at the end; a button's
- * copy fades as the card opens (`movements`). `data-growing` keeps the CSS arrival off, as a transition would win over
- * this. At once with reduced motion.
+ * copy fades as the card opens (`movements`). With `ready`, the card waits on its first frame, no more than the part as
+ * it lies on the page while the page dims, until what it opens to is drawn and has its size (the image's preview, the
+ * link once read), for at most `HOLD_MS`: it is then laid out again and opens. So it never changes size, nor stops,
+ * while it moves. `data-growing` keeps the CSS arrival off, as a transition would win over this. At once with reduced
+ * motion.
  */
-export function openModal(d: HTMLDialogElement | null, from?: Element | null, inner?: Element | null) {
+export function openModal(d: HTMLDialogElement | null, from?: Element | null, inner?: Element | null, ready?: Promise<unknown>) {
   if (!d || d.open) return;
   const moving = !!from?.isConnected && !reducedMotion();
   if (moving) d.setAttribute("data-growing", "");
   d.showModal();
-  const laid = moving ? lay(d, from!, inner ?? null) : null;
-  if (!laid) return d.removeAttribute("data-growing");
-  const ghost = ghostOf(from!, laid);
-  d.append(ghost.el);
-  const done = () => {
-    ghost.el.remove();
+  if (!moving) return;
+  const part = from!;
+  let ghost: HTMLElement | null = null;
+  let running: Animation[] = [];
+  const clear = () => {
+    for (const a of running) a.cancel();
+    running = [];
+    ghost?.remove();
+    ghost = null;
+  };
+  // The movement as the card and the part lie now, held on its first frame or run.
+  const start = (paused: boolean) => {
+    clear();
+    const laid = part.isConnected && d.open ? lay(d, part, inner ?? null) : null;
+    if (!laid) return false;
+    const g = ghostOf(part, laid);
+    d.append(g.el);
+    ghost = g.el;
+    running = movements(d, g, laid, true);
+    if (paused) for (const a of running) a.pause();
+    return true;
+  };
+  let stopped = false;
+  let held = !!ready;
+  const stop = () => {
+    stopped = true;
+    clear();
     d.removeAttribute("data-growing");
   };
-  movements(d, ghost, laid, true)[0]!.finished.then(done, done);
+  const run = async () => {
+    if (ready) await Promise.race([ready.catch(() => undefined), new Promise((r) => window.setTimeout(r, HOLD_MS))]);
+    held = false;
+    if (stopped || !start(false)) return stop();
+    const card = running[0]!;
+    await card.finished.catch(() => undefined);
+    if (stopped || card.playState !== "finished") return;
+    stop();
+  };
+  if (ready && !start(true)) return d.removeAttribute("data-growing");
+  const done = run();
+  const record = { stop, held: () => held };
+  opening.set(d, record);
+  void done.finally(() => {
+    if (opening.get(d) === record) opening.delete(d);
+  });
 }
 
 /**
  * Close a modal dialog as it leaves: the card and its backdrop fade out (`data-leaving`), then it closes and `then`
  * runs. With `into`, a part of the page still on the screen, the card goes back into that part, the way it opened
  * run backwards (`inner` as for `openModal`), as its backdrop fades (`data-shrinking`). At once with reduced motion,
- * or when it is not open. Asked again while it leaves, it does nothing more.
+ * or when it is not open. Asked again while it leaves, it does nothing more. Closed while it opens, it stops opening, and
+ * while it still waits to open, no more than the part it opens out of, it closes at once.
  */
 export function leave(d: HTMLDialogElement | null, then?: () => void, into?: Element | null, inner?: Element | null) {
   if (!d?.open) return then?.();
   if (d.hasAttribute("data-leaving") || d.hasAttribute("data-shrinking")) return;
+  const growing = opening.get(d);
+  growing?.stop();
+  if (growing?.held()) {
+    d.close();
+    return then?.();
+  }
   const still = reducedMotion();
   const laid = !still && into?.isConnected ? lay(d, into, inner ?? null) : null;
   if (laid) {

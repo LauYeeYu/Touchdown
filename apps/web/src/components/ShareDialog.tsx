@@ -23,7 +23,7 @@ import type { Scene, VideoContent } from "../lib/video.ts";
 import { FigureDialog } from "./FigureDialog.tsx";
 import { VideoDialog } from "./VideoDialogLazy.tsx";
 import { StandardTerms, TERMS_VERSION } from "./StandardTerms.tsx";
-import { openModal, useModal } from "../lib/dialog.ts";
+import { openModal, readiness, useModal } from "../lib/dialog.ts";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -165,6 +165,12 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
   // that cannot be read leave it as with none, its button off.
   const [unread, setUnread] = useState(false);
   const ready = (list !== null || unread) && owner !== undefined;
+  // The card opens once the link's part has its words, so it does not change size as it opens (lib/dialog.ts).
+  const waiting = standard && linkKind !== null && !ready;
+  const [laidOut] = useState(readiness);
+  useEffect(() => {
+    if (!waiting) laidOut.resolve();
+  }, [waiting, laidOut]);
   // The image or the video dialog over this one; this dialog stays under it until a file is sent.
   const [figure, setFigure] = useState<MadeImage | null>(null);
   const [film, setFilm] = useState<{ content: VideoContent; name: string } | null>(null);
@@ -182,7 +188,7 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
     else toast(t("flights.figure.failed"));
   };
   useEffect(() => {
-    openModal(dialog.current, from?.());
+    openModal(dialog.current, from?.(), null, waiting ? laidOut.done : undefined);
     // The dialog itself takes the focus, not its first button: the image and the video are of equal weight, so
     // neither is chosen for Enter.
     dialog.current?.focus();

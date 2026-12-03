@@ -13,7 +13,7 @@ import { chooseCodec, defaultSeconds, makeScene, makeVideo, prepareVideo, videoP
 import { Icon } from "../lib/icons.tsx";
 import { nf } from "../lib/format.ts";
 import { Select } from "./Select.tsx";
-import { openModal, useModal } from "../lib/dialog.ts";
+import { openModal, readiness, useModal } from "../lib/dialog.ts";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 import { localJson, setLocalValue } from "../lib/localValue.ts";
 
@@ -50,11 +50,13 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 export function VideoDialog({ content, fileName, from, onClose, onSent }: { content: VideoContent; fileName: string; from?: () => Element | null; onClose: () => void; onSent?: () => void }) {
   // Escape and the backdrop leave as Cancel does: a video being made stops when the dialog has gone (the effect below).
   // Opened from Share's tile, it opens out of the tile, its map becoming the preview's stage, and goes back into it
-  // unless the video was sent (lib/dialog.ts).
+  // unless the video was sent (lib/dialog.ts). It opens once the preview's first frame is drawn, so the map hands over
+  // to it, and the scene, which takes a while to make, is made before the card moves.
   const stage = () => holder.current?.querySelector(".video-preview__stage") ?? null;
   const { ref: dialog, close: leave, props: dialogProps } = useModal(onClose, from, stage);
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
+  const [drawn] = useState(readiness);
   const [choice, setChoice] = useState<Choice>(stored);
   const [seconds, setSeconds] = useState(() => defaultSeconds(content));
   const [ready, setReady] = useState(false);
@@ -82,7 +84,7 @@ export function VideoDialog({ content, fileName, from, onClose, onSent }: { cont
   const viewLabel = useId();
 
   useEffect(() => {
-    openModal(dialog.current, from?.(), stage());
+    openModal(dialog.current, from?.(), stage(), drawn.done);
     void prepareVideo(content).then(() => setReady(true));
     return () => stop.current?.abort();
     // The content is taken when the dialog opens, and stays.
@@ -151,6 +153,7 @@ export function VideoDialog({ content, fileName, from, onClose, onSent }: { cont
     const paint = (s: number) => {
       ctx.setTransform(c.width / scene.width, 0, 0, c.height / scene.height, 0, 0);
       scene.draw(ctx, s);
+      drawn.resolve();
     };
     const begin = Math.min(at, scene.duration);
     if (!playing || making !== null) {
