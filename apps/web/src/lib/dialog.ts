@@ -69,16 +69,24 @@ interface Laid {
   whole: string;
   /** The move that puts that window over the part. */
   move: string;
-  /** Where the part is carried in the card: from its window to what it becomes there. */
+  /** Where the part is carried in the card: from its window to what it becomes there. Both have the same centre. */
   from: Box;
   to: Box;
 }
 
-/** An element's corner radius in pixels: a percentage of its shorter side, and never more than half of it. */
+/**
+ * A corner radius in pixels for a clip, kept between none and half the box's shorter side: Chrome runs a clip's
+ * movement on the compositor, free of the page's work, only while its corners are neither square nor wholly round.
+ */
+function clipRadius(px: number, width: number, height: number): number {
+  return Math.max(0.5, Math.min(px, Math.min(width, height) / 2 - 0.5));
+}
+
+/** An element's corner radius in pixels, a percentage taken of its shorter side, fit for a clip (`clipRadius`). */
 function radiusOf(el: Element, r: DOMRect): number {
   const v = getComputedStyle(el).borderTopLeftRadius;
   const px = v.endsWith("%") ? (parseFloat(v) / 100) * Math.min(r.width, r.height) : parseFloat(v);
-  return Math.min(px || 0, r.width / 2, r.height / 2);
+  return clipRadius(px || 0, r.width, r.height);
 }
 
 /**
@@ -99,7 +107,7 @@ function lay(d: HTMLDialogElement, part: Element, inner: Element | null): Laid |
   const left = cx - a.width / 2;
   const top = cy - a.height / 2;
   const r0 = radiusOf(part, a);
-  const r1 = parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0;
+  const r1 = clipRadius(parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0, b.width, b.height);
   // The ghost's boxes are from the card's padding box, which scrolls with its content.
   const ox = d.scrollLeft - d.clientLeft;
   const oy = d.scrollTop - d.clientTop;
@@ -109,7 +117,7 @@ function lay(d: HTMLDialogElement, part: Element, inner: Element | null): Laid |
     const k = Math.min((into.width - 2 * pad) / a.width, (into.height - 2 * pad) / a.height);
     const w = a.width * k;
     const h = a.height * k;
-    to = { left: cx - w / 2 + ox, top: cy - h / 2 + oy, width: w, height: h, radius: 6 };
+    to = { left: cx - w / 2 + ox, top: cy - h / 2 + oy, width: w, height: h, radius: clipRadius(6, w, h) };
   }
   return {
     window: `inset(${top}px ${b.width - left - a.width}px ${b.height - top - a.height}px ${left}px round ${r0}px)`,
@@ -121,10 +129,11 @@ function lay(d: HTMLDialogElement, part: Element, inner: Element | null): Laid |
 }
 
 /**
- * The part of the page carried in the card while it opens or goes back: a copy of the picture it shows (a canvas), or
- * of the part itself on the page's paper (a button). Inert, and gone once the card has opened or closed.
+ * The part of the page carried in the card while it opens or goes back: a copy of the picture it shows (a canvas), laid
+ * on the picture it becomes, or of the part itself on the page's paper (a button), laid where the window opens. Inert,
+ * inside the card's padding box so the card never scrolls for it, and gone once the card has opened or closed.
  */
-function ghostOf(part: Element): { el: HTMLElement; picture: boolean } {
+function ghostOf(part: Element, laid: Laid): { el: HTMLElement; picture: boolean } {
   const el = document.createElement("div");
   el.className = "dialog-ghost";
   el.inert = true;
@@ -142,16 +151,41 @@ function ghostOf(part: Element): { el: HTMLElement; picture: boolean } {
     copy.classList.add("dialog-ghost__copy");
     el.append(copy);
   }
+  const box = shown ? laid.to : laid.from;
+  Object.assign(el.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
   return { el, picture: !!shown };
 }
 
-const frame = (b: Box): Keyframe => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, borderRadius: `${b.radius}px` });
+/**
+ * The movements of a card opening out of a part (`open`) or going back into it, every one of them a transform, a clip
+ * or an opacity, which the compositor runs while the page works. The card moves and its clip opens. A picture's copy
+ * grows from the part's size to the picture it becomes, its corners with it; a button's copy stays where it is, as the
+ * window opens around it. The fades run on the clock, not the easing. The card's own content fades in as it opens, each
+ * part of it on its own, so what it shows never doubles the part carried in it: a picture stays whole until it lies on
+ * the picture it becomes, then hands over to it; a button's copy goes as the card opens. Going back runs the same
+ * backwards, the content going first and the part coming back. The card's own movement comes first.
+ */
+function movements(d: HTMLDialogElement, ghost: { el: HTMLElement; picture: boolean }, laid: Laid, open: boolean): Animation[] {
+  const back = <T>(k: T[]) => (open ? k : [...k].reverse());
+  const timing: KeyframeAnimationOptions = open ? { duration: GROW_MS, easing: EASE_OUT } : { duration: SHRINK_MS, easing: EASE_IN, fill: "forwards" };
+  const clock: KeyframeAnimationOptions = { duration: timing.duration, easing: "linear", fill: timing.fill };
+  const all = [d.animate(back([{ transform: laid.move, clipPath: laid.window }, { transform: "none", clipPath: laid.whole }]), timing)];
+  if (ghost.picture) {
+    const s = laid.from.width / laid.to.width;
+    all.push(ghost.el.animate(back([{ transform: `scale(${s})`, clipPath: `inset(0px round ${laid.from.radius / s}px)` }, { transform: "none", clipPath: `inset(0px round ${laid.to.radius}px)` }]), timing));
+  }
+  const content = open ? (ghost.picture ? [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.85 }, { opacity: 1 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }]) : [{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }];
+  for (const c of d.children) if (c !== ghost.el && !(c instanceof HTMLDialogElement)) all.push(c.animate(content, clock));
+  const part = open ? (ghost.picture ? [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }]) : ghost.picture ? [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }];
+  all.push(ghost.el.animate(part, clock));
+  return all;
+}
 
 /**
  * Open a modal dialog. With `from`, a part of the page still on the screen, the card opens out of that part (`lay`),
  * carrying it along: a picture rides to the picture it becomes, `inner`, and hands over to it at the end; a button's
- * copy fades as the card opens. `data-growing` keeps the CSS arrival off, as a transition would win over this. At
- * once with reduced motion.
+ * copy fades as the card opens (`movements`). `data-growing` keeps the CSS arrival off, as a transition would win over
+ * this. At once with reduced motion.
  */
 export function openModal(d: HTMLDialogElement | null, from?: Element | null, inner?: Element | null) {
   if (!d || d.open) return;
@@ -160,21 +194,13 @@ export function openModal(d: HTMLDialogElement | null, from?: Element | null, in
   d.showModal();
   const laid = moving ? lay(d, from!, inner ?? null) : null;
   if (!laid) return d.removeAttribute("data-growing");
-  const ghost = ghostOf(from!);
+  const ghost = ghostOf(from!, laid);
   d.append(ghost.el);
   const done = () => {
     ghost.el.remove();
     d.removeAttribute("data-growing");
   };
-  const timing = { duration: GROW_MS, easing: EASE_OUT };
-  d.animate([{ transform: laid.move, clipPath: laid.window }, { transform: "none", clipPath: laid.whole }], timing).finished.then(done, done);
-  ghost.el.animate([frame(laid.from), frame(laid.to)], timing);
-  // The fades on the clock, not the easing. The card's own content (`--morph`, dialogs.css) fades in as it opens, so
-  // what it shows never doubles the part carried in it: a picture stays whole until it lies on the picture it becomes,
-  // then hands over to it; a button's copy goes as the card opens.
-  const clock = { duration: GROW_MS, easing: "linear" };
-  d.animate(ghost.picture ? [{ "--morph": 0 }, { "--morph": 0, offset: 0.3 }, { "--morph": 1, offset: 0.85 }, { "--morph": 1 }] : [{ "--morph": 0 }, { "--morph": 0, offset: 0.15 }, { "--morph": 1, offset: 0.7 }, { "--morph": 1 }], clock);
-  ghost.el.animate(ghost.picture ? [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], clock);
+  movements(d, ghost, laid, true)[0]!.finished.then(done, done);
 }
 
 /**
@@ -190,22 +216,18 @@ export function leave(d: HTMLDialogElement | null, then?: () => void, into?: Ele
   const laid = !still && into?.isConnected ? lay(d, into, inner ?? null) : null;
   if (laid) {
     d.setAttribute("data-shrinking", "");
-    const ghost = ghostOf(into!);
+    const ghost = ghostOf(into!, laid);
     d.append(ghost.el);
+    // Held at their end until it closes, so it does not flash back first, then let go.
+    const all = movements(d, ghost, laid, false);
     const gone = () => {
       d.close();
+      for (const a of all) a.cancel();
       ghost.el.remove();
       d.removeAttribute("data-shrinking");
       then?.();
     };
-    // Held at its end until it closes, so it does not flash back first.
-    const timing = { duration: SHRINK_MS, easing: EASE_IN, fill: "forwards" as const };
-    d.animate([{ transform: "none", clipPath: laid.whole }, { transform: laid.move, clipPath: laid.window }], timing).finished.then(gone, gone);
-    ghost.el.animate([frame(laid.to), frame(laid.from)], timing);
-    // The opening's fades backwards: the card's content goes, the part comes back.
-    const clock = { duration: SHRINK_MS, easing: "linear", fill: "forwards" as const };
-    d.animate([{ "--morph": 1 }, { "--morph": 0, offset: 0.45 }, { "--morph": 0 }], clock);
-    ghost.el.animate(ghost.picture ? [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], clock);
+    all[0]!.finished.then(gone, gone);
     return;
   }
   d.setAttribute("data-leaving", "");

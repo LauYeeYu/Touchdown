@@ -131,20 +131,8 @@
   transition: none;
 }
 
-/* While a card opens out of a part of the page or goes back into it, its own content fades in or out with `--morph`
-   (lib/dialog.ts), so only the part carried in it shows at first: a copy of a tile's map, which rides to the preview,
-   or of a button, which fades as the card opens (`ghostOf`). */
-@property --morph {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
-}
-
-.share-dialog[data-growing] > :not(.dialog-ghost),
-.share-dialog[data-shrinking] > :not(.dialog-ghost) {
-  opacity: var(--morph);
-}
-
+/* While a card opens out of a part of the page or goes back into it, the part is carried in it (lib/dialog.ts,
+   `ghostOf`): a copy of a tile's map, which rides to the preview, or of a button, which fades as the card opens. */
 .dialog-ghost {
   position: absolute;
   z-index: 3;
