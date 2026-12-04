@@ -66,6 +66,8 @@ const CLI_CODE_MINUTES = 5;
 const CLI_ALLOWED = new Set(["GET /auth/me", "POST /auth/signout", "GET /api/storage", "POST /api/storage/token"]);
 /** The sign-in pages' own build; everything in it may be fetched without a session. */
 export const SIGNIN_FILES = "/signin-files/";
+/** The site's icon, for the sign-in pages' tab and an iPhone's home screen, which may fetch it without the session cookie. */
+const OPEN_ICONS = new Set(["/favicon.svg", "/apple-touch-icon.png"]);
 /** The share page's own build (docs/32, "The public page"): code, styles and reference data, no user content. */
 export const SHARE_FILES = "/share-files/";
 const PUBLIC_PAGES = /^\/(signin|setup|join\/[^/]+|reset\/[^/]+)\/?$/;
@@ -259,7 +261,7 @@ async function answer(request: Request, s: Server): Promise<Response> {
       if (session && path.startsWith("/signin")) return done(Response.redirect(new URL(safeNext(url.searchParams.get("next")), url).toString(), 302));
       return done(await signinPage(request, s, url));
     }
-    if (path.startsWith(SIGNIN_FILES) || path === "/favicon.svg") return done(await s.assets.fetch(request));
+    if (path.startsWith(SIGNIN_FILES) || OPEN_ICONS.has(path)) return done(await s.assets.fetch(request));
     // The command line's session opens its few requests, not the app's pages and files.
     if (session?.cli && !path.startsWith("/api/")) return withHeaders(json(401, { error: t("server.error.signIn") }), path);
     if (!session) {

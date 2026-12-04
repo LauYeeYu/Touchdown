@@ -76,6 +76,9 @@ describe("the gate", () => {
     for (const path of ["/signin", "/setup", "/join/abc", "/reset/abc"]) expect((await handle(new Request(SITE + path), s)).status).toBe(200);
     expect((await handle(new Request(`${SITE}/signin-files/assets/signin-1.js`), s)).status).toBe(200);
     expect(served).toEqual(["/signin-files/signin.html", "/signin-files/signin.html", "/signin-files/signin.html", "/signin-files/signin.html", "/signin-files/assets/signin-1.js"]);
+    // The site's icon opens for the sign-in pages and an iPhone's home screen, the app's other icons and its manifest do not.
+    for (const path of ["/favicon.svg", "/apple-touch-icon.png"]) expect((await handle(new Request(SITE + path), s)).status).toBe(200);
+    for (const path of ["/icon-192.png", "/manifest.webmanifest"]) expect((await handle(new Request(SITE + path), s)).status).toBe(401);
     expect(page.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
   });
 
