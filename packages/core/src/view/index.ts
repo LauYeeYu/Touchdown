@@ -16,3 +16,4 @@ export * from "./extension.ts";
 export * from "./age.ts";
 export * from "./pivot.ts";
 export * from "./stamps.ts";
+export * from "./photos.ts";

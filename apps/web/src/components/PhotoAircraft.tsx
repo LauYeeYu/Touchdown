@@ -3,9 +3,9 @@
 // select of that day's other records. Used by the review of a photos file and on a record's page.
 
 import { photoCandidates, type PhotoOwner } from "@touchdown/core";
+import { photoLabelLine, photoRecordLabel } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
-import { airlineLabel, typeName } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { Select, type SelectItem } from "./Select.tsx";
 
@@ -17,18 +17,10 @@ export interface AircraftChip {
 }
 
 /** A record of the log as a chip: a sighting's registration over its airline and type, a flight's over its number. */
-export function recordChip(app: AppData, table: PhotoOwner, id: string): AircraftChip {
-  if (table === "sightings") {
-    const s = app.store.get("sightings", id);
-    const detail = [s?.operatorId ? airlineLabel(s.operatorId, app.ref) : null, s?.typeCode ? typeName(s.typeCode, app.ref) : null].filter(Boolean).join(" · ");
-    return { key: `${table}:${id}`, registration: s?.registration ?? t("ui.photos.noRegistration"), detail: detail || null };
-  }
-  const f = app.store.get("flights", id);
-  return { key: `${table}:${id}`, registration: f?.registration ?? t("ui.photos.noRegistration"), detail: t("ui.photos.yourFlight", { flight: f?.flightNumber ?? "" }) };
-}
+export const recordChip = (app: AppData, table: PhotoOwner, id: string): AircraftChip => ({ key: `${table}:${id}`, ...photoRecordLabel(app.store, app.ref, table, id) });
 
 /** A chip's words on one line, for a select's option: "N123AB · Delta Air Lines · Boeing 737-900". */
-export const chipLabel = (c: AircraftChip) => (c.detail ? `${c.registration} · ${c.detail}` : c.registration);
+export const chipLabel = photoLabelLine;
 
 /** The records of a day a photo may go with, by registration, leaving out those it has. */
 export function dayChips(app: AppData, day: string | null, leave: ReadonlySet<string>): AircraftChip[] {

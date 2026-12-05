@@ -25,6 +25,7 @@ import {
   undoImport,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
+import { firstPicks, photoImportRows, photoProposals, photoSuggestions, photoSure, type InboxPhoto } from "../src/index.ts";
 
 // Every registration and date here is made up.
 
@@ -257,5 +258,30 @@ describe("a photos file", () => {
     // The same aircraft seen twice that day: the review decides.
     saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" });
     expect(matchReading(reading(), photoCandidates(store, "2026-03-14")).sure).toBe(false);
+  });
+});
+
+describe("the review's choices", () => {
+  const base = { file: "a".repeat(32), width: 6000, height: 4000, bytes: 1, takenAt: "2026-03-14T09:26:53-04:00", source: "DSC0001.jpg", preview: null, reading: null };
+  const s1 = { table: "sightings" as const, id: "01S1" };
+  const s2 = { table: "sightings" as const, id: "01S2" };
+  const n = { registration: "N555ZZ", date: "2026-03-14", airport: "BOS", operator: null, typeCode: null, model: null };
+
+  it("starts with the subject's record and the other aircraft matched with no doubt, and offers the rest", () => {
+    const p: InboxPhoto = { ...base, match: s1, sure: true, also: [{ registration: "N456CD", match: s2, sure: true }, { registration: "N555ZZ", match: null, sure: false, proposal: n }] };
+    expect(firstPicks(p)).toEqual(["sightings:01S1", "sightings:01S2"]);
+    expect(photoSure(p)).toBe(false);
+    expect(photoSuggestions(p, firstPicks(p))).toEqual(["new:N555ZZ|2026-03-14"]);
+    expect([...photoProposals([p]).keys()]).toEqual(["new:N555ZZ|2026-03-14"]);
+    expect(photoImportRows(p, ["sightings:01S1", "new:N555ZZ|2026-03-14"])).toEqual([
+      expect.objectContaining({ file: p.file, ownerTable: "sightings", ownerId: "01S1" }),
+      expect.objectContaining({ file: p.file, newSighting: "new:N555ZZ|2026-03-14" }),
+    ]);
+  });
+
+  it("starts a photo of an aircraft not logged with its new sighting, and one not read with nothing", () => {
+    expect(firstPicks({ ...base, match: null, sure: false, proposal: n })).toEqual(["new:N555ZZ|2026-03-14"]);
+    expect(firstPicks({ ...base, match: null, sure: false })).toEqual([]);
+    expect(photoSure({ ...base, match: s1, sure: true })).toBe(true);
   });
 });

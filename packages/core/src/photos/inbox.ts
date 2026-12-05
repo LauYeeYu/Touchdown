@@ -4,7 +4,7 @@
 
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { Store } from "../store.ts";
-import type { PhotoOwner } from "./index.ts";
+import type { NewPhoto, PhotoForNew, PhotoOwner } from "./index.ts";
 import { PHOTO_NAME_RE } from "./names.ts";
 
 export const PHOTOS_SCHEMA = "touchdown-photos";
@@ -205,6 +205,64 @@ export function matchAircraft(a: Pick<OtherAircraft, "registration" | "how" | "s
   const hit = hits.find((c) => c.table === "sightings") ?? hits[0];
   if (!hit) return { match: null, sure: false };
   return { match: { table: hit.table, id: hit.id }, sure: a.sure && hits.length === 1 };
+}
+
+// ---------- the review's choices (the Import page and `touchdown review`) ----------
+
+/** An aircraft chosen for a photo: a record of the log ("sightings:ID"), or a sighting the import makes ("new:REG|DAY"). */
+export type PhotoPick = string;
+
+export const matchKey = (m: PhotoMatch): PhotoPick => `${m.table}:${m.id}`;
+
+/** A proposed sighting's key: one sighting for every photo of that aircraft that day. */
+export const proposalKey = (n: NewSighting): PhotoPick => `new:${registrationMatchForm(n.registration)}|${n.date}`;
+
+/** The record a pick names, or null for a new sighting. */
+export function pickRecord(k: PhotoPick): PhotoMatch | null {
+  const i = k.indexOf(":");
+  const table = k.slice(0, i);
+  return table === "sightings" || table === "flights" ? { table, id: k.slice(i + 1) } : null;
+}
+
+/** What the review starts with: the subject's record or the new sighting offered for it, and the other aircraft matched with no doubt. */
+export function firstPicks(p: InboxPhoto): PhotoPick[] {
+  const picks: PhotoPick[] = [];
+  const add = (k: PhotoPick) => !picks.includes(k) && picks.push(k);
+  if (p.match) add(matchKey(p.match));
+  else if (p.proposal) add(proposalKey(p.proposal));
+  for (const a of p.also ?? []) if (a.match && a.sure) add(matchKey(a.match));
+  return picks;
+}
+
+/** Placed with no doubt: its subject, and every other aircraft seen on it. */
+export const photoSure = (p: InboxPhoto): boolean => p.sure && (p.also ?? []).every((a) => a.sure);
+
+/** The aircraft seen on a photo and not chosen: a record not sure enough, or a new sighting offered. */
+export function photoSuggestions(p: InboxPhoto, picks: readonly PhotoPick[]): PhotoPick[] {
+  const out: PhotoPick[] = [];
+  const offer = (a: { match: PhotoMatch | null; proposal?: NewSighting | null }) => {
+    const k = a.match ? matchKey(a.match) : a.proposal ? proposalKey(a.proposal) : null;
+    if (k && !picks.includes(k) && !out.includes(k)) out.push(k);
+  };
+  if (p.match || p.proposal) offer(p);
+  for (const a of p.also ?? []) offer(a);
+  return out;
+}
+
+/** The new sightings a file's photos offer, by key. */
+export function photoProposals(photos: readonly InboxPhoto[]): Map<PhotoPick, NewSighting> {
+  const m = new Map<PhotoPick, NewSighting>();
+  for (const p of photos) for (const n of [p.proposal, ...(p.also ?? []).map((a) => a.proposal)]) if (n) m.set(proposalKey(n), n);
+  return m;
+}
+
+/** The rows `importPhotos` takes for a photo placed with these aircraft: one for each. */
+export function photoImportRows(p: InboxPhoto, picks: readonly PhotoPick[]): (NewPhoto | PhotoForNew)[] {
+  const values = { file: p.file, width: p.width, height: p.height, bytes: p.bytes, takenAt: p.takenAt, source: p.source, preview: p.preview };
+  return picks.map((k) => {
+    const r = pickRecord(k);
+    return r ? { ...values, ownerTable: r.table, ownerId: r.id } : { ...values, newSighting: k };
+  });
 }
 
 /** The records a photo goes with as matched: its subject's, then the other aircraft's, each once. */

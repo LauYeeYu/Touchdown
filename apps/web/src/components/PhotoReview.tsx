@@ -8,51 +8,24 @@
 // inbox, and the ones left out are removed from the storage.
 
 import { useEffect, useMemo, useState } from "react";
-import { photoDay, registrationMatchForm, type AlsoOnPhoto, type InboxPhoto, type NewSighting, type PhotoMatch, type PhotoOwner, type PhotosFile } from "@touchdown/core";
-import { inSentence, sentenceGap, series, t } from "@touchdown/i18n";
+import { firstPicks, matchKey, photoDay, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, type InboxPhoto, type PhotoPick, type PhotosFile } from "@touchdown/core";
+import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
+import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { markImported, removePhotoFiles, rewritePhotosFile, sessionLabel } from "../data/inbox.ts";
-import { dateOnly, dateTimeLabel, typeName } from "../lib/format.ts";
+import { dateOnly, dateTimeLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { REVIEW_KEY as SAVED } from "../lib/photos.ts";
 import { OwnPhoto, PhotoViewer } from "./OwnPhotos.tsx";
-import { chipLabel, dayChips, PhotoAircraft, recordChip, type AircraftChip } from "./PhotoAircraft.tsx";
+import { chipLabel, dayChips, PhotoAircraft, type AircraftChip } from "./PhotoAircraft.tsx";
 
 const BURST_MS = 30_000;
 
-/** An aircraft chosen for a photo: a record of the log ("sightings:ID"), or a sighting the import makes ("new:REG|DAY"). */
-type Choice = string;
 /** The aircraft chosen for a photo, or the photo left out. No picks and not out: still to place. */
-type Decision = { out: boolean; picks: Choice[] };
+type Decision = { out: boolean; picks: PhotoPick[] };
 
-const matchKey = (m: PhotoMatch) => `${m.table}:${m.id}`;
-/** A proposed sighting's key: one sighting for every photo of that aircraft that day. */
-const newKey = (n: NewSighting) => `new:${registrationMatchForm(n.registration)}|${n.date}`;
-
-/** The choices `touchdown photos` made: the subject's record or new sighting, and the other aircraft it was sure of. */
-function firstDecision(p: InboxPhoto): Decision {
-  const picks: Choice[] = [];
-  const add = (k: Choice) => !picks.includes(k) && picks.push(k);
-  if (p.match) add(matchKey(p.match));
-  else if (p.proposal) add(newKey(p.proposal));
-  for (const a of p.also ?? []) if (a.match && a.sure) add(matchKey(a.match));
-  return { out: false, picks };
-}
-
-/** Placed with no doubt: its subject, and every other aircraft seen on it. */
-const sureOf = (p: InboxPhoto) => p.sure && (p.also ?? []).every((a) => a.sure);
-
-/** The other aircraft seen on a photo and not chosen: a record not sure enough, or a new sighting to make. */
-function suggestionsOf(p: InboxPhoto, picks: Choice[]): Choice[] {
-  const out: Choice[] = [];
-  const offer = (a: Pick<AlsoOnPhoto, "match" | "proposal">) => {
-    const k = a.match ? matchKey(a.match) : a.proposal ? newKey(a.proposal) : null;
-    if (k && !picks.includes(k) && !out.includes(k)) out.push(k);
-  };
-  if (p.match || p.proposal) offer(p);
-  for (const a of p.also ?? []) offer(a);
-  return out;
-}
+/** The choices `touchdown photos` made (core firstPicks). */
+const firstDecision = (p: InboxPhoto): Decision => ({ out: false, picks: firstPicks(p) });
 
 type Saved = { decisions: Record<string, Decision>; followed: string[] };
 
@@ -87,14 +60,13 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   const { app } = useApp();
   // In the order taken, so a burst of one aircraft sits together.
   const photos = useMemo(() => [...open].sort((a, b) => String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.source.localeCompare(b.source)), [open]);
-  const proposals = useMemo(() => {
-    const m = new Map<string, NewSighting>();
-    for (const p of photos) for (const n of [p.proposal, ...(p.also ?? []).map((a) => a.proposal)]) if (n) m.set(newKey(n), n);
-    return m;
-  }, [photos]);
+  const proposals = useMemo(() => photoProposals(photos), [photos]);
 
   // A pick the log still has, or a sighting the file offers: a record removed since is dropped from saved choices.
-  const valid = (k: Choice) => (k.startsWith("new:") ? proposals.has(k) : !!app.store.get(k.slice(0, k.indexOf(":")) as PhotoOwner, k.slice(k.indexOf(":") + 1)));
+  const valid = (k: PhotoPick) => {
+    const r = pickRecord(k);
+    return r ? !!app.store.get(r.table, r.id) : proposals.has(k);
+  };
   const [state, setState] = useState<{ decisions: Map<string, Decision>; followed: Set<string> }>(() => {
     const saved = loadSaved(name);
     return {
@@ -109,7 +81,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   });
   const { decisions, followed } = state;
   // The sections are fixed when the review opens, so a photo changed stays where it is.
-  const [sureFiles] = useState(() => new Set(photos.filter(sureOf).map((p) => p.file)));
+  const [sureFiles] = useState(() => new Set(photos.filter(photoSure).map((p) => p.file)));
   const [viewing, setViewing] = useState<{ list: InboxPhoto[]; at: number } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -145,15 +117,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     setState({ decisions: d, followed: f });
   };
 
-  const chipOf = (k: Choice): AircraftChip => {
-    if (k.startsWith("new:")) {
-      const n = proposals.get(k)!;
-      const about = [n.typeCode ? typeName(n.typeCode, app.ref) : n.model, n.operator ? (app.ref.operatorByCode(n.operator, n.date)?.name ?? n.operator) : null].filter(Boolean).join(" · ");
-      return { key: k, registration: n.registration, detail: t("import.photos.newChip", { about, known: about ? "yes" : "no" }) };
-    }
-    const i = k.indexOf(":");
-    return recordChip(app, k.slice(0, i) as PhotoOwner, k.slice(i + 1));
-  };
+  const chipOf = (k: PhotoPick): AircraftChip => ({ key: k, ...photoPickLabel(app.store, app.ref, k, proposals) });
 
   const placed = photos.filter((p) => !decisionOf(p).out && decisionOf(p).picks.length);
   const leftOut = photos.filter((p) => decisionOf(p).out);
@@ -161,42 +125,13 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   const toCheck = photos.filter((p) => !sureFiles.has(p.file));
   const sure = photos.filter((p) => sureFiles.has(p.file));
 
-  /** What the agent saw, as a sentence for the viewer. */
-  const reading = (p: InboxPhoto) => {
-    const r = p.reading;
-    if (!r) return t("import.photos.notRead");
-    if (!r.aircraft) return t("import.photos.noAircraft");
-    const how = r.registration ? t("import.photos.read", { how: r.how, registration: r.registration }) : t("import.photos.unreadable");
-    const seen = [r.airline, r.type ? typeName(r.type, app.ref) : null].filter(Boolean).join(" · ");
-    const others = (r.others ?? []).map((o) => o.registration ?? ([o.airline, o.type ? typeName(o.type, app.ref) : null].filter(Boolean).join(" ") || t("import.photos.unknownAircraft")));
-    return [
-      how,
-      seen ? t("import.photos.seen", { what: seen }) : null,
-      p.match || !r.registration ? null : p.proposal ? t("import.photos.notLogged") : t("import.photos.notThatDay"),
-      others.length ? t("import.photos.alsoSeen", { aircraft: series(others) }) : null,
-    ]
-      .filter(Boolean)
-      .join(sentenceGap());
-  };
-
-  /** A tile's second line for a photo still to place: what the agent read, in short. */
-  const readShort = (p: InboxPhoto) => {
-    const r = p.reading;
-    if (!r?.aircraft) return r ? t("import.photos.noAircraft") : t("import.photos.notRead");
-    return [r.registration ? t("import.photos.readShort", { registration: r.registration }) : t("import.photos.unreadShort"), r.airline, r.type ? typeName(r.type, app.ref) : null].filter(Boolean).join(" · ");
-  };
+  const reading = (p: InboxPhoto) => photoReadingText(p, app.ref);
+  const readShort = (p: InboxPhoto) => photoReadingShort(p, app.ref);
 
   const commit = async () => {
     setBusy(true);
     try {
-      const rows = placed.flatMap((p) => {
-        const values = { file: p.file, width: p.width, height: p.height, bytes: p.bytes, takenAt: p.takenAt, source: p.source, preview: p.preview };
-        return decisionOf(p).picks.map((k) => {
-          if (k.startsWith("new:")) return { ...values, newSighting: k };
-          const i = k.indexOf(":");
-          return { ...values, ownerTable: k.slice(0, i) as PhotoOwner, ownerId: k.slice(i + 1) };
-        });
-      });
+      const rows = placed.flatMap((p) => photoImportRows(p, decisionOf(p).picks));
       let added = 0;
       let batchId: string | null = null;
       if (rows.length) {
@@ -268,7 +203,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     const d = decisionOf(p);
     if (d.out) return <p className="photo-viewer__out">{t("import.photos.outNote")}</p>;
     const day = photoDay(p.takenAt);
-    const suggested = suggestionsOf(p, d.picks).map(chipOf);
+    const suggested = photoSuggestions(p, d.picks).map(chipOf);
     const offered = [...proposals.keys()].filter((k) => proposals.get(k)!.date === day && !d.picks.includes(k) && !suggested.some((c) => c.key === k));
     const records = dayChips(app, day, new Set([...d.picks, ...suggested.map((c) => c.key)]));
     const options = [
