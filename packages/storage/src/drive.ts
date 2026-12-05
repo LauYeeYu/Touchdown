@@ -73,7 +73,7 @@ interface DriveFile {
 const encoder = new TextEncoder();
 const quote = (s: string) => `'${s.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 const versionOf = (f: DriveFile) => f.md5Checksum ?? f.version ?? "";
-const typeOf = (path: string) => (path.endsWith(".json") ? "application/json" : "application/octet-stream");
+const typeOf = (path: string) => (path.endsWith(".json") ? "application/json" : path.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream");
 /** Oldest first; the id breaks ties, so every device picks the same file. */
 const oldestFirst = (a: DriveFile, b: DriveFile) => (a.createdTime ?? "").localeCompare(b.createdTime ?? "") || a.id.localeCompare(b.id);
 

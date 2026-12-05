@@ -6,8 +6,8 @@ import type { TableName } from "@touchdown/core";
 /** A stored row: the schema's columns, system columns included (docs/10, "System columns"). */
 export type StoredRow = Record<string, unknown>;
 
-/** Files kept with the log. */
-export type FileArea = "inbox" | "checks" | "attachments" | "backups";
+/** Files kept with the log. Sync never lists or reads them: photos/ can hold thousands (docs/25, "Storage"). */
+export type FileArea = "inbox" | "checks" | "attachments" | "backups" | "photos";
 
 export interface FileInfo {
   /** The name within its folder. */
