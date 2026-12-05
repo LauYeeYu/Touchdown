@@ -3,7 +3,7 @@
 import { c, table, type RowOf, type TableDef, type ValuesOf } from "./columns.ts";
 
 export const SCHEMA_NAME = "touchdown";
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 export const SOURCE_KINDS = ["manual", "fr24_csv", "sheet", "csv", "api"] as const;
 export const SEAT_POSITIONS = ["window", "middle", "aisle"] as const;
@@ -130,6 +130,25 @@ export const photoLinks = table("photo_links", "child", [
   c.id("ownerId", { required: true }),
   c.text("url"),
   c.text("label"),
+]);
+
+/**
+ * The user's own photos of a flight or a sighting, kept as files in the storage's photos/ directory (docs/25). `file` is
+ * the start of a hash of the export's content: the export itself is `<file>.jpg`, its copies `<file>-2048.jpg` and
+ * `<file>-480.jpg` (core photos.ts). `source` is the export's file name, so the same export read again adds nothing.
+ * `preview` is a tiny blurred copy as a data URL, shown until the photo is read.
+ */
+export const photos = table("photos", "child", [
+  c.enum("ownerTable", ["flights", "sightings"], { required: true }),
+  c.id("ownerId", { required: true }),
+  c.text("file", { required: true }),
+  c.integer("width"),
+  c.integer("height"),
+  c.integer("bytes"),
+  c.datetime("takenAt"),
+  c.text("source"),
+  c.text("preview"),
+  c.integer("position"),
 ]);
 
 export const airframes = table("airframes", "user", [
@@ -353,6 +372,7 @@ export const TABLES = {
   sighting_phases: sightingPhases,
   sighting_tags: sightingTags,
   photo_links: photoLinks,
+  photos,
   airframes,
   registration_periods: registrationPeriods,
   operator_periods: operatorPeriods,
@@ -385,6 +405,7 @@ export type Airframe = Row<"airframes">;
 export type RegistrationPeriod = Row<"registration_periods">;
 export type OperatorPeriod = Row<"operator_periods">;
 export type SightingTag = Row<"sighting_tags">;
+export type PhotoRow = Row<"photos">;
 export type Track = Row<"tracks">;
 export type TrackPoint = Row<"track_points">;
 export type FieldProvenance = Row<"field_provenance">;

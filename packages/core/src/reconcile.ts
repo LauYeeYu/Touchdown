@@ -83,7 +83,7 @@ function recordData(table: TableName, r: Values): string {
  * track moving to the earlier one's record. Records that differ stay, and the duplicate checks list them.
  */
 function sameFileImportedTwice(store: Store, report: ReconcileReport) {
-  const batches = store.all("import_batches").filter((b) => b.status === "committed" && b.fileName && b.mappingPreset !== "touchdown_changes");
+  const batches = store.all("import_batches").filter((b) => b.status === "committed" && b.fileName && b.mappingPreset !== "touchdown_changes" && b.mappingPreset !== "touchdown_photos");
   const groups = new Map<string, typeof batches>();
   for (const b of batches) {
     const k = `${b.fileName}|${b.mappingPreset}|${b.rowsRead}`;
@@ -106,6 +106,7 @@ function sameFileImportedTwice(store: Store, report: ReconcileReport) {
           for (const t of store.all("sighting_tags")) if (t.sightingId === from) store.update("sighting_tags", t.id, { sightingId: to });
           for (const p of store.all("sighting_phases")) if (p.sightingId === from) store.update("sighting_phases", p.id, { sightingId: to });
           for (const p of store.all("photo_links")) if (p.ownerId === from) store.update("photo_links", p.id, { ownerId: to });
+          for (const p of store.all("photos")) if (p.ownerId === from) store.update("photos", p.id, { ownerId: to });
           for (const e of store.all("external_ids")) if (e.ownerId === from) store.update("external_ids", e.id, { ownerId: to });
           for (const t of store.all("tracks")) if (t.flightId === from) store.update("tracks", t.id, { flightId: to });
           store.remove(table, from);
@@ -185,6 +186,8 @@ function childrenAddedTwice(store: Store, now: number, report: ReconcileReport) 
     ["sighting_tags", (r) => (r.tag ? `${r.sightingId}|${r.tag}` : null)],
     ["sighting_phases", (r) => `${r.sightingId}|${r.phase}`],
     ["photo_links", (r) => (r.url ? `${r.ownerTable}|${r.ownerId}|${r.url}` : null)],
+    // One photo added to one record on two devices (the same export, so the same file).
+    ["photos", (r) => `${r.ownerTable}|${r.ownerId}|${r.file}`],
     ["registration_periods", (r) => `${r.airframeId}|${r.registration}|${r.validFrom}|${r.validTo}`],
     ["operator_periods", (r) => `${r.airframeId}|${r.operatorId}|${r.validFrom}|${r.validTo}`],
     ["external_ids", (r) => `${r.ownerTable}|${r.ownerId}|${r.system}|${r.key}|${r.value}`],
@@ -254,6 +257,7 @@ function orphans(store: Store, now: number, report: ReconcileReport) {
     ...store.all("sighting_tags").map((t) => ({ table: "sightings" as const, id: t.sightingId, child: t as unknown as Values })),
     ...store.all("sighting_phases").map((p) => ({ table: "sightings" as const, id: p.sightingId, child: p as unknown as Values })),
     ...store.all("photo_links").map((p) => ({ table: p.ownerTable, id: p.ownerId, child: p as unknown as Values })),
+    ...store.all("photos").map((p) => ({ table: p.ownerTable, id: p.ownerId, child: p as unknown as Values })),
   ];
   for (const { table, id, child } of children) {
     const parent = gone(table, id);

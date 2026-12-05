@@ -1,0 +1,217 @@
+import { describe, expect, it } from "vitest";
+import {
+  addPhotos,
+  deleteRecord,
+  importPhotos,
+  matchReading,
+  photoCandidates,
+  photoLeftOut,
+  PHOTOS_SCHEMA,
+  readPhotosFile,
+  orderPhotos,
+  PHOTO_FILE_RE,
+  photoFileName,
+  photoFileNames,
+  photoName,
+  photosOf,
+  photoTakenAt,
+  readPhotoFacts,
+  RefIndex,
+  saveSighting,
+  undoImport,
+} from "../src/index.ts";
+import { newStore, refTables } from "./fixtures.ts";
+
+// Every registration and date here is made up.
+
+/** A JPEG holding only an Exif segment: IFD0 with the given ASCII and short tags, an Exif IFD and a GPS IFD. */
+function jpeg(o: { little?: boolean; original?: string; offset?: string; orientation?: number; model?: string; gps?: boolean; xmpGps?: boolean }): Uint8Array {
+  const little = o.little ?? true;
+  const bytes: number[] = [];
+  const u16 = (v: number) => (little ? [v & 255, v >> 8] : [v >> 8, v & 255]);
+  const u32 = (v: number) => (little ? [v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24] : [v >>> 24, (v >> 16) & 255, (v >> 8) & 255, v & 255]);
+  // Laid out by hand: header (8), IFD0 at 8, then the Exif IFD, the GPS IFD and the strings after them.
+  type Entry = { tag: number; type: number; count: number; value: number[] | string };
+  const ifds: Entry[][] = [[], [], []];
+  if (o.model) ifds[0]!.push({ tag: 0x0110, type: 2, count: o.model.length + 1, value: o.model });
+  if (o.orientation) ifds[0]!.push({ tag: 0x0112, type: 3, count: 1, value: [...u16(o.orientation), 0, 0] });
+  if (o.original) ifds[1]!.push({ tag: 0x9003, type: 2, count: 20, value: o.original });
+  if (o.offset) ifds[1]!.push({ tag: 0x9011, type: 2, count: 7, value: o.offset });
+  if (o.gps) ifds[2]!.push({ tag: 0x0002, type: 5, count: 3, value: "\0".repeat(24) }, { tag: 0x0004, type: 5, count: 3, value: "\0".repeat(24) });
+  const size = (ifd: Entry[]) => 2 + ifd.length * 12 + 4;
+  const exifAt = 8 + size(ifds[0]!) + 24;
+  const gpsAt = exifAt + size(ifds[1]!);
+  let data = gpsAt + size(ifds[2]!);
+  ifds[0]!.push({ tag: 0x8769, type: 4, count: 1, value: u32(exifAt) }, { tag: 0x8825, type: 4, count: 1, value: u32(gpsAt) });
+  const extra: number[] = [];
+  const write = (ifd: Entry[]) => {
+    const out: number[] = [...u16(ifd.length)];
+    for (const e of ifd) {
+      out.push(...u16(e.tag), ...u16(e.type), ...u32(e.count));
+      if (typeof e.value === "string") {
+        const s = [...e.value].map((ch) => ch.charCodeAt(0)).concat([0]);
+        if (s.length <= 4) out.push(...s, ...[0, 0, 0, 0].slice(s.length));
+        else {
+          out.push(...u32(data));
+          extra.push(...s);
+          data += s.length;
+        }
+      } else out.push(...e.value);
+    }
+    out.push(0, 0, 0, 0);
+    return out;
+  };
+  const ifd0 = write(ifds[0]!);
+  // IFD0 grew by the two pointers: the others start after it and 24 bytes of room.
+  const tiff = [...(little ? [0x49, 0x49] : [0x4d, 0x4d]), ...u16(42), ...u32(8), ...ifd0];
+  while (tiff.length < exifAt) tiff.push(0);
+  tiff.push(...write(ifds[1]!));
+  tiff.push(...write(ifds[2]!));
+  tiff.push(...extra);
+  const app1 = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+  bytes.push(0xff, 0xd8, 0xff, 0xe1, (app1.length + 2) >> 8, (app1.length + 2) & 255, ...app1);
+  if (o.xmpGps) {
+    const xmp = [..."http://ns.adobe.com/xap/1.0/\0<x:xmpmeta exif:GPSLatitude=\"42,21.6N\"/>"].map((ch) => ch.charCodeAt(0));
+    bytes.push(0xff, 0xe1, (xmp.length + 2) >> 8, (xmp.length + 2) & 255, ...xmp);
+  }
+  bytes.push(0xff, 0xda, 0, 2, 0xff, 0xd9);
+  return new Uint8Array(bytes);
+}
+
+describe("a photo's facts", () => {
+  it("reads the time taken with the camera's offset, the orientation and the camera, in either byte order", () => {
+    for (const little of [true, false]) {
+      const facts = readPhotoFacts(jpeg({ little, original: "2026:03:14 09:26:53", offset: "-04:00", orientation: 6, model: "Camera X" }));
+      expect(facts).toEqual({ localTime: "2026-03-14T09:26:53", offset: "-04:00", orientation: 6, hasLocation: false, camera: "Camera X" });
+      expect(photoTakenAt(facts)).toBe("2026-03-14T09:26:53-04:00");
+    }
+  });
+
+  it("takes the place's offset when the camera recorded none, and has no time without either", () => {
+    const facts = readPhotoFacts(jpeg({ original: "2026:03:14 09:26:53" }));
+    expect(facts.offset).toBeNull();
+    expect(photoTakenAt(facts)).toBeNull();
+    expect(photoTakenAt(facts, "+01:00")).toBe("2026-03-14T09:26:53+01:00");
+  });
+
+  it("knows a location in Exif's GPS or in XMP", () => {
+    expect(readPhotoFacts(jpeg({ original: "2026:03:14 09:26:53" })).hasLocation).toBe(false);
+    expect(readPhotoFacts(jpeg({ original: "2026:03:14 09:26:53", gps: true })).hasLocation).toBe(true);
+    expect(readPhotoFacts(jpeg({ original: "2026:03:14 09:26:53", xmpGps: true })).hasLocation).toBe(true);
+  });
+
+  it("gives empty facts for a file that is not a JPEG", () => {
+    expect(readPhotoFacts(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toMatchObject({ localTime: null, offset: null, orientation: 1, hasLocation: false });
+  });
+});
+
+describe("photo files", () => {
+  it("names a photo by its content, the same content always the same name", async () => {
+    const a = await photoName(new Uint8Array([1, 2, 3]));
+    expect(a).toMatch(/^[0-9a-f]{32}$/);
+    expect(await photoName(new Uint8Array([1, 2, 3]))).toBe(a);
+    expect(await photoName(new Uint8Array([1, 2, 4]))).not.toBe(a);
+    expect(photoFileNames(a)).toEqual([`${a}.jpg`, `${a}-2048.jpg`, `${a}-480.jpg`]);
+    for (const name of photoFileNames(a)) expect(PHOTO_FILE_RE.test(name)).toBe(true);
+    expect(PHOTO_FILE_RE.test(`${a}-999.jpg`)).toBe(false);
+    expect(PHOTO_FILE_RE.test(`../${a}.jpg`)).toBe(false);
+    expect(photoFileName(a, "thumb")).toBe(`${a}-480.jpg`);
+  });
+});
+
+describe("photos in the log", () => {
+  const ref = new RefIndex(refTables);
+  const sighting = (store: ReturnType<typeof newStore>) =>
+    saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row;
+
+  it("adds photos after the record's own, in the order taken, and never one file twice", () => {
+    const store = newStore();
+    const s = sighting(store);
+    addPhotos(store, [
+      { ownerTable: "sightings", ownerId: s.id, file: "b".repeat(32), takenAt: "2026-03-14T09:30:00-04:00" },
+      { ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32), takenAt: "2026-03-14T09:26:53-04:00" },
+    ]);
+    const more = addPhotos(store, [
+      { ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32), takenAt: "2026-03-14T09:26:53-04:00" },
+      { ownerTable: "sightings", ownerId: s.id, file: "c".repeat(32), takenAt: "2026-03-14T08:00:00-04:00" },
+    ]);
+    expect(more).toHaveLength(1);
+    expect(photosOf(store, "sightings", s.id).map((p) => [p.file[0], p.position])).toEqual([["a", 0], ["b", 1], ["c", 2]]);
+    const ids = photosOf(store, "sightings", s.id).map((p) => p.id);
+    orderPhotos(store, [ids[2]!, ids[0]!, ids[1]!]);
+    expect(photosOf(store, "sightings", s.id).map((p) => p.file[0])).toEqual(["c", "a", "b"]);
+  });
+
+  it("imports photos as one batch, which undo takes away again", () => {
+    const store = newStore();
+    const s = sighting(store);
+    const { batchId, added } = importPhotos(store, ref, [{ ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32) }, { ownerTable: "sightings", ownerId: s.id, file: "b".repeat(32) }], { fileName: "photos-1.json", read: 3 });
+    expect(added).toHaveLength(2);
+    expect(store.get("import_batches", batchId)).toMatchObject({ mappingPreset: "touchdown_photos", rowsRead: 3, rowsAccepted: 2, rowsRejected: 1 });
+    undoImport(store, ref, batchId);
+    expect(photosOf(store, "sightings", s.id)).toHaveLength(0);
+    expect(store.get("sightings", s.id)).toBeTruthy();
+  });
+
+  it("makes a sighting the review chose for photos of an aircraft not logged that day, once, and undoes it with them", () => {
+    const store = newStore();
+    const newSightings = { n1: { registration: "N555ZZ", date: "2026-03-14", airport: "BOS", operator: null, typeCode: "B738", model: null } };
+    const { batchId, added, sightings } = importPhotos(store, ref, [{ newSighting: "n1", file: "a".repeat(32) }, { newSighting: "n1", file: "b".repeat(32) }, { newSighting: "gone", file: "c".repeat(32) }], { fileName: "photos-1.json", read: 3, newSightings });
+    expect([added.length, sightings]).toEqual([2, 1]);
+    const made = store.all("sightings");
+    expect(made).toEqual([expect.objectContaining({ registration: "N555ZZ", seenOn: "2026-03-14", typeCode: "B738" })]);
+    expect(photosOf(store, "sightings", made[0]!.id)).toHaveLength(2);
+    undoImport(store, ref, batchId);
+    expect(store.all("sightings")).toHaveLength(0);
+    expect(store.all("photos")).toHaveLength(0);
+  });
+
+  it("leaves out a photo of no aircraft or of a part of one, and keeps one of an aircraft seen whole", () => {
+    const r = (o: object) => ({ aircraft: true, registration: null, how: "none" as const, sure: false, airline: null, type: null, note: null, ...o });
+    expect(photoLeftOut(r({ view: "whole" }))).toBe(false);
+    expect(photoLeftOut(r({ view: "part" }))).toBe(true);
+    expect(photoLeftOut(r({ aircraft: false }))).toBe(true);
+    expect(photoLeftOut(null)).toBe(false);
+  });
+
+  it("takes a record's photos with it when the record is deleted", () => {
+    const store = newStore();
+    const s = sighting(store);
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32) }]);
+    deleteRecord(store, ref, "sightings", s.id);
+    expect(store.all("photos")).toHaveLength(0);
+  });
+});
+
+describe("a photos file", () => {
+  const reading = (o: Partial<Parameters<typeof matchReading>[0] & object> = {}) => ({ aircraft: true, registration: "N123AB", how: "read" as const, sure: true, airline: null, type: null, note: null, ...o });
+  const photo = { file: "a".repeat(32), width: 6000, height: 4000, bytes: 5_000_000, takenAt: "2026-03-14T09:26:53-04:00", source: "DSC0001.jpg", preview: null, match: null, sure: false, reading: reading() };
+  const file = (photos: unknown[]) => ({ schema: PHOTOS_SCHEMA, version: 1, createdAt: "2026-03-14T20:00:00Z", checker: "claude", photos });
+
+  it("reads a file Touchdown wrote, and refuses one that names another file or claims a sure match without a record", () => {
+    expect("error" in readPhotosFile(file([photo]))).toBe(false);
+    expect(readPhotosFile(file([{ ...photo, file: "../tables/flights" }]))).toMatchObject({ error: expect.stringContaining("file") });
+    expect(readPhotosFile(file([{ ...photo, sure: true }]))).toMatchObject({ error: expect.stringContaining("sure") });
+    expect(readPhotosFile(file([{ ...photo, extra: 1 }]))).toMatchObject({ error: expect.stringContaining("extra") });
+    expect(readPhotosFile(file([]))).toMatchObject({ error: "no photos" });
+    expect(readPhotosFile({ ...file([photo]), schema: "touchdown-inbox" })).toMatchObject({ error: "not a photos file" });
+  });
+
+  it("matches a reading to the day's record of that registration, sure only when the agent was and one record fits", () => {
+    const ref = new RefIndex(refTables);
+    const store = newStore();
+    const a = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row;
+    saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "D-ABCD", airportRaw: "BOS" });
+    saveSighting(store, ref, { seenOn: "2026-03-15", registrationRaw: "N999ZZ", airportRaw: "BOS" });
+    const day = photoCandidates(store, "2026-03-14");
+    expect(day.map((c) => c.registration).sort()).toEqual(["D-ABCD", "N123AB"]);
+    expect(matchReading(reading({ registration: "n123ab" }), day)).toEqual({ match: { table: "sightings", id: a.id }, sure: true });
+    expect(matchReading(reading({ how: "livery", sure: false }), day)).toEqual({ match: { table: "sightings", id: a.id }, sure: false });
+    expect(matchReading(reading({ registration: "N999ZZ" }), day)).toEqual({ match: null, sure: false });
+    expect(matchReading(reading({ aircraft: false }), day)).toEqual({ match: null, sure: false });
+    expect(matchReading(null, day)).toEqual({ match: null, sure: false });
+    // The same aircraft seen twice that day: the review decides.
+    saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" });
+    expect(matchReading(reading(), photoCandidates(store, "2026-03-14")).sure).toBe(false);
+  });
+});

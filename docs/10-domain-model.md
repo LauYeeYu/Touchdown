@@ -58,7 +58,7 @@ User data
                    ├──> airframes ───┤
   sightings ───────┘                 └─< operator_periods
   sightings ─< sighting_tags, sighting_phases
-  flights / sightings ─< photo_links, photos (Proposed, 25)
+  flights / sightings ─< photo_links, photos (25)
   flights ─< tracks ─< track_points
   flights ─ flight_private                       (private/)
   any user row ─< field_provenance, external_ids, record_history, sync_conflicts   (the last two: private/)
@@ -227,6 +227,7 @@ One sighting = one aircraft seen at one place on one day. Several photos of it i
 **sighting_phases**: every status a sighting was seen in, all equal (an aircraft seen landing, then taxiing, is one sighting with both). `sightingId` (ref sightings), `phase` (enum, as `sightings.phase`). Shown and counted in the fixed order of the enum, never by which came first; statistics count a sighting once under each of its statuses. Decided, built.
 
 **photo_links**: `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `url` (text; e.g. a Google Photos share link), `label` (text). A link to a photo kept elsewhere.
+**photos**: the user's own photos, kept in the storage's `photos/` ([25](25-photos.md), "In the log"). `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `file` (text: the start of a hash of the export, naming its three files), `width`, `height` (integer: the export, upright), `bytes` (integer: its files together), `takenAt` (datetime), `source` (text: the export's file name), `preview` (text: a blurred copy of a few hundred bytes, as a data URL), `position` (integer: the order on its record, the first being its picture). Removed with its record.
 
 **photos** (Proposed, [25](25-photos.md), "In the log"): copies of the user's own photos, kept in the storage's `photos/` directory. `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `file` (text), `width`, `height`, `bytes` (integer), `takenAt` (datetime), `preview` (text; a blurred preview as a data URL), `position` (integer).
 
@@ -333,3 +334,4 @@ The schema has a single version number. Every change (new column, rename, new ta
 | 8 | `settings.language` and `settings.dateFormat`, kept in each browser before. |
 | 9 | `flights.planned` and `flights.remindAt`, for planned flights. Older rows have neither: they are flown flights. |
 | 10 | `stamps_seen` table: the hidden stamps whose first press has played. It starts empty, so each hidden stamp already earned plays once. |
+| 11 | `photos` table: the user's own photos ([25](25-photos.md)). It starts empty: a log without photos is unchanged. |

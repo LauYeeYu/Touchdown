@@ -40,6 +40,8 @@ export const MIGRATIONS: { to: number; addColumns?: { table: TableName | "*"; co
   // Hidden stamps whose first-earned animation has played (docs/31, "Stamps"): the new stamps_seen table starts empty,
   // so each hidden stamp already earned plays once more.
   { to: 10 },
+  // The user's own photos (docs/25): the new photos table starts empty, and its files are in the storage's photos/.
+  { to: 11 },
 ];
 
 /** A table file written with an older schema version, brought up to this one. Newer or unknown files are left. */

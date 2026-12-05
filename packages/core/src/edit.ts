@@ -166,8 +166,8 @@ export function saveSightings(store: Store, ref: RefIndex, list: { values: Parti
 }
 
 /**
- * Delete a flight or a sighting: a flight's private row, a sighting's tags and statuses, and the record's photo links
- * go with it.
+ * Delete a flight or a sighting: a flight's private row, a sighting's tags and statuses, and the record's photos and
+ * photo links go with it. A photo's files stay in the storage (docs/25, "Removing").
  */
 export function deleteRecord(store: Store, ref: RefIndex, table: "flights" | "sightings", id: string, opts: EditOptions = {}): { resolved: ResolveResult } {
   return store.batch(() => {
@@ -177,6 +177,7 @@ export function deleteRecord(store: Store, ref: RefIndex, table: "flights" | "si
     if (table === "sightings") for (const t of store.all("sighting_tags")) if (t.sightingId === id) store.remove("sighting_tags", t.id);
     if (table === "sightings") for (const p of store.all("sighting_phases")) if (p.sightingId === id) store.remove("sighting_phases", p.id);
     for (const p of store.all("photo_links")) if (p.ownerTable === table && p.ownerId === id) store.remove("photo_links", p.id);
+    for (const p of store.all("photos")) if (p.ownerTable === table && p.ownerId === id) store.remove("photos", p.id);
     return { resolved: resolveAirframes(store, ref) };
   });
 }

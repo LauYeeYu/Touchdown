@@ -461,6 +461,8 @@ export function undoImport(store: Store, ref: RefIndex, batchId: string, force =
         for (const t of store.all("sighting_tags")) if (t.sightingId === r.id) store.remove("sighting_tags", t.id);
         for (const p of store.all("sighting_phases")) if (p.sightingId === r.id) store.remove("sighting_phases", p.id);
         for (const e of store.all("external_ids")) if (e.ownerId === r.id) store.remove("external_ids", e.id);
+        for (const p of store.all("photo_links")) if (p.ownerTable === table && p.ownerId === r.id) store.remove("photo_links", p.id);
+        for (const p of store.all("photos")) if (p.ownerTable === table && p.ownerId === r.id) store.remove("photos", p.id);
         result.removed++;
       }
     }

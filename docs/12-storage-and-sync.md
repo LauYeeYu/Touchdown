@@ -64,7 +64,7 @@ Every backend implements the same row-level interface. Built in `packages/storag
 
 ```ts
 type StoredRow = Record<string, unknown>;   // a schema row, system columns included, validated by the schema
-type FileArea = "inbox" | "checks" | "attachments";   // files kept with the log
+type FileArea = "inbox" | "checks" | "attachments" | "backups" | "photos";   // files kept with the log, never listed by sync
 
 interface Backend {
   id: "json_tables" | "sqlite_file";          // later: "sqlite_local" | "postgres" | "d1"
@@ -94,9 +94,9 @@ interface FileAdapter {                                         // used by file 
 
 - File backends implement `pull`/`push` by reading whole files through a file adapter, merging, and writing them back.
 - Server backends implement them with SQL: `pull` selects rows with `updated_at` after the cursor; `push` uses conditional writes (`UPDATE … WHERE id = ? AND rev = ?`) so the database itself detects conflicts.
-- File areas (`inbox`, `checks`, `attachments`) are folders in file backends (built) and would be a files table (or the provider's file storage) in server backends, so the CLI's inbox and the agent check hand-off work the same on every backend.
+- File areas (`inbox`, `checks`, `attachments`, `backups`, `photos`) are folders in file backends (built) and would be a files table (or the provider's file storage) in server backends, so the CLI's inbox and the agent check hand-off work the same on every backend.
 - Validation runs on both sides of every backend: rows that do not match the schema are rejected, never stored.
-- A full storage (built, [25](25-photos.md), "Full storage"): every adapter reports a write refused for lack of space as one error, `StorageFull` (`packages/storage/src/errors.ts`: Google Drive's 403 `storageQuotaExceeded`, a local directory's full disk), so the app opens one dialog and sync waits, whatever the backend. Photos will add a `photos` file area.
+- A full storage (built, [25](25-photos.md), "Full storage"): every adapter reports a write refused for lack of space as one error, `StorageFull` (`packages/storage/src/errors.ts`: Google Drive's 403 `storageQuotaExceeded`, a local directory's full disk), so the app opens one dialog and sync waits, whatever the backend. Photos have their own `photos` file area ([25](25-photos.md), "Storage").
 
 ## Sync algorithm
 
@@ -145,7 +145,7 @@ Sync merges versions of one row. Some rows mean the same thing but were made twi
 | A type moved to a family | The later choice stays; a different one is listed. |
 | A finding accepted ("This looks right") | One acceptance, with both notes. Reopening reopens every acceptance of the finding. |
 | A hidden stamp shown for the first time ([31](31-ui.md), "Stamps") | One `stamps_seen` row, the first. |
-| The same tag, photo link, registration or operator period, provenance, identifier, view filter | One row. |
+| The same tag, photo link, photo (one file on one record), registration or operator period, provenance, identifier, view filter | One row. |
 | Two saved views of one name | The first keeps it; the others are numbered: "By year (2)". |
 | A track attached to one flight | The better one stays (complete, more points, newer), with its points. |
 | The same file imported (one file name, kind and size) | A record the later import made that the earlier one made too (the same row of the file, the same values) goes; its tags, photos and track move to the earlier one's. Records that differ stay, and the duplicate checks list them. |
@@ -166,7 +166,7 @@ A visible folder in the user's storage, created by the app:
 
 ```
 Touchdown/
-  manifest.json            { "schema": "touchdown", "schemaVersion": 10, "backend": "json_tables",
+  manifest.json            { "schema": "touchdown", "schemaVersion": 11, "backend": "json_tables",
                              "tables": { "flights": "tables/flights.json", ... }, "lastWriter": "dev_8f2c" }
   tables/
     flights.json
@@ -189,10 +189,12 @@ Touchdown/
     add-<date>-<time>.json    flights and sightings from `touchdown add` (21), the same way
     edit-<date>-<time>.json   changes to records in the log, from `touchdown edit` (also delete-, aircraft-,
                               issues-, undo-, families-, settings-; 34), the same way
-    photos-<date>-<time>.json photos from `touchdown photos` and their matches (Proposed, 25), the same way
-  photos/                  (Proposed, 25) only when the user adds photos; never listed or read by sync
-    <photoId>-<hash>.jpg       a photo's display copy, its name changing with its content
-    <photoId>-<hash>.thumb.jpg its thumbnail
+    photos-<date>-<time>.json photos from `touchdown photos` and their matches (25); written again with the photos
+                              still to place after a review, removed once none are
+  photos/                  only when the user adds photos (25); never listed or read by sync
+    <hash>.jpg                the export, as the photo software wrote it; its name a hash of its content
+    <hash>-2048.jpg           a 2,048 px copy without metadata
+    <hash>-480.jpg            a 480 px thumbnail without metadata
   backups/
     touchdown-backup-<YYYY-MM-DD>-<fingerprint>.zip   a daily copy of the whole log, private data included, never
                               read by a share link (below, "Daily copies")
@@ -203,7 +205,7 @@ Table file format:
 ```json
 {
   "schema": "touchdown",
-  "schemaVersion": 10,
+  "schemaVersion": 11,
   "table": "flights",
   "columns": ["id", "rev", "updatedAt", "updatedBy", "deleted", "scheduledDate", "flightNumber", "takeoffAt", "..."],
   "rows": [
@@ -315,6 +317,7 @@ What went wrong before this was decided, at version 7: the app moved ticket numb
 | 8 | `settings.language`, `settings.dateFormat` | Added as empty: each device follows its own browser's languages, and the language's own way of writing dates, until one is chosen in Settings. | Fine. |
 | 9 | `flights.planned`, `flights.remindAt` | Added as empty: an older flight is a flown one. Nothing moves, so nothing is written when a copy opens. An older app stops at the first file version 9 wrote, so it never reads a planned flight as a flown one. | Fine. |
 | 10 | `stamps_seen` | A missing table file is an empty table, so each hidden stamp already earned plays once. Nothing moves. | Fine. |
+| 11 | `photos` | A missing table file is an empty table. Nothing moves. The photos' files are in `photos/`, which sync never lists. | Fine. |
 
 The other stores with versions:
 
