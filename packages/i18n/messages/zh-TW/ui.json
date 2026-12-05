@@ -47,6 +47,7 @@
   "photos.total": "{count, plural, other {#張照片}}",
   "photos.noRegistration": "無註冊號",
   "photos.yourFlight": "你搭乘的{flight}航班",
+  "photos.aircraft": "照片中的飛機",
   "photos.also": "照片中的其他飛機",
   "photos.alsoIn": "照片中還有：{aircraft}",
   "photos.addAircraft": "加入飛機",

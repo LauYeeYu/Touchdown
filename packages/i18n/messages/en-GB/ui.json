@@ -47,6 +47,7 @@
   "photos.total": "{count, plural, one {# photo} other {# photos}}",
   "photos.noRegistration": "No registration",
   "photos.yourFlight": "Your flight {flight}",
+  "photos.aircraft": "Aircraft in this photo",
   "photos.also": "Also in this photo",
   "photos.alsoIn": "Also in this photo: {aircraft}",
   "photos.addAircraft": "Add an aircraft",

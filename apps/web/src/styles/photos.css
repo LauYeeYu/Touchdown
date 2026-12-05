@@ -312,70 +312,166 @@
   }
 }
 
-/* The review of a photos file: a card per photo, its thumbnail (open to zoom) over what the agent read and the
-   record it goes with. The photos matched with no doubt sit smaller below. */
-.photo-cards {
+/* The review of a photos file: each day's photos as tiles, the photo over the aircraft it goes with. A tile opens
+   the viewer, where its aircraft are chosen. The tiles keep one height: each line is one line long. */
+.photo-day + .photo-day {
+  margin-top: 32px;
+}
+
+.photo-day__title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.photo-day__title span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.photo-cards--small {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+.photo-tiles--small {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
 }
 
-.photo-card {
+.photo-tile {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   align-content: start;
-  transition: opacity 200ms var(--ease);
-}
-
-.photo-card.is-off {
-  opacity: 0.55;
-}
-
-.photo-card__words {
-  display: grid;
-  gap: 6px;
   min-width: 0;
 }
 
-.photo-card__words p {
+.photo-tile__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.photo-tile__open .photo {
+  aspect-ratio: 3 / 2;
+  border-radius: 12px;
+}
+
+/* Under the pointer a tile only changes shade, as a linked card does. */
+.photo-tile__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+  pointer-events: none;
+}
+
+.photo-tile__open:hover::after {
+  opacity: 0.09;
+}
+
+.photo-tile__open:active::after {
+  opacity: 0.12;
+}
+
+.photo-tile__words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.photo-tile__words p {
   margin: 0;
 }
 
-.photo-card__reading {
+.photo-tile__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.4;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
-.photo-card__note,
-.photo-card__when {
+.photo-tile__title > span:first-child,
+.photo-tile__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-tile__how {
+  flex: none;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+.photo-tile__detail {
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--ink-2);
 }
 
-.photo-card__when {
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+/* Still to place: the title says so in the quieter ink. Left out: the tile steps back. */
+.photo-tile.is-open .photo-tile__title {
+  font-weight: 500;
+  color: var(--ink-2);
 }
 
-.photo-card .select {
-  width: 100%;
+.photo-tile.is-out .photo-tile__open .photo {
+  opacity: 0.45;
+  transition: opacity 200ms var(--ease);
+}
+
+.photo-tile.is-out .photo-tile__title {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.commit-bar p small {
+  display: block;
   margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+/* The section's title keeps its line; a long aside wraps beside it. */
+.photo-review .section__title {
+  flex: none;
 }
 
 @media (max-width: 720px) {
-  .photo-cards,
-  .photo-cards--small {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 20px 12px;
+  .photo-tiles,
+  .photo-tiles--small {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
   }
 }
 

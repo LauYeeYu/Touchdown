@@ -47,6 +47,7 @@
   "photos.total": "{count, plural, one {# Foto} other {# Fotos}}",
   "photos.noRegistration": "Kein Kennzeichen",
   "photos.yourFlight": "Dein Flug {flight}",
+  "photos.aircraft": "Flugzeuge auf diesem Foto",
   "photos.also": "Auch auf diesem Foto",
   "photos.alsoIn": "Auch auf diesem Foto: {aircraft}",
   "photos.addAircraft": "Flugzeug hinzufügen",

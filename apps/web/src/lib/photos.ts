@@ -31,6 +31,9 @@ async function inTurn<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
+/** The review's choices kept in this browser, by photos file (components/PhotoReview.tsx). */
+export const REVIEW_KEY = "td-photo-review:";
+
 /** When each kept file was last viewed, and its size: for dropping the oldest. */
 function readIndex(): Record<string, [number, number]> {
   try {
