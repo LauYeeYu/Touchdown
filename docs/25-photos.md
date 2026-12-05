@@ -22,6 +22,37 @@ The user's own photos of the aircraft they saw and flew on, kept beside the log 
 | Share links show the photos of the records they show. A whole log's link has an option to show its photos or not, on at first. | Decided |
 | Cloudflare's Workers Paid plan ($5 a month) is accepted if share links' photos need it. | Decided |
 
+## Rules for photos
+
+Decided. The same for every user: they are in the agent's prompt (`prompts/photos.md`), in core (`photoLeftOut`, `matchReading`, `matchAircraft`) and in the review, not in a user's settings. A user's own agent rules (`touchdown agent rules`) are for the agent check and do not change them.
+
+**Which photos go in.**
+
+| A photo of… | Goes in? |
+|---|---|
+| An aircraft seen whole from outside, most of its fuselage in the frame: in flight, on a runway or taxiway, at a gate, or on display in a museum | Yes |
+| Only a part of an aircraft: the cockpit, the cabin or its decoration, an engine, the landing gear, a door, a panel, a placard or another detail, even when the registration can be read on it | No: left out and never uploaded |
+| No aircraft: people, buildings, vehicles, scenery, or a model or a picture of an aircraft | No: left out and never uploaded |
+| The camera's own files beside the export, or a photo not exported | Not read: `touchdown photos` is pointed at the export's directory only |
+
+**Which aircraft a photo goes with.**
+
+| On the photo | Goes with its record? |
+|---|---|
+| Its subject: the largest aircraft or the one in focus, or in a row of parked aircraft with no clear subject the one nearest the middle | Yes |
+| Another aircraft whose whole body is in the frame, nose to tail, in front of the subject or behind it, a little of it behind another aircraft (a fin crossing its nose) | Yes, as well |
+| Another aircraft cut off by the frame's edge, or mostly hidden behind another aircraft, a vehicle or a building, however much of it shows | No |
+| Another aircraft too far off to tell its airline and type (a row of aircraft at distant gates) | No |
+
+**When the user looks.**
+
+| The agent… | At the review |
+|---|---|
+| Read the registration in full and is certain of it, or knows it from a livery and type only one record of that day has, for the subject and every other aircraft on the photo | Matched with no look; the user can still open it and change it |
+| Read part of it, knows it by its livery without being certain, could not read it, or is not certain of another aircraft on the photo | To look at |
+| Read a registration in full that no record of that day has | A new sighting is offered: chosen to start with for the subject, offered to add for another aircraft |
+| Saw no aircraft, or only a part of one | Left out before the review |
+
 ## Getting photos in
 
 ### The export
