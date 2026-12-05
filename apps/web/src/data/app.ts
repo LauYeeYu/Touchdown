@@ -59,6 +59,7 @@ import {
   type TableName,
   importPhotos,
   addPhotos,
+  addPhotoTo,
   orderPhotos,
   type NewPhoto,
   type NewSighting,
@@ -915,6 +916,15 @@ export class AppData {
   /** Add photos to a record, as the user does on its page (docs/25, "Adding photos in the web app"). */
   addPhotos(photos: NewPhoto[]) {
     const r = addPhotos(this.store, photos);
+    this.notify();
+    return r;
+  }
+
+  /** Put a photo in the log with another record too: another aircraft on it (docs/25, "Photos of several aircraft"). */
+  addPhotoTo(photoId: string, owner: { table: "flights" | "sightings"; id: string }) {
+    const p = this.store.get("photos", photoId);
+    if (!p) return null;
+    const r = addPhotoTo(this.store, p, owner);
     this.notify();
     return r;
   }

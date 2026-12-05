@@ -212,14 +212,18 @@ export interface ViewerProps<P extends ShownPhoto> {
   start: number;
   /** The words under a photo: what it shows and when it was taken. */
   caption: (p: P) => ReactNode;
-  /** Controls for the photo shown, beside its caption: in the review, the record it goes with. */
+  /** Controls for the photo shown, beside its caption. */
   actions?: (p: P, i: number) => ReactNode;
+  /** A row under the caption across the viewer's width: the aircraft on the photo. */
+  panel?: (p: P, i: number) => ReactNode;
+  /** Opened on this photo's neighbour by the viewer's own buttons or keys. */
+  onMove?: (i: number) => void;
   alt: (p: P) => string;
   onClose: () => void;
 }
 
 /** A record's photos over the page, one at a time, with the next and previous ones; Escape or the close button ends it. */
-export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, actions, alt, onClose }: ViewerProps<P>) {
+export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, actions, panel, alt, onClose, onMove }: ViewerProps<P>) {
   const { ref, close, props } = useModal(onClose);
   const [i, setI] = useState(Math.min(start, photos.length - 1));
   const zoom = useRef<{ by: (f: number) => void; reset: () => void; zoomed: boolean } | null>(null);
@@ -230,9 +234,13 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
     ref.current?.showModal();
   }, [ref]);
 
-  const go = (d: number) => setI((n) => (n + d + photos.length) % photos.length);
+  const go = (d: number) => {
+    const to = (i + d + photos.length) % photos.length;
+    setI(to);
+    onMove?.(to);
+  };
   const onKey = (e: React.KeyboardEvent) => {
-    if ((e.target as HTMLElement).closest("select, input, textarea")) return;
+    if ((e.target as HTMLElement).closest("select, input, textarea, [role=listbox]")) return;
     if (e.key === "+" || e.key === "=") zoom.current?.by(1.4);
     else if (e.key === "-") zoom.current?.by(1 / 1.4);
     else if (e.key === "0") zoom.current?.reset();
@@ -275,6 +283,7 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
       <div className="photo-viewer__foot">
         <div className="photo-viewer__caption">{caption(p)}</div>
         {actions && <div className="photo-viewer__actions">{actions(p, i)}</div>}
+        {panel && <div className="photo-viewer__panel">{panel(p, i)}</div>}
       </div>
       <p className="photo-viewer__hint">{t("ui.photos.hint")}</p>
     </dialog>

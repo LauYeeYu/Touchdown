@@ -44,5 +44,13 @@
   "photos.removeConfirm": "要把这张照片从记录中删除吗？它的文件仍保留在你的存储空间中。",
   "photos.yours": "你的照片",
   "photos.by": "{name}拍摄",
-  "photos.total": "{count, plural, other {#张照片}}"
+  "photos.total": "{count, plural, other {#张照片}}",
+  "photos.noRegistration": "无注册号",
+  "photos.yourFlight": "你乘坐的{flight}航班",
+  "photos.also": "照片中的其他飞机",
+  "photos.alsoIn": "照片中还有：{aircraft}",
+  "photos.addAircraft": "添加飞机",
+  "photos.addOne": "把{aircraft}添加到这张照片",
+  "photos.takeOff": "从这张照片中去掉{registration}",
+  "photos.thatDay": "当天的记录"
 }

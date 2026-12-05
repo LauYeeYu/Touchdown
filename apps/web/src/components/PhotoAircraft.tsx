@@ -1,0 +1,98 @@
+// The aircraft on a photo, in the full-screen viewer (docs/25, "Photos of several aircraft"): a chip for each record the
+// photo goes with, a button to take one off, the aircraft the agent saw but did not place as chips to add, and a
+// select of that day's other records. Used by the review of a photos file and on a record's page.
+
+import { photoCandidates, type PhotoOwner } from "@touchdown/core";
+import { t } from "@touchdown/i18n";
+import type { AppData } from "../data/app.ts";
+import { airlineLabel, typeName } from "../lib/format.ts";
+import { Icon } from "../lib/icons.tsx";
+import { Select, type SelectItem } from "./Select.tsx";
+
+/** One aircraft as a chip shows it: its registration, then its airline and type, or what it is. */
+export interface AircraftChip {
+  key: string;
+  registration: string;
+  detail: string | null;
+}
+
+/** A record of the log as a chip: a sighting's registration over its airline and type, a flight's over its number. */
+export function recordChip(app: AppData, table: PhotoOwner, id: string): AircraftChip {
+  if (table === "sightings") {
+    const s = app.store.get("sightings", id);
+    const detail = [s?.operatorId ? airlineLabel(s.operatorId, app.ref) : null, s?.typeCode ? typeName(s.typeCode, app.ref) : null].filter(Boolean).join(" · ");
+    return { key: `${table}:${id}`, registration: s?.registration ?? t("ui.photos.noRegistration"), detail: detail || null };
+  }
+  const f = app.store.get("flights", id);
+  return { key: `${table}:${id}`, registration: f?.registration ?? t("ui.photos.noRegistration"), detail: t("ui.photos.yourFlight", { flight: f?.flightNumber ?? "" }) };
+}
+
+/** A chip's words on one line, for a select's option: "N123AB · Delta Air Lines · Boeing 737-900". */
+export const chipLabel = (c: AircraftChip) => (c.detail ? `${c.registration} · ${c.detail}` : c.registration);
+
+/** The records of a day a photo may go with, by registration, leaving out those it has. */
+export function dayChips(app: AppData, day: string | null, leave: ReadonlySet<string>): AircraftChip[] {
+  if (!day) return [];
+  return photoCandidates(app.store, day)
+    .map((c) => recordChip(app, c.table, c.id))
+    .filter((c) => !leave.has(c.key))
+    .sort((a, b) => a.registration.localeCompare(b.registration) || chipLabel(a).localeCompare(chipLabel(b)));
+}
+
+export interface PhotoAircraftProps {
+  /** The heading for screen readers and over the chips: "Aircraft in this photo", "Also in this photo". */
+  label: string;
+  chips: AircraftChip[];
+  /** Take one off the photo; without it the chips have no button. */
+  onRemove?: (key: string) => void;
+  /** Aircraft seen on it and not placed: each adds with one press. */
+  suggested?: AircraftChip[];
+  /** The select's options: groups of chips' keys and labels. */
+  options?: SelectItem[];
+  onAdd?: (key: string) => void;
+  /** Said where the chips would be when there are none. */
+  empty?: string;
+}
+
+export function PhotoAircraft({ label, chips, onRemove, suggested = [], options = [], onAdd, empty }: PhotoAircraftProps) {
+  const canAdd = !!onAdd && options.some((o) => ("group" in o ? o.options.length > 0 : true));
+  if (!chips.length && !suggested.length && !canAdd && !empty) return null;
+  return (
+    <div className="photo-aircraft" role="group" aria-label={label}>
+      <span className="photo-aircraft__label">{label}</span>
+      <ul className="photo-aircraft__list">
+        {chips.map((c) => (
+          <li key={c.key} className="photo-aircraft__chip">
+            <span className="photo-aircraft__words">
+              <b>{c.registration}</b>
+              {c.detail && <span>{c.detail}</span>}
+            </span>
+            {onRemove && (
+              <button type="button" className="photo-aircraft__remove" onClick={() => onRemove(c.key)} aria-label={t("ui.photos.takeOff", { registration: c.registration })} title={t("ui.photos.takeOff", { registration: c.registration })}>
+                <Icon name="x" />
+              </button>
+            )}
+          </li>
+        ))}
+        {!chips.length && empty && <li className="photo-aircraft__empty">{empty}</li>}
+        {onAdd &&
+          suggested.map((c) => (
+            <li key={c.key}>
+              <button type="button" className="photo-aircraft__suggest" onClick={() => onAdd(c.key)} aria-label={t("ui.photos.addOne", { aircraft: chipLabel(c) })}>
+                <Icon name="plus" />
+                <span className="photo-aircraft__words">
+                  <b>{c.registration}</b>
+                  {c.detail && <span>{c.detail}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        {canAdd && (
+          <li>
+            <Select value="" options={options} onChange={(v) => v && onAdd!(v)} label={t("ui.photos.addAircraft")} placeholder={t("ui.photos.addAircraft")} className="photo-viewer__select" />
+          </li>
+        )}
+      </ul>
+    </div>
+  );
+}

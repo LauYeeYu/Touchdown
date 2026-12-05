@@ -44,5 +44,13 @@
   "photos.removeConfirm": "Dieses Foto aus dem Eintrag entfernen? Seine Dateien bleiben in deinem Speicher.",
   "photos.yours": "Dein Foto",
   "photos.by": "Foto von {name}",
-  "photos.total": "{count, plural, one {# Foto} other {# Fotos}}"
+  "photos.total": "{count, plural, one {# Foto} other {# Fotos}}",
+  "photos.noRegistration": "Kein Kennzeichen",
+  "photos.yourFlight": "Dein Flug {flight}",
+  "photos.also": "Auch auf diesem Foto",
+  "photos.alsoIn": "Auch auf diesem Foto: {aircraft}",
+  "photos.addAircraft": "Flugzeug hinzufügen",
+  "photos.addOne": "{aircraft} zu diesem Foto hinzufügen",
+  "photos.takeOff": "{registration} von diesem Foto nehmen",
+  "photos.thatDay": "Einträge dieses Tages"
 }

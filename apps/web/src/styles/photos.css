@@ -1,5 +1,6 @@
 /* The user's own photos (components/OwnPhotos.tsx, docs/25): a card's photo with its preview under it, a record's
-   strip of thumbnails, the full-screen viewer that zooms to the export, and the review of a photos file. */
+   strip of thumbnails, the full-screen viewer that zooms to the export with the aircraft on each photo, and the review
+   of a photos file. */
 
 /* The preview, blurred, until the photo is read; the photo fades in over it as `.photo` cards do. */
 .own-photo::before {
@@ -203,10 +204,6 @@
   align-items: center;
 }
 
-.photo-viewer__actions select {
-  color-scheme: dark;
-}
-
 .photo-viewer__hint {
   margin: 0;
   padding: 4px 20px 14px;
@@ -297,8 +294,11 @@
     height: 36px;
   }
 
+  /* The aircraft of a photo of many scroll under its caption, so the photo keeps most of a phone's height. */
   .photo-viewer__foot {
-    padding: 10px 16px 4px;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding: 10px 16px 12px;
   }
 
   .photo-viewer__hint {
@@ -379,25 +379,150 @@
   }
 }
 
-/* The review's choice of record in the viewer: a dark pill with the dark theme's chevron. */
-.photo-viewer .photo-viewer__select {
-  width: auto;
-  min-width: 240px;
-  max-width: min(420px, 100%);
-  height: 40px;
+/* The aircraft on a photo, across the foot of the viewer: chosen ones as filled chips, each with its button to take
+   it off, those seen and not placed as outlined chips that add it, then the select of that day's records. */
+.photo-viewer__panel {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.photo-aircraft {
+  display: grid;
+  gap: 8px;
+}
+
+.photo-aircraft__label {
+  font-size: 0.8125rem;
+  color: var(--viewer-ink-2);
+}
+
+.photo-aircraft__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-aircraft__chip,
+.photo-aircraft__suggest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  max-width: 100%;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.photo-aircraft__chip {
+  padding: 0 4px 0 12px;
+  background: var(--selected-container);
+  color: var(--on-selected-container);
+}
+
+.photo-aircraft__words {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.photo-aircraft__words b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-aircraft__words span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.78;
+}
+
+.photo-aircraft__remove {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  padding: 0 42px 0 16px;
-  background-color: var(--viewer-control);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23c8c2b5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: right 18px center;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+.photo-aircraft__remove:hover {
+  background: var(--state-hover);
+}
+
+.photo-aircraft__remove:active {
+  background: var(--state-press);
+}
+
+.photo-aircraft__remove .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.photo-aircraft__suggest {
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--rule-hover);
+  background: none;
   color: var(--viewer-ink);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+.photo-aircraft__suggest:hover {
+  background: var(--state-hover);
+}
+
+.photo-aircraft__suggest .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.photo-aircraft__empty,
+.photo-viewer__out {
+  font-size: 0.875rem;
+  color: var(--viewer-ink-2);
+}
+
+.photo-viewer__out {
+  margin: 0;
+}
+
+/* The select of that day's records: a dark pill with the dark theme's chevron, and its list on the dark menu
+   surface, as the viewer takes the dark theme's tokens. */
+.photo-viewer .photo-viewer__select {
+  width: auto;
+  min-width: 200px;
+  max-width: min(360px, 100%);
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 40px 0 16px;
+  background-color: var(--viewer-control);
+  background-position: right 16px center;
+  color: var(--viewer-ink);
+  font-size: 0.875rem;
 }
 
 .photo-viewer .photo-viewer__select:hover {
   background-color: var(--viewer-control-hover);
+}
+
+.photo-viewer .photo-viewer__select .select__placeholder {
+  color: var(--viewer-ink);
 }
 
 /* A record's photos on its page: a title row with Add photos, then the thumbnails. */

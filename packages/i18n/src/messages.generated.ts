@@ -3478,6 +3478,14 @@ export interface MessageArgs {
   "ui.photos.yours": {};
   "ui.photos.by": { name: "text" };
   "ui.photos.total": { count: "number" };
+  "ui.photos.noRegistration": {};
+  "ui.photos.yourFlight": { flight: "text" };
+  "ui.photos.also": {};
+  "ui.photos.alsoIn": { aircraft: "text" };
+  "ui.photos.addAircraft": {};
+  "ui.photos.addOne": { aircraft: "text" };
+  "ui.photos.takeOff": { registration: "text" };
+  "ui.photos.thatDay": {};
   "view.dimension.airline": {};
   "view.dimension.manufacturer": {};
   "view.dimension.family": {};

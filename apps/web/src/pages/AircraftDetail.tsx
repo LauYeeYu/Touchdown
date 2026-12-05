@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { inSentence, sentenceGap, series, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
-import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos } from "@touchdown/core";
+import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos, photoRecords, type Photo as OwnPhotoRow } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import { aircraftViews } from "../lib/views.ts";
 import { airportWithCode, textCode } from "../lib/codes.ts";
@@ -65,6 +65,13 @@ export function AircraftDetail() {
   const regs = store.all("registration_periods").filter((p) => p.airframeId === a.id);
   // The user's own photos of it, newest first: the first is its picture (docs/25, "Viewing").
   const own = aircraftPhotos(store, a.id);
+  // The other aircraft on a photo of it: its records that are not this aircraft's.
+  const alsoOn = (p: OwnPhotoRow) =>
+    photoRecords(store, p.file)
+      .map((r) => (r.ownerTable === "sightings" ? store.get("sightings", r.ownerId) : store.get("flights", r.ownerId)))
+      .filter((r) => r && r.airframeId !== a.id)
+      .map((r) => r!.registration ?? "")
+      .filter((x, i, all) => x && all.indexOf(x) === i);
   const events: Event[] = [
     ...v.flights.map((f) => ({ date: flightDay(f), kind: "flight" as const, f })),
     ...v.sightings.map((s) => ({ date: s.seenOn, kind: "sighting" as const, s })),
@@ -220,7 +227,7 @@ export function AircraftDetail() {
         />
       )}
 
-      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} />}
+      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} also={alsoOn} />}
 
       <section className="section detail-grid">
         <div>

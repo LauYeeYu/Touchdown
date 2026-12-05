@@ -44,5 +44,13 @@
   "photos.removeConfirm": "Remove this photo from the record? Its files stay in your storage.",
   "photos.yours": "Your photo",
   "photos.by": "Photo by {name}",
-  "photos.total": "{count, plural, one {# photo} other {# photos}}"
+  "photos.total": "{count, plural, one {# photo} other {# photos}}",
+  "photos.noRegistration": "No registration",
+  "photos.yourFlight": "Your flight {flight}",
+  "photos.also": "Also in this photo",
+  "photos.alsoIn": "Also in this photo: {aircraft}",
+  "photos.addAircraft": "Add an aircraft",
+  "photos.addOne": "Add {aircraft} to this photo",
+  "photos.takeOff": "Take {registration} off this photo",
+  "photos.thatDay": "Records that day"
 }

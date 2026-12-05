@@ -209,7 +209,9 @@
   }
 }
 
-:root[data-theme="dark"] {
+/* The photo viewer is dark in either theme, as photos are looked at, and so are the menus that open in it. */
+:root[data-theme="dark"],
+.photo-viewer {
   color-scheme: dark;
   --paper: #171613;
   --paper-2: #201f1b;

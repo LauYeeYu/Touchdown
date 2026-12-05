@@ -1,16 +1,18 @@
 // A record's own photos on its page (docs/25, "Viewing"): thumbnails that open the viewer, and adding photos from
-// this device (docs/25, "Adding photos in the web app"). The first photo is the record's picture. On a share link the
-// photos show without the controls.
+// this device (docs/25, "Adding photos in the web app"). The first photo is the record's picture. In the viewer, the
+// other aircraft on a photo are its other records, added and taken off there (docs/25, "Photos of several aircraft").
+// On a share link the photos show without the controls.
 
 import { useRef, useState } from "react";
-import { photosOf, type Photo, type PhotoOwner } from "@touchdown/core";
-import { t } from "@touchdown/i18n";
+import { photoDay, photoRecords, photosOf, type Photo, type PhotoOwner } from "@touchdown/core";
+import { series, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { dateTimeLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { addPhotoFiles, PhotoAddFailed } from "../lib/photos.ts";
 import { toast } from "./overlay.tsx";
 import { PhotoStrip, PhotoViewer } from "./OwnPhotos.tsx";
+import { chipLabel, dayChips, PhotoAircraft, recordChip } from "./PhotoAircraft.tsx";
 
 export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: string; name: string }) {
   const { app } = useApp();
@@ -21,6 +23,32 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
   const input = useRef<HTMLInputElement>(null);
   const canAdd = !app.readOnly && !!app.sync;
   if (app.readOnly && !photos.length) return null;
+
+  // The photo's rows for its other records: the other aircraft on it.
+  const others = (p: Photo) => photoRecords(app.store, p.file).filter((r) => !(r.ownerTable === table && r.ownerId === id));
+  const recordDay = table === "sightings" ? (app.store.get("sightings", id)?.seenOn ?? null) : null;
+  const panel = (p: Photo) => {
+    const rows = others(p);
+    const chips = rows.map((r) => recordChip(app, r.ownerTable as PhotoOwner, r.ownerId));
+    if (app.readOnly) return chips.length ? <PhotoAircraft label={t("ui.photos.also")} chips={chips} /> : null;
+    const day = photoDay(p.takenAt) ?? recordDay;
+    const choices = dayChips(app, day, new Set([`${table}:${id}`, ...chips.map((c) => c.key)]));
+    return (
+      <PhotoAircraft
+        label={t("ui.photos.also")}
+        chips={chips}
+        onRemove={(key) => {
+          const row = rows.find((r) => `${r.ownerTable}:${r.ownerId}` === key);
+          if (row) app.removePhoto(row.id);
+        }}
+        options={choices.length ? [{ group: t("ui.photos.thatDay"), options: choices.map((c) => ({ value: c.key, label: chipLabel(c) })) }] : []}
+        onAdd={(key) => {
+          const [owner, ownerId] = key.split(":") as [PhotoOwner, string];
+          app.addPhotoTo(p.id, { table: owner, id: ownerId });
+        }}
+      />
+    );
+  };
 
   const add = async (files: File[]) => {
     if (!files.length) return;
@@ -84,6 +112,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
               <small>{p.takenAt ? dateTimeLabel(p.takenAt) : t("ui.photos.noTime")}</small>
             </>
           )}
+          panel={panel}
           actions={
             app.readOnly
               ? undefined
@@ -116,8 +145,11 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
   );
 }
 
-/** Photos to look at, with no controls: an aircraft's on its page, a sighting's on a share link. */
-export function PhotoSection({ photos, name }: { photos: Photo[]; name: string }) {
+/**
+ * Photos to look at, with no controls: an aircraft's on its page, a sighting's on a share link. `also` names the other
+ * aircraft on a photo, where the page knows them.
+ */
+export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: string; also?: (p: Photo) => string[] }) {
   const [viewing, setViewing] = useState<number | null>(null);
   return (
     <section className="section">
@@ -132,12 +164,16 @@ export function PhotoSection({ photos, name }: { photos: Photo[]; name: string }
           start={viewing}
           alt={(p) => t("ui.photos.alt", { name, n: photos.indexOf(p) + 1 })}
           onClose={() => setViewing(null)}
-          caption={(p) => (
-            <>
-              {name}
-              <small>{p.takenAt ? dateTimeLabel(p.takenAt) : t("ui.photos.noTime")}</small>
-            </>
-          )}
+          caption={(p) => {
+            const more = also?.(p) ?? [];
+            return (
+              <>
+                {name}
+                <small>{p.takenAt ? dateTimeLabel(p.takenAt) : t("ui.photos.noTime")}</small>
+                {more.length > 0 && <small>{t("ui.photos.alsoIn", { aircraft: series(more) })}</small>}
+              </>
+            );
+          }}
         />
       )}
     </section>
