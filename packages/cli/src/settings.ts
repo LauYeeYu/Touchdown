@@ -35,6 +35,8 @@ interface CliSettings {
   agent?: AgentChoice;
   /** Send records' notes to the agent; off unless the user turns it on. */
   sendNotes?: boolean;
+  /** Send photos to the agent to read their registrations (docs/25, "The agent"); asked the first time, no by default. */
+  sendPhotos?: boolean;
   /** Plain sentences added to the agent's instructions; the starting rule applies while there are none. */
   rules?: string[];
   /** Confirmed column layouts, by header signature: the field of each column, by position. */
@@ -76,6 +78,13 @@ export function saveAgent(agent: AgentChoice): void {
 }
 
 export const savedSendNotes = (): boolean => read().sendNotes === true;
+
+/** Whether photos may go to the agent: null until the user has said. */
+export const savedSendPhotos = (): boolean | null => (typeof read().sendPhotos === "boolean" ? read().sendPhotos! : null);
+
+export function saveSendPhotos(sendPhotos: boolean): void {
+  write({ ...read(), sendPhotos });
+}
 
 export function saveSendNotes(sendNotes: boolean): void {
   write({ ...read(), sendNotes });

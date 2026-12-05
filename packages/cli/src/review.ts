@@ -32,6 +32,7 @@ import {
   type ParsedSource,
   type PreparedImport,
   type RefIndex,
+  PHOTOS_SCHEMA,
 } from "@touchdown/core";
 import { findAgent } from "./agents.ts";
 import { confidenceLabel, ensureSelfTest, PROMPT_FILE, runCheck } from "./check.ts";
@@ -160,7 +161,12 @@ export async function reviewCommand(args: string[]) {
     const data = await place.read(name);
     if (!data) continue;
     try {
-      const parsed = JSON.parse(new TextDecoder().decode(data)) as { createdAt?: string };
+      const parsed = JSON.parse(new TextDecoder().decode(data)) as { createdAt?: string; schema?: string };
+      // Photos are reviewed on the Import page, which shows them (docs/25, "The review").
+      if (parsed.schema === PHOTOS_SCHEMA) {
+        if (given) return fail(json, t("cliWrite.review.photosFile", { file: given }));
+        continue;
+      }
       files.push({ name, data, json: parsed, createdAt: parsed.createdAt ?? name });
     } catch {
       if (given) return fail(json, t("cliWrite.review.notJson", { file: given }));

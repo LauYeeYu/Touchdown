@@ -46,6 +46,7 @@ import { readSheets } from "./sheets.ts";
 import { checkCommand, checkHelp } from "./check.ts";
 import { readSheetFile } from "./columns.ts";
 import { spotCommand, spotHelp } from "./spot.ts";
+import { photosCommand, photosHelp } from "./photos.ts";
 import { storageCommand, storageHelp } from "./storage.ts";
 import { loginCommand, loginHelp, logoutCommand } from "./site.ts";
 import { addCommand, addHelp } from "./add.ts";
@@ -63,7 +64,7 @@ import { importsCommand, importsHelp, issuesCommand, issuesHelp } from "./issues
 import { stampsCommand, stampsHelp } from "./stamps.ts";
 import { flightCommand, flightHelp, flightsCommand, flightsHelp, sessionsCommand, sessionsHelp, sightingsCommand, sightingsHelp } from "./records.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
-import { AGENT_NAME, chooseAgent, installedVersion, saveAgent, savedAgent, savedRules, savedSendNotes, saveRules, saveSendNotes } from "./settings.ts";
+import { AGENT_NAME, chooseAgent, installedVersion, saveAgent, savedAgent, savedRules, savedSendNotes, savedSendPhotos, saveRules, saveSendNotes, saveSendPhotos } from "./settings.ts";
 import { bold, dim, red, tc } from "./term.ts";
 import { lookupAirframes, lookupAsChanges, type LookupReport } from "./airframes.ts";
 import { changeOptions, parse as parseChange, writeChanges } from "./change.ts";
@@ -90,6 +91,7 @@ const agentHelp = () => t("cli.help.agent");
 /** Each command's help, written when it is shown. */
 const HELP: Record<string, () => string> = {
   spot: spotHelp,
+  photos: photosHelp,
   check: checkHelp,
   import: importHelp,
   airframes: airframesHelp,
@@ -136,13 +138,19 @@ async function agentCommand(args: string[]) {
     if (args.length > 1) usage(agentHelp());
     const saved = savedAgent();
     const own = savedRules();
-    console.log(JSON.stringify({ ok: true, agent: saved ?? null, version: saved && saved !== "none" ? (installedVersion(saved) ?? null) : null, sendNotes: savedSendNotes(), rules: own.length ? own : DEFAULT_AGENT_RULES, ownRules: own.length > 0 }, null, 2));
+    console.log(JSON.stringify({ ok: true, agent: saved ?? null, version: saved && saved !== "none" ? (installedVersion(saved) ?? null) : null, sendNotes: savedSendNotes(), sendPhotos: savedSendPhotos() ?? false, rules: own.length ? own : DEFAULT_AGENT_RULES, ownRules: own.length > 0 }, null, 2));
     return;
   }
   if (name === "notes") {
     if (args[1] !== "on" && args[1] !== "off") usage(agentHelp());
     saveSendNotes(args[1] === "on");
     console.log(args[1] === "on" ? t("cliWrite.agent.notesOn") : t("cliWrite.agent.notesOff"));
+    return;
+  }
+  if (name === "photos") {
+    if (args[1] !== "on" && args[1] !== "off") usage(agentHelp());
+    saveSendPhotos(args[1] === "on");
+    console.log(args[1] === "on" ? t("cliWrite.agent.photosOn") : t("cliWrite.agent.photosOff"));
     return;
   }
   if (name === "rules") return rulesCommand(args.slice(1));
@@ -157,6 +165,7 @@ async function agentCommand(args: string[]) {
   const version = saved && saved !== "none" ? installedVersion(saved) : null;
   console.log(saved ? t("cliWrite.agent.current", { agent: AGENT_NAME[saved], state: saved === "none" ? "none" : version ? "installed" : "missing", version: version ?? "" }) : t("cliWrite.agent.noneYet"));
   console.log(savedSendNotes() ? t("cliWrite.agent.notesSent") : t("cliWrite.agent.notesNotSent"));
+  console.log(savedSendPhotos() ? t("cliWrite.agent.photosSent") : t("cliWrite.agent.photosNotSent"));
   printRules();
   if (process.stdin.isTTY) await chooseAgent();
   else console.log(dim(t("cliWrite.agent.chooseWith")));
@@ -297,6 +306,7 @@ async function main(argv: string[]) {
   }
   if (cmd === "check") return checkCommand(all);
   if (cmd === "spot") return spotCommand(all);
+  if (cmd === "photos") return photosCommand(all);
   if (cmd === "agent") return agentCommand(all);
   if (cmd === "login") return loginCommand(all, (l) => console.log(dim(l)));
   if (cmd === "logout") return logoutCommand();

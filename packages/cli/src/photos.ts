@@ -1,0 +1,585 @@
+// `touchdown photos DIR…` (docs/25, "touchdown photos DIR"): the user's exported photos, each read by the agent for
+// its registration and matched to that day's record, uploaded to the storage's photos/ directory with two copies, and
+// left in the inbox as one photos file for the review on the Import page. Nothing reaches the log until then.
+
+import { t } from "@touchdown/i18n/cli";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { createInterface } from "node:readline/promises";
+import sharp from "sharp";
+import {
+  chooseValues,
+  matchReading,
+  photoFileNames,
+  photoLeftOut,
+  registrationMatchForm,
+  type NewSighting,
+  PHOTO_SIZES,
+  photoCandidates,
+  photoDay,
+  photoFileName,
+  photoName,
+  PHOTOS_SCHEMA,
+  PHOTOS_VERSION,
+  photoTakenAt,
+  READ_HOW,
+  readPhotoFacts,
+  readPhotosFile,
+  RefIndex,
+  type InboxPhoto,
+  type PhotoCandidate,
+  type PhotoReading,
+  type PhotosFile,
+  type Store,
+} from "@touchdown/core";
+import { StorageFull } from "@touchdown/storage";
+import { findAgent, runAgentOnPhotos, type Agent, type AgentImage } from "./agents.ts";
+import { registrationLookups } from "./lookups.ts";
+import { freeName, inboxPlace, loadLog, stamp, type InboxPlace } from "./log.ts";
+import { privatePath, ROOT, shownPath, userPath } from "./paths.ts";
+import { agentForRun, AGENT_NAME, savedSendPhotos, savedStorage, saveSendPhotos, type AgentChoice } from "./settings.ts";
+import { refTables } from "./reftables.ts";
+import { chosenStorage, type OpenedStorage } from "./storage.ts";
+import { bold, dim, green, red, tc, yellow } from "./term.ts";
+
+export const photosHelp = () => t("cli.help.photos");
+
+const PROMPT_FILE = join(ROOT, "prompts/photos.md");
+/** What the agent has read, by photo, so a run that stopped does not send a photo again. */
+const READINGS_FILE = privatePath("cache/photo-readings.json");
+/** The readings' version: a reading made with an earlier prompt is read again. 2: whether a photo shows the whole aircraft. */
+const READING = "2";
+const readingKey = (checker: string, name: string) => `${READING}:${checker}:${name}`;
+/** The long edge of the copy the agent sees; larger images are made smaller by the agents themselves. */
+const AGENT_EDGE = 1568;
+/** Photos taken this close together are one burst, most often of one aircraft, and go in one call. */
+const BURST_MS = 30_000;
+const PER_CALL = 8;
+const CALLS_AT_ONCE = 3;
+const UPLOADS_AT_ONCE = 4;
+const TIMEOUT_MS = 240_000;
+
+interface Options {
+  dirs: string[];
+  checker?: AgentChoice;
+  dryRun: boolean;
+  yes: boolean;
+  model?: string;
+}
+
+function options(args: string[]): Options {
+  const o: Options = { dirs: [], dryRun: false, yes: false };
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a === "--help" || a === "-h") {
+      console.log(photosHelp());
+      process.exit(0);
+    } else if (a === "--dry-run") o.dryRun = true;
+    else if (a === "--yes") o.yes = true;
+    else if (a === "--agent") {
+      const v = args[++i];
+      if (v !== "claude" && v !== "codex" && v !== "none") fail(t("cliWrite.photos.agentFlag"));
+      o.checker = v;
+    } else if (a === "--model") o.model = args[++i];
+    else if (a.startsWith("-")) fail(t("cliWrite.photos.unknownOption", { option: a }));
+    else o.dirs.push(userPath(a));
+  }
+  if (!o.dirs.length) fail(photosHelp());
+  return o;
+}
+
+function fail(message: string): never {
+  console.error(red(message));
+  process.exit(2);
+}
+
+/** A photo found in a directory, before it is read by the agent. */
+interface Found {
+  path: string;
+  source: string;
+  name: string;
+  bytes: number;
+  takenAt: string | null;
+  hasLocation: boolean;
+}
+
+export async function photosCommand(args: string[]): Promise<void> {
+  const o = options(args);
+  const ref = new RefIndex(refTables());
+
+  // ---------- the storage and the log ----------
+
+  if (!savedStorage()) fail(t("cliWrite.photos.noStorage"));
+  let storage: OpenedStorage;
+  try {
+    storage = (await chosenStorage())!;
+  } catch (e) {
+    fail(t("cliWrite.photos.storageFailed", { error: (e as Error).message }));
+  }
+  const loaded = await loadLog(ref, { storage });
+  const log = loaded.store;
+  if (!log) fail(t("cliWrite.photos.noLog"));
+  for (const p of loaded.problems) console.log(yellow(p));
+
+  // ---------- the files ----------
+
+  const found: Found[] = [];
+  for (const dir of o.dirs) {
+    if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(t("cliWrite.photos.notDirectory", { dir: shownPath(dir) }));
+    for (const f of readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f) && !f.startsWith(".")).sort()) {
+      const path = join(dir, f);
+      const data = new Uint8Array(readFileSync(path));
+      const facts = readPhotoFacts(data);
+      found.push({ path, source: f, name: await photoName(data), bytes: data.length, takenAt: photoTakenAt(facts), hasLocation: facts.hasLocation });
+    }
+  }
+  if (!found.length) fail(t("cliWrite.photos.none"));
+
+  // Known already: the same export (its name), or the same file under the same name taken at the same time.
+  const have = log.all("photos");
+  const known = new Set(have.map((p) => p.file));
+  const knownSource = new Set(have.map((p) => `${p.source}|${p.takenAt}`));
+  const seen = new Set<string>();
+  const fresh = found.filter((f) => {
+    if (known.has(f.name) || knownSource.has(`${f.source}|${f.takenAt}`) || seen.has(f.name)) return false;
+    seen.add(f.name);
+    return true;
+  });
+  console.log(t("cliWrite.photos.found", { count: found.length, dirs: o.dirs.map(shownPath).join(", ") }));
+  if (found.length > fresh.length) console.log(dim(t("cliWrite.photos.known", { count: found.length - fresh.length })));
+  if (!fresh.length) return;
+  const located = fresh.filter((f) => f.hasLocation).length;
+  if (located) console.log(yellow(t("cliWrite.photos.located", { count: located })));
+  const undated = fresh.filter((f) => !f.takenAt).length;
+  if (undated) console.log(yellow(t("cliWrite.photos.undated", { count: undated })));
+
+  const days = [...new Set(fresh.map((f) => photoDay(f.takenAt)).filter((d): d is string => !!d))].sort();
+  for (const day of days) {
+    const n = fresh.filter((f) => photoDay(f.takenAt) === day).length;
+    const records = photoCandidates(log, day).length;
+    console.log(dim(`  ${t("cliWrite.photos.day", { day, count: n, records })}`));
+  }
+
+  // ---------- the agent ----------
+
+  const choice = o.dryRun ? "none" : await agentForRun(o.checker);
+  if (typeof choice === "object") fail(choice.error);
+  let agent: Agent | null = null;
+  if (choice !== "none" && (await mayRead(choice))) {
+    const a = findAgent(choice);
+    if ("error" in a) console.log(yellow(t("cliWrite.photos.noAgent", { error: a.error })));
+    else if (!a.images) console.log(yellow(t("cliWrite.agents.noImages", { agent: a.name, version: a.version })));
+    else agent = a;
+  }
+
+  const readings = loadReadings();
+  const toRead = agent ? fresh.filter((f) => !readings[readingKey(agent!.checker, f.name)]) : [];
+  const batches = batchesOf(toRead);
+  if (agent && batches.length) {
+    console.log(t("cliWrite.photos.calls", { count: toRead.length, calls: batches.length, agent: agent.name }));
+    if (!o.yes && !(await confirm(t("cliWrite.photos.goAhead")))) return;
+  }
+  if (o.dryRun) {
+    console.log(dim(t("cliWrite.photos.dryRun")));
+    return;
+  }
+
+  if (agent && batches.length) {
+    const prompt = readFileSync(PROMPT_FILE, "utf8");
+    let done = 0;
+    let failed = 0;
+    await inTurns(batches, CALLS_AT_ONCE, async (batch) => {
+      try {
+        const answers = await readBatch(agent!, prompt, batch, log, ref, o.model);
+        for (const f of batch) {
+          const r = answers.get(f.name);
+          if (r) readings[readingKey(agent!.checker, f.name)] = r;
+        }
+        saveReadings(readings);
+      } catch (e) {
+        failed += batch.length;
+        console.log(yellow(`  ${t("cliWrite.photos.callFailed", { error: (e as Error).message })}`));
+      }
+      done += batch.length;
+      process.stdout.write(dim(`\r  ${t("cliWrite.photos.reading", { done, count: toRead.length })}   `));
+    });
+    process.stdout.write("\n");
+    if (failed) console.log(yellow(t("cliWrite.photos.unread", { count: failed })));
+  }
+
+  // ---------- matching ----------
+
+  const placed: { f: Found; reading: PhotoReading | null; match: InboxPhoto["match"]; sure: boolean; proposal: NewSighting | null }[] = [];
+  const noAircraft: Found[] = [];
+  for (const f of fresh) {
+    const reading = agent ? (readings[readingKey(agent.checker, f.name)] ?? null) : null;
+    // No aircraft, or only a part of one (a cockpit, the cabin, the landing gear): not a photo of a sighting.
+    if (photoLeftOut(reading)) {
+      noAircraft.push(f);
+      continue;
+    }
+    const day = photoDay(f.takenAt);
+    const { match, sure } = matchReading(reading, day ? photoCandidates(log, day) : []);
+    placed.push({ f, reading, match, sure, proposal: null });
+  }
+  // Files an earlier run uploaded for photos now left out go: no row names them.
+  const there = new Set((await storage.backend.listFiles("photos")).map((f) => f.name));
+  const inLog = new Set(log.all("photos").map((p) => p.file));
+  for (const f of noAircraft) {
+    if (inLog.has(f.name)) continue;
+    for (const n of photoFileNames(f.name)) if (there.has(n)) await again(() => storage.backend.removeFile("photos", n)).catch(() => undefined);
+  }
+  if (!placed.length) {
+    console.log(t("cliWrite.photos.nothingToAdd", { count: noAircraft.length }));
+    return;
+  }
+
+  // A registration read in full that no record of that day has: a new sighting is offered for it in the review,
+  // filled from the lookups as `touchdown spot` fills one (the log, OpenSky's snapshot, adsbdb).
+  const unknown = placed.filter((p) => !p.match && p.reading?.registration && p.reading.how === "read" && photoDay(p.f.takenAt));
+  if (unknown.length) {
+    const lookups = registrationLookups(ref, log, { adsbdb: true, fr24: false, chromePort: 9222, offline: false }, { progress: (l) => console.log(dim(`  ${l}`)), problem: () => undefined });
+    const made = new Map<string, NewSighting>();
+    try {
+      for (const p of unknown) {
+        const day = photoDay(p.f.takenAt)!;
+        const k = `${registrationMatchForm(p.reading!.registration!)}|${day}`;
+        let n = made.get(k);
+        if (!n) {
+          const airport = airportCodeOf(log, ref, photoCandidates(log, day));
+          const typed = { registration: p.reading!.registration!, date: day, ...(airport ? { airport } : {}) };
+          const evidence = await lookups.lookUp(typed.registration, day).catch(() => []);
+          const v = chooseValues(typed, evidence, ref, day).values;
+          // A model the lookups know without its type code: the code, when only one type has that model.
+          const types = !v.typeCode && v.model ? ref.typesForModel(v.model) : [];
+          n = { registration: v.registration ?? typed.registration, date: day, airport: v.airport ?? airport, operator: v.operator ?? null, typeCode: v.typeCode ?? (types.length === 1 ? types[0]! : null), model: v.model ?? null };
+          made.set(k, n);
+        }
+        p.proposal = n;
+      }
+    } finally {
+      await lookups.close();
+    }
+    console.log(dim(t("cliWrite.photos.proposed", { count: made.size })));
+  }
+
+  // ---------- the files, then the inbox file ----------
+
+  // The copies add about a sixth to the exports; checked before any file goes up.
+  const total = Math.round(placed.reduce((n, p) => n + p.f.bytes, 0) * 1.17);
+  const free = await storage.files.freeSpace?.().catch(() => null);
+  if (free != null && free < total) fail(t("cliWrite.photos.noSpace", { need: mb(total), free: mb(free) }));
+  const sizes: (Awaited<ReturnType<typeof copies>> | null)[] = [];
+  let sent = 0;
+  const failed: string[] = [];
+  await inTurns(
+    placed.map((p, i) => ({ p, i })),
+    UPLOADS_AT_ONCE,
+    async ({ p, i }) => {
+      try {
+        const c = await copies(p.f);
+        for (const [file, data] of c.files) if (!there.has(file)) await again(async () => storage.backend.writeFile("photos", file, await data()));
+        sizes[i] = c;
+      } catch (e) {
+        // A full storage stops everything; anything else leaves this photo for the next run.
+        if (e instanceof StorageFull) throw e;
+        sizes[i] = null;
+        failed.push(`${p.f.source} (${(e as Error).message})`);
+      }
+      sent++;
+      process.stdout.write(dim(`\r  ${t("cliWrite.photos.uploading", { done: sent, count: placed.length, size: mb(total) })}   `));
+    },
+  );
+  process.stdout.write("\n");
+  if (failed.length) console.log(yellow(t("cliWrite.photos.notUploaded", { count: failed.length, files: failed.slice(0, 4).join(", ") })));
+  const up = placed.flatMap((p, i) => (sizes[i] ? [{ ...p, c: sizes[i]! }] : []));
+  if (!up.length) process.exit(1);
+
+  const file: PhotosFile = {
+    schema: PHOTOS_SCHEMA,
+    version: PHOTOS_VERSION,
+    createdAt: new Date().toISOString(),
+    checker: agent?.checker ?? null,
+    photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal })),
+  };
+  const place = inboxPlace(storage);
+  const name = await freeName(place, `photos-${stamp()}`);
+  await writePhotosFile(place, name, file);
+
+  const sure = up.filter((p) => p.sure).length;
+  console.log(green(t("cliWrite.photos.written", { count: up.length, name, place: place.name })));
+  console.log(`  ${tc("cliWrite.photos.summary", { sure, review: up.length - sure }, { bold })}`);
+  if (noAircraft.length) console.log(dim(`  ${t("cliWrite.photos.leftOut", { count: noAircraft.length, files: noAircraft.slice(0, 6).map((f) => f.source).join(", ") })}`));
+  console.log(dim(t("cliWrite.photos.next")));
+}
+
+/** Whether photos may go to the agent: asked the first time at a terminal, no by default. */
+async function mayRead(choice: Exclude<AgentChoice, "none">): Promise<boolean> {
+  const saved = savedSendPhotos();
+  if (saved !== null) return saved;
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    console.log(dim(t("cliWrite.photos.notAllowed", { agent: AGENT_NAME[choice] })));
+    return false;
+  }
+  const yes = await confirm(t("cliWrite.photos.allow", { agent: AGENT_NAME[choice] }), false);
+  saveSendPhotos(yes);
+  console.log(dim(t(yes ? "cliWrite.agent.photosOn" : "cliWrite.agent.photosOff")));
+  return yes;
+}
+
+async function confirm(question: string, byDefault = true): Promise<boolean> {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return byDefault;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const a = (await rl.question(`${question} ${byDefault ? "[Y/n]" : "[y/N]"} `)).trim().toLowerCase();
+    return a ? a.startsWith("y") : byDefault;
+  } finally {
+    rl.close();
+  }
+}
+
+/** Bursts in order, packed into calls of a few photos; a long burst is split. */
+export function batchesOf<T extends { takenAt: string | null }>(photos: T[]): T[][] {
+  const sorted = [...photos].sort((a, b) => String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")));
+  const bursts: T[][] = [];
+  for (const p of sorted) {
+    const last = bursts.at(-1);
+    const prev = last?.at(-1);
+    const near = prev?.takenAt && p.takenAt && Date.parse(p.takenAt) - Date.parse(prev.takenAt) <= BURST_MS && photoDay(p.takenAt) === photoDay(prev.takenAt);
+    if (last && near) last.push(p);
+    else bursts.push([p]);
+  }
+  const calls: T[][] = [];
+  for (const burst of bursts) {
+    for (let i = 0; i < burst.length; i += PER_CALL) {
+      const part = burst.slice(i, i + PER_CALL);
+      const last = calls.at(-1);
+      // Short bursts of one day share a call.
+      if (last && last.length + part.length <= PER_CALL && photoDay(last[0]!.takenAt) === photoDay(part[0]!.takenAt)) last.push(...part);
+      else calls.push(part);
+    }
+  }
+  return calls;
+}
+
+const ANSWER_SCHEMA = {
+  type: "object",
+  properties: {
+    photos: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          n: { type: "integer" },
+          aircraft: { type: "boolean" },
+          view: { type: ["string", "null"], enum: ["whole", "part", null] },
+          registration: { type: ["string", "null"] },
+          how: { type: "string", enum: [...READ_HOW] },
+          sure: { type: "boolean" },
+          airline: { type: ["string", "null"] },
+          type: { type: ["string", "null"] },
+          box: { type: ["array", "null"], items: { type: "number" }, minItems: 4, maxItems: 4 },
+          note: { type: "string" },
+        },
+        required: ["n", "aircraft", "view", "registration", "how", "sure", "airline", "type", "box", "note"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["photos"],
+  additionalProperties: false,
+} as const;
+
+interface Answer {
+  n: number;
+  aircraft: boolean;
+  view: "whole" | "part" | null;
+  registration: string | null;
+  how: PhotoReading["how"];
+  sure: boolean;
+  airline: string | null;
+  type: string | null;
+  box: number[] | null;
+  note: string;
+}
+
+/** One call: the day's records as candidates and each photo; a second for close-ups of the aircraft not read. */
+async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Store, ref: RefIndex, model?: string): Promise<Map<string, PhotoReading>> {
+  const day = photoDay(batch[0]!.takenAt);
+  const candidates = day ? photoCandidates(log, day) : [];
+  const payload = (closeUp: boolean, photos: Found[]) =>
+    JSON.stringify({
+      day,
+      airport: airportOf(log, ref, candidates),
+      candidates: candidates.map((c) => describe(log, ref, c)),
+      photos: photos.map((f) => ({ n: batch.indexOf(f) + 1, takenAt: f.takenAt })),
+      ...(closeUp ? { closeUp: true } : {}),
+    });
+  const ask = async (photos: Found[], images: AgentImage[], closeUp: boolean) => {
+    const r = await runAgentOnPhotos(agent, prompt, payload(closeUp, photos), images, ANSWER_SCHEMA, { timeoutMs: TIMEOUT_MS, model });
+    return checkAnswer(r.answer, photos.map((f) => batch.indexOf(f) + 1));
+  };
+  const first = await ask(batch, await Promise.all(batch.map(async (f, i) => ({ label: `Photo ${i + 1}`, jpeg: await agentCopy(f.path) }))), false);
+  // An aircraft the agent found but could not read: a close-up of it, cut from the export, may show the registration.
+  const again = batch.filter((f, i) => {
+    const a = first.get(i + 1);
+    return a?.aircraft && a.how === "none" && a.box && a.box[2]! < 0.7;
+  });
+  if (again.length) {
+    try {
+      const closeUps = await Promise.all(again.map(async (f) => ({ label: `Photo ${batch.indexOf(f) + 1}`, jpeg: await closeUp(f.path, first.get(batch.indexOf(f) + 1)!.box!) })));
+      const second = await ask(again, closeUps, true);
+      for (const [n, a] of second) if (a.how !== "none") first.set(n, { ...a, box: first.get(n)?.box ?? a.box });
+    } catch {
+      // The first answers stand: the review places these photos.
+    }
+  }
+  const out = new Map<string, PhotoReading>();
+  batch.forEach((f, i) => {
+    const a = first.get(i + 1);
+    if (!a) return;
+    out.set(f.name, { aircraft: a.aircraft, view: a.view === "whole" || a.view === "part" ? a.view : null, registration: a.how === "none" ? null : clean(a.registration, 20), how: a.registration ? a.how : "none", sure: a.sure && a.how !== "none" && !!a.registration, airline: clean(a.airline, 80), type: clean(a.type, 8), note: clean(a.note, 300) });
+  });
+  return out;
+}
+
+const clean = (s: string | null | undefined, max: number) => {
+  const v = (s ?? "").trim().slice(0, max);
+  return v || null;
+};
+
+/** The answer for the photos numbered `ns`; anything else in it is dropped. */
+function checkAnswer(answer: unknown, ns: number[]): Map<number, Answer> {
+  const out = new Map<number, Answer>();
+  const list = (answer as { photos?: unknown } | null)?.photos;
+  if (!Array.isArray(list)) throw new Error(t("cliWrite.photos.badAnswer"));
+  for (const a of list as Answer[]) {
+    if (!a || typeof a !== "object" || !ns.includes(a.n) || out.has(a.n)) continue;
+    if (typeof a.aircraft !== "boolean" || typeof a.sure !== "boolean" || !(READ_HOW as readonly string[]).includes(a.how)) continue;
+    const box = Array.isArray(a.box) && a.box.length === 4 && a.box.every((x) => typeof x === "number" && x >= 0 && x <= 1) ? a.box : null;
+    out.set(a.n, { ...a, box });
+  }
+  return out;
+}
+
+/** A record as the agent sees it: its registration, airline and type ("D-AIKL", "Lufthansa", "A333"). */
+function describe(log: Store, ref: RefIndex, c: PhotoCandidate) {
+  const s = c.table === "sightings" ? log.get("sightings", c.id) : null;
+  const f = c.table === "flights" ? log.get("flights", c.id) : null;
+  const operatorId = s?.operatorId ?? f?.airlineId ?? null;
+  return { registration: c.registration, airline: ref.operator(operatorId)?.name ?? null, type: s?.typeCode ?? f?.typeCode ?? null, flown: c.table === "flights" };
+}
+
+/** The code of the airport most of the day's sightings were at, for a new sighting: its ICAO code, else its IATA. */
+function airportCodeOf(log: Store, ref: RefIndex, candidates: PhotoCandidate[]): string | null {
+  const counts = new Map<string, number>();
+  for (const c of candidates) {
+    const a = c.table === "sightings" ? log.get("sightings", c.id)?.airportId : null;
+    if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
+  }
+  const ap = ref.airport([...counts].sort((a, b) => b[1] - a[1])[0]?.[0]);
+  return ap ? (ap.icao ?? ap.iata ?? null) : null;
+}
+
+/** The airport most of the day's sightings were at. */
+function airportOf(log: Store, ref: RefIndex, candidates: PhotoCandidate[]): string | null {
+  const counts = new Map<string, number>();
+  for (const c of candidates) {
+    if (c.table !== "sightings") continue;
+    const a = log.get("sightings", c.id)?.airportId;
+    if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
+  }
+  const id = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const ap = ref.airport(id);
+  return ap ? [ap.icao ?? ap.iata, ap.name].filter(Boolean).join(" ") : null;
+}
+
+/** The copy the agent sees: the whole photo, upright, with no metadata. */
+async function agentCopy(path: string): Promise<Uint8Array> {
+  return new Uint8Array(await sharp(path).rotate().resize({ width: AGENT_EDGE, height: AGENT_EDGE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer());
+}
+
+/** A close-up of the aircraft in `box` (fractions of the upright photo), with room around it. */
+async function closeUp(path: string, box: number[]): Promise<Uint8Array> {
+  const upright = await sharp(path).rotate().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = upright.info;
+  const [x, y, bw, bh] = box as [number, number, number, number];
+  const cx = (x + bw / 2) * w;
+  const cy = (y + bh / 2) * h;
+  const side = Math.max(bw * w, bh * h) * 1.25;
+  const cw = Math.min(w, Math.max(side, AGENT_EDGE / 2));
+  const ch = Math.min(h, Math.max(side * 0.75, AGENT_EDGE / 3));
+  const left = Math.round(Math.min(Math.max(0, cx - cw / 2), w - cw));
+  const top = Math.round(Math.min(Math.max(0, cy - ch / 2), h - ch));
+  return new Uint8Array(await sharp(upright.data).extract({ left, top, width: Math.round(cw), height: Math.round(ch) }).resize({ width: AGENT_EDGE, height: AGENT_EDGE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer());
+}
+
+/**
+ * A photo's files: the export as it is (its metadata kept, as the user chose), and a 2,048 px and a 480 px copy,
+ * upright and without metadata; with the size of the upright export and a tiny blurred preview.
+ */
+async function copies(f: Found) {
+  const meta = await sharp(f.path).metadata();
+  const turned = (meta.orientation ?? 1) >= 5;
+  const width = (turned ? meta.height : meta.width) ?? 0;
+  const height = (turned ? meta.width : meta.height) ?? 0;
+  const smaller = (edge: number, quality: number) => async () =>
+    new Uint8Array(await sharp(f.path).rotate().resize({ width: edge, height: edge, fit: "inside", withoutEnlargement: true }).jpeg({ quality, mozjpeg: true }).toBuffer());
+  const display = await smaller(PHOTO_SIZES.display, 84)();
+  const thumb = await smaller(PHOTO_SIZES.thumb, 80)();
+  const tiny = await sharp(f.path).rotate().resize({ width: 24, height: 24, fit: "inside" }).jpeg({ quality: 50 }).toBuffer();
+  const files: [string, () => Promise<Uint8Array>][] = [
+    [photoFileName(f.name, "original"), async () => new Uint8Array(readFileSync(f.path))],
+    [photoFileName(f.name, "display"), async () => display],
+    [photoFileName(f.name, "thumb"), async () => thumb],
+  ];
+  return { width, height, bytes: f.bytes + display.length + thumb.length, preview: `data:image/jpeg;base64,${tiny.toString("base64")}`, files };
+}
+
+async function writePhotosFile(place: InboxPlace, name: string, file: PhotosFile): Promise<void> {
+  const data = new TextEncoder().encode(JSON.stringify(file, null, 2) + "\n");
+  await place.write(name, data);
+  const back = await place.read(name);
+  if (!back || back.length !== data.length) throw new Error(t("cliWrite.log.readBackDiffers", { name, place: place.name }));
+  const r = readPhotosFile(JSON.parse(new TextDecoder().decode(back)));
+  if ("error" in r) throw new Error(t("cliWrite.log.writtenUnreadable", { name, error: r.error }));
+}
+
+function loadReadings(): Record<string, PhotoReading> {
+  try {
+    return JSON.parse(readFileSync(READINGS_FILE, "utf8")) as Record<string, PhotoReading>;
+  } catch {
+    return {};
+  }
+}
+
+function saveReadings(r: Record<string, PhotoReading>) {
+  mkdirSync(privatePath("cache"), { recursive: true });
+  writeFileSync(READINGS_FILE, JSON.stringify(r), { mode: 0o600 });
+}
+
+/** A request that failed on the way (a dropped connection) is tried again, three more times, waiting longer each time. */
+async function again<T>(work: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await work();
+    } catch (e) {
+      if (e instanceof StorageFull || attempt >= 3) throw e;
+      await new Promise((r) => setTimeout(r, [2000, 5000, 15000][attempt]));
+    }
+  }
+}
+
+async function inTurns<T>(items: T[], atOnce: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(atOnce, items.length) }, async () => {
+      while (next < items.length) await work(items[next++]!);
+    }),
+  );
+}
+
+const mb = (bytes: number) => t("cliWrite.photos.mb", { mb: Math.max(1, Math.round(bytes / 1e6)) });
+
+// For tests: the name a file gets from where it is.
+export const sourceName = (path: string) => basename(path);

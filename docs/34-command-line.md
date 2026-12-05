@@ -82,7 +82,8 @@ Field names in `--set` and in JSON are the ones `add` takes ([21](21-import-expo
 | Command | Does |
 |---|---|
 | `inbox` (built) | Lists the files waiting, shows one, removes one, sends files saved on this computer. |
-| `review [NAME]` (built) | Reviews the oldest file waiting, or NAME, in the terminal, then imports it on confirmation. With `--check`, the agent checks the file's rows first, as "Check with an agent" on the Import page ([22](22-agent-verification.md)). |
+| `review [NAME]` (built) | Reviews the oldest file waiting, or NAME, in the terminal, then imports it on confirmation. With `--check`, the agent checks the file's rows first, as "Check with an agent" on the Import page ([22](22-agent-verification.md)). A photos file is reviewed on the Import page, which shows the photos. |
+| `photos DIR…` (built) | The user's exported photos: the agent reads each registration (when the user allows it), each photo is matched to that day's record, the files go to the storage's `photos/`, and a photos file to the inbox, for the Import page's review ([25](25-photos.md), "`touchdown photos DIR…`"). |
 | `check log` (built) | The agent checks the records already in the log that it has not seen, such as sightings added in the web app, against what the lookups say about each aircraft. The suggestions the user takes go to the inbox as one change file of edits naming the agent, for review ([22](22-agent-verification.md), "Records in the log"). |
 
 ### Private fields

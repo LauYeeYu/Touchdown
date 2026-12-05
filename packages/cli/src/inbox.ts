@@ -5,7 +5,7 @@ import { t } from "@touchdown/i18n/cli";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { FIELD_DEFS, INBOX_PRIVATE_FIELDS, matchCandidates, readInbox, Store, type InboxFile, type RefIndex } from "@touchdown/core";
+import { FIELD_DEFS, INBOX_PRIVATE_FIELDS, matchCandidates, PHOTOS_SCHEMA, readInbox, readPhotosFile, Store, type InboxFile, type RefIndex } from "@touchdown/core";
 import { planChanges } from "@touchdown/core/view";
 import { INBOX_DIR, inboxPlace, loadLog, writeInboxFile, type InboxPlace } from "./log.ts";
 import { shownPath, userPath } from "./paths.ts";
@@ -21,7 +21,7 @@ export const CHANGE_COMMANDS = ["edit", "delete", "track", "tracks", "aircraft",
 export function fileLabel(name: string): string {
   const file = /^import-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})\d{2}-(.+?)(?:-\d+)?\.json$/.exec(name);
   if (file) return t("cliWrite.inbox.label.import", { file: file[4]!, when: `${file[1]} ${file[2]}:${file[3]}` });
-  const m = new RegExp(`^(spot|sheet|add|${CHANGE_COMMANDS.join("|")})-(\\d{4}-\\d{2}-\\d{2})-(\\d{2})(\\d{2})`).exec(name);
+  const m = new RegExp(`^(spot|sheet|add|photos|${CHANGE_COMMANDS.join("|")})-(\\d{4}-\\d{2}-\\d{2})-(\\d{2})(\\d{2})`).exec(name);
   if (!m) return name;
   const when = `${m[2]} ${m[3]}:${m[4]}`;
   return t("cliWrite.inbox.label.other", { command: m[1]!, when });
@@ -41,6 +41,11 @@ async function readFile(place: InboxPlace, name: string, ref: RefIndex) {
     json = JSON.parse(new TextDecoder().decode(data));
   } catch {
     return { error: t("cliWrite.inbox.notJson") } as const;
+  }
+  // A photos file (docs/25): its photos, reviewed on the Import page.
+  if ((json as { schema?: unknown } | null)?.schema === PHOTOS_SCHEMA) {
+    const photos = readPhotosFile(json);
+    return "error" in photos ? photos : ({ photos } as const);
   }
   const r = readInbox(json, name, ref);
   if ("error" in r) return r;
@@ -106,6 +111,13 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
     if ("missing" in r) return fail(t("cliWrite.inbox.notIn", { name, place: place.name }));
     if (what === "show") {
       if ("error" in r) return fail(t("cliWrite.inbox.unreadable", { name, error: String(r.error) }));
+      if ("photos" in r && r.photos) {
+        const photos = r.photos;
+        const sure = photos.photos.filter((p) => p.sure).length;
+        if (json) console.log(JSON.stringify({ ok: true, name, place: place.name, photos: photos.photos.length, sure }, null, 2));
+        else console.log(`${tc("cliWrite.inbox.show.title", { label: fileLabel(name), name, place: place.name }, { bold, dim })}\n  ${t("cliWrite.inbox.show.photos", { count: photos.photos.length, sure })}`);
+        return;
+      }
       const records = r.source.candidates.map((c) => ({ kind: c.table === "flights" ? "flight" : "sighting", values: shownValues(c.raw, r.privateColumns), open: c.issues.map((i) => i.message) }));
       const sheet = r.sheet ? { file: r.sheet.fileName, sheet: r.sheet.name, rows: r.sheet.rows.length, columns: r.columns } : null;
       // Changes are shown as the review shows them, against the log as it is now; private values only as changed.
@@ -166,10 +178,16 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
       files.push({ name, label: fileLabel(name), error: r.error });
       continue;
     }
+    if ("photos" in r && r.photos) {
+      const photos = r.photos;
+      const have = new Set(store.all("photos").map((p) => p.file));
+      files.push({ name, label: fileLabel(name), flights: 0, sightings: 0, changes: 0, photos: photos.photos.length, waiting: photos.photos.filter((p) => !have.has(p.file)).length });
+      continue;
+    }
     const cs = r.source.candidates;
     const waiting = matchCandidates(store, cs).filter((m) => m.kind === "new" || m.kind === "update" || m.kind === "conflict").length;
     const changes = r.changes.length ? planChanges(store, ref, r.changes).open : 0;
-    files.push({ name, label: fileLabel(name), flights: cs.filter((c) => c.table === "flights").length, sightings: cs.filter((c) => c.table === "sightings").length, changes: r.changes.length, waiting: waiting + changes });
+    files.push({ name, label: fileLabel(name), flights: cs.filter((c) => c.table === "flights").length, sightings: cs.filter((c) => c.table === "sightings").length, changes: r.changes.length, photos: 0, waiting: waiting + changes });
   }
   if (json) {
     console.log(JSON.stringify({ ok: true, place: place.name, shared: place.shared, checkedAgainst: log.from, files }, null, 2));
@@ -180,7 +198,7 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
   for (const f of files) {
     if ("error" in f) console.log(`  ${f.name}  ${red(t("cliWrite.inbox.list.unreadable", { error: String(f.error) }))}`);
     else {
-      const counts = units([f.flights ? t("cli.count.flights", { count: f.flights }) : null, f.sightings ? t("cli.count.sightings", { count: f.sightings }) : null, f.changes ? t("cli.count.changes", { count: f.changes }) : null].filter((x): x is string => !!x));
+      const counts = units([f.flights ? t("cli.count.flights", { count: f.flights }) : null, f.sightings ? t("cli.count.sightings", { count: f.sightings }) : null, f.changes ? t("cli.count.changes", { count: f.changes }) : null, f.photos ? t("cli.count.photos", { count: f.photos }) : null].filter((x): x is string => !!x));
       console.log(`  ${f.name}  ${t("cliWrite.inbox.list.file", { label: f.label, counts, waiting: f.waiting })}`);
     }
   }

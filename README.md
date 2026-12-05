@@ -62,7 +62,8 @@ npm run dev -w @touchdown/web     # http://127.0.0.1:5173
 | `./touchdown render flight REF`, `render log 2025 --4k` | Make a video of a flight, an aircraft or your log as Share › Video does, longer (up to 10 minutes) or in 4K, in Chrome without a window. |
 | `./touchdown import FILES… --out FILE.zip` | Read files and write a backup from them alone, to restore in Settings (with `--airframes`, serial numbers and first flights). |
 | `./touchdown airframes` | Look up serial numbers and first flight dates for your aircraft; they wait in the inbox for review. With `BACKUP.zip`, fill a backup file instead. |
-| `./touchdown agent [claude \| codex \| none]` | Choose the agent, its rules, and whether notes are sent. |
+| `./touchdown photos DIR…` | Add your exported photos to their records: the agent reads each registration, the photos go to your storage, and you review them on the Import page. |
+| `./touchdown agent [claude \| codex \| none]` | Choose the agent, its rules, and whether notes and photos are sent. |
 
 What `spot`, `add` and `import` save is not in your log yet: it waits in the inbox, and the web app shows a bar to review and import it, on any device after it syncs. Without `storage`, files go to `data/private/inbox/`, which only the dev server reads. `./touchdown help COMMAND` lists each command's options; [docs/21](docs/21-import-export.md) has the details.
 
