@@ -44,6 +44,7 @@ import { EXIT, fail, plain, printJson } from "./read.ts";
 import { findingJson } from "./shape.ts";
 import { bold, dim, green, red, tc, yellow } from "./term.ts";
 import { openForWriting, sendChanges, type WritableLog } from "./write.ts";
+import { reviewPhotos } from "./photoReview.ts";
 
 export const reviewHelp = () => t("cli.help.review");
 
@@ -131,9 +132,14 @@ export async function reviewCommand(args: string[]) {
   };
   const checker = valueOf("--agent");
   const model = valueOf("--model");
+  // A photos file's choices: --choose SOURCE=REG[,REG…] and --leave-out SOURCE, each as often as needed.
+  const all = (flag: string) => args.flatMap((a, i) => (a === flag && args[i + 1] !== undefined ? [args[i + 1]!] : []));
+  const choose = all("--choose");
+  const leaveOut = all("--leave-out");
   if (checker !== undefined && checker !== "claude" && checker !== "codex") return fail(json, t("cliWrite.review.agentChoice"));
   if ((checker !== undefined || model !== undefined || useHigh) && !check) return fail(json, t("cliWrite.review.checkOptions"));
-  const rest = args.filter((a, i) => !["--json", "--yes", "--check", "--use-high", "--agent", "--model"].includes(a) && args[i - 1] !== "--agent" && args[i - 1] !== "--model");
+  const valued = ["--agent", "--model", "--choose", "--leave-out"];
+  const rest = args.filter((a, i) => !["--json", "--yes", "--check", "--use-high", ...valued].includes(a) && !valued.includes(args[i - 1] ?? ""));
   const unknown = rest.filter((a) => a.startsWith("--"));
   if (unknown.length || rest.length > 1) return fail(json, `${unknown.length ? t("cli.args.noOption", { option: unknown[0]! }) : t("cliWrite.review.oneFile")}\n\n${reviewHelp()}`);
   const interactive = !yes && !json;
@@ -162,11 +168,6 @@ export async function reviewCommand(args: string[]) {
     if (!data) continue;
     try {
       const parsed = JSON.parse(new TextDecoder().decode(data)) as { createdAt?: string; schema?: string };
-      // Photos are reviewed on the Import page, which shows them (docs/25, "The review").
-      if (parsed.schema === PHOTOS_SCHEMA) {
-        if (given) return fail(json, t("cliWrite.review.photosFile", { file: given }));
-        continue;
-      }
       files.push({ name, data, json: parsed, createdAt: parsed.createdAt ?? name });
     } catch {
       if (given) return fail(json, t("cliWrite.review.notJson", { file: given }));
@@ -179,6 +180,14 @@ export async function reviewCommand(args: string[]) {
     else console.log(t("cliWrite.review.nothingWaiting", { place: place.name }));
     process.exit(EXIT.ok);
   }
+  // A photos file has its own review (docs/25, "The review"), as on the Import page.
+  if ((file.json as { schema?: string }).schema === PHOTOS_SCHEMA) {
+    if (check) return fail(json, t("cliWrite.review.checkNeedsRecords"));
+    if (!json) console.log(`${bold(fileLabel(file.name))} ${dim(`(${file.name}, ${place.name})`)}${files.length > 1 ? dim(`; ${t("cliWrite.review.moreWaiting", { count: files.length - 1 })}`) : ""}`);
+    let rl: ReturnType<typeof createInterface> | null = null;
+    return reviewPhotos(w, place, file.name, file.data, file.json, { json, yes, interactive, choose, leaveOut, more: files.length - 1, readline: () => (rl ??= createInterface({ input: process.stdin, output: process.stdout })) });
+  }
+  if (choose.length || leaveOut.length) return fail(json, t("cliWrite.review.photosOnly"));
   const read = readInbox(file.json, file.name, w.ref);
   if ("error" in read) return fail(json, t("cliWrite.review.doesNotRead", { file: file.name, error: read.error }));
 

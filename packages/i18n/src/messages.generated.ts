@@ -1423,7 +1423,7 @@ export interface MessageArgs {
   "cliWrite.photos.toFlag": {};
   "cliWrite.photos.toRecord": { count: "number"; record: "text" };
   "cliWrite.inbox.show.photos": { count: "number"; sure: "text" };
-  "cliWrite.review.photosFile": { file: "text" };
+  "cliWrite.review.photosOnly": {};
   "cliWrite.photoCmd.noRegistration": {};
   "cliWrite.photoCmd.noPhoto": { photo: "text" };
   "cliWrite.photoCmd.severalPhotos": { count: "text"; photo: "text" };
@@ -1443,6 +1443,18 @@ export interface MessageArgs {
   "cliWrite.photoCmd.saved": { count: "number"; dir: "text" };
   "cliWrite.photoCmd.givePhotoAndRef": { command: "choice" };
   "cliWrite.photoCmd.whichRecord": { photo: "text"; records: "text" };
+  "cliWrite.photoReview.severalNamed": { photo: "text" };
+  "cliWrite.photoReview.notInFile": { photo: "text" };
+  "cliWrite.photoReview.chooseForm": {};
+  "cliWrite.photoReview.unknown": { day: "text"; registrations: "text" };
+  "cliWrite.photoReview.chosen": {};
+  "cliWrite.photoReview.seen": {};
+  "cliWrite.photoReview.ask": { chosen: "text"; hasChosen: "choice" };
+  "cliWrite.photoReview.matchedNote": {};
+  "cliWrite.photoReview.nothingChosen": {};
+  "cliWrite.photoReview.importQuestion": { count: "number"; out: "number"; place: "text" };
+  "cliWrite.photoReview.imported": { "<green>": "tag"; count: "number"; out: "number"; place: "text" };
+  "cliWrite.photoReview.stillWaiting": { count: "number"; file: "text" };
   "common.count.flights": { count: "number" };
   "common.count.sightings": { count: "number" };
   "common.count.days": { count: "number" };
