@@ -178,8 +178,9 @@ export class SyncEngine {
   /**
    * One round: pull, merge, push. The tables come first and are saved with the position they were read at; tracks are
    * read after, each saved with its own position, so a round cut short goes on from where it was. `full` reads every
-   * table file again, not only the changed ones, so a row edited here whose queue entry was lost is still found and
-   * sent.
+   * table file again, those in private/ included, not only the changed ones, so a row edited here whose queue entry
+   * was lost is still found and sent, and a copy that keeps only the position it read up to (the command line's,
+   * which starts empty on each run) has every table.
    */
   async sync(opts: SyncOptions = {}): Promise<SyncReport> {
     while (this.running) await this.running.catch(() => undefined);
@@ -193,7 +194,7 @@ export class SyncEngine {
 
   private async run(opts: SyncOptions): Promise<SyncReport> {
     const report: SyncReport = { received: 0, sent: 0, conflicts: 0, problems: [] };
-    const from = opts.full ? Object.fromEntries(Object.entries(this.cursor).filter(([path]) => !path.startsWith("tables/"))) : this.cursor;
+    const from = opts.full ? Object.fromEntries(Object.entries(this.cursor).filter(([path]) => !path.startsWith("tables/") && !path.startsWith("private/"))) : this.cursor;
     const pulled = await this.backend.pull(from);
     report.problems.push(...pulled.problems);
 

@@ -342,6 +342,24 @@ describe("sync between devices", () => {
     await settle([b]);
     expect(b.store.get("flights", f.id)?.seat).toBe("4D");
   });
+
+  it("reads the private tables again too, for a copy that keeps only where it read up to, as the command line's does", async () => {
+    const clock = testClock();
+    const folder = new MemoryFolder();
+    const a = await device(folder, "dev_a", clock.now);
+    const f = a.store.insert("flights", { flightNumber: "XY100" });
+    a.store.insert("flight_private", { flightId: f.id, bookingRef: "ABC123" }, f.id);
+    a.store.insert("record_history", { tableName: "flights", recordId: f.id, recordRev: null, row: null, changedAt: "2026-01-01T00:00:00Z", batchId: null, reason: "edit" });
+    await settle([a]);
+    a.engine.stop();
+
+    // Each run of the command line starts from an empty copy and the position it saved.
+    const run = await device(folder, "cli_a", clock.now, a.state);
+    await run.engine.sync({ full: true });
+    expect(run.store.get("flights", f.id)).toBeTruthy();
+    expect(run.store.get("flight_private", f.id)?.bookingRef).toBe("ABC123");
+    expect(run.store.all("record_history")).toHaveLength(1);
+  });
 });
 
 /** A flight with a two-point track, on one device. */
