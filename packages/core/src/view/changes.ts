@@ -10,6 +10,7 @@ import { phasesOf } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { applyChange, changeStatus, copyStore, currentFindings, type ChangeStatus, type InboxChange } from "../import/changes.ts";
 import { airframeFactsEffect } from "../identity/facts.ts";
+import { photoRecords, photosOf } from "../photos/index.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { RefIndex } from "../ref/index.ts";
 import { RULES, type Finding } from "../rules/types.ts";
@@ -238,6 +239,24 @@ const ACTION: Record<InboxChange["op"], MessageKey> = {
   facts: "changes.action.facts",
   track: "changes.action.track",
   removeTrack: "changes.action.removeTrack",
+  photoAdd: "changes.action.photoAdd",
+  photoRemove: "changes.action.photoRemove",
+  photoFirst: "changes.action.photoFirst",
+};
+
+/** A photo by its export's name, as the user knows it. */
+const photoSource = (s: Store, file: string) => photoRecords(s, file)[0]?.source ?? file;
+
+/** The aircraft a photo goes with, by registration: "N123AB, N456CD". */
+function photoAircraft(s: Store, file: string): string {
+  const regs = photoRecords(s, file).map((p) => (p.ownerTable === "flights" ? s.get("flights", p.ownerId) : s.get("sightings", p.ownerId))?.registration ?? "");
+  return series([...new Set(regs.filter(Boolean))]);
+}
+
+/** A record's first photo, by its export's name. */
+const firstPhoto = (s: Store, table: "flights" | "sightings", id: string) => {
+  const p = photosOf(s, table, id)[0];
+  return p ? (p.source ?? p.file) : "";
 };
 
 /** A flight's recorded track, line by line, beside the one replacing it. */
@@ -314,6 +333,8 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
       let hexBefore: string | null = null;
       const trackOf = (flightId: string) => shown.all("tracks").find((t) => t.flightId === flightId) ?? null;
       let trackBefore: Track | null = null;
+      let photoBefore = "";
+      let photoName = "";
       switch (c.op) {
         case "edit":
         case "delete":
@@ -324,6 +345,14 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         case "removeTrack":
           p.title = recordTitle(shown, ref, "flights", c.flightId, o.codes);
           trackBefore = trackOf(c.flightId);
+          break;
+        case "photoAdd":
+        case "photoRemove":
+        case "photoFirst":
+          p.title = recordTitle(shown, ref, c.table, c.id, o.codes);
+          photoBefore = c.op === "photoFirst" ? firstPhoto(shown, c.table, c.id) : photoAircraft(shown, c.file);
+          // Named before the change: a photo taken off its last record is in the log no more.
+          photoName = photoSource(shown, c.file);
           break;
         case "airframe":
           p.title = aircraftTitle(shown, ref, c.id);
@@ -415,6 +444,13 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         p.lines = [...lines(AIRFRAME_SHOW, before, ctx(shown), rowOf("airframes", mergedInto ?? c.id), ctx(shown)), ...hexLine, { field: "provider", label: t("changes.field.source"), before: "", after: PROVIDER_LABEL[c.facts.provider] ?? c.facts.provider, private: false }];
       }
       if (active && (c.op === "track" || c.op === "removeTrack")) p.lines = trackLines(trackBefore, trackOf(c.flightId), o);
+      if (active && (c.op === "photoAdd" || c.op === "photoRemove")) {
+        p.lines = [
+          { field: "photo", label: t("changes.field.photo"), before: c.op === "photoRemove" ? photoName : "", after: c.op === "photoAdd" ? photoName : "", private: false },
+          { field: "aircraft", label: t("changes.field.photoAircraft"), before: photoBefore, after: photoAircraft(shown, c.file), private: false },
+        ];
+      }
+      if (active && c.op === "photoFirst") p.lines = [{ field: "first", label: t("changes.field.firstPhoto"), before: photoBefore, after: firstPhoto(shown, c.table, c.id), private: false }];
       if (active && c.op === "delete" && before) p.lines = lines(c.table === "flights" ? FLIGHT_SHOW.slice(0, 5) : SIGHTING_SHOW.slice(0, 5), before, ctx(shown), null, ctx(shown)).map((l) => ({ ...l, after: "" }));
       planned.push(p);
     });

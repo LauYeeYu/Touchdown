@@ -105,6 +105,7 @@
   "changes.provider": "未知的提供者或涵蓋範圍",
   "changes.attribution": "出處格式錯誤",
   "changes.distance": "距離格式錯誤",
+  "changes.photo": "file必須是儲存空間中照片的名稱",
   "points.count": "points必須是2到{max}個點的清單",
   "points.point": "點格式錯誤",
   "points.order": "各點未依時間排序",
@@ -169,6 +170,10 @@
   "status.flightGone": "這個航班已不在日誌中。",
   "status.trackSame": "這個航班已有這條軌跡。",
   "status.noTrack": "這個航班沒有軌跡。",
+  "status.photoNotThere": "這張照片不在這筆紀錄中。",
+  "status.photoThere": "這張照片已經在這筆紀錄中。",
+  "status.photoGone": "這張照片已不在日誌中。",
+  "status.photoFirst": "它已經是這筆紀錄的第一張照片。",
   "apply.undoLeft": "{count, plural, other {在那次匯入後變更過的{count}筆紀錄維持原狀}}，那次匯入仍可復原。",
   "apply.merged": "序號與日誌中另一架飛機相同，因此兩者已合併。"
 }

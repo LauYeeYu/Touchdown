@@ -90,6 +90,22 @@ export function addPhotoTo(store: Store, photo: Photo, owner: { table: PhotoOwne
   return addPhotos(store, [{ ownerTable: owner.table, ownerId: owner.id, file, width, height, bytes, takenAt, source, preview }])[0] ?? null;
 }
 
+/** Take a photo off a record: its row there goes, and the photo stays with its other records. Whether it was there. */
+export function removePhotoFrom(store: Store, file: string, owner: { table: PhotoOwner; id: string }): boolean {
+  const rows = store.all("photos").filter((p) => p.file === file && p.ownerTable === owner.table && p.ownerId === owner.id);
+  store.batch(() => rows.forEach((p) => store.remove("photos", p.id)));
+  return rows.length > 0;
+}
+
+/** Make a photo its record's first, the record's picture; the others follow in their order. Whether it is on the record. */
+export function makeFirstPhoto(store: Store, file: string, owner: { table: PhotoOwner; id: string }): boolean {
+  const mine = photosOf(store, owner.table, owner.id);
+  const first = mine.find((p) => p.file === file);
+  if (!first) return false;
+  orderPhotos(store, [first.id, ...mine.filter((p) => p !== first).map((p) => p.id)]);
+  return true;
+}
+
 /** A photo whose record is a sighting the import makes: `newSighting` names it in the import's list of new sightings. */
 export type PhotoForNew = Omit<NewPhoto, "ownerTable" | "ownerId"> & { newSighting: string };
 

@@ -344,6 +344,9 @@ export interface MessageArgs {
   "changes.action.facts": {};
   "changes.action.track": {};
   "changes.action.removeTrack": {};
+  "changes.action.photoAdd": {};
+  "changes.action.photoRemove": {};
+  "changes.action.photoFirst": {};
   "changes.field.type": {};
   "changes.field.distance": {};
   "changes.field.duration": {};
@@ -364,6 +367,9 @@ export interface MessageArgs {
   "changes.field.family": {};
   "changes.field.icaoHex": {};
   "changes.field.source": {};
+  "changes.field.photo": {};
+  "changes.field.photoAircraft": {};
+  "changes.field.firstPhoto": {};
   "changes.private.recorded": {};
   "changes.private.added": {};
   "changes.private.changed": {};
@@ -2299,6 +2305,7 @@ export interface MessageArgs {
   "importer.changes.provider": {};
   "importer.changes.attribution": {};
   "importer.changes.distance": {};
+  "importer.changes.photo": {};
   "importer.points.count": { max: "text" };
   "importer.points.point": {};
   "importer.points.order": {};
@@ -2363,6 +2370,10 @@ export interface MessageArgs {
   "importer.status.flightGone": {};
   "importer.status.trackSame": {};
   "importer.status.noTrack": {};
+  "importer.status.photoNotThere": {};
+  "importer.status.photoThere": {};
+  "importer.status.photoGone": {};
+  "importer.status.photoFirst": {};
   "importer.apply.undoLeft": { count: "number" };
   "importer.apply.merged": {};
   "issues.title": {};

@@ -105,6 +105,7 @@
   "changes.provider": "未知的提供方或覆盖范围",
   "changes.attribution": "署名格式错误",
   "changes.distance": "距离格式错误",
+  "changes.photo": "file应为存储空间中照片的名称",
   "points.count": "points应为包含2到{max}个点的列表",
   "points.point": "点格式错误",
   "points.order": "各点未按时间排序",
@@ -169,6 +170,10 @@
   "status.flightGone": "这个航班已不在日志中。",
   "status.trackSame": "这个航班已有这条轨迹。",
   "status.noTrack": "这个航班没有轨迹。",
+  "status.photoNotThere": "这张照片不在这条记录中。",
+  "status.photoThere": "这张照片已经在这条记录中。",
+  "status.photoGone": "这张照片已不在日志中。",
+  "status.photoFirst": "它已经是这条记录的第一张照片。",
   "apply.undoLeft": "{count, plural, other {在那次导入后改动过的{count}条记录保持原样}}，那次导入仍可撤销。",
   "apply.merged": "与日志中另一架飞机的序列号相同，已合并为一架。"
 }

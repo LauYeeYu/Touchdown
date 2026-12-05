@@ -1,7 +1,8 @@
 // Changes to what is in the log already, made on the command line and imported only after a review (docs/34,
 // "Change files"): edits, deletions, aircraft facts and merges, accepted and reopened findings, suggested fixes,
-// undone imports, family choices, settings, saved Statistics views, facts looked up for an aircraft and a flight's
-// recorded track, added, replaced or removed. They travel in an inbox file (version 3) and are applied with the
+// undone imports, family choices, settings, saved Statistics views, facts looked up for an aircraft, a flight's
+// recorded track, added, replaced or removed, and the user's photos: one put with another record (another aircraft on
+// it), taken off a record, or made a record's first. They travel in an inbox file (version 3) and are applied with the
 // same code as the web app's own changes (edit.ts), as one import batch that can be undone like any other.
 
 import { t } from "@touchdown/i18n";
@@ -24,6 +25,8 @@ import { phasesOf, setPhases } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { undoImport } from "./pipeline.ts";
 import { attachTrack, MAX_TRACK_POINTS, removeTrack, simplifyTrack, trackDistanceKm, type TrackFile, type TrackPointInput } from "../tracks.ts";
+import { addPhotoTo, makeFirstPhoto, photoRecords, photosOf, removePhotoFrom } from "../photos/index.ts";
+import { PHOTO_NAME_RE } from "../photos/names.ts";
 
 export type RecordTable = "flights" | "sightings";
 
@@ -47,7 +50,13 @@ export type InboxChange =
   /** Facts a lookup found for an aircraft (`touchdown airframes`), checked against its records again when imported. */
   | { op: "facts"; id: string; facts: AirframeFacts; overwriteImported?: boolean }
   | { op: "track"; flightId: string; provider: (typeof TRACK_PROVIDERS)[number]; attribution: string; coverage: "complete" | "partial"; distanceKm: number; points: TrackPointTuple[] }
-  | { op: "removeTrack"; flightId: string };
+  | { op: "removeTrack"; flightId: string }
+  /** A photo in the log (by its `file`) put with another record too: another aircraft on it. */
+  | { op: "photoAdd"; file: string; table: RecordTable; id: string }
+  /** A photo taken off a record; it stays with its other records. */
+  | { op: "photoRemove"; file: string; table: RecordTable; id: string }
+  /** A photo made its record's first, the record's picture. */
+  | { op: "photoFirst"; file: string; table: RecordTable; id: string };
 
 /** A track point in a change file: Unix seconds, latitude, longitude, altitude (ft), ground speed (kt), heading. */
 export type TrackPointTuple = [number, number, number, number | null, number | null, number | null];
@@ -78,7 +87,7 @@ function trackPointsProblem(points: unknown): string | null {
 }
 
 export type ChangeOp = InboxChange["op"];
-export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack"];
+export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst"];
 
 const text = (v: unknown, max: number) => v === null || (typeof v === "string" && v.length <= max);
 const dateOrNull = (v: unknown) => v === null || v === undefined || (typeof v === "string" && isValidDate(v));
@@ -263,6 +272,13 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
       }
       case "removeTrack":
         if (keys(["flightId"]).length || !isId(c.flightId)) return bad(t("importer.changes.malformed"));
+        break;
+      case "photoAdd":
+      case "photoRemove":
+      case "photoFirst":
+        if (keys(["file", "table", "id"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
+        if (c.table !== "flights" && c.table !== "sightings") return bad(t("importer.changes.table"));
+        if (!isId(c.id)) return bad(t("importer.changes.malformed"));
         break;
     }
     out.push(c as unknown as InboxChange);
@@ -673,6 +689,20 @@ export function changeStatus(store: Store, ref: RefIndex, c: InboxChange, findin
     case "removeTrack":
       if (!store.get("flights", c.flightId)) return done(t("importer.status.flightGone"));
       return store.all("tracks").some((t) => t.flightId === c.flightId) ? ok : done(t("importer.status.noTrack"));
+    case "photoAdd":
+    case "photoRemove":
+    case "photoFirst": {
+      const on = photosOf(store, c.table, c.id);
+      const here = on.some((p) => p.file === c.file);
+      if (c.op === "photoRemove") return here ? ok : done(t("importer.status.photoNotThere"));
+      if (!store.get(c.table, c.id)) return { status: "missing", note: t("importer.status.gone") };
+      if (c.op === "photoAdd") {
+        if (here) return done(t("importer.status.photoThere"));
+        return photoRecords(store, c.file).length ? ok : { status: "missing", note: t("importer.status.photoGone") };
+      }
+      if (!here) return { status: "missing", note: t("importer.status.photoNotThere") };
+      return on[0]?.file === c.file ? done(t("importer.status.photoFirst")) : ok;
+    }
   }
 }
 
@@ -751,6 +781,17 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
       return null;
     case "removeTrack":
       removeTrack(store, c.flightId);
+      return null;
+    case "photoAdd": {
+      const photo = photoRecords(store, c.file)[0];
+      if (photo) addPhotoTo(store, photo, { table: c.table, id: c.id });
+      return null;
+    }
+    case "photoRemove":
+      removePhotoFrom(store, c.file, { table: c.table, id: c.id });
+      return null;
+    case "photoFirst":
+      makeFirstPhoto(store, c.file, { table: c.table, id: c.id });
       return null;
   }
 }

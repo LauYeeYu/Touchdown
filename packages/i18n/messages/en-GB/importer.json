@@ -105,6 +105,7 @@
   "changes.provider": "unknown provider or coverage",
   "changes.attribution": "malformed attribution",
   "changes.distance": "malformed distance",
+  "changes.photo": "file is a photo's name in the storage",
   "points.count": "points is a list of 2 to {max} points",
   "points.point": "malformed point",
   "points.order": "points are not in time order",
@@ -169,6 +170,10 @@
   "status.flightGone": "The flight is no longer in the log.",
   "status.trackSame": "The flight has this track already.",
   "status.noTrack": "The flight has no recorded track.",
+  "status.photoNotThere": "The photo is not with this record.",
+  "status.photoThere": "The photo is with this record already.",
+  "status.photoGone": "The photo is no longer in the log.",
+  "status.photoFirst": "It is the record's first photo already.",
   "apply.undoLeft": "{count, plural, one {{count} record changed after that import was left as it is} other {{count} records changed after that import were left as they are}}, and the import stays to undo.",
   "apply.merged": "It has the serial number of another aircraft in your log, so the two were merged."
 }

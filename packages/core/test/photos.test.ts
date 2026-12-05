@@ -25,7 +25,8 @@ import {
   undoImport,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
-import { firstPicks, photoImportRows, photoProposals, photoSuggestions, photoSure, type InboxPhoto } from "../src/index.ts";
+import { applyChanges, firstPicks, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, type InboxPhoto } from "../src/index.ts";
+import { planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
 
@@ -283,5 +284,68 @@ describe("the review's choices", () => {
     expect(firstPicks({ ...base, match: null, sure: false, proposal: n })).toEqual(["new:N555ZZ|2026-03-14"]);
     expect(firstPicks({ ...base, match: null, sure: false })).toEqual([]);
     expect(photoSure({ ...base, match: s1, sure: true })).toBe(true);
+  });
+});
+
+describe("changes to photos in the log", () => {
+  const ref = new RefIndex(refTables);
+  const file = "a".repeat(32);
+  const setUp = () => {
+    const store = newStore();
+    const a = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row;
+    const b = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    addPhotos(store, [
+      { ownerTable: "sightings", ownerId: a.id, file, source: "DSC0001.jpg" },
+      { ownerTable: "sightings", ownerId: a.id, file: "b".repeat(32), source: "DSC0002.jpg", takenAt: "2026-03-14T09:00:00-04:00" },
+    ]);
+    return { store, a, b };
+  };
+
+  it("reads only well-formed photo changes", () => {
+    expect("changes" in readChanges([{ op: "photoAdd", file, table: "sightings", id: "01ABC" }])).toBe(true);
+    expect(readChanges([{ op: "photoAdd", file: "../tables/flights", table: "sightings", id: "01ABC" }])).toMatchObject({ error: expect.stringContaining("file") });
+    expect(readChanges([{ op: "photoRemove", file, table: "airframes", id: "01ABC" }])).toMatchObject({ error: expect.stringContaining("table") });
+    expect(readChanges([{ op: "photoFirst", file, table: "sightings", id: "01ABC", extra: 1 }])).toMatchObject({ error: expect.any(String) });
+  });
+
+  it("puts a photo with another record, shows the aircraft on it before and after, and undoes it", () => {
+    const { store, a, b } = setUp();
+    const add = { op: "photoAdd" as const, file, table: "sightings" as const, id: b.id };
+    const plan = planChanges(store, ref, [add]).changes[0]!;
+    expect(plan.status).toBe("pending");
+    expect(plan.lines.map((l) => [l.label, l.before, l.after])).toEqual([
+      ["Photo", "", "DSC0001.jpg"],
+      ["Aircraft on the photo", "N123AB", "N123AB, N456CD"],
+    ]);
+    const { batchId } = applyChanges(store, ref, [add], () => true, { fileName: "photos-1.json" });
+    expect(photosOf(store, "sightings", b.id).map((p) => p.file)).toEqual([file]);
+    expect(planChanges(store, ref, [add]).changes[0]!.status).toBe("done");
+    undoImport(store, ref, batchId);
+    expect(photosOf(store, "sightings", b.id)).toHaveLength(0);
+    expect(photosOf(store, "sightings", a.id)).toHaveLength(2);
+  });
+
+  it("takes a photo off a record and makes another first, each undone", () => {
+    const { store, a } = setUp();
+    expect(photosOf(store, "sightings", a.id).map((p) => p.source)).toEqual(["DSC0001.jpg", "DSC0002.jpg"]);
+    const first = { op: "photoFirst" as const, file: "b".repeat(32), table: "sightings" as const, id: a.id };
+    expect(planChanges(store, ref, [first]).changes[0]!.lines.map((l) => [l.before, l.after])).toEqual([["DSC0001.jpg", "DSC0002.jpg"]]);
+    const one = applyChanges(store, ref, [first], () => true, { fileName: "photos-1.json", now: Date.parse("2026-03-15T10:00:00Z") });
+    expect(photosOf(store, "sightings", a.id).map((p) => p.source)).toEqual(["DSC0002.jpg", "DSC0001.jpg"]);
+    undoImport(store, ref, one.batchId);
+    expect(photosOf(store, "sightings", a.id).map((p) => p.source)).toEqual(["DSC0001.jpg", "DSC0002.jpg"]);
+    const remove = { op: "photoRemove" as const, file, table: "sightings" as const, id: a.id };
+    const two = applyChanges(store, ref, [remove], () => true, { fileName: "photos-2.json", now: Date.parse("2026-03-15T11:00:00Z") });
+    expect(photosOf(store, "sightings", a.id).map((p) => p.source)).toEqual(["DSC0002.jpg"]);
+    expect(planChanges(store, ref, [remove]).changes[0]!.status).toBe("done");
+    undoImport(store, ref, two.batchId);
+    expect(photosOf(store, "sightings", a.id).map((p) => p.source)).toEqual(["DSC0001.jpg", "DSC0002.jpg"]);
+  });
+
+  it("says when a photo or its record is gone", () => {
+    const { store, b } = setUp();
+    expect(planChanges(store, ref, [{ op: "photoAdd", file: "c".repeat(32), table: "sightings", id: b.id }]).changes[0]!.status).toBe("missing");
+    expect(planChanges(store, ref, [{ op: "photoFirst", file, table: "sightings", id: b.id }]).changes[0]!.status).toBe("missing");
+    expect(planChanges(store, ref, [{ op: "photoAdd", file, table: "sightings", id: "01NOPE" }]).changes[0]!.status).toBe("missing");
   });
 });
