@@ -69,5 +69,6 @@
   "track.gap.none.title": "Keine Position empfangen",
   "track.gap.none.text": "{span} · {km, number} km, {from} bis {to} UTC",
   "track.gap.none.note": "Als Großkreis zwischen der letzten Position davor und der ersten danach gezeichnet.",
-  "sync.devUpgrade": "Diese Entwicklungsversion von Touchdown würde dein Logbuch in {place} von Schemaversion {stored} auf {version} bringen. Die Website kann das Logbuch danach erst wieder synchronisieren, wenn sie ebenfalls Version {version} verwendet.\n\nLogbuch jetzt aktualisieren?"
+  "sync.devUpgrade": "Diese Entwicklungsversion von Touchdown würde dein Logbuch in {place} von Schemaversion {stored} auf {version} bringen. Die Website kann das Logbuch danach erst wieder synchronisieren, wenn sie ebenfalls Version {version} verwendet.\n\nLogbuch jetzt aktualisieren?",
+  "inbox.label.photos": "Fotos, {day} um {time}"
 }

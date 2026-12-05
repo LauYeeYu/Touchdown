@@ -69,5 +69,6 @@
   "track.gap.none.title": "未收到位置",
   "track.gap.none.text": "{span} · {km, number}\u202f公\u2060里，UTC {from}至{to}",
   "track.gap.none.note": "按前后两个最近位置点之间的大圆航线绘制。",
-  "sync.devUpgrade": "这个开发版Touchdown会把{place}中的日志从数据结构版本{stored}升级到{version}。升级后，网站要等到也运行版本{version}，才能同步这份日志。\n\n现在就升级吗？"
+  "sync.devUpgrade": "这个开发版Touchdown会把{place}中的日志从数据结构版本{stored}升级到{version}。升级后，网站要等到也运行版本{version}，才能同步这份日志。\n\n现在就升级吗？",
+  "inbox.label.photos": "照片，{day} {time}"
 }

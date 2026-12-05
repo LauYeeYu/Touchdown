@@ -5,7 +5,7 @@
 // imported it leaves the inbox, and so does a file whose records are all in the log and whose changes are all done.
 
 import { useEffect, useSyncExternalStore } from "react";
-import { changeStatus, matchCandidates, readInbox, sourceNeedsMoreAirports, type InboxChange, type ParsedSource } from "@touchdown/core";
+import { changeStatus, matchCandidates, photoFileNames, PHOTOS_SCHEMA, readInbox, readPhotosFile, sourceNeedsMoreAirports, type InboxChange, type InboxPhoto, type ParsedSource, type PhotosFile } from "@touchdown/core";
 import { list, t } from "@touchdown/i18n";
 import { dayMonthYear } from "../lib/format.ts";
 import type { AppData } from "./app.ts";
@@ -25,6 +25,8 @@ export interface WaitingSession {
   sightings: number;
   /** Changes still to do. */
   changing: number;
+  /** A photos file from `touchdown photos` (docs/25): its photos not in the log yet. Its source holds no records. */
+  photos: { file: PhotosFile; open: InboxPhoto[] } | null;
   /** The file as read, so a file saved again since is not removed with the import. */
   data: Uint8Array | null;
 }
@@ -86,6 +88,22 @@ async function readFiles(app: AppData): Promise<Map<string, InboxFile>> {
 async function count(app: AppData): Promise<void> {
   const next: WaitingSession[] = [];
   for (const [name, f] of files) {
+    if ((f.json as { schema?: unknown } | null)?.schema === PHOTOS_SCHEMA) {
+      const read = readPhotosFile(f.json);
+      if ("error" in read) continue;
+      // A photo is in the log once a row names its file.
+      const have = new Set(app.store.all("photos").map((p) => p.file));
+      const open = read.photos.filter((p) => !have.has(p.file));
+      if (!open.length) {
+        files.delete(name);
+        if (f.where === "storage") await app.sync?.inbox()?.remove(name).catch(() => undefined);
+        else await post("imported", name);
+        continue;
+      }
+      const createdAt = Date.parse(read.createdAt);
+      next.push({ name, where: f.where, modified: Number.isFinite(createdAt) ? createdAt : f.modified, source: { format: "touchdown_inbox", fileName: name, candidates: [], rowsRead: 0, agentChecker: read.checker }, changes: [], waiting: open.length, flights: 0, sightings: 0, changing: 0, photos: { file: read, open }, data: f.data });
+      continue;
+    }
     // A file that does not read (from another version of Touchdown) is left for next time.
     let r = readInbox(f.json, name, app.ref);
     if ("error" in r) continue;
@@ -108,7 +126,7 @@ async function count(app: AppData): Promise<void> {
     }
     const flights = open.filter((m) => m.candidate.table === "flights").length;
     const createdAt = Date.parse((f.json as { createdAt?: string }).createdAt ?? "");
-    next.push({ name, where: f.where, modified: Number.isFinite(createdAt) ? createdAt : f.modified, source: r.source, changes: r.changes, waiting: open.length + changing, flights, sightings: open.length - flights, changing, data: f.data });
+    next.push({ name, where: f.where, modified: Number.isFinite(createdAt) ? createdAt : f.modified, source: r.source, changes: r.changes, waiting: open.length + changing, flights, sightings: open.length - flights, changing, photos: null, data: f.data });
   }
   current = next.sort((a, b) => a.modified - b.modified);
   for (const l of listeners) l();
@@ -150,12 +168,37 @@ export async function markImported(app: AppData, name: string, batchId: string):
   await refreshInbox(app);
 }
 
-/** The user does not want the file: it is deleted. */
+/**
+ * The user does not want the file: it is deleted. A photos file's photos that are not in the log go too: their
+ * files were uploaded for this file only.
+ */
 export async function discardSession(app: AppData, name: string): Promise<void> {
   const w = current.find((x) => x.name === name);
+  if (w?.photos) await removePhotoFiles(app, w.photos.open.map((p) => p.file));
   if (w?.where === "storage") await app.sync?.inbox()?.remove(name).catch(() => undefined);
   else if (w?.where === "dev") await post("discard", name);
   await refreshInbox(app);
+}
+
+/**
+ * A photos file after its review: written again with the photos still to place, or removed when none are. Photos
+ * files are always in the storage: `touchdown photos` needs one.
+ */
+export async function rewritePhotosFile(app: AppData, name: string, file: PhotosFile | null): Promise<void> {
+  const inbox = app.sync?.inbox();
+  if (inbox) {
+    if (file && file.photos.length) await inbox.write(name, new TextEncoder().encode(JSON.stringify(file, null, 2) + "\n"));
+    else await inbox.remove(name).catch(() => undefined);
+  }
+  await refreshInbox(app);
+}
+
+/** Remove photos' files from the storage, unless a photo in the log names them. */
+export async function removePhotoFiles(app: AppData, files: string[]): Promise<void> {
+  const photos = app.sync?.photos();
+  if (!photos) return;
+  const have = new Set(app.store.all("photos").map((p) => p.file));
+  for (const file of files) if (!have.has(file)) for (const n of photoFileNames(file)) await photos.remove(n).catch(() => undefined);
 }
 
 /** The files waiting, oldest first, as last read. */
@@ -210,9 +253,9 @@ export function useInboxWatcher(app: AppData, version: number): void {
   }, [app]);
 }
 
-/** "2 flights and 1 sighting", "3 changes". */
-export function recordsText(flights: number, sightings: number, changes = 0): string {
-  const parts = [flights ? t("common.count.flights", { count: flights }) : null, sightings ? t("common.count.sightings", { count: sightings }) : null, changes ? t("common.count.changes", { count: changes }) : null].filter(Boolean) as string[];
+/** "2 flights and 1 sighting", "3 changes", "12 photos". */
+export function recordsText(flights: number, sightings: number, changes = 0, photos = 0): string {
+  const parts = [flights ? t("common.count.flights", { count: flights }) : null, sightings ? t("common.count.sightings", { count: sightings }) : null, changes ? t("common.count.changes", { count: changes }) : null, photos ? t("ui.photos.total", { count: photos }) : null].filter(Boolean) as string[];
   return parts.length ? list(parts) : t("data.inbox.nothing");
 }
 
@@ -221,10 +264,12 @@ const CHANGE_FILE = /^(edit|delete|tracks?|aircraft|airframes|issues|undo|famili
 
 /** Which command made the file, from the name it gave it. */
 export const madeBy = (name: string) =>
-  name.startsWith("add-") ? "./touchdown add" : name.startsWith("import-") ? "./touchdown import" : CHANGE_FILE.test(name) ? `./touchdown ${CHANGE_FILE.exec(name)![1]}` : "./touchdown spot";
+  name.startsWith("photos-") ? "./touchdown photos" : name.startsWith("add-") ? "./touchdown add" : name.startsWith("import-") ? "./touchdown import" : CHANGE_FILE.test(name) ? `./touchdown ${CHANGE_FILE.exec(name)![1]}` : "./touchdown spot";
 
 /** What made the file and when, from the name the command gives it: the day, the time ("23:37") and a file's name. */
-function fileOrigin(name: string): { kind: "spot" | "sheet" | "file" | "added" | "changed"; day: string; time: string; file: string } | null {
+function fileOrigin(name: string): { kind: "spot" | "sheet" | "file" | "added" | "changed" | "photos"; day: string; time: string; file: string } | null {
+  const photos = /^photos-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})/.exec(name);
+  if (photos) return { kind: "photos", day: dayMonthYear(photos[1]!), time: `${photos[2]}:${photos[3]}`, file: "" };
   const typed = /^spot-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})/.exec(name);
   if (typed) return { kind: "spot", day: dayMonthYear(typed[1]!), time: `${typed[2]}:${typed[3]}`, file: "" };
   const sheet = /^sheet-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})\d{2}-(.+)\.json$/.exec(name);
@@ -251,6 +296,7 @@ export function sessionLabel(name: string): string {
   if (o.kind === "sheet") return t("data.inbox.label.sheet", { file, day, time });
   if (o.kind === "file") return t("data.inbox.label.file", { file, day, time });
   if (o.kind === "added") return t("data.inbox.label.added", { day, time });
+  if (o.kind === "photos") return t("data.inbox.label.photos", { day, time });
   return t("data.inbox.label.changed", { day, time });
 }
 

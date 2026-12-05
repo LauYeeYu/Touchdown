@@ -47,6 +47,7 @@ import { Icon } from "../lib/icons.tsx";
 import { toast } from "../components/overlay.tsx";
 import { AgentCheckPanel, AgentSuggestions, choiceKey, type Choice } from "../components/AgentCheck.tsx";
 import { ChangeReview } from "../components/ChangeReview.tsx";
+import { PhotoReview } from "../components/PhotoReview.tsx";
 import { tx } from "../lib/i18n.tsx";
 
 const PRIVATE = new Set(PRIVATE_FIELDS.map((f) => f.split(".")[1]!));
@@ -82,7 +83,7 @@ function readJsonFile(buf: Uint8Array, name: string, app: AppData): { source: Pa
 
 /** "2 flights not in your log yet", "3 changes to make", or both. */
 const waitingText = (w: WaitingSession) =>
-  list([w.flights + w.sightings ? t("import.waiting.records", { records: recordsText(w.flights, w.sightings) }) : null, w.changing ? t("import.waiting.changes", { count: w.changing }) : null].filter((x): x is string => !!x));
+  w.photos ? t("import.photos.waiting", { count: w.photos.open.length }) : list([w.flights + w.sightings ? t("import.waiting.records", { records: recordsText(w.flights, w.sightings) }) : null, w.changing ? t("import.waiting.changes", { count: w.changing }) : null].filter((x): x is string => !!x));
 
 const show = (field: string, v: unknown) => (PRIVATE.has(field) ? t("import.private") : v === null || v === undefined ? "—" : String(v));
 
@@ -103,6 +104,8 @@ export function ImportPage() {
   const [origin, setOrigin] = useState<string | null>(null);
   // A change file under review (docs/34): its name, its changes, and the inbox file it came from, if it did.
   const [changeFile, setChangeFile] = useState<{ name: string; changes: InboxChange[]; inbox: string | null } | null>(null);
+  // A photos file from ./touchdown photos has its own review (docs/25).
+  const [photoFile, setPhotoFile] = useState<WaitingSession | null>(null);
   const [changesMade, setChangesMade] = useState<{ applied: number; messages: string[] } | null>(null);
   // A spreadsheet's columns: what was worked out, what the user chose, and whether the column step is showing.
   // `how`: the columns as the user set them now, as set before for this layout, or as worked out.
@@ -161,6 +164,10 @@ export function ImportPage() {
     setResult(null);
     setChangesMade(null);
     setColumns(null);
+    if (w.photos) {
+      setPhotoFile(w);
+      return;
+    }
     // A file of changes (from ./touchdown edit and the other changing commands) has its own review.
     if (w.changing && !(w.flights + w.sightings)) {
       setChangeFile({ name: w.name, changes: w.changes, inbox: w.name });
@@ -285,13 +292,33 @@ export function ImportPage() {
   /** The file from the inbox under review is not wanted: it is deleted, and nothing goes into the log. */
   const discardReviewed = (name: string) => {
     const w = waiting.find((x) => x.name === name);
-    const what = w ? recordsText(w.flights, w.sightings, w.changing) : t("common.count.records", { count: base?.source.rowsRead ?? 0 });
+    const what = w?.photos ? t("import.photos.waiting", { count: w.photos.open.length }) : w ? recordsText(w.flights, w.sightings, w.changing) : t("common.count.records", { count: base?.source.rowsRead ?? 0 });
     if (!window.confirm(t("import.discard.confirmReview", { what, count: w?.waiting ?? base?.source.rowsRead ?? 0 }))) return;
     setBase(null);
     setOrigin(null);
     setChangeFile(null);
+    setPhotoFile(null);
     void discardSession(app, name).then(() => toast(t("import.discard.done")));
   };
+
+  if (photoFile?.photos) {
+    // The file as the inbox has it now: placing some photos writes it again with the rest.
+    const now = waiting.find((x) => x.name === photoFile.name)?.photos ?? photoFile.photos;
+    return (
+      <PhotoReview
+        key={`${photoFile.name}-${now.open.length}`}
+        name={photoFile.name}
+        file={now.file}
+        open={now.open}
+        onBack={() => setPhotoFile(null)}
+        onDiscard={() => discardReviewed(photoFile.name)}
+        onImported={(added) => {
+          setPhotoFile(null);
+          toast(t("import.photos.done", { count: added }));
+        }}
+      />
+    );
+  }
 
   if (changeFile) {
     const inbox = changeFile.inbox;
@@ -655,7 +682,7 @@ export function ImportPage() {
                     type="button"
                     className="btn btn--ghost btn--small"
                     onClick={() => {
-                      if (window.confirm(t("import.discard.confirm", { what: recordsText(w.flights, w.sightings, w.changing), count: w.waiting }))) void discardSession(app, w.name);
+                      if (window.confirm(t("import.discard.confirm", { what: w.photos ? t("import.photos.waiting", { count: w.waiting }) : recordsText(w.flights, w.sightings, w.changing), count: w.waiting }))) void discardSession(app, w.name);
                     }}
                   >
                     {t("import.waiting.discard")}
@@ -716,7 +743,7 @@ export function ImportPage() {
                 <span>
                   <b>{b.fileName}</b>
                   <small>
-                    {b.createdAt ? momentShort(new Date(b.createdAt).getTime()) : ""} · {b.mappingPreset === "touchdown_changes" ? t("import.history.changes", { count: b.rowsAccepted ?? 0 }) : t("import.history.rows", { count: b.rowsAccepted ?? 0 })}
+                    {b.createdAt ? momentShort(new Date(b.createdAt).getTime()) : ""} · {b.mappingPreset === "touchdown_changes" ? t("import.history.changes", { count: b.rowsAccepted ?? 0 }) : b.mappingPreset === "touchdown_photos" ? t("import.photos.waiting", { count: b.rowsAccepted ?? 0 }) : t("import.history.rows", { count: b.rowsAccepted ?? 0 })}
                     {b.status === "undone" ? ` · ${t("import.history.undone")}` : ""}
                   </small>
                 </span>
@@ -725,7 +752,7 @@ export function ImportPage() {
                     type="button"
                     className="btn btn--quiet btn--small"
                     onClick={() => {
-                      if (!window.confirm(b.mappingPreset === "touchdown_changes" ? t("import.history.undoChanges", { name: b.fileName ?? "" }) : t("import.history.undoImport", { name: b.fileName ?? "" }))) return;
+                      if (!window.confirm(b.mappingPreset === "touchdown_changes" ? t("import.history.undoChanges", { name: b.fileName ?? "" }) : b.mappingPreset === "touchdown_photos" ? t("import.photos.undo", { count: b.rowsAccepted ?? 0 }) : t("import.history.undoImport", { name: b.fileName ?? "" }))) return;
                       const r = app.undoImport(b.id);
                       if (r.editedSince.length && window.confirm(t("import.history.editedSince", { count: r.editedSince.length }))) app.undoImport(b.id, true);
                       toast(t("import.history.undoneToast", { removed: r.removed, restored: r.restored }));

@@ -421,6 +421,7 @@ export function Shell() {
               shown.reduce((n, w) => n + w.flights, 0),
               shown.reduce((n, w) => n + w.sightings, 0),
               shown.reduce((n, w) => n + w.changing, 0),
+              shown.reduce((n, w) => n + (w.photos?.open.length ?? 0), 0),
             ),
             files: shown.length,
             source: shown.length === 1 ? sessionPhrase(shown[0]!.name) : "",
