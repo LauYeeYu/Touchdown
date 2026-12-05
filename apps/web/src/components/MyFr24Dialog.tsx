@@ -71,12 +71,12 @@ export function MyFr24Dialog({ onClose }: { onClose: () => void }) {
         <PickList items={[...all].reverse()} keyOf={(f) => f.id} chosen={chosen} onChange={setChosen} label={t("settings.myfr24.listLabel")} render={(f) => <MyFr24Row flight={f} state={states.get(f.id)} codes={app.settings().codeDisplay} />} />
       </div>
       <div className="share-dialog__foot">
+        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
+          {t("common.cancel")}
+        </button>
         <button type="button" className="btn btn--primary btn--small" disabled={!picked.length} onClick={save}>
           <Icon name="download" />
           {t("settings.myfr24.button", { count: picked.length })}
-        </button>
-        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
-          {t("common.cancel")}
         </button>
       </div>
     </dialog>

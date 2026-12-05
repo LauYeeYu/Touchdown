@@ -364,18 +364,21 @@ export function VideoDialog({ content, fileName, from, onClose, onSent }: { cont
         </p>
       )}
       <div className="share-dialog__foot">
+        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
+          {t("common.cancel")}
+        </button>
         {making === null ? (
           <>
+            <button type="button" className={`btn ${shareable ? "btn--quiet" : "btn--primary"} btn--small`} disabled={!scene || !codec} onClick={() => void send("download")}>
+              <Icon name="download" />
+              {t("flights.video.download")}
+            </button>
             {shareable && (
               <button type="button" className="btn btn--primary btn--small" disabled={!scene || !codec} onClick={() => void send("share")}>
                 <Icon name="share-2" />
                 {t("flights.video.share")}
               </button>
             )}
-            <button type="button" className={`btn ${shareable ? "btn--quiet" : "btn--primary"} btn--small`} disabled={!scene || !codec} onClick={() => void send("download")}>
-              <Icon name="download" />
-              {t("flights.video.download")}
-            </button>
           </>
         ) : (
           <button type="button" className="btn btn--quiet btn--small" onClick={() => stop.current?.abort()}>
@@ -383,9 +386,6 @@ export function VideoDialog({ content, fileName, from, onClose, onSent }: { cont
             {t("flights.video.stop")}
           </button>
         )}
-        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
-          {t("common.cancel")}
-        </button>
       </div>
     </dialog>
   );

@@ -65,12 +65,12 @@ export function ConfirmDialog({ title, text, action, danger, art, onConfirm, onC
       </div>
       {problem && <p className="field__hint field__hint--bad">{problem}</p>}
       <div className="share-dialog__foot">
+        <button ref={cancel} type="button" className="btn btn--ghost btn--small" onClick={close}>
+          {t("common.cancel")}
+        </button>
         <button type="button" className={`btn ${danger ? "btn--danger" : "btn--primary"} btn--small`} disabled={busy} onClick={() => void confirm()}>
           {busy && <Icon name="loader-circle" />}
           {action}
-        </button>
-        <button ref={cancel} type="button" className="btn btn--ghost btn--small" onClick={close}>
-          {t("common.cancel")}
         </button>
       </div>
     </dialog>

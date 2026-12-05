@@ -54,6 +54,7 @@
 }
 
 .terms-dialog__foot .button-row {
+  justify-content: flex-end;
   margin: 0;
 }
 
@@ -177,9 +178,12 @@
   color: var(--ink-3);
 }
 
+/* A dialog's buttons at its bottom right, the way out first and the main action last, as Material, macOS and Windows
+   place them, apart from the buttons that act on what the dialog holds. */
 .share-dialog__foot {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 10px;
   margin-top: 18px;
 }

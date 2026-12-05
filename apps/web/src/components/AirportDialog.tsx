@@ -156,12 +156,12 @@ export function AirportDialog({ raw = "", airport, onClose, onSaved }: { raw?: s
           </div>
         </div>
         <div className="share-dialog__foot">
+          <button type="button" className="btn btn--ghost btn--small" onClick={close}>
+            {t("common.cancel")}
+          </button>
           <button type="submit" className="btn btn--primary btn--small">
             <Icon name="check" />
             {t("common.save")}
-          </button>
-          <button type="button" className="btn btn--ghost btn--small" onClick={close}>
-            {t("common.cancel")}
           </button>
         </div>
       </form>

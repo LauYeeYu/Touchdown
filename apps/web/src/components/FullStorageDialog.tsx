@@ -53,17 +53,17 @@ export function FullStorageDialog({ place, drive, tryAgain, onClose }: Props) {
         </p>
       )}
       <div className="share-dialog__foot">
-        <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => void again()}>
-          {busy && <Icon name="loader-circle" />}
-          {t("shell.note.tryAgain")}
+        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
+          {t("shell.note.notNow")}
         </button>
         {drive && (
           <a className="btn btn--ghost btn--small" href={GOOGLE_STORAGE} target="_blank" rel="noopener">
             {t("shell.full.manage")}
           </a>
         )}
-        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
-          {t("shell.note.notNow")}
+        <button type="button" className="btn btn--primary btn--small" disabled={busy} onClick={() => void again()}>
+          {busy && <Icon name="loader-circle" />}
+          {t("shell.note.tryAgain")}
         </button>
       </div>
     </dialog>

@@ -97,11 +97,11 @@ export function StandardTerms({
             </button>
           ) : (
             <>
-              <button type="button" className="btn btn--primary" disabled={busy} onClick={onAccept}>
-                {busy ? busyLabel : acceptLabel}
-              </button>
               <button type="button" className="btn btn--ghost" disabled={busy} onClick={onDecline}>
                 {t("account.terms.notNow")}
+              </button>
+              <button type="button" className="btn btn--primary" disabled={busy} onClick={onAccept}>
+                {busy ? busyLabel : acceptLabel}
               </button>
             </>
           )}

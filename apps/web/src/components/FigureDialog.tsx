@@ -242,19 +242,19 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
         </p>
       )}
       <div className="share-dialog__foot">
+        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
+          {t("common.cancel")}
+        </button>
+        <button type="button" className={`btn ${shareable ? "btn--quiet" : "btn--primary"} btn--small`} disabled={busy !== null || !ready} onClick={() => void send("download")}>
+          <Icon name={busy === "download" ? "loader-circle" : "download"} />
+          {busy === "download" ? t("flights.figure.making") : t("flights.figure.download", { format: FORMAT_NAMES[format] })}
+        </button>
         {shareable && (
           <button type="button" className="btn btn--primary btn--small" disabled={busy !== null || !ready} onClick={() => void send("share")}>
             <Icon name={busy === "share" ? "loader-circle" : "share-2"} />
             {busy === "share" ? t("flights.figure.making") : t("flights.figure.share")}
           </button>
         )}
-        <button type="button" className={`btn ${shareable ? "btn--quiet" : "btn--primary"} btn--small`} disabled={busy !== null || !ready} onClick={() => void send("download")}>
-          <Icon name={busy === "download" ? "loader-circle" : "download"} />
-          {busy === "download" ? t("flights.figure.making") : t("flights.figure.download", { format: FORMAT_NAMES[format] })}
-        </button>
-        <button type="button" className="btn btn--ghost btn--small" onClick={close}>
-          {t("common.cancel")}
-        </button>
       </div>
     </dialog>
   );
