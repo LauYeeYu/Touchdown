@@ -260,7 +260,7 @@ export function recordsText(flights: number, sightings: number, changes = 0, pho
 }
 
 /** The commands that write change files (docs/34), by the name they give them. */
-const CHANGE_FILE = /^(edit|delete|tracks?|aircraft|airframes|issues|undo|families|settings|stats)-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})/;
+const CHANGE_FILE = /^(edit|delete|tracks?|aircraft|airframes|issues|undo|families|settings|stats|photo)-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})/;
 
 /** Which command made the file, from the name it gave it. */
 export const madeBy = (name: string) =>

@@ -47,6 +47,7 @@ import { checkCommand, checkHelp } from "./check.ts";
 import { readSheetFile } from "./columns.ts";
 import { spotCommand, spotHelp } from "./spot.ts";
 import { photosCommand, photosHelp } from "./photos.ts";
+import { photoCommand, PHOTO_COMMANDS, type PhotoCommand } from "./photoCommands.ts";
 import { storageCommand, storageHelp } from "./storage.ts";
 import { loginCommand, loginHelp, logoutCommand } from "./site.ts";
 import { addCommand, addHelp } from "./add.ts";
@@ -306,7 +307,7 @@ async function main(argv: string[]) {
   }
   if (cmd === "check") return checkCommand(all);
   if (cmd === "spot") return spotCommand(all);
-  if (cmd === "photos") return photosCommand(all);
+  if (cmd === "photos") return (PHOTO_COMMANDS as readonly string[]).includes(all[0] ?? "") ? photoCommand(all[0] as PhotoCommand, all.slice(1)) : photosCommand(all);
   if (cmd === "agent") return agentCommand(all);
   if (cmd === "login") return loginCommand(all, (l) => console.log(dim(l)));
   if (cmd === "logout") return logoutCommand();
