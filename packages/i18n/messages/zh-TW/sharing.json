@@ -55,5 +55,6 @@
   "preview.flight": "{named, select, yes {{flight}：{from}至{to}} other {{from}至{to}}}",
   "preview.seen": "{dated, select, yes {{date}\u2060在{place}拍到} other {在{place}拍到}}",
   "preview.log": "\u2068{owner}\u2069的日誌",
-  "preview.logUnnamed": "分享的日誌"
+  "preview.logUnnamed": "分享的日誌",
+  "photos.label": "在連結中顯示你的照片"
 }

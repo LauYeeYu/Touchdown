@@ -2691,6 +2691,7 @@ export interface MessageArgs {
   "server.error.suspended": {};
   "server.share.badPreview": {};
   "server.preview.site": {};
+  "server.share.badOption": {};
   "settings.syncMode": {};
   "settings.mode.standard.name": {};
   "settings.mode.standard.tag": {};
@@ -2944,6 +2945,7 @@ export interface MessageArgs {
   "sharing.preview.seen": { date: "text"; dated: "choice"; place: "text" };
   "sharing.preview.log": { owner: "text" };
   "sharing.preview.logUnnamed": {};
+  "sharing.photos.label": {};
   "shell.notFound.what": {};
   "shell.notFound.home": {};
   "shell.emptyLog.notRead": { place: "text" };

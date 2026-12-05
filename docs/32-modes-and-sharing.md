@@ -114,7 +114,7 @@ Decided (U5): the terms are shown when the user chooses Standard, at first run o
 >
 > **Protection of the key.** The key is encrypted, and the encryption key is kept apart from the database. Both are held with Cloudflare, which hosts this site. Requests are not logged with their contents. No ads, no selling, and nothing passed on to anyone unless the law requires it. Page views are counted with Cloudflare Web Analytics, as the privacy policy describes. Ticket numbers and booking references never go into a shared link.
 >
-> **People who see your links.** Anyone who has one of your links can open it, without signing in, until you stop sharing it. They see only that link's page, with the notes and photo links on it.
+> **People who see your links.** Anyone who has one of your links can open it, without signing in, until you stop sharing it. They see only that link's page, with the notes, photo links and your own photos on it.
 >
 > **Stopping.** Switch to Private or Local in Settings at any time. Your links stop at once, the key is revoked with your storage provider and deleted from our server, and everything the server kept about you is deleted. You can also remove Touchdown's access in your Google account's settings.
 >
@@ -136,12 +136,12 @@ Decided (changed), built. A link opens on the app's own pages, read-only ([The p
 
 | Kind | Made from | The pages | The viewer receives |
 |------|-----------|-----------|---------------------|
-| `flight` | A flight's page | The app's flight page: the sentence, the livery band, the map or globe with the recorded track, the times, the altitude, the seat and details, the aircraft card | The flight, its track and photo links, the aircraft's facts. Not the user's other flights on that aircraft. |
-| `sighting` | The sighting's page (its edit page today) | A sighting page made from the app's parts (the app has none): the aircraft's photo, registration, type, airline, place, day, statuses and livery | The sighting, its statuses, tags and photo links, the aircraft's facts |
+| `flight` | A flight's page | The app's flight page: the sentence, the livery band, the map or globe with the recorded track, the times, the altitude, the seat and details, the aircraft card | The flight, its track, photos and photo links, the aircraft's facts. Not the user's other flights on that aircraft. |
+| `sighting` | The sighting's page (its edit page today) | A sighting page made from the app's parts (the app has none): the aircraft's photo, registration, type, airline, place, day, statuses and livery | The sighting, its statuses, tags, photos and photo links, the aircraft's facts |
 | `aircraft` | An aircraft's page | The app's aircraft page: the sentence, the livery band, the facts, the timeline; and the pages of the user's flights on it and sightings of it | The aircraft, its registration and operator periods, the user's flights on it with their tracks, and sightings of it |
 | `log` | Home's Share icon, or Shared links ("Share your whole log") | The app's pages: Home (the sentence, facts, map and globe, the latest flight and session, the latest stamps, month by month), Flights and Spotting with their search and filters, Aircraft, Statistics with its globe and its stamps, and the flight, aircraft, airport and sighting pages they open, all inside the link | Every flight, sighting and aircraft and their child rows, and every recorded track |
 
-Notes and photo links are shared with their records: the page shows them as the app does. There is no switch to leave them out. Of the settings, only the owner's display choices are sent (distance unit, code style, model naming), so the pages read as the owner's do. The viewer never receives private data, deleted entries, the rows' sync columns (`rev`, `updatedBy`, `versionVector`, …) or import bookkeeping (`sourceBatchId`, `sourceRow`), and nothing else that is not the log's records: the rest of the settings (where the log is stored, the home airport), imports, issues, checks, saved views, history, the inbox.
+Notes, photos and photo links are shared with their records: the page shows them as the app does. There is no switch to leave out notes or photo links. A whole log's link has one for its photos, on at first ([25](25-photos.md), "Share links"). Of the settings, only the owner's display choices are sent (distance unit, code style, model naming), so the pages read as the owner's do. The viewer never receives private data, deleted entries, the rows' sync columns (`rev`, `updatedBy`, `versionVector`, …) or import bookkeeping (`sourceBatchId`, `sourceRow`), and nothing else that is not the log's records: the rest of the settings (where the log is stored, the home airport), imports, issues, checks, saved views, history, the inbox.
 
 The pages speak of the log, not to its owner: "So far in 2026, 41 flights …", "Flown on twice", not "you have flown". They leave out what changes the log, the owner's checks and the owner's tools (the list of flights without a track, saved views). A link to a page the link does not show, such as an airport inside a flight's link, is plain text.
 
@@ -192,7 +192,7 @@ Decided, built. The server reads a fixed list of tables for each kind, and never
 | `sighting` | `sightings`, `sighting_phases`, `sighting_tags`, `photo_links`, `airframes` |
 | `aircraft` | `airframes`, `registration_periods`, `operator_periods`, `flights`, `sightings`, `sighting_phases`, `tracks`, and the points of its flights' tracks |
 | `log` | All of the above, and the track points of its flights |
-| Every kind, with photos (Proposed, [25](25-photos.md), "Share links") | `photos`, and the files in `photos/` that the content's photo rows name, one at a time as the page asks for them |
+| Every kind ([25](25-photos.md), "Share links") | `photos`, the rows of the records the link shows (none on a whole log's link whose photos are off), and the files in `photos/` that those rows name, one at a time as the page asks for them |
 | Every kind | The owner's corrections and groupings: `airport_overrides`, `operator_overrides`, `aircraft_type_overrides`, `family_overrides`; and `settings`, of which only the display choices are sent |
 
 Private data is kept apart in the storage ([Private data](#private-data)), so the files on this list hold none: a link never reads a ticket number, even to leave it out.
@@ -217,7 +217,7 @@ Decided (changed), built (`packages/core/src/private.ts`, schema version 7): dat
 
 Decided, built:
 - **Not found means not found.** An id that never existed and a stopped link give the same page.
-- **No guessing.** Ids are random, and requests to `/p/` are limited to 120 a minute per IP address, in each instance of the server.
+- **No guessing.** Ids are random, and requests to `/p/` are limited to 120 a minute per IP address, in each instance of the server; photos' files, which a page asks for one by one, have their own 600 a minute.
 - **A whole log names its owner, nothing else does.** Decided (changed): a whole-log link's pages are about the owner, by their account name, whole and as written, in any script: the title is "Alex's log", and the sentences say "So far in 2026 Alex has flown 3 flights" where the app says "you" (`src/lib/voice.tsx`). The name is isolated, so a right-to-left name keeps its place among the words. The server adds it to the content when it is sent, not to what it caches, so a new name shows at the next opening. The share dialog says so before the link is made. A flight, sighting or aircraft link does not say whose log it is (Q-SHARE-NAME).
 
 #### Requests
@@ -228,6 +228,7 @@ Decided, built. The `/api/shares` requests need a browser's session (not the com
 |---------|------|
 | `GET /api/shares` | The account's links. |
 | `POST /api/shares` | Make a link: kind, subject and, for an aircraft, its anchor. Gives the id and the address, or the existing link for that thing. Refused until the current terms are accepted. |
+| `PUT /api/shares/<id>` | Whether a whole log's link shows the log's photos (`photos`, on at first; [25](25-photos.md), "Share links"). |
 | `DELETE /api/shares/<id>` | Stop one link. |
 | `DELETE /api/shares` | Stop every link. |
 | `GET /p/<id>` | The viewer page, without a session. |
@@ -235,6 +236,7 @@ Decided, built. The `/api/shares` requests need a browser's session (not the com
 | `GET /p/<id>/tracks?flights=<id>,…` | The recorded tracks of up to 15 of the link's flights, without a session. A flight the link does not show, or one without a track, is left out. The server reads the track files 6 at a time and keeps the answer whole, under the versions of its files ([Costs and limits](#costs-and-limits)). |
 | `PUT /api/shares/<id>/preview` | Keep the link's preview: its title, a line under it, a PNG of its map and the fingerprint of what it shows ([Previews](#previews)). |
 | `GET /p/<id>/preview.png` | The link's preview picture, without a session. |
+| `GET /p/<id>/photos/<file>` | A photo's file (the export, its 2,048 px copy or its thumbnail), without a session, only when a photo row in the link's content names it; any other name answers as a link that does not exist. Sent as it is, kept for good by browsers and in Cloudflare's cache ([25](25-photos.md), "Share links"). |
 
 ### The public page
 
@@ -315,7 +317,7 @@ Every user has an account for signing in ([33](33-accounts-and-sign-in.md)). Sta
 |-------|---------|
 | `storage_connections` | `id`, `accountId`, `backend`, `format`, `location`, `externalAccount`, `scope`, `tokenCiphertext`, `tokenIv`, `tokenKeyId`, `tokenFormat`, `status` (`ok`, `broken`), `statusAt`, `createdAt`, `lastUsedAt` |
 | `consents` | `accountId`, `termsVersion`, `acceptedAt` |
-| `shares` | `id`, `accountId`, `kind` (`flight`, `sighting`, `aircraft`, `log`), `subject` (the record's id; empty for `log`), `anchor` (an aircraft link's flight or sighting, as `flights/<id>` or `sightings/<id>`), `createdAt`, `timesOpened`, `lastOpenedAt` |
+| `shares` | `id`, `accountId`, `kind` (`flight`, `sighting`, `aircraft`, `log`), `subject` (the record's id; empty for `log`), `anchor` (an aircraft link's flight or sighting, as `flights/<id>` or `sightings/<id>`), `createdAt`, `timesOpened`, `lastOpenedAt`, `photos` (1: a whole log's link shows its photos, the default; 0: not) |
 | `share_previews` | `shareId`, `title`, `description`, `image` (the PNG, base64), `fingerprint`, `updatedAt` ([Previews](#previews), server schema version 6) |
 
 Not stored on the server: the log or any part of it, but a link's preview, its words and picture, which the owner's browser sends (a link's row names its record only by id; the server's cache of a link's content lives in the Worker's cache, not the database, and expires on its own), access tokens, who opened a link, and request contents.

@@ -6,6 +6,7 @@
 
 import { PRIVATE_FIELDS, TABLES, type TableName } from "./schema/tables.ts";
 import type { GrantedStamp } from "./stamps/granted.ts";
+import { PHOTO_NAME_RE, photoFileNames } from "./photos/names.ts";
 
 // Reading the log's files as this version does, for the server.
 export { SCHEMA_VERSION } from "./schema/tables.ts";
@@ -27,10 +28,10 @@ export const SHARE_SETTINGS = ["distanceUnit", "codeDisplay", "modelNaming"] as 
 
 /** The tables the server reads for each kind (docs/32, "What the server reads"). */
 export const SHARE_TABLES: Record<ShareKind, readonly TableName[]> = {
-  flight: ["flights", "airframes", "photo_links", "tracks", "settings", ...OWNERS],
-  sighting: ["sightings", "sighting_phases", "sighting_tags", "photo_links", "airframes", "settings", ...OWNERS],
-  aircraft: ["airframes", "registration_periods", "operator_periods", "flights", "sightings", "sighting_phases", "tracks", "settings", ...OWNERS],
-  log: ["flights", "sightings", "sighting_phases", "sighting_tags", "photo_links", "airframes", "registration_periods", "operator_periods", "tracks", "settings", ...OWNERS],
+  flight: ["flights", "airframes", "photo_links", "photos", "tracks", "settings", ...OWNERS],
+  sighting: ["sightings", "sighting_phases", "sighting_tags", "photo_links", "photos", "airframes", "settings", ...OWNERS],
+  aircraft: ["airframes", "registration_periods", "operator_periods", "flights", "sightings", "sighting_phases", "photos", "tracks", "settings", ...OWNERS],
+  log: ["flights", "sightings", "sighting_phases", "sighting_tags", "photo_links", "photos", "airframes", "registration_periods", "operator_periods", "tracks", "settings", ...OWNERS],
 };
 
 export type ShareRow = Record<string, unknown>;
@@ -74,9 +75,11 @@ const live = (rows: ShareRow[] | undefined) => (rows ?? []).filter((r) => !r.del
 /**
  * Pick a link's content out of the tables read for it. `tables` holds the rows of the kind's tables as stored, deleted
  * ones included; a table not given is taken as empty. Only the kind's tables are ever used, whatever else is given.
+ * The records' own photos come with them, but for a whole log whose owner turned its photos off (docs/25, "Share links").
  */
-export function shareContent(kind: ShareKind, subject: string | null, anchor: ShareAnchor | null, tables: ShareTables): ShareContent {
+export function shareContent(kind: ShareKind, subject: string | null, anchor: ShareAnchor | null, tables: ShareTables, opts: { photos?: boolean } = {}): ShareContent {
   const allowed = new Set<TableName>(SHARE_TABLES[kind]);
+  if (opts.photos === false) allowed.delete("photos");
   const rows = (t: TableName) => (allowed.has(t) ? live(tables[t]) : []);
   const byId = (t: TableName, id: unknown) => (id ? rows(t).find((r) => r.id === id) : undefined);
   const out: ShareTables = {};
@@ -96,6 +99,7 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       put("flights", [f]);
       put("airframes", [byId("airframes", f.airframeId)].filter((r): r is ShareRow => !!r));
       put("photo_links", rows("photo_links").filter((p) => p.ownerTable === "flights" && p.ownerId === f.id));
+      put("photos", rows("photos").filter((p) => p.ownerTable === "flights" && p.ownerId === f.id));
       put("tracks", rows("tracks").filter((t) => t.flightId === f.id));
       return done(subject);
     }
@@ -106,6 +110,7 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       put("sighting_phases", rows("sighting_phases").filter((p) => p.sightingId === s.id));
       put("sighting_tags", rows("sighting_tags").filter((t) => t.sightingId === s.id));
       put("photo_links", rows("photo_links").filter((p) => p.ownerTable === "sightings" && p.ownerId === s.id));
+      put("photos", rows("photos").filter((p) => p.ownerTable === "sightings" && p.ownerId === s.id));
       put("airframes", [byId("airframes", s.airframeId)].filter((r): r is ShareRow => !!r));
       return done(subject);
     }
@@ -128,6 +133,7 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       put("sightings", sightings);
       const ids = new Set(sightings.map((s) => s.id));
       put("sighting_phases", rows("sighting_phases").filter((p) => ids.has(p.sightingId as string)));
+      put("photos", rows("photos").filter((p) => (p.ownerTable === "flights" ? flightIds : ids).has(p.ownerId as string)));
       return done(a.id as string);
     }
     case "log": {
@@ -141,6 +147,7 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       put("sighting_phases", rows("sighting_phases").filter((p) => sightingIds.has(p.sightingId as string)));
       put("sighting_tags", rows("sighting_tags").filter((t) => sightingIds.has(t.sightingId as string)));
       put("photo_links", rows("photo_links").filter((p) => records.has(`${p.ownerTable}/${p.ownerId}`)));
+      put("photos", rows("photos").filter((p) => records.has(`${p.ownerTable}/${p.ownerId}`)));
       put("airframes", rows("airframes"));
       put("registration_periods", rows("registration_periods"));
       put("operator_periods", rows("operator_periods"));
@@ -148,6 +155,15 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       return done(null);
     }
   }
+}
+
+/**
+ * The photo files a link may send (docs/25, "Share links"): every file of each photo in its content, and no other.
+ */
+export function sharePhotos(content: ShareContent): Set<string> {
+  const out = new Set<string>();
+  for (const p of content.tables.photos ?? []) if (typeof p.file === "string" && PHOTO_NAME_RE.test(p.file)) for (const n of photoFileNames(p.file)) out.add(n);
+  return out;
 }
 
 /**

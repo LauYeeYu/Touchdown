@@ -4,7 +4,7 @@
 // link never reads a file in private/.
 
 import { describe, expect, it } from "vitest";
-import { attachTrack, FILE_TABLES, RefIndex, saveFlight, saveSighting, Store, stringifyTableFile, tableFilePath, toTableFile } from "@touchdown/core";
+import { addPhotos, attachTrack, FILE_TABLES, photoFileNames, RefIndex, saveFlight, saveSighting, Store, stringifyTableFile, tableFilePath, toTableFile } from "@touchdown/core";
 import { loadRefTables } from "@touchdown/refdata";
 import { handle, memoryCache, TERMS_VERSION, type Server } from "../src/index.ts";
 import { sealToken } from "../src/crypto.ts";
@@ -422,6 +422,55 @@ describe("opening a share link", () => {
     const newer = await open(t.s, `/p/${made.json.id}/content`);
     expect(newer.status).toBe(503);
     expect(newer.json).toEqual({ error: "not-available" });
+  });
+
+  it("sends a photo of the records a link shows, and the same not-found for any other file", async () => {
+    const t = await site();
+    const sighting = t.store.all("sightings")[0]!;
+    const [shown, other] = ["a".repeat(32), "b".repeat(32)];
+    addPhotos(t.store, [{ ownerTable: "sightings", ownerId: sighting.id, file: shown, width: 6000, height: 4000 }]);
+    // A photo of a record the link does not show, in the same directory.
+    addPhotos(t.store, [{ ownerTable: "flights", ownerId: t.other.id, file: other, width: 6000, height: 4000 }]);
+    writeLog(t.drive, t.store);
+    for (const f of [...photoFileNames(shown), ...photoFileNames(other)]) t.drive.write(`photos/${f}`, `jpeg ${f}`);
+    const link = (await make(t, { kind: "sighting", subject: sighting.id })).json;
+    const content = (await open(t.s, `/p/${link.id}/content`)).json as { tables: { photos?: { file: string }[] } };
+    expect(content.tables.photos?.map((p) => p.file)).toEqual([shown]);
+    for (const f of photoFileNames(shown)) {
+      const r = await open(t.s, `/p/${link.id}/photos/${f}`);
+      expect([r.status, r.text, r.res.headers.get("Content-Type"), r.res.headers.get("Cache-Control")]).toEqual([200, `jpeg ${f}`, "image/jpeg", "public, max-age=31536000, immutable"]);
+    }
+    // Asked again: from the cache, with nothing more read from Google Drive.
+    const downloads = t.drive.downloads.length;
+    expect((await open(t.s, `/p/${link.id}/photos/${shown}-480.jpg`)).status).toBe(200);
+    expect(t.drive.downloads.length).toBe(downloads);
+    for (const path of [`photos/${other}.jpg`, `photos/${"c".repeat(32)}.jpg`, "photos/../tables/flights.json", `photos/${shown}-999.jpg`]) {
+      const r = await open(t.s, `/p/${link.id}/${path}`);
+      expect([path, r.status]).toEqual([path, 404]);
+    }
+    // A link to another thing never sends this sighting's photo.
+    const flightLink = (await make(t, { kind: "flight", subject: t.shared.id })).json;
+    expect((await open(t.s, `/p/${flightLink.id}/photos/${shown}.jpg`)).status).toBe(404);
+  });
+
+  it("shows a whole log's photos unless its owner turns them off", async () => {
+    const t = await site();
+    const sighting = t.store.all("sightings")[0]!;
+    const file = "d".repeat(32);
+    addPhotos(t.store, [{ ownerTable: "sightings", ownerId: sighting.id, file }]);
+    writeLog(t.drive, t.store);
+    t.drive.write(`photos/${file}-480.jpg`, "jpeg");
+    const link = (await make(t, { kind: "log" })).json;
+    expect(link.photos).toBe(true);
+    expect(((await open(t.s, `/p/${link.id}/content`)).json as { tables: { photos?: unknown[] } }).tables.photos).toHaveLength(1);
+    expect((await open(t.s, `/p/${link.id}/photos/${file}-480.jpg`, "198.51.100.20")).status).toBe(200);
+    const off = await call(t.s, t.owner, "PUT", `/api/shares/${link.id}`, { photos: false });
+    expect(off.json.photos).toBe(false);
+    expect(((await open(t.s, `/p/${link.id}/content`)).json as { tables: { photos?: unknown[] } }).tables.photos).toBeUndefined();
+    // Another address, or a minute later, finds the photo gone with the option.
+    t.tick(61_000);
+    expect((await open(t.s, `/p/${link.id}/photos/${file}-480.jpg`, "198.51.100.21")).status).toBe(404);
+    expect((await call(t.s, t.owner, "PUT", `/api/shares/${link.id}`, { photos: "no" })).status).toBe(400);
   });
 
   it("limits how often one address may ask", async () => {

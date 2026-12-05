@@ -1052,3 +1052,9 @@
 .confirm-dialog .share-dialog__text {
   margin-bottom: 0;
 }
+
+/* A whole log's link: whether it shows the log's photos (docs/25, "Share links"). */
+.share-dialog__option {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+}

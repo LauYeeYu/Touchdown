@@ -2,7 +2,7 @@
 // they point to, never a private value, a deleted entry, a sync column or import bookkeeping, whatever the log holds.
 
 import { describe, expect, it } from "vitest";
-import { isPrivateTable, mergeAirframes, saveFlight, saveSighting, SHARE_KINDS, SHARE_TABLES, shareContent, shareTracks, TABLES, updateSettings, type ShareTables, type Store, type TableName } from "../src/index.ts";
+import { addPhotos, isPrivateTable, mergeAirframes, saveFlight, saveSighting, SHARE_KINDS, SHARE_TABLES, shareContent, sharePhotos, shareTracks, TABLES, updateSettings, type ShareTables, type Store, type TableName } from "../src/index.ts";
 import { newStore, ref } from "./fixtures.ts";
 
 // Made-up private values: none may appear in any link's content.
@@ -25,6 +25,30 @@ function log() {
   store.insert("sync_conflicts", { tableName: "flight_private", recordId: shared.id, field: "ticketNumber", keptValue: JSON.stringify(SECRETS[0]), otherValue: JSON.stringify(SECRETS[1]) });
   return { store, shared, other, gone, sighting };
 }
+
+describe("a share link's photos", () => {
+  it("carries the photos of the records it shows, and sends only their files", () => {
+    const { store, shared, other, sighting } = log();
+    const airframe = store.get("flights", shared.id)!.airframeId!;
+    const [a, b, c] = ["a", "b", "c"].map((x) => x.repeat(32)) as [string, string, string];
+    addPhotos(store, [
+      { ownerTable: "flights", ownerId: shared.id, file: a },
+      { ownerTable: "sightings", ownerId: sighting.id, file: b },
+    ]);
+    // A photo of a record that is gone, and one of another aircraft's sighting.
+    const lone = saveSighting(store, ref, { seenOn: "2026-05-02", airportRaw: "EGLL", registrationRaw: "G-ZZSZ" }).row;
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: lone.id, file: c }]);
+    const files = (kind: (typeof SHARE_KINDS)[number], subject: string | null, opts = {}) => (shareContent(kind, subject, null, everything(store), opts).tables.photos ?? []).map((p) => (p.file as string)[0]).sort();
+    expect(files("flight", shared.id)).toEqual(["a"]);
+    expect(files("flight", other.id)).toEqual([]);
+    expect(files("sighting", sighting.id)).toEqual(["b"]);
+    expect(files("aircraft", airframe)).toEqual(["a", "b"]);
+    expect(files("log", null)).toEqual(["a", "b", "c"]);
+    expect(files("log", null, { photos: false })).toEqual([]);
+    const sent = sharePhotos(shareContent("sighting", sighting.id, null, everything(store)));
+    expect([...sent].sort()).toEqual([`${b}-2048.jpg`, `${b}-480.jpg`, `${b}.jpg`]);
+  });
+});
 
 describe("a share link's content", () => {
   it("reads no private table, for any kind", () => {

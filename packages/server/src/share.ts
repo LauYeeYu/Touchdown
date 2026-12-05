@@ -3,27 +3,38 @@
 // tables/ folder in the owner's Google Drive, reads only the files the link's kind needs (never one in private/), and
 // sends what core's shareContent picks out of them. The result is kept under the versions of the files it came from.
 
-import { SCHEMA_VERSION, SHARE_KINDS, SHARE_TABLES, shareContent, shareTracks, upgradeTableFile, type ShareAnchor, type ShareContent, type ShareKind, type ShareTables, type TableFile } from "@touchdown/core/share";
+import { SCHEMA_VERSION, SHARE_KINDS, SHARE_TABLES, shareContent, sharePhotos, shareTracks, upgradeTableFile, type ShareAnchor, type ShareContent, type ShareKind, type ShareTables, type TableFile } from "@touchdown/core/share";
 import type { TableName } from "@touchdown/core";
 import { t } from "@touchdown/i18n/server";
 import { googleAccess, GoogleError } from "./google.ts";
 import { b64url } from "./crypto.ts";
 import { body, checkOrigin, Fail, grantedStamps, json, siteOrigin, standardOn, storageKey, TERMS_VERSION, toUtcIso, type Server, type StorageRow } from "./handler.ts";
 
-/** What the server keeps a link's content in, under the versions of the files it came from. */
+/**
+ * What the server keeps a link's content in, under the versions of the files it came from, and the photos' files,
+ * which never change under their names (docs/25, "Share links").
+ */
 export interface ShareCache {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
+  getBytes?(key: string): Promise<Uint8Array | null>;
+  putBytes?(key: string, value: Uint8Array): Promise<void>;
 }
 
-/** A cache in this process's memory, for the Node server and tests; the Worker uses Cloudflare's. */
-export function memoryCache(limit = 100): ShareCache {
+/** A cache in this process's memory, for the Node server and tests; the Worker uses Cloudflare's. A few photos only. */
+export function memoryCache(limit = 100, photos = 12): ShareCache {
   const m = new Map<string, string>();
+  const b = new Map<string, Uint8Array>();
   return {
     get: async (k) => m.get(k) ?? null,
     put: async (k, v) => {
       m.set(k, v);
       while (m.size > limit) m.delete(m.keys().next().value!);
+    },
+    getBytes: async (k) => b.get(k) ?? null,
+    putBytes: async (k, v) => {
+      b.set(k, v);
+      while (b.size > photos) b.delete(b.keys().next().value!);
     },
   };
 }
@@ -41,6 +52,8 @@ interface ShareRow {
   lastOpenedAt: string | null;
   /** The fingerprint of its preview, when it has one (share_previews). */
   previewFingerprint?: string | null;
+  /** A whole log's link shows its photos (1) or not (0); other links always show their records' photos. */
+  photos: number;
 }
 
 /** A preview's image: a PNG of at most this many bytes, its words at most this long (docs/32, "Previews"). */
@@ -65,6 +78,7 @@ const shareJson = (s: Server, url: URL, r: ShareRow) => ({
   timesOpened: r.timesOpened,
   lastOpenedAt: r.lastOpenedAt,
   previewFingerprint: r.previewFingerprint ?? null,
+  photos: r.photos !== 0,
 });
 
 const bytesOf = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -113,8 +127,9 @@ export async function shareApi(request: Request, s: Server, url: URL, now: numbe
 
     const existing = await s.db.first<ShareRow>("SELECT * FROM shares WHERE accountId = ? AND kind = ? AND subject = ?", [accountId, kind, subject]);
     if (existing) return json(200, shareJson(s, url, existing));
-    const row: ShareRow = { id: newShareId(), accountId, kind, subject, anchor, createdAt: nowIso, timesOpened: 0, lastOpenedAt: null };
-    await s.db.run("INSERT INTO shares (id, accountId, kind, subject, anchor, createdAt, timesOpened, lastOpenedAt) VALUES (?, ?, ?, ?, ?, ?, 0, NULL)", [row.id, accountId, kind, subject, anchor, nowIso]);
+    const photos = b.photos === false ? 0 : 1;
+    const row: ShareRow = { id: newShareId(), accountId, kind, subject, anchor, createdAt: nowIso, timesOpened: 0, lastOpenedAt: null, photos };
+    await s.db.run("INSERT INTO shares (id, accountId, kind, subject, anchor, createdAt, timesOpened, lastOpenedAt, photos) VALUES (?, ?, ?, ?, ?, ?, 0, NULL, ?)", [row.id, accountId, kind, subject, anchor, nowIso, photos]);
     return json(201, shareJson(s, url, row));
   }
 
@@ -125,6 +140,15 @@ export async function shareApi(request: Request, s: Server, url: URL, now: numbe
   }
 
   const one = path.match(/^\/api\/shares\/([A-Za-z0-9_-]{22})$/);
+  // A whole log's link shows its photos or not (docs/25, "Share links"): the owner's choice in Share.
+  if (one && method === "PUT") {
+    const b = await body(request);
+    if (typeof b.photos !== "boolean") throw new Fail(400, t("server.share.badOption"));
+    const n = await s.db.run("UPDATE shares SET photos = ? WHERE id = ? AND accountId = ?", [b.photos ? 1 : 0, one[1]!, accountId]);
+    if (!n) throw new Fail(404, t("server.error.notFound"));
+    const row = await s.db.first<ShareRow>("SELECT shares.*, share_previews.fingerprint AS previewFingerprint FROM shares LEFT JOIN share_previews ON share_previews.shareId = shares.id WHERE shares.id = ?", [one[1]!]);
+    return json(200, shareJson(s, url, row!));
+  }
   if (one && method === "DELETE") {
     await s.db.batch([
       { sql: "DELETE FROM share_previews WHERE shareId = ? AND shareId IN (SELECT id FROM shares WHERE accountId = ?)", params: [one[1]!, accountId] },
@@ -164,19 +188,28 @@ export async function shareApi(request: Request, s: Server, url: URL, now: numbe
 const NOT_FOUND = () => json(404, { error: "not-found" });
 const NOT_AVAILABLE = () => json(503, { error: "not-available" }, { "Retry-After": "60" });
 
-/** Requests to /p/ per address, per minute, in this instance of the server. */
+/**
+ * Requests to /p/ per address, per minute, in this instance of the server. A page of photos asks for each one, so
+ * photos have their own allowance, larger.
+ */
 const PER_MINUTE = 120;
+const PHOTOS_PER_MINUTE = 600;
 const hits = new Map<string, { at: number; n: number }>();
-function tooMany(request: Request, now: number): boolean {
+function tooMany(request: Request, now: number, photo: boolean): boolean {
   const ip = request.headers.get("CF-Connecting-IP") ?? request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ?? "local";
-  const h = hits.get(ip);
+  const key = `${photo ? "photo|" : ""}${ip}`;
+  const h = hits.get(key);
   if (!h || now - h.at > 60_000) {
-    hits.set(ip, { at: now, n: 1 });
+    hits.set(key, { at: now, n: 1 });
     if (hits.size > 10_000) hits.clear();
     return false;
   }
-  return ++h.n > PER_MINUTE;
+  return ++h.n > (photo ? PHOTOS_PER_MINUTE : PER_MINUTE);
 }
+
+/** The photo files each link may send, kept a minute in this instance, so a page of photos reads the log once. */
+const photosAllowed = new Map<string, { at: number; files: Set<string> }>();
+const ALLOWED_MS = 60_000;
 
 /**
  * Flights whose tracks one request may ask for. Cloudflare's free plan lets a request make 50 calls to Google Drive,
@@ -210,13 +243,14 @@ async function inTurn<T>(items: T[], n: number, work: (item: T) => Promise<void>
 
 /**
  * /p/<id>: the share page, /p/<id>/content: what the link shows, /p/<id>/tracks?flights=a,b: the recorded tracks of
- * those of its flights that have one, read at once. Without a session. A link that does not exist and one that was
- * stopped answer the same.
+ * those of its flights that have one, read at once, /p/<id>/photos/<file>: a photo of its records (docs/25). Without a
+ * session. A link that does not exist and one that was stopped answer the same, and so does a photo it does not show.
  */
 export async function sharePage(request: Request, s: Server, url: URL, now: number, shareFiles: string): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return json(405, { error: t("server.share.notAllowed") });
-  if (tooMany(request, now)) return json(429, { error: t("server.share.tooMany") }, { "Retry-After": "60" });
-  const m = url.pathname.match(/^\/p\/([^/]+)(?:\/(content|tracks|preview\.png))?\/?$/);
+  const m = url.pathname.match(/^\/p\/([^/]+)(?:\/(content|tracks|preview\.png|photos\/([0-9a-f]{32}(?:-2048|-480)?\.jpg)))?\/?$/);
+  const photo = m?.[3] ?? null;
+  if (tooMany(request, now, !!photo)) return json(429, { error: t("server.share.tooMany") }, { "Retry-After": "60" });
   const id = m?.[1] && SHARE_ID.test(m[1]) ? m[1] : null;
   // A suspended owner's links answer as stopped ones do, and work again when the owner is reinstated (docs/33).
   const share = id ? await s.db.first<ShareRow & { ownerName: string }>("SELECT shares.*, accounts.name AS ownerName FROM shares JOIN accounts ON accounts.id = shares.accountId WHERE shares.id = ? AND accounts.suspendedAt IS NULL", [id]) : null;
@@ -260,6 +294,13 @@ export async function sharePage(request: Request, s: Server, url: URL, now: numb
   const conn = await s.db.first<StorageRow>("SELECT * FROM storage_connections WHERE accountId = ?", [share.accountId]);
   if (!conn || conn.status === "broken" || !standardOn(s)) return NOT_AVAILABLE();
   const cache = s.cache ?? fallbackCache;
+  // A photo the link was just seen to show: from the cache, without reading the log again.
+  const seen = photo ? photosAllowed.get(share.id) : null;
+  if (photo && seen && now - seen.at < ALLOWED_MS) {
+    if (!seen.files.has(photo)) return NOT_FOUND();
+    const kept = await cache.getBytes?.(`photo|${conn.id}|${photo}`);
+    if (kept) return photoResponse(kept);
+  }
   try {
     const token = await accessFor(s, conn, now);
     if (token === "broken") return NOT_AVAILABLE();
@@ -278,12 +319,30 @@ export async function sharePage(request: Request, s: Server, url: URL, now: numb
       );
       return out;
     };
-    // The content, kept under the versions of the files it came from: the tracks' requests use it too.
-    const key = `content|${share.id}|${share.kind}|${share.subject}|${share.anchor ?? ""}|${versions}`;
+    // The content, kept under the versions of the files it came from: the tracks' and photos' requests use it too.
+    const withPhotos = share.kind !== "log" || share.photos !== 0;
+    const key = `content|${share.id}|${share.kind}|${share.subject}|${share.anchor ?? ""}|${withPhotos ? "photos" : "none"}|${versions}`;
     let text = await cache.get(key);
     if (!text) {
-      text = JSON.stringify(shareContent(share.kind, share.subject || null, (share.anchor as ShareAnchor | null) ?? null, await read()));
+      text = JSON.stringify(shareContent(share.kind, share.subject || null, (share.anchor as ShareAnchor | null) ?? null, await read(), { photos: withPhotos }));
       await cache.put(key, text);
+    }
+
+    if (photo) {
+      // Only a file of a photo in the link's content; any other answers as a name that does not exist.
+      const files = sharePhotos(JSON.parse(text) as ShareContent);
+      photosAllowed.set(share.id, { at: now, files });
+      if (photosAllowed.size > 1000) photosAllowed.delete(photosAllowed.keys().next().value!);
+      if (!files.has(photo)) return NOT_FOUND();
+      const ckey = `photo|${conn.id}|${photo}`;
+      const kept = await cache.getBytes?.(ckey);
+      if (kept) return photoResponse(kept);
+      if (!place.photos) return NOT_FOUND();
+      const [file] = await children(s, token, place.photos, `name = '${photo}'`);
+      if (!file) return NOT_FOUND();
+      const bytes = new Uint8Array(await (await drive(s, token, `${DRIVE}/${encodeURIComponent(file.id)}?alt=media`)).arrayBuffer());
+      await cache.putBytes?.(ckey, bytes);
+      return photoResponse(bytes);
     }
 
     if (m[2] === "content") {
@@ -380,10 +439,15 @@ async function logFolder(s: Server, conn: StorageRow, token: string): Promise<st
   return found.id;
 }
 
-/** The log's tables/ and tracks/ folders, by the connection; kept in memory. */
-const folders = new Map<string, { location: string; tables: string; tracks: string }>();
+/** A photo's file, as it is: its name holds a hash of its content, so it is kept for good. */
+function photoResponse(bytes: Uint8Array): Response {
+  return new Response(bytes as Uint8Array<ArrayBuffer>, { status: 200, headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+}
 
-async function foldersOf(s: Server, conn: StorageRow, token: string): Promise<{ tables: string; tracks: string } | null> {
+/** The log's tables/, tracks/ and photos/ folders, by the connection; kept in memory. */
+const folders = new Map<string, { location: string; tables: string; tracks: string; photos: string }>();
+
+async function foldersOf(s: Server, conn: StorageRow, token: string): Promise<{ tables: string; tracks: string; photos: string } | null> {
   const location = await logFolder(s, conn, token);
   if (!location) return null;
   const kept = folders.get(conn.id);
@@ -391,8 +455,9 @@ async function foldersOf(s: Server, conn: StorageRow, token: string): Promise<{ 
   const subs = await children(s, token, location, `mimeType = '${FOLDER}'`);
   const tables = subs.find((f) => f.name === "tables")?.id;
   const tracks = subs.find((f) => f.name === "tracks")?.id ?? "";
+  const photos = subs.find((f) => f.name === "photos")?.id ?? "";
   if (!tables) return null;
-  const out = { location, tables, tracks };
+  const out = { location, tables, tracks, photos };
   folders.set(conn.id, out);
   return out;
 }

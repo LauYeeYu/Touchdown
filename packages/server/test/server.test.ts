@@ -798,12 +798,26 @@ describe("Standard mode's storage key", () => {
     ]);
     const s: Server = { db, config: { origins: [SITE] }, assets: { fetch: async () => new Response("") } };
     expect((await call(s, { cookie: null }, "GET", "/auth/site")).json.siteId).toBe("old-site");
-    expect(await db.first("SELECT schemaVersion FROM site")).toEqual({ schemaVersion: 7 });
+    expect(await db.first("SELECT schemaVersion FROM site")).toEqual({ schemaVersion: 8 });
     await expect(db.first("SELECT stamp FROM granted_stamps LIMIT 1")).resolves.toBeNull();
     await expect(db.first("SELECT subject FROM shares LIMIT 1")).resolves.toBeNull();
     await expect(db.first("SELECT purpose FROM google_logins LIMIT 1")).resolves.toBeNull();
     await expect(db.first("SELECT kind FROM sessions LIMIT 1")).resolves.toBeNull();
     await expect(db.first("SELECT language FROM accounts LIMIT 1")).resolves.toBeNull();
     await expect(db.first("SELECT suspendedAt FROM accounts LIMIT 1")).resolves.toBeNull();
+    await expect(db.first("SELECT photos FROM shares LIMIT 1")).resolves.toBeNull();
+  });
+
+  it("gives the links of a database from before photos the log's photos", async () => {
+    const db = sqliteFile(":memory:");
+    await db.batch([
+      { sql: "CREATE TABLE site (id TEXT PRIMARY KEY, createdAt TEXT NOT NULL, schemaVersion INTEGER NOT NULL)" },
+      { sql: "INSERT INTO site VALUES ('old-site', '2026-10-24T00:00:00Z', 7)" },
+      { sql: "CREATE TABLE shares (id TEXT PRIMARY KEY, accountId TEXT NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, anchor TEXT, createdAt TEXT NOT NULL, timesOpened INTEGER NOT NULL DEFAULT 0, lastOpenedAt TEXT)" },
+      { sql: "INSERT INTO shares VALUES ('AbCdEfGhIjKlMnOpQrStUv', 'acc', 'log', '', NULL, '2026-11-01T00:00:00Z', 0, NULL)" },
+    ]);
+    const s: Server = { db, config: { origins: [SITE] }, assets: { fetch: async () => new Response("") } };
+    await call(s, { cookie: null }, "GET", "/auth/site");
+    expect(await db.first("SELECT photos FROM shares")).toEqual({ photos: 1 });
   });
 });

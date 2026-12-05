@@ -32,6 +32,12 @@ function shareCache(origin: string): ShareCache {
   return {
     get: async (k) => (await cache.match(key(k)))?.text() ?? null,
     put: async (k, v) => cache.put(key(k), new Response(v, { headers: { "Cache-Control": "max-age=86400" } })),
+    // A photo's file never changes under its name (docs/25, "Share links"): kept as long as Cloudflare keeps it.
+    getBytes: async (k) => {
+      const hit = await cache.match(key(k));
+      return hit ? new Uint8Array(await hit.arrayBuffer()) : null;
+    },
+    putBytes: async (k, v) => cache.put(key(k), new Response(v as Uint8Array<ArrayBuffer>, { headers: { "Cache-Control": "max-age=31536000" } })),
   };
 }
 

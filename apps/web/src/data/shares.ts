@@ -18,6 +18,8 @@ export interface ShareLink {
   lastOpenedAt: string | null;
   /** The fingerprint of the preview the server keeps for it (lib/preview.ts); null for none yet. */
   previewFingerprint: string | null;
+  /** A whole log's link shows the log's photos (docs/25, "Share links"); other links always show their records'. */
+  photos: boolean;
 }
 
 export interface SharesState {
@@ -98,6 +100,12 @@ export const shares = {
   async setPreview(id: string, preview: { title: string; description: string; image: string; fingerprint: string }): Promise<void> {
     await request("PUT", `/api/shares/${encodeURIComponent(id)}/preview`, preview);
     if (state) state = { ...state, links: state.links.map((l) => (l.id === id ? { ...l, previewFingerprint: preview.fingerprint } : l)) };
+    changed();
+  },
+  /** Show a whole log's photos on its link, or not. */
+  async setPhotos(id: string, photos: boolean): Promise<void> {
+    const link = await request<ShareLink>("PUT", `/api/shares/${encodeURIComponent(id)}`, { photos });
+    if (state) state = { ...state, links: state.links.map((l) => (l.id === id ? link : l)) };
     changed();
   },
   async stop(id: string): Promise<void> {

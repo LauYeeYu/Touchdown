@@ -55,5 +55,6 @@
   "preview.flight": "{named, select, yes {{flight}: {from} to {to}} other {{from} to {to}}}",
   "preview.seen": "{dated, select, yes {Seen at {place} on {date}} other {Seen at {place}}}",
   "preview.log": "\u2068{owner}\u2069’s log",
-  "preview.logUnnamed": "A shared log"
+  "preview.logUnnamed": "A shared log",
+  "photos.label": "Show your photos on the link"
 }

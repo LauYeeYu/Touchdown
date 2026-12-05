@@ -17,7 +17,7 @@ export interface Database {
   batch(statements: Statement[]): Promise<void>;
 }
 
-export const SERVER_SCHEMA_VERSION = 7;
+export const SERVER_SCHEMA_VERSION = 8;
 
 /** The server's tables. Removing a row never relies on cascades: the code deletes dependent rows itself. */
 const TABLES = [
@@ -127,7 +127,8 @@ const TABLES = [
     anchor TEXT,
     createdAt TEXT NOT NULL,
     timesOpened INTEGER NOT NULL DEFAULT 0,
-    lastOpenedAt TEXT
+    lastOpenedAt TEXT,
+    photos INTEGER NOT NULL DEFAULT 1
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS shares_thing ON shares (accountId, kind, subject)`,
   // The stamps the owner gave an account (docs/33, "Server tables"; docs/24, "Stamps the owner gives"): by their id in
@@ -193,6 +194,17 @@ const MIGRATIONS: { to: number; run: (db: Database) => Promise<void> }[] = [
         await db.first("SELECT suspendedAt FROM accounts LIMIT 1");
       } catch {
         await db.run("ALTER TABLE accounts ADD COLUMN suspendedAt TEXT");
+      }
+    },
+  },
+  {
+    // A whole log's link shows the log's photos unless its owner turns them off (docs/25, "Share links"). 1: shown.
+    to: 8,
+    run: async (db) => {
+      try {
+        await db.first("SELECT photos FROM shares LIMIT 1");
+      } catch {
+        await db.run("ALTER TABLE shares ADD COLUMN photos INTEGER NOT NULL DEFAULT 1");
       }
     },
   },

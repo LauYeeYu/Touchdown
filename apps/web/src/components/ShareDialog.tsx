@@ -252,6 +252,17 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
       setBusy(false);
     }
   };
+  const setPhotos = async (id: string, on: boolean) => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await shares.setPhotos(id, on);
+    } catch (e) {
+      setProblem(message(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   const send = (l: ShareLink) => void navigator.share?.({ url: l.url }).catch(() => {});
   const period = { period: year ? "year" : "all", year: year ?? "" };
 
@@ -287,6 +298,12 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
                 </button>
               </span>
               <p className="share-dialog__meta">{openedText(link)}</p>
+              {linkKind === "log" && (
+                <label className="check share-dialog__option">
+                  <input type="checkbox" checked={link.photos} disabled={busy} onChange={(e) => void setPhotos(link.id, e.target.checked)} />
+                  {t("sharing.photos.label")}
+                </label>
+              )}
             </>
           ) : (
             <p className="share-dialog__text">
