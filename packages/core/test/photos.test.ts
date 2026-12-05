@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   addPhotos,
+  addPhotoTo,
+  aircraftPhotos,
   deleteRecord,
   importPhotos,
   matchReading,
   photoCandidates,
   photoLeftOut,
+  photoMatches,
+  photoRecords,
   PHOTOS_SCHEMA,
   readPhotosFile,
   orderPhotos,
@@ -166,6 +170,34 @@ describe("photos in the log", () => {
     expect(store.all("photos")).toHaveLength(0);
   });
 
+  it("puts one photo of several aircraft with each of their records, and counts it once in the import", () => {
+    const store = newStore();
+    const a = sighting(store);
+    const b = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    const file = "a".repeat(32);
+    const { batchId } = importPhotos(store, ref, [{ ownerTable: "sightings", ownerId: a.id, file }, { ownerTable: "sightings", ownerId: b.id, file }], { fileName: "photos-1.json", read: 1 });
+    expect(store.get("import_batches", batchId)).toMatchObject({ rowsRead: 1, rowsAccepted: 1, rowsRejected: 0 });
+    expect(photoRecords(store, file).map((p) => p.ownerId).sort()).toEqual([a.id, b.id].sort());
+    // Added to a third record later, once.
+    const c = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N789EF", airportRaw: "BOS" }).row;
+    const first = photosOf(store, "sightings", a.id)[0]!;
+    expect(addPhotoTo(store, first, { table: "sightings", id: c.id })).toMatchObject({ ownerId: c.id, file });
+    expect(addPhotoTo(store, first, { table: "sightings", id: c.id })).toBeNull();
+    expect(photoRecords(store, file)).toHaveLength(3);
+    // Taken off one record, it stays with the others.
+    store.remove("photos", first.id);
+    expect(photoRecords(store, file).map((p) => p.ownerId).sort()).toEqual([b.id, c.id].sort());
+  });
+
+  it("shows an aircraft's photo once when two of its records have it", () => {
+    const store = newStore();
+    const a = sighting(store);
+    const b = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row;
+    const file = "a".repeat(32);
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: a.id, file }, { ownerTable: "sightings", ownerId: b.id, file }]);
+    expect(aircraftPhotos(store, a.airframeId!)).toHaveLength(1);
+  });
+
   it("leaves out a photo of no aircraft or of a part of one, and keeps one of an aircraft seen whole", () => {
     const r = (o: object) => ({ aircraft: true, registration: null, how: "none" as const, sure: false, airline: null, type: null, note: null, ...o });
     expect(photoLeftOut(r({ view: "whole" }))).toBe(false);
@@ -186,7 +218,7 @@ describe("photos in the log", () => {
 describe("a photos file", () => {
   const reading = (o: Partial<Parameters<typeof matchReading>[0] & object> = {}) => ({ aircraft: true, registration: "N123AB", how: "read" as const, sure: true, airline: null, type: null, note: null, ...o });
   const photo = { file: "a".repeat(32), width: 6000, height: 4000, bytes: 5_000_000, takenAt: "2026-03-14T09:26:53-04:00", source: "DSC0001.jpg", preview: null, match: null, sure: false, reading: reading() };
-  const file = (photos: unknown[]) => ({ schema: PHOTOS_SCHEMA, version: 1, createdAt: "2026-03-14T20:00:00Z", checker: "claude", photos });
+  const file = (photos: unknown[], version = 2) => ({ schema: PHOTOS_SCHEMA, version, createdAt: "2026-03-14T20:00:00Z", checker: "claude", photos });
 
   it("reads a file Touchdown wrote, and refuses one that names another file or claims a sure match without a record", () => {
     expect("error" in readPhotosFile(file([photo]))).toBe(false);
@@ -195,6 +227,18 @@ describe("a photos file", () => {
     expect(readPhotosFile(file([{ ...photo, extra: 1 }]))).toMatchObject({ error: expect.stringContaining("extra") });
     expect(readPhotosFile(file([]))).toMatchObject({ error: "no photos" });
     expect(readPhotosFile({ ...file([photo]), schema: "touchdown-inbox" })).toMatchObject({ error: "not a photos file" });
+  });
+
+  it("reads the other aircraft on a photo, and a version 1 file as one with none", () => {
+    const m = { table: "sightings", id: "01ABC" };
+    const others = { ...photo, match: m, reading: reading({ others: [{ registration: "N456CD", how: "read", sure: true, airline: "Delta Air Lines", type: "B739" }] }), also: [{ registration: "N456CD", match: { table: "sightings", id: "01DEF" }, sure: true }] };
+    expect("error" in readPhotosFile(file([others]))).toBe(false);
+    expect(readPhotosFile(file([{ ...others, also: [{ registration: "N456CD", match: null, sure: true }] }]))).toMatchObject({ error: expect.stringContaining("also") });
+    expect(readPhotosFile(file([{ ...others, also: [{ registration: "N456CD", match: { table: "airframes", id: "01DEF" }, sure: false }] }]))).toMatchObject({ error: expect.stringContaining("also") });
+    expect("error" in readPhotosFile(file([photo], 1))).toBe(false);
+    expect(readPhotosFile(file([others], 1))).toMatchObject({ error: expect.stringContaining("also") });
+    expect(readPhotosFile(file([photo], 3))).toMatchObject({ error: "photos file version 3" });
+    expect(photoMatches({ match: m as never, also: [{ registration: "N456CD", match: { table: "sightings", id: "01DEF" }, sure: true }, { registration: null, match: null, sure: false }, { registration: "N123AB", match: m as never, sure: true }] })).toEqual([m, { table: "sightings", id: "01DEF" }]);
   });
 
   it("matches a reading to the day's record of that registration, sure only when the agent was and one record fits", () => {

@@ -1,5 +1,6 @@
 // The user's own photos (docs/25): the names of their files in the storage's photos/ directory, their order on a
-// record, and adding them to the log as one import batch that can be undone.
+// record, and adding them to the log as one import batch that can be undone. A photo of several aircraft is one row
+// for each of their records, all naming the same file.
 
 import type { RefIndex } from "../ref/index.ts";
 import type { Row } from "../schema/tables.ts";
@@ -24,6 +25,11 @@ export function sortPhotos(photos: Photo[]): Photo[] {
   return photos.sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.id.localeCompare(b.id));
 }
 
+/** The rows of one photo, one for each record it goes with: the aircraft on it. */
+export function photoRecords(store: Store, file: string): Photo[] {
+  return store.all("photos").filter((p) => p.file === file);
+}
+
 /** A record's picture: its first photo, or null. */
 export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: string): Photo | null {
   return photosOf(store, ownerTable, ownerId)[0] ?? null;
@@ -43,10 +49,13 @@ export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
     const k = `${p.ownerTable}/${p.ownerId}`;
     by.set(k, [...(by.get(k) ?? []), p]);
   }
+  // A photo with two of its records (seen landing and logged again at the gate) shows once.
+  const seen = new Set<string>();
   return records
     .filter((r) => by.has(`${r.table}/${r.id}`))
     .sort((a, b) => b.day.localeCompare(a.day))
-    .flatMap((r) => sortPhotos(by.get(`${r.table}/${r.id}`)!));
+    .flatMap((r) => sortPhotos(by.get(`${r.table}/${r.id}`)!))
+    .filter((p) => !seen.has(p.file) && !!seen.add(p.file));
 }
 
 /** The picture for a record: its own first photo, else its aircraft's newest. */
@@ -75,13 +84,20 @@ export function addPhotos(store: Store, photos: NewPhoto[]): Photo[] {
   return added;
 }
 
+/** A photo in the log added to another record as well: another aircraft on it. Null when that record has it already. */
+export function addPhotoTo(store: Store, photo: Photo, owner: { table: PhotoOwner; id: string }): Photo | null {
+  const { file, width, height, bytes, takenAt, source, preview } = photo;
+  return addPhotos(store, [{ ownerTable: owner.table, ownerId: owner.id, file, width, height, bytes, takenAt, source, preview }])[0] ?? null;
+}
+
 /** A photo whose record is a sighting the import makes: `newSighting` names it in the import's list of new sightings. */
 export type PhotoForNew = Omit<NewPhoto, "ownerTable" | "ownerId"> & { newSighting: string };
 
 /**
  * Add photos from a reviewed photos file as one import batch (docs/25, step 7), which the Import page lists and can
  * undo: each row added has a history row with nothing before it, so undoing removes it. Sightings the review chose to
- * make for photos whose aircraft no record of that day has are made first, once each, and undone with them.
+ * make for photos whose aircraft no record of that day has are made first, once each, and undone with them. A photo of
+ * several aircraft comes once for each record; the batch counts photos, not rows.
  */
 export function importPhotos(
   store: Store,
@@ -114,7 +130,8 @@ export function importPhotos(
     });
     added = addPhotos(store, rows);
     for (const p of added) history("photos", p.id);
-    store.update("import_batches", batchId, { rowsAccepted: added.length, rowsRejected: meta.read - added.length });
+    const files = new Set(added.map((p) => p.file)).size;
+    store.update("import_batches", batchId, { rowsAccepted: files, rowsRejected: Math.max(0, meta.read - files) });
   });
   return { batchId, added, sightings };
 }
