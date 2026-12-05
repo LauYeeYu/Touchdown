@@ -9,6 +9,7 @@ import { createInterface } from "node:readline/promises";
 import sharp from "sharp";
 import {
   chooseValues,
+  matchAircraft,
   matchReading,
   photoFileNames,
   photoLeftOut,
@@ -26,7 +27,9 @@ import {
   readPhotoFacts,
   readPhotosFile,
   RefIndex,
+  type AlsoOnPhoto,
   type InboxPhoto,
+  type OtherAircraft,
   type PhotoCandidate,
   type PhotoReading,
   type PhotosFile,
@@ -47,9 +50,16 @@ export const photosHelp = () => t("cli.help.photos");
 const PROMPT_FILE = join(ROOT, "prompts/photos.md");
 /** What the agent has read, by photo, so a run that stopped does not send a photo again. */
 const READINGS_FILE = privatePath("cache/photo-readings.json");
-/** The readings' version: a reading made with an earlier prompt is read again. 2: whether a photo shows the whole aircraft. */
-const READING = "2";
+/**
+ * The readings' version: a reading made with an earlier prompt is read again. 2: whether a photo shows the whole
+ * aircraft. 3: the other aircraft whose whole body is on it. A version 2 reading of a photo left out stands: it has no aircraft.
+ */
+const READING = "3";
 const readingKey = (checker: string, name: string) => `${READING}:${checker}:${name}`;
+const readingOf = (readings: Record<string, PhotoReading>, checker: string, name: string): PhotoReading | undefined => {
+  const old = readings[`2:${checker}:${name}`];
+  return readings[readingKey(checker, name)] ?? (old && photoLeftOut(old) ? old : undefined);
+};
 /** The long edge of the copy the agent sees; larger images are made smaller by the agents themselves. */
 const AGENT_EDGE = 1568;
 /** Photos taken this close together are one burst, most often of one aircraft, and go in one call. */
@@ -173,7 +183,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   }
 
   const readings = loadReadings();
-  const toRead = agent ? fresh.filter((f) => !readings[readingKey(agent!.checker, f.name)]) : [];
+  const toRead = agent ? fresh.filter((f) => !readingOf(readings, agent!.checker, f.name)) : [];
   const batches = batchesOf(toRead);
   if (agent && batches.length) {
     console.log(t("cliWrite.photos.calls", { count: toRead.length, calls: batches.length, agent: agent.name }));
@@ -209,18 +219,28 @@ export async function photosCommand(args: string[]): Promise<void> {
 
   // ---------- matching ----------
 
-  const placed: { f: Found; reading: PhotoReading | null; match: InboxPhoto["match"]; sure: boolean; proposal: NewSighting | null }[] = [];
+  const placed: { f: Found; reading: PhotoReading | null; match: InboxPhoto["match"]; sure: boolean; proposal: NewSighting | null; also: AlsoOnPhoto[] }[] = [];
   const noAircraft: Found[] = [];
   for (const f of fresh) {
-    const reading = agent ? (readings[readingKey(agent.checker, f.name)] ?? null) : null;
+    const reading = agent ? (readingOf(readings, agent.checker, f.name) ?? null) : null;
     // No aircraft, or only a part of one (a cockpit, the cabin, the landing gear): not a photo of a sighting.
     if (photoLeftOut(reading)) {
       noAircraft.push(f);
       continue;
     }
     const day = photoDay(f.takenAt);
-    const { match, sure } = matchReading(reading, day ? photoCandidates(log, day) : []);
-    placed.push({ f, reading, match, sure, proposal: null });
+    const candidates = day ? photoCandidates(log, day) : [];
+    const { match, sure } = matchReading(reading, candidates);
+    // The other aircraft whose whole body is on it, each matched as the subject is; one the subject's record has already is left out.
+    const also: AlsoOnPhoto[] = [];
+    for (const o of reading?.others ?? []) {
+      const m = matchAircraft(o, candidates);
+      const same = (x: InboxPhoto["match"]) => !!x && !!m.match && x.table === m.match.table && x.id === m.match.id;
+      if (same(match) || also.some((a) => same(a.match))) continue;
+      if (!m.match && o.registration && also.some((a) => a.registration && registrationMatchForm(a.registration) === registrationMatchForm(o.registration!))) continue;
+      also.push({ registration: o.how === "none" ? null : o.registration, match: m.match, sure: m.sure, proposal: null });
+    }
+    placed.push({ f, reading, match, sure, proposal: null, also });
   }
   // Files an earlier run uploaded for photos now left out go: no row names them.
   const there = new Set((await storage.backend.listFiles("photos")).map((f) => f.name));
@@ -237,26 +257,32 @@ export async function photosCommand(args: string[]): Promise<void> {
   // A registration read in full that no record of that day has: a new sighting is offered for it in the review,
   // filled from the lookups as `touchdown spot` fills one (the log, OpenSky's snapshot, adsbdb).
   const unknown = placed.filter((p) => !p.match && p.reading?.registration && p.reading.how === "read" && photoDay(p.f.takenAt));
-  if (unknown.length) {
+  const unknownOthers = placed.flatMap((p) => {
+    const day = photoDay(p.f.takenAt);
+    const read = new Set((p.reading?.others ?? []).filter((o) => o.how === "read" && o.registration).map((o) => registrationMatchForm(o.registration!)));
+    return day ? p.also.filter((a) => !a.match && a.registration && read.has(registrationMatchForm(a.registration))).map((a) => ({ a, day })) : [];
+  });
+  if (unknown.length || unknownOthers.length) {
     const lookups = registrationLookups(ref, log, { adsbdb: true, fr24: false, chromePort: 9222, offline: false }, { progress: (l) => console.log(dim(`  ${l}`)), problem: () => undefined });
     const made = new Map<string, NewSighting>();
-    try {
-      for (const p of unknown) {
-        const day = photoDay(p.f.takenAt)!;
-        const k = `${registrationMatchForm(p.reading!.registration!)}|${day}`;
-        let n = made.get(k);
-        if (!n) {
-          const airport = airportCodeOf(log, ref, photoCandidates(log, day));
-          const typed = { registration: p.reading!.registration!, date: day, ...(airport ? { airport } : {}) };
-          const evidence = await lookups.lookUp(typed.registration, day).catch(() => []);
-          const v = chooseValues(typed, evidence, ref, day).values;
-          // A model the lookups know without its type code: the code, when only one type has that model.
-          const types = !v.typeCode && v.model ? ref.typesForModel(v.model) : [];
-          n = { registration: v.registration ?? typed.registration, date: day, airport: v.airport ?? airport, operator: v.operator ?? null, typeCode: v.typeCode ?? (types.length === 1 ? types[0]! : null), model: v.model ?? null };
-          made.set(k, n);
-        }
-        p.proposal = n;
+    const propose = async (registration: string, day: string): Promise<NewSighting> => {
+      const k = `${registrationMatchForm(registration)}|${day}`;
+      let n = made.get(k);
+      if (!n) {
+        const airport = airportCodeOf(log, ref, photoCandidates(log, day));
+        const typed = { registration, date: day, ...(airport ? { airport } : {}) };
+        const evidence = await lookups.lookUp(typed.registration, day).catch(() => []);
+        const v = chooseValues(typed, evidence, ref, day).values;
+        // A model the lookups know without its type code: the code, when only one type has that model.
+        const types = !v.typeCode && v.model ? ref.typesForModel(v.model) : [];
+        n = { registration: v.registration ?? typed.registration, date: day, airport: v.airport ?? airport, operator: v.operator ?? null, typeCode: v.typeCode ?? (types.length === 1 ? types[0]! : null), model: v.model ?? null };
+        made.set(k, n);
       }
+      return n;
+    };
+    try {
+      for (const p of unknown) p.proposal = await propose(p.reading!.registration!, photoDay(p.f.takenAt)!);
+      for (const { a, day } of unknownOthers) a.proposal = await propose(a.registration!, day);
     } finally {
       await lookups.close();
     }
@@ -300,13 +326,13 @@ export async function photosCommand(args: string[]): Promise<void> {
     version: PHOTOS_VERSION,
     createdAt: new Date().toISOString(),
     checker: agent?.checker ?? null,
-    photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal })),
+    photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal, ...(p.also.length ? { also: p.also } : {}) })),
   };
   const place = inboxPlace(storage);
   const name = await freeName(place, `photos-${stamp()}`);
   await writePhotosFile(place, name, file);
 
-  const sure = up.filter((p) => p.sure).length;
+  const sure = up.filter((p) => p.sure && p.also.every((a) => a.sure)).length;
   console.log(green(t("cliWrite.photos.written", { count: up.length, name, place: place.name })));
   console.log(`  ${tc("cliWrite.photos.summary", { sure, review: up.length - sure }, { bold })}`);
   if (noAircraft.length) console.log(dim(`  ${t("cliWrite.photos.leftOut", { count: noAircraft.length, files: noAircraft.slice(0, 6).map((f) => f.source).join(", ") })}`));
@@ -380,8 +406,23 @@ const ANSWER_SCHEMA = {
           type: { type: ["string", "null"] },
           box: { type: ["array", "null"], items: { type: "number" }, minItems: 4, maxItems: 4 },
           note: { type: "string" },
+          others: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                registration: { type: ["string", "null"] },
+                how: { type: "string", enum: [...READ_HOW] },
+                sure: { type: "boolean" },
+                airline: { type: ["string", "null"] },
+                type: { type: ["string", "null"] },
+              },
+              required: ["registration", "how", "sure", "airline", "type"],
+              additionalProperties: false,
+            },
+          },
         },
-        required: ["n", "aircraft", "view", "registration", "how", "sure", "airline", "type", "box", "note"],
+        required: ["n", "aircraft", "view", "registration", "how", "sure", "airline", "type", "box", "note", "others"],
         additionalProperties: false,
       },
     },
@@ -401,6 +442,7 @@ interface Answer {
   type: string | null;
   box: number[] | null;
   note: string;
+  others: OtherAircraft[];
 }
 
 /** One call: the day's records as candidates and each photo; a second for close-ups of the aircraft not read. */
@@ -429,7 +471,8 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
     try {
       const closeUps = await Promise.all(again.map(async (f) => ({ label: `Photo ${batch.indexOf(f) + 1}`, jpeg: await closeUp(f.path, first.get(batch.indexOf(f) + 1)!.box!) })));
       const second = await ask(again, closeUps, true);
-      for (const [n, a] of second) if (a.how !== "none") first.set(n, { ...a, box: first.get(n)?.box ?? a.box });
+      // The close-up shows the subject only: the other aircraft stay as the whole photo showed them.
+      for (const [n, a] of second) if (a.how !== "none") first.set(n, { ...a, box: first.get(n)?.box ?? a.box, others: first.get(n)?.others ?? [] });
     } catch {
       // The first answers stand: the review places these photos.
     }
@@ -438,10 +481,18 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
   batch.forEach((f, i) => {
     const a = first.get(i + 1);
     if (!a) return;
-    out.set(f.name, { aircraft: a.aircraft, view: a.view === "whole" || a.view === "part" ? a.view : null, registration: a.how === "none" ? null : clean(a.registration, 20), how: a.registration ? a.how : "none", sure: a.sure && a.how !== "none" && !!a.registration, airline: clean(a.airline, 80), type: clean(a.type, 8), note: clean(a.note, 300) });
+    out.set(f.name, { ...readingOfAircraft(a), aircraft: a.aircraft, view: a.view === "whole" || a.view === "part" ? a.view : null, note: clean(a.note, 300), others: a.aircraft ? a.others.slice(0, MAX_OTHERS).map(readingOfAircraft) : [] });
   });
   return out;
 }
+
+const MAX_OTHERS = 8;
+
+/** One aircraft as the agent read it, made tidy: no registration where none was read, sure only of one read. */
+const readingOfAircraft = (a: Pick<OtherAircraft, "registration" | "how" | "sure" | "airline" | "type">): OtherAircraft => {
+  const registration = a.how === "none" ? null : clean(a.registration, 20);
+  return { registration, how: registration ? a.how : "none", sure: a.sure && a.how !== "none" && !!registration, airline: clean(a.airline, 80), type: clean(a.type, 8) };
+};
 
 const clean = (s: string | null | undefined, max: number) => {
   const v = (s ?? "").trim().slice(0, max);
@@ -457,7 +508,8 @@ function checkAnswer(answer: unknown, ns: number[]): Map<number, Answer> {
     if (!a || typeof a !== "object" || !ns.includes(a.n) || out.has(a.n)) continue;
     if (typeof a.aircraft !== "boolean" || typeof a.sure !== "boolean" || !(READ_HOW as readonly string[]).includes(a.how)) continue;
     const box = Array.isArray(a.box) && a.box.length === 4 && a.box.every((x) => typeof x === "number" && x >= 0 && x <= 1) ? a.box : null;
-    out.set(a.n, { ...a, box });
+    const others = (Array.isArray(a.others) ? a.others : []).filter((o) => o && typeof o === "object" && typeof o.sure === "boolean" && (READ_HOW as readonly string[]).includes(o.how));
+    out.set(a.n, { ...a, box, others });
   }
   return out;
 }
