@@ -188,6 +188,19 @@
   margin-top: 18px;
 }
 
+/* On a phone three buttons or more stand one above another, the card's width, the main action on top and the way out
+   at the bottom, as the phones' own alerts stack theirs. Two keep to one line. */
+@media (max-width: 600px) {
+  .share-dialog__foot:has(> :nth-child(3)) {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .share-dialog__foot:has(> :nth-child(3)) > .btn {
+    justify-content: center;
+  }
+}
+
 /* Download an image (components/FigureDialog.tsx): the image as it will be saved, then its choices in one row. */
 .figure-dialog {
   width: min(48rem, calc(100vw - 32px));
