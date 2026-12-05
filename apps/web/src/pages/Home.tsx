@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Link } from "../lib/link.tsx";
-import { flightName, flownDistances, todayIn } from "@touchdown/core";
+import { flightName, flownDistances, todayIn, pictureFor } from "@touchdown/core";
 import { stampName, stampsIfFlown } from "@touchdown/core/view";
 import { list, sentenceGap, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
@@ -286,7 +286,7 @@ export function Home() {
                 <div className="thumbs">
                   {lastSession.sightings.slice(0, 3).map((s) => (
                     <figure className={`thumb${s.airframeId ? " stretch" : ""}`} key={s.id}>
-                      <Photo reg={s.registration} alt={t("home.photoAlt", { registration: s.registration ?? "", type: typeName(s.typeCode, ref) })} />
+                      <Photo reg={s.registration} own={pictureFor(store, "sightings", s.id, s.airframeId)} alt={t("home.photoAlt", { registration: s.registration ?? "", type: typeName(s.typeCode, ref) })} />
                       <figcaption>
                         {s.airframeId ? (
                           <Link className="stretch__link" to="/aircraft/$id" params={{ id: s.airframeId }}>
@@ -296,7 +296,7 @@ export function Home() {
                           <b>{s.registration ?? t("home.recent.noRegistration")}</b>
                         )}
                         <span>{typeName(s.typeCode, ref)}</span>
-                        <Credit reg={s.registration} short />
+                        <Credit reg={s.registration} own={pictureFor(store, "sightings", s.id, s.airframeId)} short />
                       </figcaption>
                     </figure>
                   ))}
@@ -328,7 +328,7 @@ export function Home() {
           <div className="gallery">
             {both.map(({ airframe, flight, sighting }) => (
               <article className="card stretch" key={airframe.id}>
-                <Photo reg={flight.registration} alt={t("home.photoAlt", { registration: flight.registration ?? "", type: typeName(airframe.typeCode, ref) })} />
+                <Photo reg={flight.registration} own={pictureFor(store, "flights", flight.id, airframe.id)} alt={t("home.photoAlt", { registration: flight.registration ?? "", type: typeName(airframe.typeCode, ref) })} />
                 <div className="card__body">
                   <div className="card__head">
                     <div className="card__name">
@@ -354,7 +354,7 @@ export function Home() {
                       {sighting.airportId && ` · ${textCode(ref.airport(sighting.airportId))}`}
                     </li>
                   </ul>
-                  <Credit reg={flight.registration} />
+                  <Credit reg={flight.registration} own={pictureFor(store, "flights", flight.id, airframe.id)} />
                 </div>
               </article>
             ))}

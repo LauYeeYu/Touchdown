@@ -1,0 +1,211 @@
+// The user's own photos in the browser (docs/25, "Viewing"): read from the storage's photos/ directory through sync's
+// access, only when on screen, a few at a time, and kept in the browser up to 300 MB, the least recently viewed
+// dropped first, so a photo seen once opens at once and offline. On a share link they come from the link itself.
+
+import { useEffect, useState } from "react";
+import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, readPhotoFacts, type Photo, type PhotoSize } from "@touchdown/core";
+import { useApp } from "../data/context.tsx";
+import type { AppData } from "../data/app.ts";
+
+const CACHE = "touchdown-photos";
+const INDEX = "td-photo-index";
+const KEEP_BYTES = 300_000_000;
+const AT_ONCE = 6;
+
+export type PhotoState = { url: string | null; state: "loading" | "ready" | "missing" | "offline" };
+
+/** Object URLs made this session, by file name, so a photo is decoded once per page. */
+const urls = new Map<string, string>();
+const pending = new Map<string, Promise<string | null | "offline">>();
+let running = 0;
+const queue: (() => void)[] = [];
+
+async function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  if (running >= AT_ONCE) await new Promise<void>((go) => queue.push(go));
+  running++;
+  try {
+    return await work();
+  } finally {
+    running--;
+    queue.shift()?.();
+  }
+}
+
+/** When each kept file was last viewed, and its size: for dropping the oldest. */
+function readIndex(): Record<string, [number, number]> {
+  try {
+    return JSON.parse(localStorage.getItem(INDEX) ?? "{}") as Record<string, [number, number]>;
+  } catch {
+    return {};
+  }
+}
+
+function writeIndex(index: Record<string, [number, number]>) {
+  try {
+    localStorage.setItem(INDEX, JSON.stringify(index));
+  } catch {
+    // Not kept: the photos are read again next time.
+  }
+}
+
+const keyOf = (name: string) => new Request(`/__photos/${name}`);
+
+async function fromCache(name: string): Promise<Blob | null> {
+  try {
+    const hit = await (await caches.open(CACHE)).match(keyOf(name));
+    if (!hit) return null;
+    const index = readIndex();
+    if (index[name]) {
+      index[name] = [index[name][0], Date.now()];
+      writeIndex(index);
+    }
+    return await hit.blob();
+  } catch {
+    return null;
+  }
+}
+
+async function keep(name: string, blob: Blob): Promise<void> {
+  try {
+    const cache = await caches.open(CACHE);
+    await cache.put(keyOf(name), new Response(blob, { headers: { "Content-Type": "image/jpeg" } }));
+    const index = readIndex();
+    index[name] = [blob.size, Date.now()];
+    let total = Object.values(index).reduce((n, [bytes]) => n + bytes, 0);
+    for (const [old] of Object.entries(index).sort((a, b) => a[1][1] - b[1][1])) {
+      if (total <= KEEP_BYTES) break;
+      if (old === name) continue;
+      total -= index[old]![0];
+      delete index[old];
+      await cache.delete(keyOf(old));
+    }
+    writeIndex(index);
+  } catch {
+    // A private window or a full disk: shown, not kept.
+  }
+}
+
+/** A photo's file as an object URL: kept in the browser, else read from the storage. Null when the file is gone. */
+export function photoFileUrl(app: AppData, name: string): Promise<string | null | "offline"> {
+  const made = urls.get(name);
+  if (made) return Promise.resolve(made);
+  let p = pending.get(name);
+  if (!p) {
+    p = inTurn(async () => {
+      let blob = await fromCache(name);
+      if (!blob) {
+        // Undefined: the storage could not be read now. Null: it has no such file.
+        const data = await app.sync?.photos()?.read(name).catch(() => undefined);
+        if (data === null) return null;
+        if (data) {
+          blob = new Blob([data as Uint8Array<ArrayBuffer>], { type: "image/jpeg" });
+          void keep(name, blob);
+        } else {
+          // In development, without a storage: data/private/photos/ through the dev server (vite.config.ts).
+          if (!import.meta.env.DEV) return "offline" as const;
+          const res = await fetch(`/__local/photos/${name}`, { headers: { "X-Touchdown": "1" } }).catch(() => null);
+          if (!res?.ok) return "offline" as const;
+          blob = await res.blob();
+        }
+      }
+      const url = URL.createObjectURL(blob);
+      urls.set(name, url);
+      return url;
+    })
+      .catch(() => "offline" as const)
+      .finally(() => pending.delete(name));
+    pending.set(name, p);
+  }
+  return p;
+}
+
+/** A photo at a size, as a URL to show: from the link on a share page, else read as above. */
+export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize): PhotoState {
+  const { app } = useApp();
+  const name = photo ? photoFileName(photo.file, size) : null;
+  const link = name ? app.photoLink(name) : null;
+  const [state, setState] = useState<PhotoState>(() => (link ? { url: link, state: "ready" } : name && urls.has(name) ? { url: urls.get(name)!, state: "ready" } : { url: null, state: "loading" }));
+  useEffect(() => {
+    if (!name) return;
+    if (link) {
+      setState({ url: link, state: "ready" });
+      return;
+    }
+    let live = true;
+    setState(urls.has(name) ? { url: urls.get(name)!, state: "ready" } : { url: null, state: "loading" });
+    void photoFileUrl(app, name).then((url) => {
+      if (!live) return;
+      setState(url === "offline" ? { url: null, state: "offline" } : url ? { url, state: "ready" } : { url: null, state: "missing" });
+    });
+    return () => {
+      live = false;
+    };
+  }, [app, name, link]);
+  return state;
+}
+
+/** Why adding photos failed, for the message. */
+export class PhotoAddFailed extends Error {
+  constructor(readonly reason: "noStorage" | "full" | "unreadable" | "failed", readonly file?: string) {
+    super(reason);
+  }
+}
+
+async function jpegOf(bitmap: ImageBitmap, edge: number | null, quality: number): Promise<{ blob: Blob; width: number; height: number }> {
+  const f = edge ? Math.min(1, edge / Math.max(bitmap.width, bitmap.height)) : 1;
+  const width = Math.max(1, Math.round(bitmap.width * f));
+  const height = Math.max(1, Math.round(bitmap.height * f));
+  const canvas = new OffscreenCanvas(width, height);
+  const g = canvas.getContext("2d")!;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(bitmap, 0, 0, width, height);
+  return { blob: await canvas.convertToBlob({ type: "image/jpeg", quality }), width, height };
+}
+
+const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
+
+/**
+ * Photos chosen on a record's page (docs/25, "Adding photos in the web app"), as `touchdown photos` adds them: a JPEG
+ * goes to the storage as it is, with its metadata, beside a 2,048 px and a 480 px copy made here without any; a photo
+ * in another format is kept as a JPEG of its full size. Then the rows, after the record's own photos.
+ */
+export async function addPhotoFiles(app: AppData, owner: { table: "flights" | "sightings"; id: string }, files: File[], progress: (done: number) => void): Promise<number> {
+  const photos = app.sync?.photos();
+  if (!photos) throw new PhotoAddFailed("noStorage");
+  const rows = [];
+  let done = 0;
+  for (const file of files) {
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+      throw new PhotoAddFailed("unreadable", file.name);
+    }
+    try {
+      const jpeg = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name);
+      const original = jpeg ? await bytesOf(file) : await bytesOf((await jpegOf(bitmap, null, 0.92)).blob);
+      const facts = readPhotoFacts(original);
+      const base = await photoName(original);
+      const display = await bytesOf((await jpegOf(bitmap, PHOTO_SIZES.display, 0.84)).blob);
+      const thumb = await bytesOf((await jpegOf(bitmap, PHOTO_SIZES.thumb, 0.8)).blob);
+      const tiny = (await jpegOf(bitmap, 24, 0.5)).blob;
+      const preview = await new Promise<string>((done) => {
+        const r = new FileReader();
+        r.onload = () => done(String(r.result));
+        r.readAsDataURL(tiny);
+      });
+      try {
+        await photos.write(photoFileName(base, "original"), original);
+        await photos.write(photoFileName(base, "display"), display);
+        await photos.write(photoFileName(base, "thumb"), thumb);
+      } catch (e) {
+        throw new PhotoAddFailed((e as Error).name === "StorageFull" ? "full" : "failed", file.name);
+      }
+      rows.push({ ownerTable: owner.table, ownerId: owner.id, file: base, width: bitmap.width, height: bitmap.height, bytes: original.length + display.length + thumb.length, takenAt: photoTakenAt(facts), source: file.name.slice(0, 300), preview });
+    } finally {
+      bitmap.close();
+    }
+    progress(++done);
+  }
+  return app.addPhotos(rows).length;
+}

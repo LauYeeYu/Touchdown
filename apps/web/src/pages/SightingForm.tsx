@@ -14,6 +14,7 @@ import { Icon } from "../lib/icons.tsx";
 import { Field, LiveryQuestion, operatorOptions, Picker, Segmented, TextInput } from "../components/form.tsx";
 import { AirportField } from "../components/AirportField.tsx";
 import { ShareButton } from "../components/ShareDialog.tsx";
+import { RecordPhotos } from "../components/RecordPhotos.tsx";
 import { linkFor, useShares } from "../data/shares.ts";
 import { FindingList } from "../components/Findings.tsx";
 import { toast } from "../components/overlay.tsx";
@@ -174,6 +175,8 @@ export function SightingForm({ edit = false }: { edit?: boolean }) {
             <textarea className="input textarea" rows={2} value={d.notes} onChange={(e) => set("notes", e.target.value)} />
           </Field>
         </div>
+
+        {existing && <RecordPhotos table="sightings" id={existing.id} name={existing.registration ?? t("spotting.sighting.titleEdit")} />}
 
         {findings.length > 0 && (
           <div className="form-checks" aria-live="polite">

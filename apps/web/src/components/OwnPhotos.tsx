@@ -1,0 +1,282 @@
+// The user's own photos (docs/25, "Viewing"): a photo in a card or a thumbnail, its blurred preview first, and the
+// full-screen viewer, where a photo opens at the size of the screen and zooms to its full export, to read a
+// registration. Used on records' pages, on share links and in the review of a photos file.
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PHOTO_SIZES, type Photo, type PhotoSize } from "@touchdown/core";
+import { t } from "@touchdown/i18n";
+import { useModal } from "../lib/dialog.ts";
+import { Icon } from "../lib/icons.tsx";
+import { usePhotoFile } from "../lib/photos.ts";
+
+/** What a photo needs to be shown: its file, its size and its preview. Rows of the log and of a photos file both have it. */
+export type ShownPhoto = Pick<Photo, "file" | "width" | "height" | "preview">;
+
+/**
+ * A photo filling its box (as `.photo` cards do), the preview under it until it is read. A photo whose file is gone
+ * shows a grey frame saying so; one that cannot be read now (offline, or no storage here) keeps its preview.
+ */
+export function OwnPhoto({ photo, size = "display", alt, className = "" }: { photo: ShownPhoto; size?: PhotoSize; alt: string; className?: string }) {
+  const { url, state } = usePhotoFile(photo, size);
+  const [loaded, setLoaded] = useState(false);
+  const preview = photo.preview ? ({ "--preview": `url("${photo.preview}")` } as CSSProperties) : undefined;
+  return (
+    <div className={`photo own-photo${loaded ? " is-ready" : ""}${state === "missing" ? " is-missing" : ""}${className ? ` ${className}` : ""}`} style={preview}>
+      {url && <img src={url} alt={alt} decoding="async" className={loaded ? "is-loaded" : ""} onLoad={() => setLoaded(true)} />}
+      {state === "missing" && (
+        <span className="own-photo__gone">
+          <Icon name="image-off" />
+          {t("ui.photos.missing")}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** A record's photos as thumbnails; each opens the viewer at it. */
+export function PhotoStrip({ photos, alt, onOpen }: { photos: ShownPhoto[]; alt: (i: number) => string; onOpen: (i: number) => void }) {
+  return (
+    <ul className="photo-strip">
+      {photos.map((p, i) => (
+        <li key={p.file}>
+          <button type="button" className="photo-strip__item" onClick={() => onOpen(i)} aria-label={t("ui.photos.open", { n: i + 1, count: photos.length })}>
+            <OwnPhoto photo={p} size="thumb" alt={alt(i)} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const MIN_DRAG = 4;
+
+/**
+ * A photo fitted to its box that zooms (the wheel, a pinch, a double click or tap, the keys) and pans (a drag). The
+ * 2,048 px copy shows first; past it, the export itself is read, so a registration can be read at its full size.
+ */
+function ZoomImage({ photo, alt, zoomRef }: { photo: ShownPhoto; alt: string; zoomRef: (z: { by: (f: number) => void; reset: () => void; zoomed: boolean }) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [area, setArea] = useState({ w: 0, h: 0 });
+  const [view, setView] = useState({ s: 1, x: 0, y: 0 });
+  const [full, setFull] = useState(false);
+  const display = usePhotoFile(photo, "display");
+  const original = usePhotoFile(full ? photo : null, "original");
+  const [originalIn, setOriginalIn] = useState(false);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef<{ s: number; x: number; y: number; d: number; mx: number; my: number; moved: boolean } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    setArea({ w: el.clientWidth, h: el.clientHeight });
+    return () => ro.disconnect();
+  }, []);
+
+  const w = photo.width ?? 3;
+  const h = photo.height ?? 2;
+  const fit = area.w && area.h ? Math.min(area.w / w, area.h / h) : 0;
+  const fw = w * fit;
+  const fh = h * fit;
+  // Up to two screen pixels for each of the export's.
+  const most = Math.max(2, (w / Math.max(1, fw)) * 2);
+
+  const clamp = useCallback(
+    (s: number, x: number, y: number) => {
+      const ss = Math.min(most, Math.max(1, s));
+      const ox = Math.max(0, (fw * ss - area.w) / 2);
+      const oy = Math.max(0, (fh * ss - area.h) / 2);
+      return { s: ss, x: Math.min(ox, Math.max(-ox, x)), y: Math.min(oy, Math.max(-oy, y)) };
+    },
+    [most, fw, fh, area.w, area.h],
+  );
+
+  /** Zoom by `f` about a point given from the box's centre. */
+  const zoomAt = useCallback((f: number, px: number, py: number) => setView((v) => clamp(v.s * f, px - ((px - v.x) * (v.s * f)) / v.s, py - ((py - v.y) * (v.s * f)) / v.s)), [clamp]);
+
+  // Past the copy's own pixels, the export is read; it replaces the copy once it is in.
+  useEffect(() => {
+    if (!full && fw && view.s * fw * window.devicePixelRatio > PHOTO_SIZES.display * 1.05 && w > PHOTO_SIZES.display) setFull(true);
+  }, [view.s, fw, full, w]);
+
+  useEffect(() => {
+    zoomRef({ by: (f) => zoomAt(f, 0, 0), reset: () => setView({ s: 1, x: 0, y: 0 }), zoomed: view.s > 1.01 });
+  }, [zoomRef, zoomAt, view.s]);
+
+  const fromCentre = (e: { clientX: number; clientY: number }) => {
+    const r = box.current!.getBoundingClientRect();
+    return { px: e.clientX - r.left - r.width / 2, py: e.clientY - r.top - r.height / 2 };
+  };
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    // Not passive: the page must not scroll or zoom under the photo.
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const { px, py } = fromCentre(e);
+      zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), px, py);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [zoomAt]);
+
+  const toggle = (e: { clientX: number; clientY: number }) => {
+    if (view.s > 1.01) setView({ s: 1, x: 0, y: 0 });
+    else {
+      const { px, py } = fromCentre(e);
+      // The export's pixels at their own size, or at least two and a half times the fitted photo.
+      zoomAt(Math.max(2.5, w / Math.max(1, fw) / window.devicePixelRatio), px, py);
+    }
+  };
+
+  const lastTap = useRef(0);
+  const onPointerDown = (e: React.PointerEvent) => {
+    box.current!.setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const ps = [...pointers.current.values()];
+    const mx = ps.reduce((n, p) => n + p.x, 0) / ps.length;
+    const my = ps.reduce((n, p) => n + p.y, 0) / ps.length;
+    const d = ps.length > 1 ? Math.hypot(ps[0]!.x - ps[1]!.x, ps[0]!.y - ps[1]!.y) : 0;
+    gesture.current = { s: view.s, x: view.x, y: view.y, d, mx, my, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!pointers.current.has(e.pointerId) || !gesture.current) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = gesture.current;
+    const ps = [...pointers.current.values()];
+    const mx = ps.reduce((n, p) => n + p.x, 0) / ps.length;
+    const my = ps.reduce((n, p) => n + p.y, 0) / ps.length;
+    if (Math.hypot(mx - g.mx, my - g.my) > MIN_DRAG) g.moved = true;
+    if (ps.length > 1 && g.d) {
+      g.moved = true;
+      const f = Math.hypot(ps[0]!.x - ps[1]!.x, ps[0]!.y - ps[1]!.y) / g.d;
+      const { px, py } = fromCentre({ clientX: g.mx, clientY: g.my });
+      const s = g.s * f;
+      setView(clamp(s, px - ((px - g.x) * s) / g.s + (mx - g.mx), py - ((py - g.y) * s) / g.s + (my - g.my)));
+    } else setView(clamp(g.s, g.x + (mx - g.mx), g.y + (my - g.my)));
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    const g = gesture.current;
+    if (!pointers.current.size) {
+      gesture.current = null;
+      // A second tap soon after the first, in place: as a double click.
+      if (g && !g.moved && e.pointerType !== "mouse") {
+        const now = performance.now();
+        if (now - lastTap.current < 320) {
+          lastTap.current = 0;
+          toggle(e);
+        } else lastTap.current = now;
+      }
+    } else {
+      const ps = [...pointers.current.values()];
+      gesture.current = { s: view.s, x: view.x, y: view.y, d: 0, mx: ps[0]!.x, my: ps[0]!.y, moved: true };
+    }
+  };
+
+  const src = originalIn && original.url ? original.url : display.url;
+  return (
+    <div
+      ref={box}
+      className={`zoom${view.s > 1.01 ? " is-zoomed" : ""}`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onDoubleClick={(e) => toggle(e)}
+    >
+      <div className="zoom__layer" style={{ width: fw, height: fh, transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`, backgroundImage: photo.preview ? `url("${photo.preview}")` : undefined }}>
+        {src && <img src={src} alt={alt} draggable={false} decoding="async" />}
+        {full && original.url && !originalIn && <img className="zoom__next" src={original.url} alt="" draggable={false} decoding="async" onLoad={() => setOriginalIn(true)} />}
+      </div>
+      {display.state === "missing" && (
+        <span className="zoom__gone">
+          <Icon name="image-off" />
+          {t("ui.photos.missing")}
+        </span>
+      )}
+      {full && !originalIn && original.state !== "missing" && (
+        <span className="zoom__loading" role="status">
+          <Icon name="loader-circle" className="icon spin" />
+          {t("ui.photos.loadingFull")}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export interface ViewerProps<P extends ShownPhoto> {
+  photos: P[];
+  start: number;
+  /** The words under a photo: what it shows and when it was taken. */
+  caption: (p: P) => ReactNode;
+  /** Controls for the photo shown, beside its caption: in the review, the record it goes with. */
+  actions?: (p: P, i: number) => ReactNode;
+  alt: (p: P) => string;
+  onClose: () => void;
+}
+
+/** A record's photos over the page, one at a time, with the next and previous ones; Escape or the close button ends it. */
+export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, actions, alt, onClose }: ViewerProps<P>) {
+  const { ref, close, props } = useModal(onClose);
+  const [i, setI] = useState(Math.min(start, photos.length - 1));
+  const zoom = useRef<{ by: (f: number) => void; reset: () => void; zoomed: boolean } | null>(null);
+  const setZoom = useCallback((z: { by: (f: number) => void; reset: () => void; zoomed: boolean }) => (zoom.current = z), []);
+  const p = photos[i];
+
+  useEffect(() => {
+    ref.current?.showModal();
+  }, [ref]);
+
+  const go = (d: number) => setI((n) => (n + d + photos.length) % photos.length);
+  const onKey = (e: React.KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest("select, input, textarea")) return;
+    if (e.key === "+" || e.key === "=") zoom.current?.by(1.4);
+    else if (e.key === "-") zoom.current?.by(1 / 1.4);
+    else if (e.key === "0") zoom.current?.reset();
+    else if (e.key === "ArrowRight" && photos.length > 1 && !zoom.current?.zoomed) go(1);
+    else if (e.key === "ArrowLeft" && photos.length > 1 && !zoom.current?.zoomed) go(-1);
+    else return;
+    e.preventDefault();
+  };
+
+  if (!p) return null;
+  return (
+    <dialog ref={ref} className="photo-viewer" aria-label={t("ui.photos.viewer")} onKeyDown={onKey} {...props}>
+      <div className="photo-viewer__bar">
+        <span className="photo-viewer__count">{photos.length > 1 ? t("ui.photos.count", { n: i + 1, count: photos.length }) : ""}</span>
+        <span className="photo-viewer__tools">
+          <button type="button" className="photo-viewer__btn" onClick={() => zoom.current?.by(1 / 1.4)} aria-label={t("ui.photos.zoomOut")} title={t("ui.photos.zoomOut")}>
+            <Icon name="zoom-out" />
+          </button>
+          <button type="button" className="photo-viewer__btn" onClick={() => zoom.current?.by(1.4)} aria-label={t("ui.photos.zoomIn")} title={t("ui.photos.zoomIn")}>
+            <Icon name="zoom-in" />
+          </button>
+          <button type="button" className="photo-viewer__btn" onClick={close} aria-label={t("common.close")} title={t("common.close")}>
+            <Icon name="x" />
+          </button>
+        </span>
+      </div>
+      <div className="photo-viewer__stage">
+        <ZoomImage key={p.file} photo={p} alt={alt(p)} zoomRef={setZoom} />
+        {photos.length > 1 && (
+          <>
+            <button type="button" className="photo-viewer__btn photo-viewer__prev" onClick={() => go(-1)} aria-label={t("ui.photos.previous")} title={t("ui.photos.previous")}>
+              <Icon name="chevron-left" />
+            </button>
+            <button type="button" className="photo-viewer__btn photo-viewer__next" onClick={() => go(1)} aria-label={t("ui.photos.next")} title={t("ui.photos.next")}>
+              <Icon name="chevron-right" />
+            </button>
+          </>
+        )}
+      </div>
+      <div className="photo-viewer__foot">
+        <div className="photo-viewer__caption">{caption(p)}</div>
+        {actions && <div className="photo-viewer__actions">{actions(p, i)}</div>}
+      </div>
+      <p className="photo-viewer__hint">{t("ui.photos.hint")}</p>
+    </dialog>
+  );
+}

@@ -169,6 +169,11 @@ export class ShareData {
     for (const l of [...this.listeners]) l();
   }
 
+  /** A photo of the link's records, from the link itself (docs/25, "Share links"). */
+  photoLink(name: string): string {
+    return `/p/${encodeURIComponent(this.id)}/photos/${name}`;
+  }
+
   settings(): Settings {
     return settingsOf(this.store);
   }

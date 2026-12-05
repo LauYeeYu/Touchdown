@@ -8,6 +8,7 @@ import { t } from "@touchdown/i18n";
 import { dayMonthYear } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { Credit, Photo } from "./Photo.tsx";
+import type { ShownPhoto } from "./OwnPhotos.tsx";
 
 export interface LiveryFact {
   label: string;
@@ -18,10 +19,10 @@ export interface LiveryFact {
  * `linked`: `about` holds a link with the `stretch__link` class, stretched over the whole band (DESIGN.md, "Cards"),
  * so the band opens what it links to and the credit's link stays above it.
  */
-export function LiveryBand({ names, reg, alt, about, facts, linked = false }: { names: string[]; reg: string | null; alt: string; about: ReactNode; facts: LiveryFact[]; linked?: boolean }) {
+export function LiveryBand({ names, reg, alt, about, facts, linked = false, own = null }: { names: string[]; reg: string | null; alt: string; about: ReactNode; facts: LiveryFact[]; linked?: boolean; own?: ShownPhoto | null }) {
   return (
     <section className={`livery-band${linked ? " stretch" : ""}`} aria-label={t("aircraft.livery.special", { count: names.length })}>
-      <Photo reg={reg} alt={alt} />
+      <Photo reg={reg} alt={alt} own={own} />
       <div className="livery-band__text">
         <div>
           <p className="livery-band__mark">
@@ -41,7 +42,7 @@ export function LiveryBand({ names, reg, alt, about, facts, linked = false }: { 
             ))}
           </dl>
         )}
-        <Credit reg={reg} />
+        <Credit reg={reg} own={own} />
       </div>
     </section>
   );

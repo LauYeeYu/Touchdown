@@ -1,9 +1,11 @@
-// Reference photos from planespotters.net, always credited with the photographer and a link. The app stores
-// no images; the user's own photos stay in Google Photos (requirement P3).
+// A record's or an aircraft's picture: the user's own photo when it has one (docs/25, requirement P3), else a
+// reference photo from planespotters.net, always credited with the photographer and a link.
 
 import { useEffect, useState } from "react";
 import { t } from "@touchdown/i18n";
+import { useApp } from "../data/context.tsx";
 import { tx } from "../lib/i18n.tsx";
+import { OwnPhoto, type ShownPhoto } from "./OwnPhotos.tsx";
 
 interface PhotoInfo {
   src: string;
@@ -58,7 +60,13 @@ function usePhoto(reg: string | null | undefined) {
   return state.reg === reg ? state : { reg, info: null, done: false };
 }
 
-export function Photo({ reg, alt }: { reg: string | null | undefined; alt: string }) {
+/** The user's own photo when the record or aircraft has one (docs/25), else planespotters.net's of the registration. */
+export function Photo({ reg, alt, own = null }: { reg: string | null | undefined; alt: string; own?: ShownPhoto | null }) {
+  if (own) return <OwnPhoto photo={own} alt={alt} />;
+  return <SpottersPhoto reg={reg} alt={alt} />;
+}
+
+function SpottersPhoto({ reg, alt }: { reg: string | null | undefined; alt: string }) {
   const { info, done } = usePhoto(reg);
   const [loaded, setLoaded] = useState(false);
   return (
@@ -69,7 +77,19 @@ export function Photo({ reg, alt }: { reg: string | null | undefined; alt: strin
   );
 }
 
-export function Credit({ reg, short = false }: { reg: string | null | undefined; short?: boolean }) {
+export function Credit({ reg, short = false, own = null }: { reg: string | null | undefined; short?: boolean; own?: ShownPhoto | null }) {
+  if (own) return <OwnCredit />;
+  return <SpottersCredit reg={reg} short={short} />;
+}
+
+/** Whose photo it is: the user's, or on a whole log's link its owner's. */
+function OwnCredit() {
+  const { app } = useApp();
+  if (app.readOnly && !app.sharedBy) return null;
+  return <p className="credit">{app.readOnly ? t("ui.photos.by", { name: app.sharedBy ?? "" }) : t("ui.photos.yours")}</p>;
+}
+
+function SpottersCredit({ reg, short }: { reg: string | null | undefined; short: boolean }) {
   const { info, done } = usePhoto(reg);
   if (!reg) return null;
   if (!done) return <p className="credit">{t("ui.photo.looking")}</p>;

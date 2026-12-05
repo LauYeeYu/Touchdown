@@ -28,6 +28,7 @@ function setUp() {
       files.delete(name);
     },
     remove: async (name) => void files.delete(name),
+    write: async (name, data) => void files.set(name, data),
   };
   const ref = new RefIndex(refTables);
   const store = new Store({ deviceId: "web" });

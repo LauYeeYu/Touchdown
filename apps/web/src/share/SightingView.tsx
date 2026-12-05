@@ -3,7 +3,7 @@
 // and airline, where and when it was seen, in which statuses, and its livery.
 
 import { useParams } from "@tanstack/react-router";
-import { liveryName, phasesOf } from "@touchdown/core";
+import { liveryName, phasesOf, photosOf } from "@touchdown/core";
 import { inSentence, list, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { airportWithCode } from "../lib/codes.ts";
@@ -13,6 +13,7 @@ import { Link } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { Credit, Photo } from "../components/Photo.tsx";
 import { LiveryBand, photographedIn } from "../components/LiveryBand.tsx";
+import { PhotoSection } from "../components/RecordPhotos.tsx";
 import { NotFound } from "../pages/NotFound.tsx";
 
 export function SightingView() {
@@ -30,6 +31,8 @@ export function SightingView() {
   const photos = store.all("photo_links").filter((p) => p.ownerTable === "sightings" && p.ownerId === s.id && p.url);
   const day = s.seenOn ? dateOnly(s.seenOn, { day: "numeric", month: "long", year: "numeric" }) : null;
   const reg = s.registration ?? s.registrationRaw ?? "";
+  // The owner's own photos of this sighting, which the link carries (docs/25, "Share links").
+  const own = photosOf(store, "sightings", s.id);
 
   return (
     <div className="page">
@@ -68,14 +71,15 @@ export function SightingView() {
         </div>
         {!livery && (
           <figure className="aircraft-hero__photo card">
-            <Photo reg={reg} alt={`${reg}, ${typeText}`} />
+            <Photo reg={reg} own={own[0]} alt={`${reg}, ${typeText}`} />
             <figcaption className="card__body">
-              <Credit reg={reg} />
+              <Credit reg={reg} own={own[0]} />
             </figcaption>
           </figure>
         )}
       </div>
-      {livery && <LiveryBand names={[livery]} reg={reg || null} alt={`${reg}, ${typeText}`} about={typeText} facts={[{ label: t("share.sighting.photographedIn"), value: photographedIn([s.seenOn]) }]} />}
+      {livery && <LiveryBand names={[livery]} reg={reg || null} own={own[0]} alt={`${reg}, ${typeText}`} about={typeText} facts={[{ label: t("share.sighting.photographedIn"), value: photographedIn([s.seenOn]) }]} />}
+      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} />}
 
       <section className="section">
         <dl className="dl share-dl">

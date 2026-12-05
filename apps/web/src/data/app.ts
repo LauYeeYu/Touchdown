@@ -57,6 +57,12 @@ import {
   type SightingValues,
   type SuggestedFix,
   type TableName,
+  importPhotos,
+  addPhotos,
+  orderPhotos,
+  type NewPhoto,
+  type NewSighting,
+  type PhotoForNew,
 } from "@touchdown/core";
 import { isBasedOn, isNewer, mergeRow, type QueuedRow, type StoredRow as SyncRow, type SyncState } from "@touchdown/storage";
 import type { GrantedStamp } from "@touchdown/core/share";
@@ -166,6 +172,11 @@ export class AppData {
   /** Syncing, in Private and Standard mode. */
   sync: SyncHandle | null = null;
   private syncListeners = new Set<() => void>();
+
+  /** A photo file's address when it is served as it is (a share link's); null here, where it is read from the storage (lib/photos.ts). */
+  photoLink(_name: string): string | null {
+    return null;
+  }
 
   private constructor(store: Store, ref: RefIndex, tabs: Tabs, connection: Connection | null, epoch: unknown, outbox: OutboxRecord[]) {
     this.store = store;
@@ -891,6 +902,33 @@ export class AppData {
     this.resolve();
     this.notify();
     return r;
+  }
+
+  /** Add the photos placed in a photos file's review, as one import (docs/25, step 7). */
+  importPhotos(photos: (NewPhoto | PhotoForNew)[], fileName: string, read: number, newSightings: Record<string, NewSighting> = {}) {
+    const r = importPhotos(this.store, this.ref, photos, { fileName, read, newSightings });
+    if (r.sightings) this.resolve();
+    this.notify();
+    return r;
+  }
+
+  /** Add photos to a record, as the user does on its page (docs/25, "Adding photos in the web app"). */
+  addPhotos(photos: NewPhoto[]) {
+    const r = addPhotos(this.store, photos);
+    this.notify();
+    return r;
+  }
+
+  /** Take a photo off its record; its files stay in the storage for a time (docs/25, "Removing"). */
+  removePhoto(id: string) {
+    this.store.remove("photos", id);
+    this.notify();
+  }
+
+  /** Put a record's photos in this order: the first is its picture. */
+  orderPhotos(ids: string[]) {
+    orderPhotos(this.store, ids);
+    this.notify();
   }
 
   undoImport(batchId: string, force = false) {

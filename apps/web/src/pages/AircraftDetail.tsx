@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { inSentence, sentenceGap, series, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
-import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting } from "@touchdown/core";
+import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import { aircraftViews } from "../lib/views.ts";
 import { airportWithCode, textCode } from "../lib/codes.ts";
@@ -15,6 +15,7 @@ import { airlineLabel, dateOnly, dayMonthYear, modelLabel, PHASE_LABEL, typeName
 import { Icon } from "../lib/icons.tsx";
 import { Credit, Photo } from "../components/Photo.tsx";
 import { ShareButton } from "../components/ShareDialog.tsx";
+import { PhotoSection } from "../components/RecordPhotos.tsx";
 import { periodVideo } from "../lib/videoContent.ts";
 import { aircraftWords } from "../lib/figureWords.ts";
 import { sortedFlights } from "@touchdown/core/view";
@@ -62,6 +63,8 @@ export function AircraftDetail() {
   if (!v) return <NotFound what={t("aircraft.detail.notFound", { where: shared ? "link" : "log" })} back={{ to: "/aircraft", label: t("aircraft.detail.all") }} />;
   const a = v.airframe;
   const regs = store.all("registration_periods").filter((p) => p.airframeId === a.id);
+  // The user's own photos of it, newest first: the first is its picture (docs/25, "Viewing").
+  const own = aircraftPhotos(store, a.id);
   const events: Event[] = [
     ...v.flights.map((f) => ({ date: flightDay(f), kind: "flight" as const, f })),
     ...v.sightings.map((s) => ({ date: s.seenOn, kind: "sighting" as const, s })),
@@ -196,9 +199,9 @@ export function AircraftDetail() {
         </div>
         {!liveries.length && (
           <figure className="aircraft-hero__photo card">
-            <Photo reg={reg} alt={`${reg}, ${typeText}`} />
+            <Photo reg={reg} own={own[0]} alt={`${reg}, ${typeText}`} />
             <figcaption className="card__body">
-              <Credit reg={reg} />
+              <Credit reg={reg} own={own[0]} />
             </figcaption>
           </figure>
         )}
@@ -207,6 +210,7 @@ export function AircraftDetail() {
         <LiveryBand
           names={liveries}
           reg={reg || null}
+          own={own[0]}
           alt={`${reg}, ${typeText}`}
           about={[typeText, v.operatorId && airlineLabel(v.operatorId, ref)].filter(Boolean).join(" · ")}
           facts={[
@@ -215,6 +219,8 @@ export function AircraftDetail() {
           ]}
         />
       )}
+
+      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} />}
 
       <section className="section detail-grid">
         <div>

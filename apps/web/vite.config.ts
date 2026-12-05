@@ -57,6 +57,7 @@ function localBackup(): Plugin {
 // With a storage chosen (`touchdown storage`), the inbox is in the user's storage instead and the app reads it after
 // each sync (docs/21, "Getting a session to the web app"); this one is for a CLI without storage.
 const INBOX = process.env.TOUCHDOWN_INBOX ?? resolve(import.meta.dirname, "../../data/private/inbox");
+const LOCAL_PHOTOS = resolve(import.meta.dirname, "../../data/private/photos");
 const IMPORTED_KEEP_DAYS = 30;
 
 const fromThisComputer = (req: IncomingMessage) => ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "");
@@ -79,6 +80,15 @@ function localInbox(): Plugin {
     name: "touchdown-local-inbox",
     apply: "serve",
     configureServer(server) {
+      // Photos in data/private/photos/, for trying the photos' pages and review without a storage (lib/photos.ts).
+      server.middlewares.use("/__local/photos", (req, res) => {
+        if (!fromThisComputer(req) || req.headers["x-touchdown"] !== "1") return sendJson(res, {}, 404);
+        const name = basename(new URL(req.url ?? "/", "http://localhost").pathname);
+        const path = join(LOCAL_PHOTOS, name);
+        if (req.method !== "GET" || !/^[0-9a-f]{32}(-2048|-480)?\.jpg$/.test(name) || !existsSync(path)) return sendJson(res, {}, 404);
+        res.setHeader("Content-Type", "image/jpeg");
+        res.end(readFileSync(path));
+      });
       server.middlewares.use("/__local/inbox", (req, res) => {
         // Only the app itself: a request from this computer, carrying the app's header (another site's page would
         // need a CORS preflight to send it, and the dev server allows none from other origins).

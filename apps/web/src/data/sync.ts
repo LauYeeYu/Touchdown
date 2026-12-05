@@ -60,6 +60,8 @@ export interface SyncHandle {
   inbox(): StorageInbox | null;
   /** The daily copies of the log in the storage, while it may be used; null otherwise. */
   copies(): StorageCopies | null;
+  /** The photos' files in the storage (docs/25, "Storage"), while it may be used; null otherwise. */
+  photos(): StoragePhotos | null;
   stop(): void;
 }
 
@@ -80,6 +82,19 @@ export interface StorageCopies {
 
 const copiesOf = (b: Backend): StorageCopies => ({ list: () => listDailyCopies(b), read: (name) => b.readFile("backups", name) });
 
+/** The storage's photos/ directory: files named by their content, so a name never changes what it holds. */
+export interface StoragePhotos {
+  read(name: string): Promise<Uint8Array | null>;
+  write(name: string, data: Uint8Array): Promise<void>;
+  remove(name: string): Promise<void>;
+}
+
+const photosOf = (b: Backend): StoragePhotos => ({
+  read: (name) => b.readFile("photos", name),
+  write: async (name, data) => void (await b.writeFile("photos", name, data)),
+  remove: (name) => b.removeFile("photos", name),
+});
+
 /** The inbox in the user's storage (docs/21): files from `touchdown spot` and `touchdown add` waiting for review. */
 export interface StorageInbox {
   list(): Promise<string[]>;
@@ -87,6 +102,8 @@ export interface StorageInbox {
   /** An imported file is kept with its import (attachments/imports/<batchId>/) and leaves the inbox. */
   imported(name: string, batchId: string, data: Uint8Array): Promise<void>;
   remove(name: string): Promise<void>;
+  /** Write a file again: a photos file keeps only the photos still to place (docs/25, step 7). */
+  write(name: string, data: Uint8Array): Promise<void>;
 }
 
 /** What a tab tells the storage's renewal of access, and hears from it (`Storage.renew`). */
@@ -188,6 +205,7 @@ function inboxOf(b: JsonTablesBackend): StorageInbox {
       await b.removeFile("inbox", name);
     },
     remove: (name) => b.removeFile("inbox", name),
+    write: (name, data) => b.writeFile("inbox", name, data),
   };
 }
 
@@ -500,6 +518,12 @@ export class SyncController implements SyncHandle {
     return copiesOf(b);
   }
 
+  photos(): StoragePhotos | null {
+    const b = this.backend;
+    if (!b || this.stopped || this.info.state === "permission" || this.info.state === "offline") return null;
+    return photosOf(b);
+  }
+
   stop() {
     this.stopped = true;
     for (const c of this.cleanups) c();
@@ -614,6 +638,12 @@ export class TabSync implements SyncHandle {
     if (this.stopped || this.info.state === "permission" || this.info.state === "offline") return null;
     this.backend ??= new JsonTablesBackend(this.storage.files, "tab");
     return copiesOf(this.backend);
+  }
+
+  photos(): StoragePhotos | null {
+    if (this.stopped || this.info.state === "permission" || this.info.state === "offline") return null;
+    this.backend ??= new JsonTablesBackend(this.storage.files, "tab");
+    return photosOf(this.backend);
   }
 
   /** This tab now writes the copy, or the page goes: requests still waiting end. */

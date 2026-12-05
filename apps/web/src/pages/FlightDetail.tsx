@@ -6,7 +6,7 @@ import { sentenceGap, t } from "@touchdown/i18n";
 import { Link, useReachable } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { extensionPercent, routeExtension } from "@touchdown/core/view";
-import { airportName, cityName, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Flight, type InboxChange } from "@touchdown/core";
+import { airportName, cityName, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Flight, type InboxChange, pictureFor } from "@touchdown/core";
 import { download } from "../lib/download.ts";
 import { useApp } from "../data/context.tsx";
 import { sortedFlights } from "../lib/views.ts";
@@ -518,6 +518,7 @@ export function FlightDetail() {
         <LiveryBand
           names={[livery]}
           reg={f.registration}
+          own={pictureFor(store, "flights", f.id, f.airframeId)}
           alt={t("flights.detail.livery.alt", { registered: f.registration ? "yes" : "no", reg: f.registration ?? "", type: typeText })}
           linked={!!(airframe && f.registration)}
           about={
@@ -658,7 +659,7 @@ export function FlightDetail() {
           </div>
           {/* The whole card opens the aircraft's page, as on Home; the flights listed in it keep their own links. */}
           <article className={`card aircraft-card${airframe ? " stretch" : ""}`} id="aircraft-card">
-            {!livery && <Photo reg={f.registration} alt={`${f.registration ?? ""}, ${typeText}`} />}
+            {!livery && <Photo reg={f.registration} own={pictureFor(store, "flights", f.id, f.airframeId)} alt={`${f.registration ?? ""}, ${typeText}`} />}
             <div className="card__body">
               {/* The registration and the type, with the type's silhouette at the right (G11), as the lists draw it. */}
               <div className="card__head">
@@ -715,7 +716,7 @@ export function FlightDetail() {
                   </span>
                 </p>
               )}
-              {!livery && <Credit reg={f.registration} />}
+              {!livery && <Credit reg={f.registration} own={pictureFor(store, "flights", f.id, f.airframeId)} />}
             </div>
           </article>
         </div>
