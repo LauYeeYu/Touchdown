@@ -573,5 +573,6 @@
   "render.failed": "The video could not be made: {reason}",
   "render.noAnswer": "Chrome stopped answering, so the video was not made. Run the command again.",
   "render.buildFailed": "The video’s page could not be built: {reason}",
-  "render.chromeFailed": "Chrome stopped before the video was made ({reason})."
+  "render.chromeFailed": "Chrome stopped before the video was made ({reason}).",
+  "agents.noImages": "{agent} {version} cannot be given photos. Update {agent} to have it read registrations."
 }

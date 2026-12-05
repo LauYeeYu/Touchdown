@@ -573,5 +573,6 @@
   "render.failed": "Das Video konnte nicht gemacht werden: {reason}",
   "render.noAnswer": "Chrome hat nicht mehr geantwortet, darum wurde das Video nicht gemacht. Führe den Befehl noch einmal aus.",
   "render.buildFailed": "Die Seite für das Video konnte nicht gebaut werden: {reason}",
-  "render.chromeFailed": "Chrome wurde beendet, bevor das Video fertig war ({reason})."
+  "render.chromeFailed": "Chrome wurde beendet, bevor das Video fertig war ({reason}).",
+  "agents.noImages": "{agent} {version} kann keine Fotos annehmen. Aktualisiere {agent}, damit es Kennzeichen liest."
 }

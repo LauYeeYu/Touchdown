@@ -573,5 +573,6 @@
   "render.failed": "无法制作视频：{reason}",
   "render.noAnswer": "Chrome不再响应，视频没有制作完成。请再运行一次。",
   "render.buildFailed": "无法生成视频页面：{reason}",
-  "render.chromeFailed": "视频完成之前Chrome就退出了（{reason}）。"
+  "render.chromeFailed": "视频完成之前Chrome就退出了（{reason}）。",
+  "agents.noImages": "{agent} {version}无法接收照片。请更新{agent}，让它读取注册号。"
 }

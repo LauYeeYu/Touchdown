@@ -1372,6 +1372,7 @@ export interface MessageArgs {
   "cliWrite.render.noAnswer": {};
   "cliWrite.render.buildFailed": { reason: "text" };
   "cliWrite.render.chromeFailed": { reason: "text" };
+  "cliWrite.agents.noImages": { agent: "text"; version: "text" };
   "common.count.flights": { count: "number" };
   "common.count.sightings": { count: "number" };
   "common.count.days": { count: "number" };

@@ -5,7 +5,7 @@ const files = { schema: "/ctl/schema.json", answer: "/ctl/answer.json" };
 
 describe("the locked-down agent command", () => {
   it("gives Claude Code no tools but the one that returns the answer", () => {
-    const agent: Agent = { checker: "claude", name: "Claude Code", command: "claude", version: "2.1.0", restricted: true, disableSlashCommands: true, disable: [] };
+    const agent: Agent = { checker: "claude", name: "Claude Code", command: "claude", version: "2.1.0", restricted: true, disableSlashCommands: true, disable: [], images: true };
     const args = agentArgs(agent, "PROMPT", { type: "object" }, files);
     const after = (flag: string) => args[args.indexOf(flag) + 1];
     expect(after("--tools")).toBe("");
@@ -20,7 +20,7 @@ describe("the locked-down agent command", () => {
   });
 
   it("turns off every Codex feature it was given and keeps Codex read-only, offline and without user config", () => {
-    const agent: Agent = { checker: "codex", name: "Codex", command: "codex", version: "0.1.0", restricted: false, disableSlashCommands: false, disable: ["shell_tool", "browser_use", "apps"] };
+    const agent: Agent = { checker: "codex", name: "Codex", command: "codex", version: "0.1.0", restricted: false, disableSlashCommands: false, disable: ["shell_tool", "browser_use", "apps"], images: true };
     const args = agentArgs(agent, "PROMPT", { type: "object" }, files);
     expect(args.slice(0, 1)).toEqual(["exec"]);
     expect(args.filter((_, i) => args[i - 1] === "--disable")).toEqual(["shell_tool", "browser_use", "apps"]);

@@ -573,5 +573,6 @@
   "render.failed": "無法製作影片：{reason}",
   "render.noAnswer": "Chrome不再回應，影片沒有製作完成。請再執行一次。",
   "render.buildFailed": "無法產生影片頁面：{reason}",
-  "render.chromeFailed": "影片完成之前Chrome就結束了（{reason}）。"
+  "render.chromeFailed": "影片完成之前Chrome就結束了（{reason}）。",
+  "agents.noImages": "{agent} {version}無法接收照片。請更新{agent}，讓它讀取註冊號。"
 }
