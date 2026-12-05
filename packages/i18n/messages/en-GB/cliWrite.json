@@ -584,7 +584,7 @@
   "photos.noStorage": "Photos go to your storage, so choose it first with ./touchdown storage.",
   "photos.storageFailed": "Your storage could not be opened: {error}",
   "photos.noLog": "Your storage holds no log yet. Open the web app once to make it.",
-  "photos.notDirectory": "{dir} is not a directory.",
+  "photos.notDirectory": "{dir} is not a directory or a JPEG file.",
   "photos.none": "No JPEG photos there.",
   "photos.found": "{count, plural, one {# photo} other {# photos}} in {dirs}.",
   "photos.known": "{count, plural, one {# is in your log already and is left out.} other {# are in your log already and are left out.}}",
@@ -611,6 +611,8 @@
   "photos.next": "Nothing is in your log yet. Review them on the web app's Import page, which shows each photo to zoom into.",
   "photos.notUploaded": "{count, plural, one {# photo could not be uploaded and was left out, so run the command again to add it} other {# photos could not be uploaded and were left out, so run the command again to add them}}: {files}",
   "photos.proposed": "{count, plural, one {# aircraft read on the photos is not among your records that day, so the review offers a new sighting of it.} other {# aircraft read on the photos are not among your records that day, so the review offers a new sighting of each.}}",
+  "photos.toFlag": "--to takes a flight or a sighting.",
+  "photos.toRecord": "{count, plural, one {# photo} other {# photos}} for {record}, with no agent.",
   "inbox.show.photos": "{count, plural, one {# photo} other {# photos}}, {sure} matched with no doubt. Review them on the web app's Import page, which shows the photos.",
   "review.photosFile": "{file} holds photos, which are reviewed on the web app's Import page, where they can be seen."
 }

@@ -584,7 +584,7 @@
   "photos.noStorage": "照片会放进你的存储空间，所以请先用./touchdown storage选择存储空间。",
   "photos.storageFailed": "无法打开你的存储空间：{error}",
   "photos.noLog": "你的存储空间中还没有日志。请先打开一次网页版来创建日志。",
-  "photos.notDirectory": "{dir}不是文件夹。",
+  "photos.notDirectory": "{dir}不是文件夹，也不是JPEG文件。",
   "photos.none": "那里没有JPEG照片。",
   "photos.found": "{dirs}中有{count, plural, other {#张照片}}。",
   "photos.known": "{count, plural, other {#张已在你的日志中，已跳过。}}",
@@ -611,6 +611,8 @@
   "photos.next": "日志中还没有任何变化。请在网页版的导入页面检查它们，那里可以放大查看每张照片。",
   "photos.notUploaded": "{count, plural, other {#张照片无法上传，已跳过。再次运行命令即可添加}}：{files}",
   "photos.proposed": "{count, plural, other {照片上读到的#架飞机不在你当天的记录中，检查时会为每一架提供新的拍摄记录。}}",
+  "photos.toFlag": "--to需要一个航班或拍摄记录。",
+  "photos.toRecord": "{count, plural, other {#张照片}}放进{record}，不经AI助手。",
   "inbox.show.photos": "{count, plural, other {#张照片}}，其中{sure}张已确定对应。请在网页版的导入页面检查，那里可以看到照片。",
   "review.photosFile": "{file}中是照片，需要在网页版的导入页面检查，那里可以看到照片。"
 }

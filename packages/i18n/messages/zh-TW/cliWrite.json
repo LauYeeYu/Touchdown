@@ -584,7 +584,7 @@
   "photos.noStorage": "照片會放進你的儲存空間，所以請先用./touchdown storage選擇儲存空間。",
   "photos.storageFailed": "無法開啟你的儲存空間：{error}",
   "photos.noLog": "你的儲存空間中還沒有日誌。請先開啟一次網頁版來建立日誌。",
-  "photos.notDirectory": "{dir}不是資料夾。",
+  "photos.notDirectory": "{dir}不是資料夾，也不是JPEG檔案。",
   "photos.none": "那裡沒有JPEG照片。",
   "photos.found": "{dirs}中有{count, plural, other {#張照片}}。",
   "photos.known": "{count, plural, other {#張已在你的日誌中，已略過。}}",
@@ -611,6 +611,8 @@
   "photos.next": "日誌中還沒有任何變化。請在網頁版的「匯入」頁面檢查它們，那裡可以放大檢視每張照片。",
   "photos.notUploaded": "{count, plural, other {#張照片無法上傳，已略過。再次執行命令即可加入}}：{files}",
   "photos.proposed": "{count, plural, other {照片上讀到的#架飛機不在你當天的紀錄中，檢查時會為每一架提供新的拍攝紀錄。}}",
+  "photos.toFlag": "--to需要一個航班或拍攝紀錄。",
+  "photos.toRecord": "{count, plural, other {#張照片}}放進{record}，不經AI助理。",
   "inbox.show.photos": "{count, plural, other {#張照片}}，其中{sure}張已確定對應。請在網頁版的「匯入」頁面檢查，那裡可以看到照片。",
   "review.photosFile": "{file}中是照片，需要在網頁版的「匯入」頁面檢查，那裡可以看到照片。"
 }

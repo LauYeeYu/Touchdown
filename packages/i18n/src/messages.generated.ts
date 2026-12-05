@@ -1417,6 +1417,8 @@ export interface MessageArgs {
   "cliWrite.photos.next": {};
   "cliWrite.photos.notUploaded": { count: "number"; files: "text" };
   "cliWrite.photos.proposed": { count: "number" };
+  "cliWrite.photos.toFlag": {};
+  "cliWrite.photos.toRecord": { count: "number"; record: "text" };
   "cliWrite.inbox.show.photos": { count: "number"; sure: "text" };
   "cliWrite.review.photosFile": { file: "text" };
   "common.count.flights": { count: "number" };

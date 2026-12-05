@@ -151,7 +151,7 @@ async function inputOf(c: Common): Promise<EditInput> {
 }
 
 /** A flight or a sighting, by id or by the forms REF takes. */
-function findRecord(log: OpenedLog, text: string): Found<{ table: "flights" | "sightings"; id: string }> {
+export function findRecord(log: Pick<OpenedLog, "store" | "ref">, text: string): Found<{ table: "flights" | "sightings"; id: string }> {
   const byFlightId = log.store.get("flights", text);
   if (byFlightId) return { row: { table: "flights", id: text } };
   const bySightingId = log.store.get("sightings", text);

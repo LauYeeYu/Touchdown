@@ -43,6 +43,9 @@ import { privatePath, ROOT, shownPath, userPath } from "./paths.ts";
 import { agentForRun, AGENT_NAME, savedSendPhotos, savedStorage, saveSendPhotos, type AgentChoice } from "./settings.ts";
 import { refTables } from "./reftables.ts";
 import { chosenStorage, type OpenedStorage } from "./storage.ts";
+import { findRecord } from "./change.ts";
+import { plain } from "./read.ts";
+import { recordTitle } from "@touchdown/core/view";
 import { bold, dim, green, red, tc, yellow } from "./term.ts";
 
 export const photosHelp = () => t("cli.help.photos");
@@ -70,7 +73,10 @@ const UPLOADS_AT_ONCE = 4;
 const TIMEOUT_MS = 240_000;
 
 interface Options {
+  /** Directories and JPEG files. */
   dirs: string[];
+  /** The record every photo goes with (`--to`, as Add photos on a sighting's page): no agent reads them. */
+  to?: string;
   checker?: AgentChoice;
   dryRun: boolean;
   yes: boolean;
@@ -91,6 +97,11 @@ function options(args: string[]): Options {
       if (v !== "claude" && v !== "codex" && v !== "none") fail(t("cliWrite.photos.agentFlag"));
       o.checker = v;
     } else if (a === "--model") o.model = args[++i];
+    else if (a === "--to") {
+      const v = args[++i];
+      if (!v || v.startsWith("-")) fail(t("cliWrite.photos.toFlag"));
+      o.to = v;
+    }
     else if (a.startsWith("-")) fail(t("cliWrite.photos.unknownOption", { option: a }));
     else o.dirs.push(userPath(a));
   }
@@ -135,9 +146,11 @@ export async function photosCommand(args: string[]): Promise<void> {
 
   const found: Found[] = [];
   for (const dir of o.dirs) {
-    if (!existsSync(dir) || !statSync(dir).isDirectory()) fail(t("cliWrite.photos.notDirectory", { dir: shownPath(dir) }));
-    for (const f of readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f) && !f.startsWith(".")).sort()) {
-      const path = join(dir, f);
+    const isFile = existsSync(dir) && statSync(dir).isFile() && /\.jpe?g$/i.test(dir);
+    if (!isFile && (!existsSync(dir) || !statSync(dir).isDirectory())) fail(t("cliWrite.photos.notDirectory", { dir: shownPath(dir) }));
+    const paths = isFile ? [dir] : readdirSync(dir).filter((f) => /\.jpe?g$/i.test(f) && !f.startsWith(".")).sort().map((f) => join(dir, f));
+    for (const path of paths) {
+      const f = basename(path);
       const data = new Uint8Array(readFileSync(path));
       const facts = readPhotoFacts(data);
       found.push({ path, source: f, name: await photoName(data), bytes: data.length, takenAt: photoTakenAt(facts), hasLocation: facts.hasLocation });
@@ -172,7 +185,15 @@ export async function photosCommand(args: string[]): Promise<void> {
 
   // ---------- the agent ----------
 
-  const choice = o.dryRun ? "none" : await agentForRun(o.checker);
+  // Photos given their record need no agent: every one goes with it, matched with no doubt.
+  let target: { table: "flights" | "sightings"; id: string } | null = null;
+  if (o.to) {
+    const f = findRecord({ store: log, ref }, o.to);
+    if (!("row" in f)) fail([f.error, ...f.candidates.map((c) => `  ${c.id}  ${c.label}`)].join("\n"));
+    target = f.row;
+    console.log(t("cliWrite.photos.toRecord", { count: fresh.length, record: plain(recordTitle(log, ref, target.table, target.id, "iata")) }));
+  }
+  const choice = o.dryRun || target ? "none" : await agentForRun(o.checker);
   if (typeof choice === "object") fail(choice.error);
   let agent: Agent | null = null;
   if (choice !== "none" && (await mayRead(choice))) {
@@ -222,6 +243,10 @@ export async function photosCommand(args: string[]): Promise<void> {
   const placed: { f: Found; reading: PhotoReading | null; match: InboxPhoto["match"]; sure: boolean; proposal: NewSighting | null; also: AlsoOnPhoto[] }[] = [];
   const noAircraft: Found[] = [];
   for (const f of fresh) {
+    if (target) {
+      placed.push({ f, reading: null, match: target, sure: true, proposal: null, also: [] });
+      continue;
+    }
     const reading = agent ? (readingOf(readings, agent.checker, f.name) ?? null) : null;
     // No aircraft, or only a part of one (a cockpit, the cabin, the landing gear): not a photo of a sighting.
     if (photoLeftOut(reading)) {
