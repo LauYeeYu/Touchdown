@@ -25,6 +25,7 @@ import type { StorageCopies } from "../data/sync.ts";
 import { AccountSection } from "../components/AccountSettings.tsx";
 import { clause, tracksToComeText } from "../components/Shell.tsx";
 import { download } from "../lib/download.ts";
+import { forgetPhotos } from "../lib/photos.ts";
 import { connectStandard, foldersOnlyHere, standardUnavailable, takeStandardError } from "./FirstRun.tsx";
 import { standard, type StandardStatus } from "../data/standard.ts";
 import { StandardTerms } from "../components/StandardTerms.tsx";
@@ -637,6 +638,7 @@ export function SettingsPage() {
             const word = t("settings.delete.word");
             if (window.prompt(t("settings.delete.type", { word })) !== word) return;
             await app.deleteEverything();
+            await forgetPhotos();
             location.reload();
           }}
         >

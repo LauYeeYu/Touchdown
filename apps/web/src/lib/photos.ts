@@ -39,6 +39,23 @@ async function inTurn<T>(work: () => Promise<T>): Promise<T> {
 /** The review's choices kept in this browser, by photos file (components/PhotoReview.tsx). */
 export const REVIEW_KEY = "td-photo-review:";
 
+/** Remove the photos kept in this browser and the review's choices, with the browser's copy of the log. */
+export async function forgetPhotos(): Promise<void> {
+  for (const url of urls.values()) URL.revokeObjectURL(url);
+  urls.clear();
+  try {
+    await globalThis.caches?.delete(CACHE);
+  } catch {
+    // Storage the browser does not allow: there is nothing to remove.
+  }
+  try {
+    localStorage.removeItem(INDEX);
+    for (const k of Object.keys(localStorage)) if (k.startsWith(REVIEW_KEY)) localStorage.removeItem(k);
+  } catch {
+    // As above.
+  }
+}
+
 /** When each kept file was last viewed, and its size: for dropping the oldest. */
 function readIndex(): Record<string, [number, number]> {
   try {

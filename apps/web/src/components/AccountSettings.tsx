@@ -16,6 +16,7 @@ import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { StampMark } from "./StampMark.tsx";
 import { toast } from "./overlay.tsx";
 import { invitationMessage } from "../lib/invitation.ts";
+import { forgetPhotos } from "../lib/photos.ts";
 import { tx } from "../lib/i18n.tsx";
 import { placeName } from "../data/connection.ts";
 
@@ -88,7 +89,10 @@ async function signOut(app: AppData) {
     return;
   }
   await forgetOffline();
-  if (!keep) await app.removeThisBrowsersCopy();
+  if (!keep) {
+    await app.removeThisBrowsersCopy();
+    await forgetPhotos();
+  }
   location.assign("/signin");
 }
 
