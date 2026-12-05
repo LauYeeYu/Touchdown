@@ -33,6 +33,8 @@ interface Props<T extends string> {
   labelledBy?: string;
   /** Classes for the button, after `select`. */
   className?: string;
+  /** Words on the button while the value is none of the options, such as a choice still to make; no option is checked then. */
+  placeholder?: string;
 }
 
 const SIDE = 16; // from the screen's left and right edges
@@ -45,7 +47,7 @@ const isGroup = <T extends string>(i: SelectItem<T>): i is SelectGroup<T> => "gr
 
 type Start = "current" | "first" | "last" | { typed: string };
 
-export function Select<T extends string>({ value, options, onChange, label, labelledBy, className = "" }: Props<T>) {
+export function Select<T extends string>({ value, options, onChange, label, labelledBy, className = "", placeholder }: Props<T>) {
   const id = useId();
   const labelId = labelledBy ?? `${id}-label`;
   const valueId = `${id}-value`;
@@ -57,9 +59,9 @@ export function Select<T extends string>({ value, options, onChange, label, labe
   const typed = useRef({ text: "", at: 0 });
 
   const flat = options.flatMap((i) => (isGroup(i) ? i.options : [i]));
-  // A value no option has shows the first option, as a native select does.
-  const current = flat.find((o) => o.value === value) ?? flat.find((o) => !o.disabled);
-  const ghosts = [...new Set(flat.map((o) => o.label))];
+  // A value no option has shows the first option, as a native select does, or the placeholder.
+  const current = flat.find((o) => o.value === value) ?? (placeholder === undefined ? flat.find((o) => !o.disabled) : undefined);
+  const ghosts = [...new Set([...flat.map((o) => o.label), ...(placeholder === undefined ? [] : [placeholder])])];
 
   const optionEls = () => [...(list.current?.querySelectorAll<HTMLElement>("[role=option]") ?? [])];
   const enabled = (els: HTMLElement[], i: number) => i >= 0 && i < els.length && els[i]!.getAttribute("aria-disabled") !== "true";
@@ -283,7 +285,9 @@ export function Select<T extends string>({ value, options, onChange, label, labe
         onKeyDown={onTriggerKey}
       >
         <span className="select__value">
-          <span id={valueId}>{current?.label ?? ""}</span>
+          <span id={valueId} className={current ? undefined : "select__placeholder"}>
+            {current?.label ?? placeholder ?? ""}
+          </span>
           {ghosts.map((g) => (
             <span key={g} className="select__ghost" aria-hidden="true">
               {g}

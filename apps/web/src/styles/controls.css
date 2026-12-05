@@ -1045,6 +1045,10 @@ button.select {
   height: 0;
 }
 
+.select__placeholder {
+  color: var(--ink-2);
+}
+
 /* Its list: a menu in the top layer, placed by the script (top, left, widths, height), scrolling when long. */
 .select-menu {
   position: fixed;
