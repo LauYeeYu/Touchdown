@@ -56,6 +56,7 @@ export function Guide() {
         <ul className="guide__points">
           <li>{tx("guide.add.flight", {}, { link: (text) => <Link to="/flights/new">{text}</Link> })}</li>
           <li>{tx("guide.add.session", {}, { link: (text) => <Link to="/spotting/session">{text}</Link> })}</li>
+          <li>{t("guide.add.photos")}</li>
         </ul>
       </Step>
 

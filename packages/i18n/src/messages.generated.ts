@@ -1917,6 +1917,7 @@ export interface MessageArgs {
   "guide.add.button": {};
   "guide.add.flight": { "<link>": "tag" };
   "guide.add.session": { "<link>": "tag" };
+  "guide.add.photos": {};
   "guide.add.figure.flight": {};
   "guide.add.figure.flight.sub": {};
   "guide.add.figure.sighting": {};
