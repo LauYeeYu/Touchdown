@@ -282,7 +282,7 @@ Decided, built (`apps/web/src/pages/SharedLinks.tsx`, `components/ShareDialog.ts
 - **Empty.** "No shared links. Share a flight, a sighting or an aircraft from its page, or your whole log from here."
 - **Other modes.** In Private and Local the page says links need Standard mode, with "Change in Settings".
 
-Decided, built: Share is the one way to send something, a link, an image or a video. Where its button sits and how its dialog is laid out are in [31](31-ui.md), "Share". The button reads "Shared" when the thing has a link, and Home's icon for the whole log becomes a link icon once the log is shared. The link part of the dialog:
+Decided, built: Share is the one way to send something, a link, an image or a video. Where its button sits and how its dialog is laid out are in [31](31-ui.md), "Share". The button reads "Shared" when the thing has a link, and Home's icon for the whole log has "Shared" as its label once the log is shared. Both keep the share icon. The link part of the dialog:
 
 | | The dialog |
 |---|---|

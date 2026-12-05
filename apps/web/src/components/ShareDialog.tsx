@@ -91,7 +91,8 @@ export function copyLink(url: string) {
 
 /**
  * Share: a small quiet button on a record's page ("Shared" once the thing has a link), or with `icon` the round button
- * at the end of Home's and Flights' period control (a link icon once the log has a link). Not on a share link's pages.
+ * at the end of Home's and Flights' period control (its label "Shared" once the log has a link). Both keep the share
+ * icon. Not on a share link's pages.
  */
 export function ShareButton({ icon = false, ...props }: ShareProps & { icon?: boolean }) {
   const { app } = useApp();
@@ -111,7 +112,7 @@ export function ShareButton({ icon = false, ...props }: ShareProps & { icon?: bo
     return (
       <>
         <button ref={button} type="button" className="icon-btn share-log" aria-label={label} title={label} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <Icon name={link ? "link" : "share-2"} />
+          <Icon name="share-2" />
         </button>
         {dialog}
       </>
@@ -120,7 +121,7 @@ export function ShareButton({ icon = false, ...props }: ShareProps & { icon?: bo
   return (
     <>
       <button ref={button} type="button" className="btn btn--quiet btn--small" onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <Icon name={link ? "link" : "share-2"} />
+        <Icon name="share-2" />
         {link ? t("sharing.button.shared") : t("sharing.button.share")}
       </button>
       {dialog}
