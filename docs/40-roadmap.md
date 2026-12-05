@@ -106,16 +106,16 @@ Built outside the phases: the aircraft types pages ([31](31-ui.md), "Aircraft ty
 
 ## Phase 10: Photos
 
-- Deliver ([25](25-photos.md), in its build order): a full storage reported in a dialog for every write; the `photos` table and the storage's `photos/` directory, with photos shown in the app; `touchdown photos DIR` over an export from the photo software, matching by the photos' words, then by the agent; photos on share links; later, adding photos in the web app. Optional: nothing changes for a user who adds no photos.
+- Deliver ([25](25-photos.md), in its build order): a full storage reported in a dialog for every write; the `photos` table and the storage's `photos/` directory, with photos shown in the app and a viewer that zooms to the export; `touchdown photos DIR` over an export from the photo software, the agent reading each registration, the photo matched to the record the user made that day, and the Import page's review of what is not matched with no doubt; photos on share links, with an option on a whole log's link; adding photos on a sighting's page. Optional: nothing changes for a user who adds no photos, and a sighting needs no photo.
 - Needs: phase 3 (storage and sync), phase 8 (share links) for the photos on links, the agent of phase 5 for reading registrations.
 - Done when:
   - A full storage, Google Drive's or a local directory's, opens the dialog at the first refused write, keeps every edit in the browser and sends them after Try again once there is space (scripted test with a backend that refuses writes).
-  - Exporting the same photos again adds no second copy, and an edited photo replaces its files.
+  - Exporting the same photos again adds no second copy (the same export is known by its name, and the same file name taken at the same moment), and an edited photo replaces its files.
   - A log with thousands of photos opens and syncs as fast as without them: sync never lists `photos/` (test).
-  - A link sends only the photos of the records it shows, and a file not named by its content gets the same "not found" as a guessed one (tests over every kind).
-  - No copy carries the location or camera data, and no photo reaches the agent unless the user allowed it (tests).
+  - A link sends only the photos of the records it shows, a whole log's link none once its photos are off, and a file not named by its content gets the same "not found" as a guessed one (tests over every kind).
+  - The copies carry no metadata, the export keeps what the photo software wrote (the user's choice), and no photo reaches the agent unless the user allowed it.
   - Backups and daily copies hold the photos' rows, not their files.
-- Status: under way. Step 1 of [25](25-photos.md)'s build order is built: a full storage reported for every write, Google Drive's or a local directory's, with the dialog and the warning ([25](25-photos.md), "Full storage").
+- Status: built, but for an edited photo replacing its files and the proposed parts of [25](25-photos.md)'s step 7 (a thumbnail in the Spotting list, a flight's own photos, removing a removed photo's files later, the photos' total in Settings).
 
 ## Phase 11: Planned flights
 

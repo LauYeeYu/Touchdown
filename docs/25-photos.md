@@ -1,21 +1,25 @@
 # 25 Photos
 
-The user's own photos of the aircraft they saw and flew on, kept as copies beside the log and shown in the app and on share links (requirement P3). Optional: a user who adds none sees no change.
+The user's own photos of the aircraft they saw and flew on, kept beside the log and shown in the app and on share links (requirement P3). Optional: a user who adds none sees no change, and a sighting never needs a photo.
 
 ## Decisions
 
 | Decision | Status |
 |---|---|
-| Copies of the user's photos are kept in the log's storage (Google Drive first, and every other backend, S7), in a `photos/` directory beside the tables. Google Photos is no longer used once this is built. Links to photos elsewhere stay as links (`photo_links`). | Decided |
-| Optional. A user who adds no photos sees no change: no `photos/` directory, no extra requests, and the pictures from planespotters.net as today. | Decided |
-| Photos come in as an export from the user's photo software (Lightroom first) into a directory on their computer, which the CLI reads (`touchdown photos`). Each photo is matched to its sighting or flight. | Decided |
-| The photos are assumed not to name their aircraft (Q-PHOTO-REG): the agent reads the registration off each photo. | Decided |
+| The user's photos are kept in the log's storage (Google Drive first, and every other backend, S7), in a `photos/` directory beside the tables. Links to photos elsewhere stay as links (`photo_links`). | Decided |
+| Optional. A user who adds no photos sees no change: no `photos/` directory, no extra requests, and the pictures from planespotters.net as before. A sighting or a flight needs no photo. | Decided |
+| Photos come in two ways: as an export from the user's photo software (Lightroom first) into a directory on their computer, which the CLI reads (`touchdown photos`), the main way; and from a record's page in the web app. | Decided |
+| The photos are assumed not to name their aircraft (Q-PHOTO-REG): the agent reads the registration off each photo, and the photo is matched to the record of that registration that day, which the user made. | Decided |
+| Each user chooses the agent that reads their photos, or none (`touchdown agent`); photos are sent to it only once the user allows it. | Decided |
+| A photo matched with no doubt (its registration read in full, or a livery and type only one record of that day has) needs no review; the others wait for the user on the Import page, where each photo zooms to its full size. | Decided |
+| A photo goes in when it shows an aircraft seen whole: in flight, at an airport, or on display in a museum. One of no aircraft, or of only a part of one (the cockpit, the cabin or its decoration, an engine, the landing gear alone, a detail), is left out and never uploaded. | Decided |
+| A photo whose registration was read in full but which no record of that day has is offered a new sighting at the review, filled from the lookups as `touchdown spot` fills one. | Decided |
+| Touchdown keeps three files of each photo: the export itself, as the photo software wrote it, its metadata included; a 2,048 px copy; and a 480 px thumbnail. The copies carry no metadata. | Decided |
 | An edited photo is not recognised as the one it replaces: the user points to the edited photo, and it replaces the photo it names (Q-PHOTO-SOURCEID). | Decided |
 | Backups (daily copies and downloaded backups) hold the photos' rows, not their files. | Decided |
 | A full storage stops writing and says so in a dialog, for every write, not only photos. | Decided |
+| Share links show the photos of the records they show. A whole log's link has an option to show its photos or not, on at first. | Decided |
 | Cloudflare's Workers Paid plan ($5 a month) is accepted if share links' photos need it. | Decided |
-| The originals stay in the photo software. Touchdown keeps a display copy and a thumbnail of each photo. | Proposed |
-| The web app adds photos too (a phone's photos on a sighting), after the CLI. | Proposed |
 
 ## Getting photos in
 
@@ -25,24 +29,26 @@ Proposed. A saved export preset in the photo software, used for every session. F
 
 | Setting | Value | Why |
 |---|---|---|
-| Format | JPEG | Read everywhere. Touchdown makes its own copies from it. |
-| Size | Long edge 2,048 px or more | Touchdown's display copy is 2,048 px. |
-| Metadata | All, except location ("Remove Location Info") | The capture time places the photo. The location is not needed. |
-| Directory | One directory for every export | `touchdown photos` reads it again and adds only what is new. |
+| Format | JPEG | Read everywhere. |
+| Size | Full size, or a long edge of 4,096 px or more | A registration is a small part of the frame, and the review zooms into the export itself. |
+| Metadata | As the user likes | The export is kept as it is, so whatever metadata it carries is kept too: the capture time places the photo. The location, if the camera wrote one, is kept as well (and shown on links); "Remove Location Info" leaves it out. |
+| Directory | One directory for each session, or one for every export | `touchdown photos` reads it again and adds only what is new. |
 
-Lightroom Classic's Hard Drive publish service keeps such a directory up to date as new photos are exported. An edited photo is pointed to by the user (step 2 below). Other photo software works the same way if it writes JPEGs with their capture time.
+Other photo software works the same way if it writes JPEGs with their capture time.
 
-### `touchdown photos DIR`
+### `touchdown photos DIR…`
 
-Proposed. For each image in the directory:
+Built. For each JPEG in the directories given:
 
-1. **Read.** The capture time (`DateTimeOriginal` with `OffsetTimeOriginal`; without an offset, the clock time at the airport of that day's records, as [21](21-import-export.md), "Building date-times from clock times"), keywords, title, caption and file name.
-2. **Known already.** A photo whose display copy the log has already is skipped: the copies carry no metadata, so the same picture exported again makes the same copy, with the same name ([Storage](#storage), "Names"). Re-exporting never adds a second copy. An edited photo is a new picture to Touchdown, which does not recognise it by itself: the user points to the edited photo and the photo it replaces, whose files it then replaces, keeping that photo's record and place (Decided). How the user points to them is settled when this is built.
-3. **The registration.** Photos are assumed not to name their aircraft (Q-PHOTO-REG), so the agent reads the registration off each photo, when the user allows that ([The agent](#the-agent)). A keyword, title, caption or file name that does read as a registration (core's registration rules) is used first, and saves that photo a call. Without the agent, the photo has none until the review.
-4. **Matching.** To the sighting of that registration on the photo's day. Else to a flight on that aircraft that day. Else a new sighting is proposed, at the airport of that day's other sightings, filled from the lookups as `touchdown spot` fills one ([21](21-import-export.md), "Source: spotting session").
-5. **Checks.** The lookups' type for the registration against what the agent saw (a registration read as an A350's on a photo of a 737 is a finding), and a photo whose capture time falls on another day than its record's.
-6. **Files.** A display copy (long edge 2,048 px, about 0.3–0.6 MB) and a thumbnail (long edge 480 px, about 30 KB), JPEG, with every metadata field removed. Written to the storage's `photos/` directory first, through the storage interface.
-7. **Inbox.** One file, `photos-<date>-<time>.json`, with the photo rows and any new sightings, reviewed on the Import page or with `touchdown review` like every inbox file. A photo with no registration or no match is listed in the review with that day's records to choose from, grouped with the photos taken just before and after it, so a burst of one aircraft is placed with one choice. The files of photos the review turns down are removed.
+1. **Read.** The capture time (`DateTimeOriginal` with `OffsetTimeOriginal`, core `readPhotoFacts`); without an offset the photo has no time, and the review places it. Whether the file holds a location, said before anything is uploaded.
+2. **Known already.** A photo the log has already is left out: the same export (its name is a hash of its content), or one of the same file name taken at the same moment. Running it again over the same directory adds only what is new.
+3. **The registration.** The agent reads it off each photo ([The agent](#the-agent)), with the records of that day in the log to choose from. Without an agent, or without the user's leave, no photo is read, and the review places each one.
+4. **Matching.** To the record of that registration on the photo's day: a sighting first, else a flight on that aircraft that day (core `matchReading`). Sure when the agent was and only one record fits. A registration read in full that no record of that day has gets a new sighting proposed for it (`proposal`): that day, at the airport of that day's sightings, its type, model and operator from the lookups as `touchdown spot` fills one (the log, OpenSky's snapshot, adsbdb), one for all the photos of that aircraft that day.
+5. **Left out.** A photo the agent says shows no aircraft, or only a part of one (core `photoLeftOut`), is not uploaded, and the command lists it. Files an earlier run uploaded for a photo now left out are removed.
+6. **Files.** The export as it is, a 2,048 px copy and a 480 px thumbnail, upright, without metadata, and a blurred preview of a few hundred bytes for the row, made with `sharp`. Written to the storage's `photos/` directory first, through the storage interface, after checking they fit: about 4.7 MB a photo for a full-size export. A file that is already there is not sent again. A file that fails is tried three more times; a photo that still fails is left for the next run.
+7. **Inbox.** One file, `photos-<date>-<time>.json` (core `PhotosFile`, schema `touchdown-photos`), with each photo's row, the record it was matched to, whether that match needs a look, and what the agent read. Reviewed on the Import page ([The review](#the-review)).
+
+What the agent has read is kept on the computer (`data/private/cache/photo-readings.json`, by the photo's name), so a run that stops (a dropped connection, a full storage) does not send a photo twice.
 
 Why the CLI uploads the photos: the site's Google access is `drive.file`, so it sees only files Touchdown made ([12](12-storage-and-sync.md), "Google Drive details"). Photos that Google Drive for Desktop put into the Touchdown directory would be invisible to the app.
 
@@ -50,79 +56,92 @@ Images are read and resized with `sharp` (Apache 2.0, with libvips, LGPL, as a s
 
 ### The agent
 
-Decided: the agent is the main way a photo's registration is found, since the photos are assumed not to name their aircraft (Q-PHOTO-REG). The rest is Proposed. The agent reads registrations as the agent check reads rows, on the user's computer ([22](22-agent-verification.md)):
-- **Allowed by the user.** `touchdown agent photos on|off`, kept with the CLI's other agent settings; `--photos` for one run. The first `touchdown photos` at a terminal asks, with "no" as the default, since it sends the user's photos to the agent's company. When off, no photo is sent, and every photo is placed by hand at the review.
-- **Bursts.** Photos taken less than 30 seconds apart are one burst, most often of one aircraft, and go in one call. The registration is often readable on only some of a burst's frames, so the agent answers each photo and may give a frame the registration it read on another, saying so.
-- **Sent.** A copy 1,024 px on the long edge with every metadata field removed, and for each photo its capture time, its day's airport and the registrations of that day's records. Nothing else: no file names, no notes, no other records.
-- **Answer.** For each photo, the registration read (or none), how sure it is, and the aircraft family it sees. These are suggestions, checked against the lookups and the day's records, and confirmed at the review.
-- **Locked down** as the check is: no tools, the image passed in the request. Both agents can see an image given this way (Q-AGENT-IMAGES).
-- **Cost.** Every photo goes to the agent. One call for up to 10 photos, so a day of 200 photos is about 20 calls, which the CLI says before it starts, as `spot` does for a spreadsheet.
+Built. The agent reads registrations as the agent check reads rows, on the user's computer ([22](22-agent-verification.md)):
+- **Chosen by the user.** The agent of `touchdown agent` (claude, codex or none), or `--agent` for one run. Photos go to it only when the user allows it: `touchdown agent photos on|off`, asked the first time at a terminal, with "no" as the default, since it sends the user's photos to the agent's company. When off, no photo is sent, and every photo is placed by hand at the review.
+- **Bursts.** Photos taken less than 30 seconds apart are one burst, most often of one aircraft, and go in one call; short bursts of one day share a call. The registration is often readable on only some of a burst's frames, so the agent may give a frame the registration it read on another, saying so.
+- **Sent.** A copy 1,568 px on the long edge with no metadata, and the day, its airport and that day's records (registration, airline, type). Nothing else: no file names, no notes, no other records. An aircraft the agent found but could not read is sent again as a close-up cut from the export.
+- **Answer.** For each photo: whether an aircraft is its subject, whether it shows the aircraft whole or only a part of it, the registration and how it was known (read in full, read in part with one record fitting, known by its livery and type, or not), whether it is sure, the airline and type it sees, where the aircraft is in the frame, and a note. These are suggestions, checked against the day's records and confirmed at the review.
+- **Locked down** as the check is: no tools, the image passed in the request (Claude Code in a streamed message, Codex as files it is given), in an empty folder that must stay empty (Q-AGENT-IMAGES).
+- **Cost.** One call for up to 8 photos, so a day of 200 photos is about 25 calls, which the CLI says before it starts.
+
+### The review
+
+Built. A photos file waits on the Import page like any inbox file, with how many photos it holds. Its review (`components/PhotoReview.tsx`):
+- **To look at** first: each photo the agent did not match with no doubt, as a thumbnail with what the agent read ("Read N123DN", "No registration could be read", "Not among your records that day") and its note, the time taken, and a choice of that day's records, "New sighting of N123DN" when one is proposed (chosen to start with, and for the other photos of that day too), or "Leave this photo out". Choosing a record for a photo gives it to the photos after it in the same burst that are still to place, saying so.
+- **Matched** below, smaller, each with its record, which the user can change.
+- **Zoom.** Any photo opens in the viewer ([Viewing](#viewing)), with the same choice under it: the photos follow one another with the arrow keys.
+- **Import** adds the photos placed, and makes the new sightings chosen, once each, as one import the Import page's history can undo, sightings included. The photos still to place stay in the inbox file, which is written again with them alone; the files of the photos left out are removed from the storage. A file with nothing left goes with its import, as other inbox files do.
+- `touchdown review` does not review photos files: a terminal cannot show photos.
+
+### Adding photos in the web app
+
+Built. A saved sighting's page has a Photos section with "Add photos": photos from the device are added to it as `touchdown photos` adds them. A JPEG is kept as it is, with its metadata; another format is kept as a full-size JPEG. The copies are made in the browser. It needs the storage: in Local mode, or while the storage cannot be reached, the section says so. No agent is involved, since the user chose the record.
 
 ## In the log
 
-Proposed. A child table, synced like the others:
+Built, schema version 11. A child table, synced like the others:
 
-**photos**: `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `file` (text; its name in `photos/`, ending in a hash of its content), `width`, `height` (integer; the display copy), `bytes` (integer; both files together), `takenAt` (datetime), `preview` (text; a blurred preview of a few hundred bytes, as a data URL), `position` (integer; the order on its record, the first being the record's picture).
+**photos**: `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `file` (text; the start of a SHA-256 of the export, so its files are `<file>.jpg`, `<file>-2048.jpg` and `<file>-480.jpg`), `width`, `height` (integer; the export, upright), `bytes` (integer; the three files together), `takenAt` (datetime), `source` (text; the export's file name), `preview` (text; a blurred copy of a few hundred bytes, as a data URL), `position` (integer; the order on its record, the first being the record's picture).
 
-- The next schema version adds it ([12](12-storage-and-sync.md), "Rules for a new version").
+- Deleting a record removes its photos' rows with it; undoing an import that made a record removes them too. Two devices adding one export to one record make one row (reconcile).
 - `sightings.photoCount` stays as it is: how many photos the user took, as their sheets record it, not how many are stored.
 - `photo_links` stays, for photos the user keeps elsewhere.
 
 ## Storage
 
-Proposed:
-- **Where.** `photos/` in the Touchdown directory, a new file area beside `inbox` and `checks` ([12](12-storage-and-sync.md), "Backend interface"). Sync never lists it and never reads from it: only the rows sync, so a log with thousands of photos opens and syncs as fast as one without.
-- **Names.** A file's name ends with a hash of its content, so a file never changes under its name and can be cached for good. An edited photo gets new files and new names.
-- **Order of writing.** The files go up before their rows. A row whose file is missing (still on its way, removed by hand, a restored backup) shows a grey frame saying the photo was not found.
-- **Removing.** A deleted photo's files stay for 30 days, so undo brings it back, then are removed by the tab that makes the daily copies ([12](12-storage-and-sync.md), "Daily copies").
-- **Space.** About 0.5 MB per photo, so 1,000 photos take about 0.5 GB. Settings › Data shows the photos' total.
+Built:
+- **Where.** `photos/` in the Touchdown directory, a file area beside `inbox`, `attachments` and `backups` ([12](12-storage-and-sync.md), "Backend interface"). Sync never lists it and never reads from it: only the rows sync, so a log with thousands of photos opens and syncs as fast as one without.
+- **Names.** A file's name holds a hash of the export's content, so a file never changes under its name and can be cached for good. An edited photo gets new files and new names.
+- **Order of writing.** The files go up before their rows. A row whose file is missing (removed by hand, a restored backup) shows a grey frame saying the photo was not found.
+- **Removing.** A photo removed from its record keeps its files (Proposed: removed after 30 days by the tab that makes the daily copies, [12](12-storage-and-sync.md), "Daily copies"). A photo left out in the review has its files removed at once.
+- **Space.** About 4.7 MB per photo with a full-size export, so 1,000 photos take about 4.7 GB. (Proposed: Settings › Data shows the photos' total.)
 
 ## Full storage
 
-Decided, built (step 1 of the [Build order](#build-order)), but for `touchdown photos`, which waits for photos:
-- **Every write.** Tables, tracks, inbox files, the files kept with imports and daily copies, and photos once they are built. A full Google Drive stops sync for everyone who uses one, not only users with photos, so this came first.
+Decided, built (step 1 of the [Build order](#build-order)):
+- **Every write.** Tables, tracks, inbox files, the files kept with imports, daily copies and photos. A full Google Drive stops sync for everyone who uses one, not only users with photos, so this came first.
 - **One error for every backend.** Each file adapter reports a full storage the same way, `StorageFull` (`packages/storage/src/errors.ts`): Google Drive answers 403 with `storageQuotaExceeded`, the browser's local directory throws `QuotaExceededError`, and the CLI's gets `ENOSPC` or `EDQUOT`. A refused write leaves the file as it was. A new file the browser made empty before the refusal is removed again, as an empty `manifest.json` would stop the log from opening.
 - **The dialog** (`FullStorageDialog`). It opens once, at the first write refused, and again only after a sync has gone through. It says the storage is full, that the changes are kept in this browser and sent once there is space, and how to make space: for Google Drive, that Gmail and Google Photos share the space, with Manage storage (Google One's storage page); for a directory, the disk that holds it. **Try again** syncs again, and the dialog says so when the storage is still full. **Not now** closes it.
 - **Until there is space** the masthead says "Storage full" and a bar under it says the storage is full, with Try again. Sync tries again on Try again, every few minutes and when the tab comes back into view (after making space in another tab), not after each edit.
 - **Before it is full.** When sync starts, the app asks the storage for its free space (Drive's `about` request, `storageQuota`). Below 500 MB, a bar says how much is left, once: its Got it is kept in this browser, and the bar comes again only after the storage was seen with more. A local directory cannot say in a browser, so it has no warning.
-- **The CLI.** `touchdown photos` will add up the files it is about to upload and stop before uploading any when they would not fit, saying how much space they need. Every other command reports a refused write as the storage's own words: "The storage is full, so Touchdown could not write to it. Make space in it, then try again." What `touchdown review` could not write waits on the computer for its next run, as after any refused write.
+- **The CLI.** `touchdown photos` adds up the files it is about to upload and stops before uploading any when they would not fit, saying how much space they need. Every other command reports a refused write as the storage's own words: "The storage is full, so Touchdown could not write to it. Make space in it, then try again." What `touchdown review` could not write waits on the computer for its next run, as after any refused write.
 - **Daily copies.** A copy refused for space is skipped and tried at the next sync, as a copy left for later is.
 - **Share links** only read, so a full storage does not stop them.
 
 ## Viewing
 
-Proposed:
-- **Reading.** The app reads a photo through the storage interface (from Google Drive with sync's own access), only when it is on screen. The row's preview shows first.
+Built:
+- **Reading.** The app reads a photo through the storage interface (from Google Drive with sync's own access), only when it is on screen, six at a time. The row's preview shows, blurred, until it is in (`lib/photos.ts`).
 - **Kept in the browser.** Up to 300 MB of photos are kept in the browser, the least recently viewed dropped first, so a photo seen once opens at once and offline.
-- **Where.** A sighting's page; an aircraft's page (its photos, newest first, the first one as the aircraft's picture); a thumbnail in the Spotting list; a flight's page. A record without photos shows planespotters.net's as today.
-- **Full screen.** A photo opens over the page at its display size, with the next and previous photos of the record.
+- **Where.** A sighting's page (its photos, and Add photos); an aircraft's page (its photos, newest first, the first one as the aircraft's picture); and wherever a record's or an aircraft's picture is shown (Home, a flight's page, the special livery band), the record's own first photo, else its aircraft's newest, before planespotters.net's. A record without photos shows planespotters.net's as before. (Proposed: a thumbnail in the Spotting list, and a flight's own photos section.)
+- **Full screen.** A photo opens over the page in the viewer (`components/OwnPhotos.tsx`), fitted to the screen, with the next and previous photos of the record. The wheel, a pinch, a double click or tap and the + and − keys zoom, a drag moves it, and past the 2,048 px copy the export itself is read, so a registration can be read at its full size. On a record's page the viewer can make a photo the first one, or remove it from the record.
 
 ## Share links
 
-Proposed:
-- **Content.** A link's content includes the photo rows of the records it shows; the server reads `photos` for every kind ([32](32-modes-and-sharing.md), "What the server reads").
-- **The files.** `GET /p/<id>/photos/<file>`, part of the link's content as its tracks are, and nothing else: the server sends a file only when a photo row in the link's content names it, reads it from the owner's storage with the owner's key, and passes it through without changing it. `Cache-Control: public, max-age=31536000, immutable`, and Cloudflare's cache in each data centre, so a photo is read from the storage about once per data centre.
-- **Limits.** Each photo shown is one request to the Worker, against the free plan's 100,000 a day; the visitor's browser keeps it, so a second visit costs nothing. A rate-limiting rule on `/p/`, and the Workers Paid plan (10 million requests a month) if needed. A request makes 2 or 3 calls (the Drive access, usually cached, and the file), far under 50, and passing a file through uses almost no CPU.
+Built:
+- **Content.** A link's content includes the photo rows of the records it shows: a flight's or a sighting's own, an aircraft's flights' and sightings', and every record's on a whole log's link while its photos are on (core `shareContent`). The server reads `photos` for every kind ([32](32-modes-and-sharing.md), "What the server reads").
+- **The option.** A whole log's link shows its photos unless the owner turns them off in Share ("Show your photos on the link"); the server keeps the choice with the link (`shares.photos`).
+- **The files.** `GET /p/<id>/photos/<file>`, part of the link's content as its tracks are, and nothing else: the server sends a file only when a photo row in the link's content names it (core `sharePhotos`), reads it from the owner's storage with the owner's key, and passes it through without changing it, so the export keeps its metadata. A name not in the content answers as one that does not exist. `Cache-Control: public, max-age=31536000, immutable`, and the files are kept in Cloudflare's cache in each data centre, so a photo is read from the storage about once per data centre. What a link may send is kept a minute in each instance, so a page of thumbnails reads the log once.
+- **Limits.** Photos have their own allowance per address, 600 a minute, beside the 120 for the rest of `/p/`. Each photo shown is one request to the Worker, against the free plan's 100,000 a day; the visitor's browser keeps it, so a second visit costs nothing. The Workers Paid plan (10 million requests a month) if needed. A request makes 2 or 3 calls (the Drive access, usually cached, and the file), far under 50.
 - **Private mode** has no links, so its photos never pass through the server.
 
 ## Backups
 
 Decided: backups hold the photos' rows, not their files.
-- **Why.** A log of 1,000 photos would make each copy about 0.5 GB instead of under 1 MB, and daily copies are kept for years.
+- **Why.** A log of 1,000 photos would make each copy gigabytes instead of under 1 MB, and daily copies are kept for years.
 - **What is in a backup.** The `photos` rows, like every table. Restored, they show their photos while the files are still in the storage, and a grey frame where a file is gone.
-- **The photos' own backup** is the originals in the photo software. When files are lost, or a backup is restored into new storage, `touchdown photos DIR` over a fresh export puts the files back for the rows it recognises by their files' names (step 2 of `touchdown photos DIR`), with no new rows.
-- **A copy of the photos.** `touchdown backup --photos` (Proposed) writes the photo files to a separate zip, for whoever wants one.
+- **The photos' own backup** is the originals in the photo software, and the exports in the storage. (Proposed: when files are lost, `touchdown photos DIR` over a fresh export puts the files back for the rows it recognises by their names, with no new rows; and `touchdown backup --photos` writes the photo files to a separate zip, for whoever wants one.)
 
 ## Privacy
 
-Proposed, for `PRIVACY.md` once built: the photos are in the user's storage. Touchdown's server only passes a shared record's photos to someone who opens its link, and Cloudflare's cache keeps them for a time. The copies carry no location or camera data. A photo is sent to the agent only when the user allows it.
+Built, in `PRIVACY.md`: the photos are in the user's storage. The export is kept as it is, with its metadata, the place it was taken included when the file has one, and a link sends it as it is; the copies carry none. Touchdown's server only passes a shared record's photos to someone who opens its link, and Cloudflare's cache keeps them for a time. A photo is sent to the agent only when the user allows it, as a copy without metadata.
 
 ## Build order
 
-Proposed:
 1. Full storage: the error, the dialog and the warning (needed without photos too). Built.
-2. The `photos` table, the `photos/` area, and viewing in the app.
-3. `touchdown photos DIR`, with every photo placed by hand at the review.
-4. The agent reading registrations, the main way photos are matched.
-5. Share links.
-6. Adding photos in the web app.
+2. The `photos` table, the `photos/` area, and viewing in the app. Built.
+3. `touchdown photos DIR`, with the review on the Import page. Built.
+4. The agent reading registrations, the main way photos are matched. Built.
+5. Share links. Built.
+6. Adding photos in the web app. Built, on a sighting's page.
+7. Proposed, later: a thumbnail in the Spotting list, a flight's own photos section, removing a removed photo's files after 30 days, the photos' total in Settings, and putting lost files back from a fresh export.
