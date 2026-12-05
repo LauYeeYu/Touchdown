@@ -11,6 +11,11 @@ const CACHE = "touchdown-photos";
 const INDEX = "td-photo-index";
 const KEEP_BYTES = 300_000_000;
 const AT_ONCE = 6;
+/**
+ * A photo that could not be read (the storage not connected yet, a request that failed) is asked for again after these
+ * waits, and when the browser comes back online, so it does not stay a blur.
+ */
+const AGAIN_MS = [1500, 4000, 10_000, 30_000];
 
 export type PhotoState = { url: string | null; state: "loading" | "ready" | "missing" | "offline" };
 
@@ -135,13 +140,27 @@ export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize)
       return;
     }
     let live = true;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () => {
+      void photoFileUrl(app, name).then((url) => {
+        if (!live) return;
+        if (url === "offline" && tries < AGAIN_MS.length) timer = setTimeout(load, AGAIN_MS[tries++]);
+        setState(url === "offline" ? { url: null, state: "offline" } : url ? { url, state: "ready" } : { url: null, state: "missing" });
+      });
+    };
+    const online = () => {
+      clearTimeout(timer);
+      tries = 0;
+      load();
+    };
     setState(urls.has(name) ? { url: urls.get(name)!, state: "ready" } : { url: null, state: "loading" });
-    void photoFileUrl(app, name).then((url) => {
-      if (!live) return;
-      setState(url === "offline" ? { url: null, state: "offline" } : url ? { url, state: "ready" } : { url: null, state: "missing" });
-    });
+    load();
+    window.addEventListener("online", online);
     return () => {
       live = false;
+      clearTimeout(timer);
+      window.removeEventListener("online", online);
     };
   }, [app, name, link]);
   return state;
