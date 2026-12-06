@@ -907,7 +907,7 @@ export class AppData {
     return r;
   }
 
-  /** Add the photos placed in a photos file's review, as one import (docs/25, step 7). */
+  /** Add the photos placed in a photos file's review, as one import (docs/25, "The review"). */
   importPhotos(photos: (NewPhoto | PhotoForNew | PhotoForFix)[], fileName: string, read: number, newSightings: Record<string, NewSighting> = {}, fixes: Record<string, PhotoFix> = {}) {
     const r = importPhotos(this.store, this.ref, photos, { fileName, read, newSightings, fixes });
     if (r.sightings || r.corrected) this.resolve();

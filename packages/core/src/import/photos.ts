@@ -1,4 +1,4 @@
-// The import of a reviewed photos file (docs/25, step 7): the photos placed, with the sightings the review chose to
+// The import of a reviewed photos file (docs/25, "The review"): the photos placed, with the sightings the review chose to
 // correct or to make, as one import batch that can be undone.
 
 import { saveSighting } from "../edit.ts";
@@ -10,7 +10,7 @@ import { toUtcIso } from "../time/index.ts";
 import { applyChange, sightingEdit, type EditInput } from "./changes.ts";
 
 /**
- * Add photos from a reviewed photos file as one import batch (docs/25, step 7), which the Import page lists and can
+ * Add photos from a reviewed photos file as one import batch (docs/25, "The review"), which the Import page lists and can
  * undo. The sightings whose registration the review chose to correct are corrected first, as `touchdown edit` would
  * correct them, then the sightings it chose to make for aircraft no record of that day has are made, once each (one
  * standing in for a sighting just corrected is that sighting). Each photo's time is given at its record's airport

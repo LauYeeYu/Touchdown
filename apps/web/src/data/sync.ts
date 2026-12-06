@@ -105,7 +105,7 @@ export interface StorageInbox {
   /** An imported file is kept with its import (attachments/imports/<batchId>/) and leaves the inbox. */
   imported(name: string, batchId: string, data: Uint8Array): Promise<void>;
   remove(name: string): Promise<void>;
-  /** Write a file again: a photos file keeps only the photos still to place (docs/25, step 7). */
+  /** Write a file again: a photos file keeps only the photos still to place (docs/25, "The review"). */
   write(name: string, data: Uint8Array): Promise<void>;
 }
 

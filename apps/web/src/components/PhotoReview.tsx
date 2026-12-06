@@ -1,4 +1,4 @@
-// The review of a photos file from `touchdown photos` (docs/25, step 7). Each photo is a tile: the photo, the aircraft
+// The review of a photos file from `touchdown photos` (docs/25, "The review"). Each photo is a tile: the photo, the aircraft
 // it goes with, and their airline and type. A photo opens full screen, where it zooms to the export to read a
 // registration, and where its aircraft are chosen: those the agent placed, those it saw and left to the user, any of
 // that day's records, a new sighting the file offers, the correction of a sighting typed one keystroke off the

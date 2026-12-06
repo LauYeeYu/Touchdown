@@ -1,4 +1,4 @@
-// The file `touchdown photos` leaves in the inbox (docs/25, step 7): the photos it uploaded, each with the records the
+// The file `touchdown photos` leaves in the inbox (docs/25, "Inbox"): the photos it uploaded, each with the records the
 // agent's reading matched (its subject's, and those of the other aircraft whose whole body is on it), and whether each match
 // needs the user's look. Reviewed on the Import page.
 
