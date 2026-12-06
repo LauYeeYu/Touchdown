@@ -75,5 +75,6 @@
   "photos.details.size": "Größe",
   "photos.details.pixels": "{width} × {height} px",
   "photos.details.megabytes": "{n} MB",
-  "photos.details.file": "Datei"
+  "photos.details.file": "Datei",
+  "select.noMatch": "Nichts passt zu „{query}“."
 }

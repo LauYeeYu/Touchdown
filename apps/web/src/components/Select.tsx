@@ -4,8 +4,10 @@
 // in the top layer (popover), so no scrolling box or dialog clips it, below the button or above it when there is
 // more room there, inside a 16px margin from the screen's sides. Keys as a native select's: arrows, Home, End,
 // Page Up and Down, typing to jump, Enter or Space to choose, Escape to close. onChange is called only when the
-// value changes.
+// value changes. With `search`, a field over the list narrows it to the options holding what is typed: typing goes
+// there, the arrows go down into the list and back up, and Enter chooses the first option left.
 
+import { t } from "@touchdown/i18n";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "../lib/icons.tsx";
 
@@ -35,6 +37,8 @@ interface Props<T extends string> {
   className?: string;
   /** Words on the button while the value is none of the options, such as a choice still to make; no option is checked then. */
   placeholder?: string;
+  /** A field over the list that narrows it, named by these words, which it shows while empty. */
+  search?: string;
 }
 
 const SIDE = 16; // from the screen's left and right edges
@@ -45,20 +49,35 @@ const TYPE_PAUSE = 600; // ms between key presses that still add to the typed te
 
 const isGroup = <T extends string>(i: SelectItem<T>): i is SelectGroup<T> => "group" in i;
 
+/** Text as the search compares it: in lower case, without spaces or hyphens, so "n 980" and "N-980" find N980JT. */
+const folded = (s: string) => s.toLocaleLowerCase().replace(/[\s\-\u2010-\u2014]/g, "");
+
 type Start = "current" | "first" | "last" | { typed: string };
 
-export function Select<T extends string>({ value, options, onChange, label, labelledBy, className = "", placeholder }: Props<T>) {
+export function Select<T extends string>({ value, options, onChange, label, labelledBy, className = "", placeholder, search }: Props<T>) {
   const id = useId();
   const labelId = labelledBy ?? `${id}-label`;
   const valueId = `${id}-value`;
   const listId = `${id}-list`;
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  // With a search field, the box in the top layer holds it and the list; without, the list is that box.
+  const wrap = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const start = useRef<Start>("current");
   const typed = useRef({ text: "", at: 0 });
+  // The side of the button the list opened on, kept while it is open, so a list the search shortens stays there.
+  const side = useRef<"below" | "above" | null>(null);
+  const box = () => (search ? wrap.current : list.current);
 
   const flat = options.flatMap((i) => (isGroup(i) ? i.options : [i]));
+  // The options the search leaves, in their groups; every option without one.
+  const q = search ? folded(query) : "";
+  const holds = (o: SelectOption<T>) => !q || folded(o.label).includes(q);
+  const shown = q ? options.flatMap((i): SelectItem<T>[] => (isGroup(i) ? (i.options.some(holds) ? [{ ...i, options: i.options.filter(holds) }] : []) : holds(i) ? [i] : [])) : options;
+  const shownFlat = shown.flatMap((i) => (isGroup(i) ? i.options : [i]));
   // A value no option has shows the first option, as a native select does, or the placeholder.
   const current = flat.find((o) => o.value === value) ?? (placeholder === undefined ? flat.find((o) => !o.disabled) : undefined);
   const ghosts = [...new Set([...flat.map((o) => o.label), ...(placeholder === undefined ? [] : [placeholder])])];
@@ -68,11 +87,11 @@ export function Select<T extends string>({ value, options, onChange, label, labe
 
   /** Show the option (scrolling the list only, never the page) and focus it. */
   const focusOption = (el: HTMLElement | undefined) => {
-    const box = list.current;
-    if (!el || !box) return;
+    const scroller = list.current;
+    if (!el || !scroller) return;
     const pad = 6;
-    if (el.offsetTop - pad < box.scrollTop) box.scrollTop = el.offsetTop - pad;
-    else if (el.offsetTop + el.offsetHeight + pad > box.scrollTop + box.clientHeight) box.scrollTop = el.offsetTop + el.offsetHeight + pad - box.clientHeight;
+    if (el.offsetTop - pad < scroller.scrollTop) scroller.scrollTop = el.offsetTop - pad;
+    else if (el.offsetTop + el.offsetHeight + pad > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = el.offsetTop + el.offsetHeight + pad - scroller.clientHeight;
     el.focus({ preventScroll: true });
   };
 
@@ -103,33 +122,38 @@ export function Select<T extends string>({ value, options, onChange, label, labe
 
   /** Place the list under the button, or over it when that has more room; keep it on screen. */
   const place = () => {
-    const t = trigger.current;
-    const box = list.current;
-    if (!t || !box) return;
-    const r = t.getBoundingClientRect();
+    const button = trigger.current;
+    const pop = box();
+    const scroller = list.current;
+    if (!button || !pop || !scroller) return;
+    const r = button.getBoundingClientRect();
     const vv = window.visualViewport;
     const top = vv ? vv.offsetTop : 0;
     const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
     const width = document.documentElement.clientWidth;
-    box.style.maxWidth = `${width - 2 * SIDE}px`;
-    box.style.minWidth = `${Math.min(r.width, width - 2 * SIDE)}px`;
+    pop.style.maxWidth = `${width - 2 * SIDE}px`;
+    pop.style.minWidth = `${Math.min(r.width, width - 2 * SIDE)}px`;
     // Measured at full height, then put back where the list was scrolled to.
-    const scrolled = box.scrollTop;
-    box.style.maxHeight = "none";
-    const natural = Math.min(box.offsetHeight, MAX_HEIGHT);
+    const scrolled = scroller.scrollTop;
+    pop.style.maxHeight = "none";
+    const natural = Math.min(pop.offsetHeight, MAX_HEIGHT);
     const below = bottom - r.bottom - GAP - EDGE;
     const above = r.top - top - GAP - EDGE;
-    const down = natural <= below || below >= above;
+    const down = side.current ? side.current === "below" : natural <= below || below >= above;
+    side.current = down ? "below" : "above";
     const height = Math.max(Math.min(natural, down ? below : above), Math.min(natural, 120));
-    box.style.maxHeight = `${height}px`;
-    box.scrollTop = scrolled;
-    box.style.top = `${down ? r.bottom + GAP : r.top - GAP - height}px`;
-    box.style.left = `${Math.max(SIDE, Math.min(r.left, width - SIDE - box.offsetWidth))}px`;
-    box.dataset.side = down ? "below" : "above";
+    pop.style.maxHeight = `${height}px`;
+    scroller.scrollTop = scrolled;
+    pop.style.top = `${down ? r.bottom + GAP : r.top - GAP - height}px`;
+    pop.style.left = `${Math.max(SIDE, Math.min(r.left, width - SIDE - pop.offsetWidth))}px`;
+    pop.dataset.side = side.current;
   };
 
   const openWith = (s: Start) => {
     start.current = s;
+    side.current = null;
+    // A key typed on the button starts the search.
+    setQuery(search && typeof s === "object" ? s.typed : "");
     setOpen(true);
   };
 
@@ -144,16 +168,23 @@ export function Select<T extends string>({ value, options, onChange, label, labe
     if (o.value !== value) onChange(o.value);
   };
 
-  // Opened: into the top layer, placed, the starting option focused.
+  // Opened: into the top layer, placed, the starting option focused, or the search field.
   useLayoutEffect(() => {
-    const box = list.current;
-    if (!open || !box) return;
+    const pop = box();
+    if (!open || !pop) return;
     try {
-      box.showPopover();
+      pop.showPopover();
     } catch {
       // Without the popover API the list is still fixed in place, above the page.
     }
     place();
+    if (search) {
+      // As wide as it opened, so the options the search leaves do not make it narrower.
+      pop.style.width = `${pop.offsetWidth}px`;
+      field.current?.focus({ preventScroll: true });
+      return;
+    }
+    const scroller = list.current!;
     const els = optionEls();
     const s = start.current;
     const at = els.findIndex((el) => el.getAttribute("aria-selected") === "true");
@@ -163,24 +194,32 @@ export function Select<T extends string>({ value, options, onChange, label, labe
     else if (typeof s === "object") target = typeAhead(s.typed, at);
     target ??= enabled(els, at) ? els[at] : els.find((_, i) => enabled(els, i));
     // The chosen option sits in the middle of a list that scrolls, not at its edge.
-    if (target && box.scrollHeight > box.clientHeight) box.scrollTop = target.offsetTop - (box.clientHeight - target.offsetHeight) / 2;
+    if (target && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = target.offsetTop - (scroller.clientHeight - target.offsetHeight) / 2;
     if (target) focusOption(target);
-    else box.focus({ preventScroll: true });
+    else scroller.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // The search shortened or lengthened the list: placed again, on the side it opened on, scrolled to its top.
+  useLayoutEffect(() => {
+    if (!open || !search || !list.current) return;
+    list.current.scrollTop = 0;
+    place();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   // While open: follow the button when the page scrolls or resizes, close on a press anywhere else.
   useEffect(() => {
     if (!open) return;
     let frame = 0;
     const follow = (e: Event) => {
-      if (e.target instanceof Node && list.current?.contains(e.target)) return;
+      if (e.target instanceof Node && box()?.contains(e.target)) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(place);
     };
     const outside = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (list.current?.contains(t) || trigger.current?.contains(t)) return;
+      if (box()?.contains(t) || trigger.current?.contains(t)) return;
       // The button's own label opens and closes it, as the button does.
       if ([...(trigger.current?.labels ?? [])].some((l) => l.contains(t))) return;
       close(false);
@@ -230,13 +269,22 @@ export function Select<T extends string>({ value, options, onChange, label, labe
       return to >= 0 ? els[to] : undefined;
     };
     const typing = Date.now() - typed.current.at < TYPE_PAUSE && typed.current.text !== "";
-    if (e.key === "ArrowDown") focusOption(step(i, 1));
+    // With a search: typing goes on in the field, and up from the first option goes back to it.
+    if (search && (printable(e) || e.key === "Backspace")) {
+      field.current?.focus({ preventScroll: true });
+      if (e.key === "Backspace") setQuery((v) => v.slice(0, -1));
+      else setQuery((v) => v + e.key);
+      e.preventDefault();
+      return;
+    }
+    if (search && e.key === "ArrowUp" && !step(i, -1)) field.current?.focus({ preventScroll: true });
+    else if (e.key === "ArrowDown") focusOption(step(i, 1));
     else if (e.key === "ArrowUp") focusOption(step(i, -1));
     else if (e.key === "PageDown") focusOption(step(i, 10));
     else if (e.key === "PageUp") focusOption(step(i, -10));
     else if (e.key === "Home") focusOption(step(-1, 1));
     else if (e.key === "End") focusOption(step(els.length, -1));
-    else if (e.key === "Enter" || (e.key === " " && !typing)) choose(flat[i]);
+    else if (e.key === "Enter" || (e.key === " " && !typing)) choose(shownFlat[i]);
     else if (e.key === "Escape") {
       e.stopPropagation();
       close(true);
@@ -246,6 +294,22 @@ export function Select<T extends string>({ value, options, onChange, label, labe
       return;
     } else if (printable(e)) focusOption(typeAhead(e.key, i));
     else return;
+    e.preventDefault();
+  };
+
+  const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const els = optionEls();
+    const first = els.find((_, i) => enabled(els, i));
+    if (e.key === "ArrowDown") focusOption(first);
+    else if (e.key === "ArrowUp") focusOption([...els].reverse().find((el) => el.getAttribute("aria-disabled") !== "true"));
+    else if (e.key === "Enter") choose(shownFlat.find((o) => !o.disabled));
+    else if (e.key === "Escape") {
+      e.stopPropagation();
+      close(true);
+    } else if (e.key === "Tab") {
+      close(true);
+      return;
+    } else return;
     e.preventDefault();
   };
 
@@ -270,6 +334,28 @@ export function Select<T extends string>({ value, options, onChange, label, labe
       </div>
     );
   };
+
+  /** Focus moved to another control closes it. Focus left to nothing, or to a box around the button (a press on its
+   * text), is a press, which the press outside decides. */
+  const onBlur = (e: React.FocusEvent) => {
+    const to = e.relatedTarget as Node | null;
+    if (!to || box()?.contains(to) || to.contains(trigger.current)) return;
+    close(false);
+  };
+
+  const items = (from: readonly SelectItem<T>[]) =>
+    from.map((item, n) =>
+      isGroup(item) ? (
+        <div key={`group-${item.group}`} role="group" aria-labelledby={`${id}-group-${n}`} className="select-menu__group">
+          <div id={`${id}-group-${n}`} className="select-menu__heading" role="presentation">
+            {item.group}
+          </div>
+          {item.options.map(option)}
+        </div>
+      ) : (
+        option(item)
+      ),
+    );
 
   return (
     <>
@@ -300,7 +386,34 @@ export function Select<T extends string>({ value, options, onChange, label, labe
           {label}
         </span>
       )}
-      {open && (
+      {open && (search ? (
+        <div ref={wrap} popover="manual" className="menu select-menu select-menu--search" onClick={(e) => e.preventDefault()} onBlur={onBlur}>
+          <input
+            ref={field}
+            className="select-menu__search"
+            value={query}
+            placeholder={search}
+            aria-label={search}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-autocomplete="list"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onSearchKey}
+          />
+          <div ref={list} id={listId} role="listbox" tabIndex={-1} className="select-menu__list" aria-labelledby={labelId} onKeyDown={onListKey}>
+            {items(shown)}
+          </div>
+          {!shownFlat.length && (
+            <p className="select-menu__none" role="status">
+              {t("ui.select.noMatch", { query: query.trim() })}
+            </p>
+          )}
+        </div>
+      ) : (
         <div
           ref={list}
           id={listId}
@@ -312,28 +425,11 @@ export function Select<T extends string>({ value, options, onChange, label, labe
           onKeyDown={onListKey}
           // Inside a <label>, a press here must not reach the label, which would press the button again.
           onClick={(e) => e.preventDefault()}
-          onBlur={(e) => {
-            // Focus moved to another control closes it. Focus left to nothing, or to a box around the button (a press
-            // on its text), is a press, which the press outside decides.
-            const to = e.relatedTarget as Node | null;
-            if (!to || list.current?.contains(to) || to.contains(trigger.current)) return;
-            close(false);
-          }}
+          onBlur={onBlur}
         >
-          {options.map((item, n) =>
-            isGroup(item) ? (
-              <div key={`group-${n}`} role="group" aria-labelledby={`${id}-group-${n}`} className="select-menu__group">
-                <div id={`${id}-group-${n}`} className="select-menu__heading" role="presentation">
-                  {item.group}
-                </div>
-                {item.options.map(option)}
-              </div>
-            ) : (
-              option(item)
-            ),
-          )}
+          {items(options)}
         </div>
-      )}
+      ))}
     </>
   );
 }

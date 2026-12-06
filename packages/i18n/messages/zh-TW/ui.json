@@ -75,5 +75,6 @@
   "photos.details.size": "尺寸",
   "photos.details.pixels": "{width} × {height} px",
   "photos.details.megabytes": "{n} MB",
-  "photos.details.file": "檔案"
+  "photos.details.file": "檔案",
+  "select.noMatch": "沒有與「{query}」相符的選項。"
 }

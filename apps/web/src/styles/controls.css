@@ -1074,6 +1074,59 @@ button.select {
   outline: none;
 }
 
+/* With a search field: the field stays at the top, and the options under it scroll. */
+.select-menu--search {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: 0;
+}
+
+.select-menu__search {
+  min-width: 0;
+  height: 40px;
+  margin: 6px 6px 0;
+  padding: 0 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.select-menu__search::placeholder {
+  color: var(--ink-3);
+}
+
+.select-menu__search:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--focus-wash);
+}
+
+.select-menu__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-height: 0;
+  padding: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.select-menu__list:focus {
+  outline: none;
+}
+
+.select-menu__none {
+  margin: 0;
+  padding: 4px 16px 14px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .select-menu {
     animation: none;
