@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RefIndex } from "@touchdown/core";
 import { refTables } from "../../core/test/fixtures.ts";
-import { fr24Evidence, fr24Facts, fr24Pages, hasSerial, monthOf } from "../src/providers/fr24.ts";
+import { firstFlightOf, fr24Evidence, fr24Facts, fr24Pages, hasSerial, monthOf, termRows } from "../src/providers/fr24.ts";
 
 const ref = new RefIndex(refTables);
 
@@ -22,6 +22,41 @@ const page = {
 };
 
 describe("Flightradar24 aircraft page", () => {
+  it("reads the redesigned page's terms as the old page's rows, with an airline's codes after it", () => {
+    const rows = termRows([
+      { term: "Age", value: "2 years", codes: [] },
+      { term: "Aircraft", value: "Airbus A321-271NX", codes: [] },
+      { term: "Type", value: "A21N", codes: [] },
+      { term: "Airline", value: "British Airways", codes: ["BA", "BAW"] },
+      { term: "Operator", value: "Example Cityflyer", codes: ["XC", "XCF"] },
+      { term: "ICAO 24-bit address", value: "A00001", codes: [] },
+      { term: "MSN", value: "099001", codes: [] },
+      { term: "First flight", value: "Mar 2019", codes: [] },
+    ]);
+    expect(rows).toEqual([
+      ["AIRCRAFT", "Airbus A321-271NX"],
+      ["TYPE CODE", "A21N"],
+      ["AIRLINE", "British Airways"],
+      ["Code", "BA / BAW"],
+      ["OPERATOR", "Example Cityflyer"],
+      ["Code", "XC / XCF"],
+      ["MODE S", "A00001"],
+      ["SERIAL NUMBER (MSN)", "099001"],
+      ["FIRST FLIGHT", "Mar 2019"],
+    ]);
+    const page2 = { title: "N1001X | Flightradar24", fetchedAt: "2026-12-01T10:00:00.000Z", rows };
+    expect(hasSerial(page2)).toBe(true);
+    expect(fr24Facts("G-ABCD", page2, ref, "x")).toMatchObject({ msn: "099001", typeCode: "A21N", icaoHex: "a00001", notBefore: "2018-03-01" });
+    expect(fr24Evidence("G-ABCD", page2, ref, "x")).toMatchObject({ operator: "BAW", operatorName: "British Airways", note: "operated by Example Cityflyer (XC / XCF)" });
+  });
+
+  it("reads a first flight given as a month or a year alone, and a long dash as unknown", () => {
+    expect([firstFlightOf("Sep 2024"), firstFlightOf("1975"), firstFlightOf("—"), firstFlightOf(null)]).toEqual(["2024-09", "1975", null, null]);
+    const old = { title: "N1001X | Flightradar24", fetchedAt: "2026-12-01T10:00:00.000Z", rows: termRows([{ term: "Aircraft", value: "—", codes: [] }, { term: "Type", value: "—", codes: [] }, { term: "MSN", value: "47001", codes: [] }, { term: "First flight", value: "1975", codes: [] }]) };
+    expect(fr24Facts("N1001X", old, ref, "x")).toMatchObject({ msn: "47001", typeText: null, typeCode: null, notBefore: "1974-01-01" });
+    expect(hasSerial({ rows: [["SERIAL NUMBER (MSN)", "—"]] })).toBe(false);
+  });
+
   it("reads the month beside the age", () => {
     expect(monthOf("AGE (Mar 2019)")).toBe("2019-03");
     expect(monthOf("AGE")).toBeNull();
