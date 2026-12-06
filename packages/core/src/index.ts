@@ -35,6 +35,7 @@ export * from "./import/pipeline.ts";
 export * from "./import/inbox.ts";
 export * from "./import/changes.ts";
 export * from "./import/review.ts";
+export * from "./import/photos.ts";
 export * from "./jsontables.ts";
 export * from "./backup.ts";
 export * from "./xlsx.ts";
