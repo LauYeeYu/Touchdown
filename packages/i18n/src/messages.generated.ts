@@ -1529,6 +1529,10 @@ export interface MessageArgs {
   "core.backup.noManifest": {};
   "core.backup.notManifest": {};
   "core.backup.newer": { supported: "text"; version: "text" };
+  "core.backup.notZip": {};
+  "core.backup.damaged": {};
+  "core.backup.fileDamaged": { file: "text" };
+  "core.backup.tooLarge": { file: "text" };
   "core.tableFile.notTableFile": {};
   "core.tableFile.otherTable": { table: "text" };
   "core.tableFile.columns": {};

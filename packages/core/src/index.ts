@@ -38,6 +38,7 @@ export * from "./import/review.ts";
 export * from "./import/photos.ts";
 export * from "./jsontables.ts";
 export * from "./backup.ts";
+export * from "./zipfile.ts";
 export * from "./xlsx.ts";
 export * from "./edit.ts";
 export * from "./tracks.ts";
