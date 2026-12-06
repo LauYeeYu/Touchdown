@@ -182,7 +182,7 @@ A session's sightings are not in the log until the user reviews and imports them
 **The inbox is a queue.** Each session is one file, rewritten on every save and written only by its session; a session that saves nothing writes no file. A file leaves the inbox once it is imported (kept with the import in the storage, or in `imported/` for 30 days in development), when the user discards it, or when all its records are in the log already (imported some other way). So the inbox holds only the sessions not dealt with yet. A session that goes on saving after its file was imported writes the file again; matching (stage 4) skips the sightings already in the log.
 
 **In development (Decided, built).** The dev server reads `data/private/inbox/` (`/__local/inbox`, requests from this computer carrying the app's header only). The web app looks at it when it opens, when its tab comes back into view, and every 30 seconds:
-- a bar under the masthead says how many sightings are waiting, with "Review and import" (opens the oldest session on the Import page) and "Not now" (hides it in this tab until the session saves more);
+- a bar under the masthead says how many sightings are waiting, with "Review and import" (opens the file's review on the Import page when one file is waiting, and the list "Waiting to be imported" when several are, each with a review of its own) and "Not now" (hides it in this tab until the session saves more);
 - the Import page lists the waiting sessions, each with Review and Discard;
 - the CLI checks whether the dev server is running and says where to go.
 
