@@ -508,7 +508,8 @@ a.photo-viewer__btn {
   }
 
   .zoom__copy,
-  .zoom__full {
+  .zoom__full,
+  .photo-aircraft__list {
     transition: none;
   }
 
@@ -696,8 +697,27 @@ a.photo-viewer__btn {
 }
 
 .photo-aircraft__label {
+  display: grid;
   font-size: 0.8125rem;
   color: var(--viewer-ink-2);
+}
+
+/* The label and the note left out in one cell, the one not shown kept for its height. */
+.photo-aircraft__label > span {
+  grid-area: 1 / 1;
+}
+
+.photo-aircraft__label > .is-hidden {
+  visibility: hidden;
+}
+
+.photo-aircraft__list {
+  transition: opacity 160ms var(--ease);
+}
+
+/* A photo left out: its aircraft stay where they were, dimmed and out of reach. */
+.photo-aircraft.is-out .photo-aircraft__list {
+  opacity: 0.4;
 }
 
 .photo-aircraft__list {
@@ -796,15 +816,6 @@ a.photo-viewer__btn {
 }
 
 .photo-aircraft__empty,
-.photo-viewer__out {
-  font-size: 0.875rem;
-  color: var(--viewer-ink-2);
-}
-
-.photo-viewer__out {
-  margin: 0;
-}
-
 /* The select of that day's records: a dark pill with the dark theme's chevron, and its list on the dark menu
    surface, as the viewer takes the dark theme's tokens. */
 .photo-viewer .photo-viewer__select {

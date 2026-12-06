@@ -213,7 +213,6 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
 
   const panel = (p: InboxPhoto) => {
     const d = decisionOf(p);
-    if (d.out) return <p className="photo-viewer__out">{t("import.photos.outNote")}</p>;
     const day = photoDay(p.takenAt);
     const suggested = photoSuggestions(p, d.picks, fixes).map(chipOf);
     const free = (k: PhotoPick) => !d.picks.includes(k) && !suggested.some((c) => c.key === k);
@@ -235,6 +234,8 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
         options={options}
         onAdd={(k) => decide(p, { out: false, picks: [...d.picks, k] })}
         empty={t("import.photos.nonePicked")}
+        outNote={t("import.photos.outNote")}
+        out={d.out}
       />
     );
   };
@@ -300,7 +301,8 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
           actions={(p) => {
             const d = decisionOf(p);
             return (
-              <button type="button" className="photo-viewer__text-btn" aria-pressed={d.out} onClick={() => decide(p, d.out ? firstDecision(p) : { out: true, picks: [] })}>
+              // Left out, the photo keeps its aircraft, so Put back brings back those it had.
+              <button type="button" className="photo-viewer__text-btn" aria-pressed={d.out} onClick={() => decide(p, d.out ? (d.picks.length ? { out: false, picks: d.picks } : firstDecision(p)) : { out: true, picks: d.picks })}>
                 {d.out ? t("import.photos.putBack") : t("import.photos.leaveOut")}
               </button>
             );

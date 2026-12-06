@@ -44,15 +44,31 @@ export interface PhotoAircraftProps {
   onAdd?: (key: string) => void;
   /** Said where the chips would be when there are none. */
   empty?: string;
+  /**
+   * Said in the label's place when the photo is left out (`out`), its aircraft kept as they were, dimmed and out of
+   * reach, so leaving it out and putting it back move nothing on the screen.
+   */
+  outNote?: string;
+  out?: boolean;
 }
 
-export function PhotoAircraft({ label, chips, onRemove, suggested = [], options = [], onAdd, empty }: PhotoAircraftProps) {
+export function PhotoAircraft({ label, chips, onRemove, suggested = [], options = [], onAdd, empty, outNote, out = false }: PhotoAircraftProps) {
   const canAdd = !!onAdd && options.some((o) => ("group" in o ? o.options.length > 0 : true));
   if (!chips.length && !suggested.length && !canAdd && !empty) return null;
   return (
-    <div className="photo-aircraft" role="group" aria-label={label}>
-      <span className="photo-aircraft__label">{label}</span>
-      <ul className="photo-aircraft__list">
+    <div className={`photo-aircraft${out ? " is-out" : ""}`} role="group" aria-label={out && outNote ? outNote : label}>
+      {/* The label and the note share one cell: the line keeps the height of the taller, whichever shows. */}
+      <span className="photo-aircraft__label">
+        <span aria-hidden={out && !!outNote} className={out && outNote ? "is-hidden" : undefined}>
+          {label}
+        </span>
+        {outNote && (
+          <span aria-hidden={!out} className={out ? undefined : "is-hidden"}>
+            {outNote}
+          </span>
+        )}
+      </span>
+      <ul className="photo-aircraft__list" inert={out}>
         {chips.map((c) => (
           <li key={c.key} className="photo-aircraft__chip">
             <span className="photo-aircraft__words">
