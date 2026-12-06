@@ -105,18 +105,53 @@ function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; origi
     return { px: e.clientX - r.left - r.width / 2, py: e.clientY - r.top - r.height / 2 };
   };
 
+  // The view as it is now, for a gesture that starts from it.
+  const shown = useRef(view);
+  shown.current = view;
+
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    // A trackpad pinch arrives as the wheel with ctrlKey set, but in Safari as gesture events, each with its scale
+    // from the gesture's start. Unless the photo takes them, Safari zooms the page instead: the fitted photo made
+    // larger, and never the export. A touch screen's pinch is the pointers' (below).
+    let pinch: { s: number; x: number; y: number; px: number; py: number } | null = null;
     // Not passive: the page must not scroll or zoom under the photo.
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (pinch) return;
       const { px, py } = fromCentre(e);
       zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), px, py);
     };
+    const gestureStart = (e: Event) => {
+      if (pointers.current.size) return;
+      e.preventDefault();
+      const v = shown.current;
+      pinch = { s: v.s, x: v.x, y: v.y, ...fromCentre(e as Event & { clientX: number; clientY: number }) };
+    };
+    const gestureChange = (e: Event) => {
+      if (!pinch) return;
+      e.preventDefault();
+      const { s: s0, x, y, px, py } = pinch;
+      const s = s0 * (e as Event & { scale: number }).scale;
+      setView(clamp(s, px - ((px - x) * s) / s0, py - ((py - y) * s) / s0));
+    };
+    const gestureEnd = (e: Event) => {
+      if (!pinch) return;
+      e.preventDefault();
+      pinch = null;
+    };
     el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
-  }, [zoomAt]);
+    el.addEventListener("gesturestart", gestureStart);
+    el.addEventListener("gesturechange", gestureChange);
+    el.addEventListener("gestureend", gestureEnd);
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("gesturestart", gestureStart);
+      el.removeEventListener("gesturechange", gestureChange);
+      el.removeEventListener("gestureend", gestureEnd);
+    };
+  }, [zoomAt, clamp]);
 
   const toggle = (e: { clientX: number; clientY: number }) => {
     if (view.s > 1.01) setView({ s: 1, x: 0, y: 0 });
