@@ -6,6 +6,8 @@
   "backup.wrote": "<green>已备份</green>你在{place}中的日志，写入{file}：{flights, plural, other {#个航班}}、{sightings, plural, other {#条拍摄记录}}、{aircraft, plural, other {#架飞机}}和{tracks, plural, other {#条轨迹}}。",
   "backup.unreadable": "无法读取{file}，备份中不含这个文件。",
   "backup.holdsPrivate": "其中包含你的私密字段。可在网页版“设置”的“数据”部分恢复。",
+  "backup.photosProgress": "正在加入照片，{done}/{total}…",
+  "backup.photos": "{count, plural, other {其中包含#个照片文件}}{missing, plural, =0 {。} other {。有#个不在存储空间中：{names}。}}",
   "export.noJson": "export输出CSV，没有--json选项。",
   "export.choose": "请选择flights、sightings、aircraft、missing-tracks或myfr24。",
   "export.nothingPrivate": "{what}不含私密内容，不接受--private。",

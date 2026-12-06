@@ -6,6 +6,8 @@
   "backup.wrote": "<green>已寫入</green>{file}：{place}中日誌的備份，含{flights, plural, other {#個航班}}、{sightings, plural, other {#筆拍攝紀錄}}、{aircraft, plural, other {#架飛機}}和{tracks, plural, other {#條軌跡}}。",
   "backup.unreadable": "無法讀取{file}，備份中沒有這個檔案。",
   "backup.holdsPrivate": "備份含有你的私密欄位。可在網頁版「設定」的「資料」中還原。",
+  "backup.photosProgress": "正在加入照片，{done}/{total}…",
+  "backup.photos": "{count, plural, other {其中包含#個照片檔案}}{missing, plural, =0 {。} other {。有#個不在儲存空間中：{names}。}}",
   "export.noJson": "export輸出的是CSV，沒有--json選項。",
   "export.choose": "請選擇flights、sightings、aircraft、missing-tracks或myfr24。",
   "export.nothingPrivate": "{what}沒有私密資料，不接受--private。",

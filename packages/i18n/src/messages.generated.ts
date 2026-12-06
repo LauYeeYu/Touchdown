@@ -822,6 +822,8 @@ export interface MessageArgs {
   "cliWrite.backup.wrote": { "<green>": "tag"; aircraft: "number"; file: "text"; flights: "number"; place: "text"; sightings: "number"; tracks: "number" };
   "cliWrite.backup.unreadable": { file: "text" };
   "cliWrite.backup.holdsPrivate": {};
+  "cliWrite.backup.photosProgress": { done: "text"; total: "text" };
+  "cliWrite.backup.photos": { count: "number"; missing: "number"; names: "text" };
   "cliWrite.export.noJson": {};
   "cliWrite.export.choose": {};
   "cliWrite.export.nothingPrivate": { what: "text" };

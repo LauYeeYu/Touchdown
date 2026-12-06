@@ -6,6 +6,8 @@
   "backup.wrote": "<green>Gespeichert:</green> eine Sicherung deines Logbuchs in {place}, in {file}: {flights, plural, one {# Flug} other {# Flüge}}, {sightings, plural, one {# Sichtung} other {# Sichtungen}}, {aircraft, plural, one {# Flugzeug} other {# Flugzeuge}} und {tracks, plural, one {# aufgezeichneter Flugweg} other {# aufgezeichnete Flugwege}}.",
   "backup.unreadable": "{file} war nicht lesbar und fehlt in der Sicherung.",
   "backup.holdsPrivate": "Die Sicherung enthält deine privaten Felder. Stelle sie in der Web-App unter Einstellungen › Daten wieder her.",
+  "backup.photosProgress": "Fotos werden hinzugefügt, {done} von {total}…",
+  "backup.photos": "{count, plural, one {Sie enthält # Fotodatei} other {Sie enthält # Fotodateien}}{missing, plural, =0 {.} one {. # fehlte im Speicher: {names}.} other {. # fehlten im Speicher: {names}.}}",
   "export.noJson": "export gibt CSV aus und hat kein --json.",
   "export.choose": "Wähle flights, sightings, aircraft, missing-tracks oder myfr24.",
   "export.nothingPrivate": "{what} enthält nichts Privates und nimmt kein --private.",

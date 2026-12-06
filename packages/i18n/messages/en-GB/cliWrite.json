@@ -6,6 +6,8 @@
   "backup.wrote": "<green>Wrote</green> a backup of your log in {place} to {file}: {flights, plural, one {# flight} other {# flights}}, {sightings, plural, one {# sighting} other {# sightings}}, {aircraft, plural, one {# aircraft} other {# aircraft}} and {tracks, plural, one {# recorded track} other {# recorded tracks}}.",
   "backup.unreadable": "Could not read {file}; it is not in the backup.",
   "backup.holdsPrivate": "It holds your private fields. Restore it in the web app under Settings, Data.",
+  "backup.photosProgress": "Adding the photos, {done} of {total}…",
+  "backup.photos": "{count, plural, one {It holds # photo file} other {It holds # photo files}}{missing, plural, =0 {.} one {. # was not in the storage: {names}.} other {. # were not in the storage: {names}.}}",
   "export.noJson": "export prints CSV; it has no --json.",
   "export.choose": "Choose flights, sightings, aircraft, missing-tracks or myfr24.",
   "export.nothingPrivate": "{what} holds nothing private; it takes no --private.",
