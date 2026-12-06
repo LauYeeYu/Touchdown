@@ -1,7 +1,7 @@
 // `touchdown flights`, `flight`, `sightings` and `sessions` (docs/34, "Reading"): the Flights and Spotting pages and a
 // flight's page, in the terminal or as JSON.
 
-import { arrivalAirportId, flightName, phasesOf, type Flight, type Sighting } from "@touchdown/core";
+import { arrivalAirportId, flightName, phasesOf, photoMissing, sightingsWithPhotos, usesPhotos, type Flight, type Sighting } from "@touchdown/core";
 import { airlineLabel, airportWithCode, CABIN_LABEL, dayLong, distance, extensionPercent, flightSearch, inPeriod, PHASE_LABEL, REASON_LABEL, routeExtension, searchMatcher, searchText, sessionsOf, sortedFlights, textCode, TRACK_SOURCE, type FlightView } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, duration, findingJson, findingsOf, flightJson, openFindings, sightingJson, timeLabel, trackOf } from "./shape.ts";
@@ -34,7 +34,7 @@ ${readOptions(13)}
 ${t("cliRead.flight.exit")}`;
 
 export const sightingsHelp = () => `${usage(`./touchdown sightings [--year Y | all] [--airport X] [--airline X] [--type X] [--search TEXT]
-                           [--log FILE] [--json]`)}
+                           [--no-photos | --photos] [--log FILE] [--json]`)}
 
 ${t("cliRead.sightings.help")}
 
@@ -44,6 +44,8 @@ ${optionLines(16, [
   ["--airline X", t("cliRead.sightings.option.airline")],
   ["--type X", t("cliRead.sightings.option.type")],
   ["--search TEXT", t("cliRead.sightings.option.search")],
+  ["--no-photos", t("cliRead.sightings.option.noPhotos")],
+  ["--photos", t("cliRead.sightings.option.photos")],
 ])}
 ${readOptions(16)}`;
 
@@ -219,7 +221,7 @@ function sightingMatches(log: OpenedLog, s: Sighting, matches: ((text: string) =
 }
 
 export async function sightingsCommand(args: string[]) {
-  const a = argsOrHelp(args, { values: ["--year", "--airport", "--airline", "--type", "--search"] }, sightingsHelp());
+  const a = argsOrHelp(args, { values: ["--year", "--airport", "--airline", "--type", "--search"], flags: ["--no-photos", "--photos"] }, sightingsHelp());
   const json = a.flags.has("--json");
   const log = await openOrFail(json, a.values.get("--log"));
   const year = periodOf(log.store, a.values.get("--year"), "all");
@@ -228,6 +230,11 @@ export async function sightingsCommand(args: string[]) {
   const airline = airlineOf(log, json, a.values.get("--airline"));
   const type = a.values.get("--type")?.toUpperCase();
   const matches = searchMatcher(a.values.get("--search") ?? "");
+  // The sightings without a photo of the user's own or a link to one, or those with one (docs/25, "Missing photos").
+  if (a.flags.has("--no-photos") && a.flags.has("--photos")) return fail(json, t("cliRead.sightings.photoFlags"));
+  const withPhotos = sightingsWithPhotos(log.store);
+  const photoCount = new Map<string, number>();
+  for (const p of log.store.all("photos")) if (p.ownerTable === "sightings") photoCount.set(p.ownerId, (photoCount.get(p.ownerId) ?? 0) + 1);
   const shown = log.store
     .all("sightings")
     .filter((s) => inPeriod(s.seenOn, year))
@@ -235,14 +242,17 @@ export async function sightingsCommand(args: string[]) {
     .filter((s) => !airline || s.operatorId === airline)
     .filter((s) => !type || s.typeCode === type)
     .filter((s) => sightingMatches(log, s, matches))
+    .filter((s) => (a.flags.has("--no-photos") ? photoMissing(s, withPhotos) : a.flags.has("--photos") ? withPhotos.has(s.id) : true))
     .sort((x, y) => (y.seenOn ?? "").localeCompare(x.seenOn ?? "") || (y.seenAt ?? "").localeCompare(x.seenAt ?? "") || x.id.localeCompare(y.id));
   const aircraft = new Set(shown.map((s) => s.airframeId ?? s.id)).size;
   const airports = new Set(shown.map((s) => s.airportId ?? s.airportRaw).filter(Boolean)).size;
 
-  if (json) return printJson({ ok: true, from: log.from, year, count: shown.length, aircraft, airports, sightings: shown.map((s) => sightingJson(log, s)) });
+  if (json) return printJson({ ok: true, from: log.from, year, count: shown.length, aircraft, airports, sightings: shown.map((s) => ({ ...sightingJson(log, s), ownPhotos: photoCount.get(s.id) ?? 0, photoMissing: photoMissing(s, withPhotos) })) });
   console.log(`${tc("cliRead.sightings.summary", { count: shown.length, aircraft, airports, year }, { b: bold })} ${dim(readFrom(log))}`);
   if (!shown.length) return;
   console.log("");
+  // The count of the user's own photos, once the log keeps any.
+  const photos = usesPhotos(log.store);
   const rows = shown.map((s) => [
     s.seenOn ?? "",
     textCode(log.ref.airport(s.airportId), s.airportRaw, log.codes),
@@ -252,8 +262,10 @@ export async function sightingsCommand(args: string[]) {
     phasesOf(log.store, s.id)
       .map((p) => PHASE_LABEL[p] ?? p)
       .join(", "),
+    ...(photos ? [photoCount.get(s.id) ? String(photoCount.get(s.id)) : ""] : []),
   ]);
-  for (const line of table([{ head: t("cliRead.column.date") }, { head: t("cliRead.column.airport") }, { head: t("cliRead.column.registration") }, { head: t("cliRead.column.aircraft"), flex: true }, { head: t("cliRead.column.airline") }, { head: t("cliRead.column.phase") }], rows)) console.log(line);
+  const columns = [{ head: t("cliRead.column.date") }, { head: t("cliRead.column.airport") }, { head: t("cliRead.column.registration") }, { head: t("cliRead.column.aircraft"), flex: true }, { head: t("cliRead.column.airline") }, { head: t("cliRead.column.phase") }, ...(photos ? [{ head: t("cliRead.column.photos"), align: "right" as const }] : [])];
+  for (const line of table(columns, rows)) console.log(line);
 }
 
 export async function sessionsCommand(args: string[]) {
@@ -263,6 +275,10 @@ export async function sessionsCommand(args: string[]) {
   const year = periodOf(log.store, a.values.get("--year"), "all");
   if (typeof year !== "string") return fail(json, year.error);
   const sessions = sessionsOf(log.store).filter((s) => inPeriod(s.date, year));
+  // Each day's sightings still without a photo, once the log keeps any (docs/25, "Missing photos").
+  const photos = usesPhotos(log.store);
+  const withPhotos = sightingsWithPhotos(log.store);
+  const missingOn = (s: (typeof sessions)[number]) => s.sightings.filter((x) => photoMissing(x, withPhotos)).length;
 
   if (json)
     return printJson({
@@ -270,11 +286,13 @@ export async function sessionsCommand(args: string[]) {
       from: log.from,
       year,
       count: sessions.length,
-      sessions: sessions.map((s) => ({ date: s.date, airport: airportJson(log, s.airportId, s.sightings[0]?.airportRaw ?? null), sightings: s.sightings.length, aircraft: s.aircraft, newAircraft: s.newAircraft, sightingIds: s.sightings.map((x) => x.id) })),
+      sessions: sessions.map((s) => ({ date: s.date, airport: airportJson(log, s.airportId, s.sightings[0]?.airportRaw ?? null), sightings: s.sightings.length, aircraft: s.aircraft, newAircraft: s.newAircraft, withoutPhoto: missingOn(s), sightingIds: s.sightings.map((x) => x.id) })),
     });
   console.log(`${tc("cliRead.sessions.summary", { count: sessions.length, year }, { b: bold })} ${dim(readFrom(log))}`);
   if (!sessions.length) return;
   console.log("");
-  const rows = sessions.map((s) => [s.date ?? "", airportWithCode(s.airportId, log.ref, s.sightings[0]?.airportRaw ?? null, log.codes), String(s.sightings.length), String(s.aircraft), s.newAircraft ? String(s.newAircraft) : ""]);
-  for (const line of table([{ head: t("cliRead.column.date") }, { head: t("cliRead.column.airport"), flex: true }, { head: t("cliRead.column.sightings"), align: "right" }, { head: t("cliRead.column.aircraft"), align: "right" }, { head: t("cliRead.column.new"), align: "right" }], rows)) console.log(line);
+  const rows = sessions.map((s) => [s.date ?? "", airportWithCode(s.airportId, log.ref, s.sightings[0]?.airportRaw ?? null, log.codes), String(s.sightings.length), String(s.aircraft), s.newAircraft ? String(s.newAircraft) : "", ...(photos ? [missingOn(s) ? String(missingOn(s)) : ""] : [])]);
+  const columns = [{ head: t("cliRead.column.date") }, { head: t("cliRead.column.airport"), flex: true }, { head: t("cliRead.column.sightings"), align: "right" as const }, { head: t("cliRead.column.aircraft"), align: "right" as const }, { head: t("cliRead.column.new"), align: "right" as const }, ...(photos ? [{ head: t("cliRead.column.noPhoto"), align: "right" as const }] : [])];
+  for (const line of table(columns, rows)) console.log(line);
+  if (photos && sessions.some((s) => missingOn(s))) console.log(dim(`\n${t("cliRead.sessions.noPhotoNext")}`));
 }

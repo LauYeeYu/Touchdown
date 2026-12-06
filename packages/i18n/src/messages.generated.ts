@@ -525,6 +525,8 @@ export interface MessageArgs {
   "cliRead.column.flown": {};
   "cliRead.column.seen": {};
   "cliRead.column.last": {};
+  "cliRead.column.photos": {};
+  "cliRead.column.noPhoto": {};
   "cliRead.dimension.none": { id: "text"; ids: "text" };
   "cliRead.dimension.wrongData": { dataset: "text"; datasets: "text"; id: "text" };
   "cliRead.where.invalid": { item: "text" };
@@ -596,8 +598,12 @@ export interface MessageArgs {
   "cliRead.sightings.option.type": {};
   "cliRead.sightings.option.search": {};
   "cliRead.sightings.summary": { "<b>": "tag"; aircraft: "number"; airports: "number"; count: "number"; year: "choice" };
+  "cliRead.sightings.option.noPhotos": {};
+  "cliRead.sightings.option.photos": {};
+  "cliRead.sightings.photoFlags": {};
   "cliRead.sessions.help": {};
   "cliRead.sessions.summary": { "<b>": "tag"; count: "number"; year: "choice" };
+  "cliRead.sessions.noPhotoNext": {};
   "cliRead.aircraft.help": {};
   "cliRead.aircraft.option.ref": {};
   "cliRead.aircraft.option.flown": {};
