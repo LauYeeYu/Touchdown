@@ -5,7 +5,8 @@
 import type { RefIndex } from "../ref/index.ts";
 import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
-import { fixKey, photoMatches, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoPick } from "./inbox.ts";
+import { addDays, toZoned } from "../time/index.ts";
+import { fixKey, flightPhotoDay, photoCandidates, photoDay, photoMatches, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoMatch, type PhotoPick } from "./inbox.ts";
 
 export { photoTakenAt, readPhotoFacts, type PhotoFacts } from "./exif.ts";
 export * from "./inbox.ts";
@@ -123,6 +124,38 @@ export function makeFirstPhoto(store: Store, file: string, owner: { table: Photo
 
 /** A photo whose record is a sighting the import makes: `newSighting` names it in the import's list of new sightings. */
 export type PhotoForNew = Omit<NewPhoto, "ownerTable" | "ownerId"> & { newSighting: string };
+
+/**
+ * A photo's time at the place of the record it belongs to (docs/25, "The time a photo was taken"). A camera left on
+ * another time zone, on home time after a flight, dates a photo by that zone, a day off at times, so its records are
+ * not found. When the record is known (`owner`) and has another date than the camera's, or when no record has the
+ * camera's date but one within two days has an airport whose time puts the photo on that record's date, the time is
+ * given in that airport's offset: the same instant, on the record's day. Otherwise it is left as the camera has it.
+ */
+export function photoTimeAtPlace(store: Store, ref: RefIndex, takenAt: string | null, owner?: PhotoMatch | null): string | null {
+  const at = takenAt ? Date.parse(takenAt) : NaN;
+  if (!takenAt || !Number.isFinite(at)) return takenAt;
+  const cameraDay = photoDay(takenAt)!;
+  // A sighting's airport, or a flight's departure: where its date is.
+  const atPlace = (m: PhotoMatch): string | null => {
+    const s = m.table === "sightings" ? store.get("sightings", m.id) : null;
+    const f = m.table === "flights" ? store.get("flights", m.id) : null;
+    const day = s ? s.seenOn : f ? flightPhotoDay(f) : null;
+    const tz = ref.airport(s ? s.airportId : f ? f.fromAirportId : null)?.tz;
+    if (!day || !tz || day === cameraDay) return null;
+    const there = toZoned(at, tz);
+    return there.slice(0, 10) === day ? there : null;
+  };
+  if (owner) return atPlace(owner) ?? takenAt;
+  if (photoCandidates(store, cameraDay).length) return takenAt;
+  for (const shift of [-1, 1, -2, 2]) {
+    // Records at airports of different offsets that day would give two times: left as the camera has it.
+    const times = new Set(photoCandidates(store, addDays(cameraDay, shift)).map(atPlace).filter((x): x is string => !!x));
+    if (times.size === 1) return [...times][0]!;
+    if (times.size > 1) return takenAt;
+  }
+  return takenAt;
+}
 
 /** A photo whose record is a sighting the import corrects first: `fix` names it in the import's list of corrections. */
 export type PhotoForFix = Omit<NewPhoto, "ownerTable" | "ownerId"> & { fix: string };

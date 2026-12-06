@@ -3,6 +3,7 @@
 // needs the user's look. Reviewed on the Import page.
 
 import { registrationMatchForm } from "../normalise/registration.ts";
+import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import type { NewPhoto, PhotoForFix, PhotoForNew, PhotoOwner } from "./index.ts";
 import { PHOTO_NAME_RE } from "./names.ts";
@@ -187,14 +188,15 @@ export interface PhotoCandidate {
   registration: string | null;
 }
 
+/** The day a flight's photos have: its date, at its departure. */
+export const flightPhotoDay = (f: Pick<Row<"flights">, "scheduledDate" | "departureAt" | "departureScheduledAt">): string | null =>
+  f.scheduledDate ?? f.departureAt?.slice(0, 10) ?? f.departureScheduledAt?.slice(0, 10) ?? null;
+
 /** The records of a day a photo may belong to: the sightings that day, and flights that day with a registration. */
 export function photoCandidates(store: Store, day: string): PhotoCandidate[] {
   const out: PhotoCandidate[] = [];
   for (const s of store.all("sightings")) if (s.seenOn === day) out.push({ table: "sightings", id: s.id, registration: s.registration ?? null });
-  for (const f of store.all("flights")) {
-    const date = f.scheduledDate ?? f.departureAt?.slice(0, 10) ?? f.departureScheduledAt?.slice(0, 10) ?? null;
-    if (date === day && f.registration) out.push({ table: "flights", id: f.id, registration: f.registration });
-  }
+  for (const f of store.all("flights")) if (flightPhotoDay(f) === day && f.registration) out.push({ table: "flights", id: f.id, registration: f.registration });
   return out;
 }
 

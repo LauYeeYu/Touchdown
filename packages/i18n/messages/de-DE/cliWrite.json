@@ -615,6 +615,7 @@
   "photos.proposed": "{count, plural, one {# auf den Fotos gelesenes Flugzeug ist nicht unter deinen Einträgen dieses Tages, daher bietet die Prüfung eine neue Sichtung davon an.} other {# auf den Fotos gelesene Flugzeuge sind nicht unter deinen Einträgen dieses Tages, daher bietet die Prüfung für jedes eine neue Sichtung an.}}",
   "photos.toFlag": "--to braucht einen Flug oder eine Sichtung.",
   "photos.toRecord": "{count, plural, one {# Foto} other {# Fotos}} für {record}, ohne Agenten.",
+  "photos.retimed": "{count, plural, one {# Foto wurde von einer Kamera in einer anderen Zeitzone datiert. Seine Zeit wird darum am Flughafen seines Eintrags angegeben.} other {# Fotos wurden von einer Kamera in einer anderen Zeitzone datiert. Ihre Zeiten werden darum an den Flughäfen ihrer Einträge angegeben.}}",
   "inbox.show.photos": "{count, plural, one {# Foto} other {# Fotos}}, {sure} ohne Zweifel zugeordnet. Prüfe sie auf der Seite „Import“ der Web-App, die die Fotos zeigt, oder mit ./touchdown review.",
   "review.photosOnly": "--choose, --leave-out und --sure gelten für eine Fotodatei.",
   "photoCmd.noRegistration": "Kein Kennzeichen",

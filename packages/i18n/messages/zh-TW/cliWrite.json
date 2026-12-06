@@ -615,6 +615,7 @@
   "photos.proposed": "{count, plural, other {照片上讀到的#架飛機不在你當天的紀錄中，檢查時會為每一架提供新的拍攝紀錄。}}",
   "photos.toFlag": "--to需要一個航班或拍攝紀錄。",
   "photos.toRecord": "{count, plural, other {#張照片}}放進{record}，不經AI助理。",
+  "photos.retimed": "{count, plural, other {#張照片的時間來自設在另一個時區的相機，所以改用其紀錄所在機場的時間。}}",
   "inbox.show.photos": "{count, plural, other {#張照片}}，{sure}張已確定對應。請在網頁版的「匯入」頁面檢查，那裡會顯示照片，或者用./touchdown review檢查。",
   "review.photosOnly": "--choose、--leave-out和--sure只用於照片檔。",
   "photoCmd.noRegistration": "無註冊號",

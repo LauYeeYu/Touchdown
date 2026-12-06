@@ -615,6 +615,7 @@
   "photos.proposed": "{count, plural, other {照片上读到的#架飞机不在你当天的记录中，检查时会为每一架提供新的拍摄记录。}}",
   "photos.toFlag": "--to需要一个航班或拍摄记录。",
   "photos.toRecord": "{count, plural, other {#张照片}}放进{record}，不经AI助手。",
+  "photos.retimed": "{count, plural, other {#张照片的时间来自设在另一个时区的相机，所以改用其记录所在机场的时间。}}",
   "inbox.show.photos": "{count, plural, other {#张照片}}，{sure}张已确定对应。请在网页版的导入页面检查，那里会显示照片，或者用 ./touchdown review检查。",
   "review.photosOnly": "--choose、--leave-out和 --sure只用于照片文件。",
   "photoCmd.noRegistration": "无注册号",

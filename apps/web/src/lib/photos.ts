@@ -3,7 +3,7 @@
 // dropped first, so a photo seen once opens at once and offline. On a share link they come from the link itself.
 
 import { useEffect, useState } from "react";
-import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, readPhotoFacts, type Photo, type PhotoFacts, type PhotoSize } from "@touchdown/core";
+import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, photoTimeAtPlace, readPhotoFacts, type Photo, type PhotoFacts, type PhotoSize } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import type { AppData } from "../data/app.ts";
 import type { StoragePhotos } from "../data/sync.ts";
@@ -269,7 +269,8 @@ export async function putBackPhoto(photos: StoragePhotos, name: string, original
 /**
  * Photos chosen on a record's page (docs/25, "Adding photos in the web app"), as `touchdown photos` adds them: a JPEG
  * goes to the storage as it is, with its metadata, beside a 2,048 px and a 480 px copy made here without any; a photo
- * in another format is kept as a JPEG of its full size. Then the rows, after the record's own photos.
+ * in another format is kept as a JPEG of its full size. Then the rows, after the record's own photos, each dated at the
+ * record's airport when the camera kept another time zone (core photoTimeAtPlace).
  */
 export async function addPhotoFiles(app: AppData, owner: { table: "flights" | "sightings"; id: string }, files: File[], progress: (done: number) => void): Promise<number> {
   const photos = app.sync?.photos();
@@ -302,7 +303,7 @@ export async function addPhotoFiles(app: AppData, owner: { table: "flights" | "s
       } catch (e) {
         throw new PhotoAddFailed((e as Error).name === "StorageFull" ? "full" : "failed", file.name);
       }
-      rows.push({ ownerTable: owner.table, ownerId: owner.id, file: base, width: bitmap.width, height: bitmap.height, bytes: original.length + display.length + thumb.length, takenAt: photoTakenAt(facts), source: file.name.slice(0, 300), preview });
+      rows.push({ ownerTable: owner.table, ownerId: owner.id, file: base, width: bitmap.width, height: bitmap.height, bytes: original.length + display.length + thumb.length, takenAt: photoTimeAtPlace(app.store, app.ref, photoTakenAt(facts), owner), source: file.name.slice(0, 300), preview });
     } finally {
       bitmap.close();
     }

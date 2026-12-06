@@ -23,6 +23,7 @@ import {
   PHOTOS_SCHEMA,
   PHOTOS_VERSION,
   photoTakenAt,
+  photoTimeAtPlace,
   READ_HOW,
   readPhotoFacts,
   readPhotosFile,
@@ -158,13 +159,15 @@ export async function photosCommand(args: string[]): Promise<void> {
   }
   if (!found.length) fail(t("cliWrite.photos.none"));
 
-  // Known already: the same export (its name), or the same file under the same name taken at the same time.
+  // Known already: the same export (its name), or the same file under the same name taken at the same instant (its
+  // time may be given at its place, below).
   const have = log.all("photos");
   const known = new Set(have.map((p) => p.file));
-  const knownSource = new Set(have.map((p) => `${p.source}|${p.takenAt}`));
+  const sourceKey = (source: string | null, takenAt: string | null) => `${source ?? ""}|${takenAt ? Date.parse(takenAt) : ""}`;
+  const knownSource = new Set(have.map((p) => sourceKey(p.source, p.takenAt)));
   const seen = new Set<string>();
   const fresh = found.filter((f) => {
-    if (known.has(f.name) || knownSource.has(`${f.source}|${f.takenAt}`) || seen.has(f.name)) return false;
+    if (known.has(f.name) || knownSource.has(sourceKey(f.source, f.takenAt)) || seen.has(f.name)) return false;
     seen.add(f.name);
     return true;
   });
@@ -176,6 +179,24 @@ export async function photosCommand(args: string[]): Promise<void> {
   const undated = fresh.filter((f) => !f.takenAt).length;
   if (undated) console.log(yellow(t("cliWrite.photos.undated", { count: undated })));
 
+  // Photos given their record need no agent: every one goes with it, matched with no doubt.
+  let target: { table: "flights" | "sightings"; id: string } | null = null;
+  if (o.to) {
+    const f = findRecord({ store: log, ref }, o.to);
+    if (!("row" in f)) fail([f.error, ...f.candidates.map((c) => `  ${c.id}  ${c.label}`)].join("\n"));
+    target = f.row;
+    console.log(t("cliWrite.photos.toRecord", { count: fresh.length, record: plain(recordTitle(log, ref, target.table, target.id, "iata")) }));
+  }
+
+  // A camera left on another time zone dates its photos by that zone, a day off at times: each photo's time at the place
+  // of the record it belongs to, the one given or one of a day near the camera's (core photoTimeAtPlace).
+  let retimed = 0;
+  for (const f of fresh) {
+    const at = photoTimeAtPlace(log, ref, f.takenAt, target);
+    if (at !== f.takenAt) [f.takenAt, retimed] = [at, retimed + 1];
+  }
+  if (retimed) console.log(yellow(t("cliWrite.photos.retimed", { count: retimed })));
+
   const days = [...new Set(fresh.map((f) => photoDay(f.takenAt)).filter((d): d is string => !!d))].sort();
   for (const day of days) {
     const n = fresh.filter((f) => photoDay(f.takenAt) === day).length;
@@ -185,14 +206,6 @@ export async function photosCommand(args: string[]): Promise<void> {
 
   // ---------- the agent ----------
 
-  // Photos given their record need no agent: every one goes with it, matched with no doubt.
-  let target: { table: "flights" | "sightings"; id: string } | null = null;
-  if (o.to) {
-    const f = findRecord({ store: log, ref }, o.to);
-    if (!("row" in f)) fail([f.error, ...f.candidates.map((c) => `  ${c.id}  ${c.label}`)].join("\n"));
-    target = f.row;
-    console.log(t("cliWrite.photos.toRecord", { count: fresh.length, record: plain(recordTitle(log, ref, target.table, target.id, "iata")) }));
-  }
   const choice = o.dryRun || target ? "none" : await agentForRun(o.checker);
   if (typeof choice === "object") fail(choice.error);
   let agent: Agent | null = null;

@@ -28,7 +28,7 @@ import {
   usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
-import { applyChanges, firstPicks, fixKey, photoFixes, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
+import { applyChanges, firstPicks, fixKey, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
@@ -334,6 +334,39 @@ describe("the review's choices", () => {
     expect(firstPicks({ ...base, match: null, sure: false, proposal: n })).toEqual(["new:N555ZZ|2026-03-14"]);
     expect(firstPicks({ ...base, match: null, sure: false })).toEqual([]);
     expect(photoSure({ ...base, match: s1, sure: true })).toBe(true);
+  });
+});
+
+describe("the time a photo was taken, at its place", () => {
+  const ref = new RefIndex(refTables);
+
+  it("gives a photo dated by a camera on another time zone the time at the airport of the record it belongs to", () => {
+    const store = newStore();
+    saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" });
+    // On China time at Boston: the morning of the 15th there is the evening of the 14th at Boston, the same instant.
+    expect(photoTimeAtPlace(store, ref, "2026-03-15T08:30:00+08:00")).toBe("2026-03-14T20:30-04:00");
+    // A camera on the right time, or a day no record near it fits, is left as it is.
+    expect(photoTimeAtPlace(store, ref, "2026-03-14T20:30:00-04:00")).toBe("2026-03-14T20:30:00-04:00");
+    expect(photoTimeAtPlace(store, ref, "2026-03-20T08:30:00+08:00")).toBe("2026-03-20T08:30:00+08:00");
+    expect(photoTimeAtPlace(store, ref, null)).toBeNull();
+  });
+
+  it("keeps the camera's time when its own day has records, and when the records near it are at airports of two offsets", () => {
+    const store = newStore();
+    saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" });
+    saveSighting(store, ref, { seenOn: "2026-03-15", registrationRaw: "N456CD", airportRaw: "HND" });
+    expect(photoTimeAtPlace(store, ref, "2026-03-15T08:30:00+08:00")).toBe("2026-03-15T08:30:00+08:00");
+    const two = newStore();
+    saveSighting(two, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" });
+    saveSighting(two, ref, { seenOn: "2026-03-14", registrationRaw: "N789EF", airportRaw: "SEA" });
+    expect(photoTimeAtPlace(two, ref, "2026-03-15T11:30:00+08:00")).toBe("2026-03-15T11:30:00+08:00");
+  });
+
+  it("puts a photo given its record on the record's day when the camera's zone put it on another", () => {
+    const store = newStore();
+    const s = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "LHR" }).row;
+    expect(photoTimeAtPlace(store, ref, "2026-03-15T06:10:00+08:00", { table: "sightings", id: s.id })).toBe("2026-03-14T22:10+00:00");
+    expect(photoTimeAtPlace(store, ref, "2026-03-14T23:10:00+01:00", { table: "sightings", id: s.id })).toBe("2026-03-14T23:10:00+01:00");
   });
 });
 

@@ -1,0 +1,115 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import sharp from "sharp";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { readPhotosFile, RefIndex, saveSighting, Store } from "@touchdown/core";
+import { JsonTablesBackend, MemorySyncState, SyncEngine } from "@touchdown/storage";
+import { loadRefTables } from "@touchdown/refdata";
+import { NodeFolder } from "../src/folder.ts";
+
+// The command line keeps its files in data/private/; here, in a folder of the test's own, with the log in another
+// folder chosen as the storage, as `./touchdown storage folder PATH` does.
+const dir = mkdtempSync(join(tmpdir(), "touchdown-phototime-"));
+const LOG = join(dir, "Touchdown");
+process.env.TOUCHDOWN_PRIVATE_DIR = join(dir, "private");
+const { saveStorage } = await import("../src/settings.ts");
+const { photosCommand } = await import("../src/photos.ts");
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+// Every registration and date here is made up.
+let backend: JsonTablesBackend;
+let sightingId = "";
+
+beforeAll(async () => {
+  mkdirSync(LOG, { recursive: true });
+  const store = new Store({ deviceId: "dev_web" });
+  backend = new JsonTablesBackend(new NodeFolder(LOG), "dev_web");
+  await backend.open();
+  const engine = new SyncEngine(store, backend, new MemorySyncState());
+  await engine.start();
+  await engine.sync();
+  sightingId = saveSighting(store, new RefIndex(loadRefTables()), { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row.id;
+  await engine.sync();
+  saveStorage({ kind: "folder", path: LOG });
+});
+
+/** A small JPEG whose Exif says when it was taken, by the camera's clock and zone. */
+async function photo(name: string, original: string, offset: string, colour: string): Promise<string> {
+  // The TIFF block, little-endian: IFD0 pointing to the Exif IFD, which holds the time and its offset.
+  const tiff = new Uint8Array(83);
+  const v = new DataView(tiff.buffer);
+  tiff.set([0x49, 0x49, 0x2a, 0x00]);
+  v.setUint32(4, 8, true);
+  v.setUint16(8, 1, true);
+  v.setUint16(10, 0x8769, true), v.setUint16(12, 4, true), v.setUint32(14, 1, true), v.setUint32(18, 26, true);
+  v.setUint16(26, 2, true);
+  v.setUint16(28, 0x9003, true), v.setUint16(30, 2, true), v.setUint32(32, 20, true), v.setUint32(36, 56, true);
+  v.setUint16(40, 0x9011, true), v.setUint16(42, 2, true), v.setUint32(44, 7, true), v.setUint32(48, 76, true);
+  tiff.set(new TextEncoder().encode(`${original}\0`), 56);
+  tiff.set(new TextEncoder().encode(`${offset}\0`), 76);
+  const app1 = new Uint8Array(4 + 6 + tiff.length);
+  app1.set([0xff, 0xe1, (app1.length - 2) >> 8, (app1.length - 2) & 255]);
+  app1.set(new TextEncoder().encode("Exif\0\0"), 4);
+  app1.set(tiff, 10);
+  const jpeg = new Uint8Array(await sharp({ create: { width: 64, height: 48, channels: 3, background: colour } }).jpeg().toBuffer());
+  const out = new Uint8Array(jpeg.length + app1.length);
+  out.set(jpeg.subarray(0, 2));
+  out.set(app1, 2);
+  out.set(jpeg.subarray(2), 2 + app1.length);
+  const path = join(dir, name);
+  writeFileSync(path, out);
+  return path;
+}
+
+class Exit extends Error {
+  constructor(readonly code: number) {
+    super(`exit ${code}`);
+  }
+}
+
+async function run(args: string[]) {
+  const out: string[] = [];
+  vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
+  vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  vi.spyOn(process, "exit").mockImplementation(((code: number) => {
+    throw new Exit(code);
+  }) as never);
+  let code = 0;
+  try {
+    await photosCommand(args);
+  } catch (e) {
+    if (!(e instanceof Exit)) throw e;
+    code = e.code;
+  }
+  vi.restoreAllMocks();
+  return { text: out.join("\n"), code };
+}
+
+/** The photos files waiting in the storage's inbox. */
+async function inbox() {
+  const names = (await backend.listFiles("inbox")).map((f) => f.name).filter((n) => n.startsWith("photos-")).sort();
+  return Promise.all(names.map(async (n) => readPhotosFile(JSON.parse(new TextDecoder().decode((await backend.readFile("inbox", n))!)))));
+}
+
+describe("photos from a camera left on another time zone", () => {
+  it("dates a photo given its record at the record's airport, on its day", async () => {
+    // 08:30 on the 15th on China time is 20:30 on the 14th at Boston.
+    const path = await photo("DSC0001.jpg", "2026:03:15 08:30:00", "+08:00", "#88aacc");
+    const r = await run([path, "--to", sightingId]);
+    expect(r.code).toBe(0);
+    expect(r.text).toContain("1 photo was dated by a camera on another time zone");
+    const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0001.jpg");
+    expect(mine).toMatchObject({ takenAt: "2026-03-14T20:30-04:00", match: { table: "sightings", id: sightingId } });
+  });
+
+  it("finds the records of the day at their airport when no record has the camera's day", async () => {
+    const path = await photo("DSC0002.jpg", "2026:03:15 09:10:00", "+08:00", "#cc8844");
+    const r = await run([path, "--agent", "none"]);
+    expect(r.code).toBe(0);
+    expect(r.text).toMatch(/2026-03-14: 1 photo, 1 record/);
+    const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0002.jpg");
+    expect(mine?.takenAt).toBe("2026-03-14T21:10-04:00");
+  });
+});
