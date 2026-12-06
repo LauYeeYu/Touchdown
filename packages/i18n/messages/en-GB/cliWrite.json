@@ -614,7 +614,7 @@
   "photos.toFlag": "--to takes a flight or a sighting.",
   "photos.toRecord": "{count, plural, one {# photo} other {# photos}} for {record}, with no agent.",
   "inbox.show.photos": "{count, plural, one {# photo} other {# photos}}, {sure} matched with no doubt. Review them on the web app's Import page, which shows the photos, or with ./touchdown review.",
-  "review.photosOnly": "--choose and --leave-out are for a photos file.",
+  "review.photosOnly": "--choose, --leave-out and --sure are for a photos file.",
   "photoCmd.noRegistration": "No registration",
   "photoCmd.noPhoto": "No photo in your log is called {photo}. ./touchdown photos list REF shows a record's photos.",
   "photoCmd.severalPhotos": "{count} photos are called {photo}. Give one by its name in the storage:",

@@ -136,10 +136,11 @@ export async function reviewCommand(args: string[]) {
   const all = (flag: string) => args.flatMap((a, i) => (a === flag && args[i + 1] !== undefined ? [args[i + 1]!] : []));
   const choose = all("--choose");
   const leaveOut = all("--leave-out");
+  const sureOnly = args.includes("--sure");
   if (checker !== undefined && checker !== "claude" && checker !== "codex") return fail(json, t("cliWrite.review.agentChoice"));
   if ((checker !== undefined || model !== undefined || useHigh) && !check) return fail(json, t("cliWrite.review.checkOptions"));
   const valued = ["--agent", "--model", "--choose", "--leave-out"];
-  const rest = args.filter((a, i) => !["--json", "--yes", "--check", "--use-high", ...valued].includes(a) && !valued.includes(args[i - 1] ?? ""));
+  const rest = args.filter((a, i) => !["--json", "--yes", "--check", "--use-high", "--sure", ...valued].includes(a) && !valued.includes(args[i - 1] ?? ""));
   const unknown = rest.filter((a) => a.startsWith("--"));
   if (unknown.length || rest.length > 1) return fail(json, `${unknown.length ? t("cli.args.noOption", { option: unknown[0]! }) : t("cliWrite.review.oneFile")}\n\n${reviewHelp()}`);
   const interactive = !yes && !json;
@@ -185,9 +186,9 @@ export async function reviewCommand(args: string[]) {
     if (check) return fail(json, t("cliWrite.review.checkNeedsRecords"));
     if (!json) console.log(`${bold(fileLabel(file.name))} ${dim(`(${file.name}, ${place.name})`)}${files.length > 1 ? dim(`; ${t("cliWrite.review.moreWaiting", { count: files.length - 1 })}`) : ""}`);
     let rl: ReturnType<typeof createInterface> | null = null;
-    return reviewPhotos(w, place, file.name, file.data, file.json, { json, yes, interactive, choose, leaveOut, more: files.length - 1, readline: () => (rl ??= createInterface({ input: process.stdin, output: process.stdout })) });
+    return reviewPhotos(w, place, file.name, file.data, file.json, { json, yes, interactive, choose, leaveOut, sureOnly, more: files.length - 1, readline: () => (rl ??= createInterface({ input: process.stdin, output: process.stdout })) });
   }
-  if (choose.length || leaveOut.length) return fail(json, t("cliWrite.review.photosOnly"));
+  if (choose.length || leaveOut.length || sureOnly) return fail(json, t("cliWrite.review.photosOnly"));
   const read = readInbox(file.json, file.name, w.ref);
   if ("error" in read) return fail(json, t("cliWrite.review.doesNotRead", { file: file.name, error: read.error }));
 

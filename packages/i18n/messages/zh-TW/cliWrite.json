@@ -614,7 +614,7 @@
   "photos.toFlag": "--to需要一個航班或拍攝紀錄。",
   "photos.toRecord": "{count, plural, other {#張照片}}放進{record}，不經AI助理。",
   "inbox.show.photos": "{count, plural, other {#張照片}}，{sure}張已確定對應。請在網頁版的「匯入」頁面檢查，那裡會顯示照片，或者用./touchdown review檢查。",
-  "review.photosOnly": "--choose和--leave-out只用於照片檔。",
+  "review.photosOnly": "--choose、--leave-out和--sure只用於照片檔。",
   "photoCmd.noRegistration": "無註冊號",
   "photoCmd.noPhoto": "日誌中沒有名為{photo}的照片。./touchdown photos list REF會顯示一筆紀錄的照片。",
   "photoCmd.severalPhotos": "有{count}張照片名為{photo}。請用它在儲存空間中的名稱指定其中一張：",

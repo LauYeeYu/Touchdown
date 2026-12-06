@@ -51,6 +51,8 @@ export interface PhotoReviewOptions {
   choose: string[];
   /** --leave-out SOURCE. */
   leaveOut: string[];
+  /** --sure: only the photos placed with no doubt are imported; the others wait in the inbox for a review. */
+  sureOnly: boolean;
   /** Other files waiting, for the last line. */
   more: number;
   readline: () => Interface;
@@ -141,6 +143,9 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     decisions.set(p.file, d);
   }
   for (const s of o.leaveOut) decisions.set(byName(s).file, { out: true, picks: [] });
+  // Placed with no doubt only: the others are left to place, unless --choose or --leave-out settled them.
+  const settled = new Set([...o.choose.map((c) => byName(c.slice(0, c.indexOf("="))).file), ...o.leaveOut.map((s) => byName(s).file)]);
+  if (o.sureOnly) for (const p of toCheck) if (!settled.has(p.file)) decisions.set(p.file, { out: false, picks: [] });
 
   /** A first aircraft chosen for a photo goes to the ones just after it in its burst that are still to place. */
   const follow = (p: InboxPhoto, was: Decision, now: Decision) => {
@@ -180,7 +185,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
       return { d, suggested };
     };
     let { d, suggested } = show();
-    if (!o.interactive) continue;
+    if (!o.interactive || o.sureOnly) continue;
     const rl = o.readline();
     for (;;) {
       const answer = await rl.question(`    ${t("cliWrite.photoReview.ask", { chosen: d.picks.length && !d.out ? regs(d.picks) : "", hasChosen: d.picks.length && !d.out ? "yes" : "no" })} `);
