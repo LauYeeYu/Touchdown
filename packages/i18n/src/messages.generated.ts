@@ -3600,6 +3600,7 @@ export interface MessageArgs {
   "ui.photos.details.pixels": { height: "text"; width: "text" };
   "ui.photos.details.megabytes": { n: "text" };
   "ui.photos.details.file": {};
+  "ui.photos.searchAircraft": {};
   "ui.select.noMatch": { query: "text" };
   "view.dimension.airline": {};
   "view.dimension.manufacturer": {};

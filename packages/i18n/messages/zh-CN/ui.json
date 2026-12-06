@@ -76,5 +76,6 @@
   "photos.details.pixels": "{width} × {height} px",
   "photos.details.megabytes": "{n} MB",
   "photos.details.file": "文件",
+  "photos.searchAircraft": "注册号、航空公司或机型",
   "select.noMatch": "没有与“{query}”相符的选项。"
 }

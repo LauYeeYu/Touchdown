@@ -97,7 +97,7 @@ export function PhotoAircraft({ label, chips, onRemove, suggested = [], options 
           ))}
         {canAdd && (
           <li>
-            <Select value="" options={options} onChange={(v) => v && onAdd!(v)} label={t("ui.photos.addAircraft")} placeholder={t("ui.photos.addAircraft")} className="photo-viewer__select" />
+            <Select value="" options={options} onChange={(v) => v && onAdd!(v)} label={t("ui.photos.addAircraft")} placeholder={t("ui.photos.addAircraft")} search={t("ui.photos.searchAircraft")} className="photo-viewer__select" />
           </li>
         )}
       </ul>

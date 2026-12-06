@@ -76,5 +76,6 @@
   "photos.details.pixels": "{width} × {height} px",
   "photos.details.megabytes": "{n} MB",
   "photos.details.file": "File",
+  "photos.searchAircraft": "Registration, airline or type",
   "select.noMatch": "Nothing matches “{query}”."
 }
