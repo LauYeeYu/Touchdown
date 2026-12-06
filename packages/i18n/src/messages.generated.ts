@@ -3553,6 +3553,9 @@ export interface MessageArgs {
   "ui.photos.addOne": { aircraft: "text" };
   "ui.photos.takeOff": { registration: "text" };
   "ui.photos.thatDay": {};
+  "ui.photos.download": {};
+  "ui.photos.details.title": {};
+  "ui.photos.details.reading": {};
   "ui.photos.details.serial": {};
   "ui.photos.details.place": {};
   "ui.photos.details.flight": {};

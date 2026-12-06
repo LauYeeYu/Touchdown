@@ -108,6 +108,30 @@
 .photo-viewer[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "bar" "stage" "foot" "hint";
+}
+
+/* With its details, the photo keeps the left and the details take a column at the right, under the bar. */
+.photo-viewer.has-details[open] {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas: "bar bar" "stage details" "foot details" "hint details";
+}
+
+.photo-viewer__bar {
+  grid-area: bar;
+}
+
+.photo-viewer__stage {
+  grid-area: stage;
+}
+
+.photo-viewer__foot {
+  grid-area: foot;
+}
+
+.photo-viewer__hint {
+  grid-area: hint;
 }
 
 .photo-viewer::backdrop {
@@ -149,6 +173,25 @@
 
 .photo-viewer__btn:hover {
   background: var(--viewer-control-hover);
+}
+
+.photo-viewer__btn[aria-pressed="true"] {
+  background: var(--viewer-ink);
+  color: var(--viewer-bg);
+}
+
+a.photo-viewer__btn {
+  text-decoration: none;
+}
+
+/* The export still on its way: the download waits for it. */
+.photo-viewer__btn.is-waiting {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.photo-viewer__btn.is-waiting .icon {
+  animation: track-loading-turn 1s linear infinite;
 }
 
 .photo-viewer__btn .icon {
@@ -276,9 +319,120 @@
   justify-content: center;
 }
 
+/* A photo's details, as a photo site's photo page lists them: its aircraft, then when it was taken and with what. */
+.photo-details {
+  grid-area: details;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 24px 24px;
+  border-left: 1px solid rgb(241 238 230 / 0.1);
+  color: var(--viewer-ink);
+  /* The page's scroll bar colour, taken again from the dark tokens. */
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.photo-details__aircraft {
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgb(241 238 230 / 0.1);
+}
+
+.photo-details__registration {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-details__about {
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+  color: var(--viewer-ink-2);
+}
+
+.photo-details__about + .photo-details__list {
+  margin-top: 14px;
+}
+
+.photo-details__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.photo-details__list dt {
+  font-size: 0.8125rem;
+  color: var(--viewer-ink-3);
+}
+
+.photo-details__list dd {
+  margin: 1px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.photo-details__note,
+.photo-details__credit {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--viewer-ink-3);
+}
+
+.photo-details__credit {
+  color: var(--viewer-ink-2);
+}
+
+.photo-details__download {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: var(--viewer-control);
+  color: var(--viewer-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease);
+}
+
+.photo-details__download:hover {
+  background: var(--viewer-control-hover);
+}
+
+.photo-details__download .icon {
+  width: 16px;
+  height: 16px;
+}
+
 @media (max-width: 720px) {
   .photo-viewer__bar {
     padding: 8px 8px 4px 16px;
+  }
+
+  /* On a phone the details open as a sheet over the foot of the viewer, the photo still above it. */
+  .photo-viewer.has-details[open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bar" "stage" "foot" "hint";
+  }
+
+  .photo-details {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    max-height: 62vh;
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+    border-left: 0;
+    border-top: 1px solid rgb(241 238 230 / 0.12);
+    border-radius: 20px 20px 0 0;
+    background: var(--viewer-bg);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.45);
   }
 
   .zoom {
@@ -307,7 +461,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zoom__loading .icon {
+  .zoom__loading .icon,
+  .photo-viewer__btn.is-waiting .icon {
     animation: none;
   }
 }

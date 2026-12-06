@@ -3,7 +3,7 @@
 // dropped first, so a photo seen once opens at once and offline. On a share link they come from the link itself.
 
 import { useEffect, useState } from "react";
-import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, readPhotoFacts, type Photo, type PhotoSize } from "@touchdown/core";
+import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, readPhotoFacts, type Photo, type PhotoFacts, type PhotoSize } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import type { AppData } from "../data/app.ts";
 
@@ -19,8 +19,9 @@ const AGAIN_MS = [1500, 4000, 10_000, 30_000];
 
 export type PhotoState = { url: string | null; state: "loading" | "ready" | "missing" | "offline" };
 
-/** Object URLs made this session, by file name, so a photo is decoded once per page. */
+/** Object URLs made this session, by file name, so a photo is decoded once per page; and their data, for its details. */
 const urls = new Map<string, string>();
+const blobs = new Map<string, Blob>();
 const pending = new Map<string, Promise<string | null | "offline">>();
 let running = 0;
 const queue: (() => void)[] = [];
@@ -43,6 +44,8 @@ export const REVIEW_KEY = "td-photo-review:";
 export async function forgetPhotos(): Promise<void> {
   for (const url of urls.values()) URL.revokeObjectURL(url);
   urls.clear();
+  blobs.clear();
+  facts.clear();
   try {
     await globalThis.caches?.delete(CACHE);
   } catch {
@@ -135,6 +138,8 @@ export function photoFileUrl(app: AppData, name: string): Promise<string | null 
       }
       const url = URL.createObjectURL(blob);
       urls.set(name, url);
+      // The export's data, for the viewer's details; the copies carry no metadata.
+      if (name === photoFileName(name.slice(0, 32), "original")) blobs.set(name, blob);
       return url;
     })
       .catch(() => "offline" as const)
@@ -180,6 +185,41 @@ export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize)
       window.removeEventListener("online", online);
     };
   }, [app, name, link]);
+  return state;
+}
+
+/** What an export's metadata says (core readPhotoFacts) and its size, by file name. */
+const facts = new Map<string, { facts: PhotoFacts; bytes: number }>();
+
+/**
+ * A photo's metadata, read from its export once that is in (the viewer reads it to show it): from this browser's copy,
+ * or on a share link from the link. Null until then, and when it cannot be read.
+ */
+export function usePhotoFacts(photo: Pick<Photo, "file"> | null, ready: boolean): { facts: PhotoFacts; bytes: number } | null {
+  const { app } = useApp();
+  const name = photo ? photoFileName(photo.file, "original") : null;
+  const [state, setState] = useState(() => (name ? (facts.get(name) ?? null) : null));
+  useEffect(() => {
+    if (!name) return setState(null);
+    const known = facts.get(name);
+    if (known) return setState(known);
+    setState(null);
+    if (!ready) return;
+    let live = true;
+    const link = app.photoLink(name);
+    const blob = blobs.get(name);
+    void (async () => {
+      const data = blob ?? (link ? await fetch(link).then((r) => (r.ok ? r.blob() : null)) : null);
+      if (!data) return;
+      // The metadata is at the start of the file, before the image.
+      const got = { facts: readPhotoFacts(new Uint8Array(await data.slice(0, 512 * 1024).arrayBuffer())), bytes: data.size };
+      facts.set(name, got);
+      if (live) setState(got);
+    })().catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [app, name, ready]);
   return state;
 }
 

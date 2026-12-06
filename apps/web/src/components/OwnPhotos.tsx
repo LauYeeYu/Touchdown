@@ -1,16 +1,18 @@
 // The user's own photos (docs/25, "Viewing"): a photo in a card or a thumbnail, its blurred preview first, and the
-// full-screen viewer, where a photo opens at the size of the screen and zooms to its full export, to read a
-// registration. Used on records' pages, on share links and in the review of a photos file.
+// full-screen viewer, where a photo opens at the size of the screen as its export, zooms to read a registration, shows
+// its details as a photo site's photo page does (its aircraft, where and when it was taken, the camera and exposure),
+// and downloads the export. Used on records' pages, on share links and in the review of a photos file.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { PHOTO_SIZES, type Photo, type PhotoSize } from "@touchdown/core";
+import { type Photo, type PhotoSize } from "@touchdown/core";
+import { photoCameraDetails, type PhotoAircraftDetails } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
 import { useModal } from "../lib/dialog.ts";
 import { Icon } from "../lib/icons.tsx";
-import { usePhotoFile } from "../lib/photos.ts";
+import { usePhotoFacts, usePhotoFile, type PhotoState } from "../lib/photos.ts";
 
 /** What a photo needs to be shown: its file, its size and its preview. Rows of the log and of a photos file both have it. */
-export type ShownPhoto = Pick<Photo, "file" | "width" | "height" | "preview">;
+export type ShownPhoto = Pick<Photo, "file" | "width" | "height" | "preview"> & Partial<Pick<Photo, "source" | "takenAt">>;
 
 /**
  * A photo filling its box (as `.photo` cards do), the preview under it until it is read. A photo whose file is gone
@@ -52,15 +54,13 @@ const MIN_DRAG = 4;
 
 /**
  * A photo fitted to its box that zooms (the wheel, a pinch, a double click or tap, the keys) and pans (a drag). The
- * 2,048 px copy shows first; past it, the export itself is read, so a registration can be read at its full size.
+ * 2,048 px copy shows while the export itself is read, which then takes its place: the photo as it was exported.
  */
-function ZoomImage({ photo, alt, zoomRef }: { photo: ShownPhoto; alt: string; zoomRef: (z: { by: (f: number) => void; reset: () => void; zoomed: boolean }) => void }) {
+function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; original: PhotoState; alt: string; zoomRef: (z: { by: (f: number) => void; reset: () => void; zoomed: boolean }) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
-  const [full, setFull] = useState(false);
   const display = usePhotoFile(photo, "display");
-  const original = usePhotoFile(full ? photo : null, "original");
   const [originalIn, setOriginalIn] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ s: number; x: number; y: number; d: number; mx: number; my: number; moved: boolean } | null>(null);
@@ -94,11 +94,6 @@ function ZoomImage({ photo, alt, zoomRef }: { photo: ShownPhoto; alt: string; zo
 
   /** Zoom by `f` about a point given from the box's centre. */
   const zoomAt = useCallback((f: number, px: number, py: number) => setView((v) => clamp(v.s * f, px - ((px - v.x) * (v.s * f)) / v.s, py - ((py - v.y) * (v.s * f)) / v.s)), [clamp]);
-
-  // Past the copy's own pixels, the export is read; it replaces the copy once it is in.
-  useEffect(() => {
-    if (!full && fw && view.s * fw * window.devicePixelRatio > PHOTO_SIZES.display * 1.05 && w > PHOTO_SIZES.display) setFull(true);
-  }, [view.s, fw, full, w]);
 
   useEffect(() => {
     zoomRef({ by: (f) => zoomAt(f, 0, 0), reset: () => setView({ s: 1, x: 0, y: 0 }), zoomed: view.s > 1.01 });
@@ -189,7 +184,7 @@ function ZoomImage({ photo, alt, zoomRef }: { photo: ShownPhoto; alt: string; zo
     >
       <div className="zoom__layer" style={{ width: fw, height: fh, transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`, backgroundImage: photo.preview ? `url("${photo.preview}")` : undefined }}>
         {src && <img src={src} alt={alt} draggable={false} decoding="async" />}
-        {full && original.url && !originalIn && <img className="zoom__next" src={original.url} alt="" draggable={false} decoding="async" onLoad={() => setOriginalIn(true)} />}
+        {original.url && !originalIn && <img className="zoom__next" src={original.url} alt="" draggable={false} decoding="async" onLoad={() => setOriginalIn(true)} />}
       </div>
       {display.state === "missing" && (
         <span className="zoom__gone">
@@ -197,7 +192,7 @@ function ZoomImage({ photo, alt, zoomRef }: { photo: ShownPhoto; alt: string; zo
           {t("ui.photos.missing")}
         </span>
       )}
-      {full && !originalIn && original.state !== "missing" && (
+      {!originalIn && (original.state === "loading" || (original.state === "ready" && !!original.url)) && display.state !== "missing" && (
         <span className="zoom__loading" role="status">
           <Icon name="loader-circle" className="icon spin" />
           {t("ui.photos.loadingFull")}
@@ -218,17 +213,47 @@ export interface ViewerProps<P extends ShownPhoto> {
   panel?: (p: P, i: number) => ReactNode;
   /** Opened on this photo's neighbour by the viewer's own buttons or keys. */
   onMove?: (i: number) => void;
+  /** The aircraft on a photo in the log, for its details (core photoAircraftDetails). */
+  aircraft?: (p: P) => PhotoAircraftDetails[];
+  /** Who took it: "Your photo", or "Photo by Sam" on a whole log's link. */
+  credit?: string | null;
   alt: (p: P) => string;
   onClose: () => void;
 }
 
+/** Whether the details are open, kept in this browser: open at first where there is room for them. */
+const DETAILS_KEY = "td-photo-details";
+function detailsAtFirst(): boolean {
+  try {
+    const kept = localStorage.getItem(DETAILS_KEY);
+    if (kept !== null) return kept === "1";
+  } catch {
+    // Not kept: by the screen's width.
+  }
+  return window.matchMedia("(min-width: 1100px)").matches;
+}
+
 /** A record's photos over the page, one at a time, with the next and previous ones; Escape or the close button ends it. */
-export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, actions, panel, alt, onClose, onMove }: ViewerProps<P>) {
+export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, actions, panel, aircraft, credit, alt, onClose, onMove }: ViewerProps<P>) {
   const { ref, close, props } = useModal(onClose);
   const [i, setI] = useState(Math.min(start, photos.length - 1));
   const zoom = useRef<{ by: (f: number) => void; reset: () => void; zoomed: boolean } | null>(null);
   const setZoom = useCallback((z: { by: (f: number) => void; reset: () => void; zoomed: boolean }) => (zoom.current = z), []);
   const p = photos[i];
+  // The export, read as soon as the photo opens: shown, read for its details, and downloaded.
+  const original = usePhotoFile(p ?? null, "original");
+  const facts = usePhotoFacts(p ?? null, original.state === "ready");
+  const [details, setDetails] = useState(detailsAtFirst);
+  const toggleDetails = () => {
+    setDetails((d) => {
+      try {
+        localStorage.setItem(DETAILS_KEY, d ? "0" : "1");
+      } catch {
+        // Not kept: open as now until the viewer closes.
+      }
+      return !d;
+    });
+  };
 
   useEffect(() => {
     ref.current?.showModal();
@@ -252,10 +277,23 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
 
   if (!p) return null;
   return (
-    <dialog ref={ref} className="photo-viewer" aria-label={t("ui.photos.viewer")} onKeyDown={onKey} {...props}>
+    <dialog ref={ref} className={`photo-viewer${details ? " has-details" : ""}`} aria-label={t("ui.photos.viewer")} onKeyDown={onKey} {...props}>
       <div className="photo-viewer__bar">
         <span className="photo-viewer__count">{photos.length > 1 ? t("ui.photos.count", { n: i + 1, count: photos.length }) : ""}</span>
         <span className="photo-viewer__tools">
+          <button type="button" className="photo-viewer__btn" onClick={toggleDetails} aria-pressed={details} aria-label={t("ui.photos.details.title")} title={t("ui.photos.details.title")}>
+            <Icon name="info" />
+          </button>
+          <a
+            className={`photo-viewer__btn${original.url ? "" : " is-waiting"}`}
+            href={original.url ?? undefined}
+            download={p.source ?? `${p.file}.jpg`}
+            aria-disabled={!original.url}
+            aria-label={t("ui.photos.download")}
+            title={t("ui.photos.download")}
+          >
+            <Icon name={original.url ? "download" : "loader-circle"} />
+          </a>
           <button type="button" className="photo-viewer__btn" onClick={() => zoom.current?.by(1 / 1.4)} aria-label={t("ui.photos.zoomOut")} title={t("ui.photos.zoomOut")}>
             <Icon name="zoom-out" />
           </button>
@@ -268,7 +306,7 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
         </span>
       </div>
       <div className="photo-viewer__stage">
-        <ZoomImage key={p.file} photo={p} alt={alt(p)} zoomRef={setZoom} />
+        <ZoomImage key={p.file} photo={p} original={original} alt={alt(p)} zoomRef={setZoom} />
         {photos.length > 1 && (
           <>
             <button type="button" className="photo-viewer__btn photo-viewer__prev" onClick={() => go(-1)} aria-label={t("ui.photos.previous")} title={t("ui.photos.previous")}>
@@ -286,6 +324,39 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
         {panel && <div className="photo-viewer__panel">{panel(p, i)}</div>}
       </div>
       <p className="photo-viewer__hint">{t("ui.photos.hint")}</p>
+      {details && (
+        <aside className="photo-details" aria-label={t("ui.photos.details.title")}>
+          {(aircraft?.(p) ?? []).map((a) => (
+            <section key={`${a.table}:${a.id}`} className="photo-details__aircraft">
+              <h2 className="photo-details__registration">{a.registration}</h2>
+              {a.about && <p className="photo-details__about">{a.about}</p>}
+              {a.lines.length > 0 && <DetailList lines={a.lines} />}
+            </section>
+          ))}
+          <DetailList lines={photoCameraDetails(facts?.facts ?? null, { takenAt: p.takenAt ?? null, width: p.width, height: p.height, source: p.source ?? null }, facts?.bytes ?? null)} />
+          {!facts && original.state !== "missing" && <p className="photo-details__note">{t("ui.photos.details.reading")}</p>}
+          {credit && <p className="photo-details__credit">{credit}</p>}
+          {original.url && (
+            <a className="photo-details__download" href={original.url} download={p.source ?? `${p.file}.jpg`}>
+              <Icon name="download" />
+              {t("ui.photos.download")}
+            </a>
+          )}
+        </aside>
+      )}
     </dialog>
+  );
+}
+
+function DetailList({ lines }: { lines: { key: string; label: string; value: string }[] }) {
+  return (
+    <dl className="photo-details__list">
+      {lines.map((l) => (
+        <div key={l.key}>
+          <dt>{l.label}</dt>
+          <dd>{l.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

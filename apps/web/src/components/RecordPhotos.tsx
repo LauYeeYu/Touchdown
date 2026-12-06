@@ -5,6 +5,8 @@
 
 import { useRef, useState } from "react";
 import { photoDay, photoRecords, photosOf, type Photo, type PhotoOwner } from "@touchdown/core";
+import { photoAircraftDetails } from "@touchdown/core/view";
+import { codeStyle } from "../lib/codes.ts";
 import { series, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { dateTimeLabel } from "../lib/format.ts";
@@ -113,6 +115,8 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
             </>
           )}
           panel={panel}
+          aircraft={(p) => photoAircraftDetails(app.store, app.ref, p.file, codeStyle())}
+          credit={creditOf(app)}
           actions={
             app.readOnly
               ? undefined
@@ -150,6 +154,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
  * aircraft on a photo, where the page knows them.
  */
 export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: string; also?: (p: Photo) => string[] }) {
+  const { app } = useApp();
   const [viewing, setViewing] = useState<number | null>(null);
   return (
     <section className="section">
@@ -164,6 +169,8 @@ export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: st
           start={viewing}
           alt={(p) => t("ui.photos.alt", { name, n: photos.indexOf(p) + 1 })}
           onClose={() => setViewing(null)}
+          aircraft={(p) => photoAircraftDetails(app.store, app.ref, p.file, codeStyle())}
+          credit={creditOf(app)}
           caption={(p) => {
             const more = also?.(p) ?? [];
             return (
@@ -178,4 +185,10 @@ export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: st
       )}
     </section>
   );
+}
+
+/** Who took the user's photos, as their credit says it: "Your photo", or "Photo by Sam" on a whole log's link. */
+function creditOf(app: ReturnType<typeof useApp>["app"]): string | null {
+  if (!app.readOnly) return t("ui.photos.yours");
+  return app.sharedBy ? t("ui.photos.by", { name: app.sharedBy }) : null;
 }
