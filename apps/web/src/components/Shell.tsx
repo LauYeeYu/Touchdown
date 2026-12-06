@@ -407,7 +407,9 @@ export function Shell() {
           icon="inbox"
           actions={
             <>
-              <Link to="/import" search={{ inbox: shown[0]!.name }} className="btn btn--quiet btn--small">
+              {/* One file opens its review. Several open the Import page's list of files waiting, so each is seen to
+                  need a review of its own. */}
+              <Link to="/import" search={shown.length === 1 ? { inbox: shown[0]!.name } : {}} className="btn btn--quiet btn--small">
                 {t("shell.note.review")}
               </Link>
               <button type="button" className="btn btn--ghost btn--small" onClick={() => setLater((s) => new Set([...s, ...shown.map((w) => `${w.name}@${w.modified}`)]))}>
