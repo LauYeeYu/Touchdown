@@ -306,7 +306,7 @@ export function ImportPage() {
     const now = waiting.find((x) => x.name === photoFile.name)?.photos ?? photoFile.photos;
     return (
       <PhotoReview
-        key={`${photoFile.name}-${now.open.length}`}
+        key={photoFile.name}
         name={photoFile.name}
         file={now.file}
         open={now.open}

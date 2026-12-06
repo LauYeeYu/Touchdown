@@ -58,8 +58,9 @@ export interface PhotoReviewProps {
 
 export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }: PhotoReviewProps) {
   const { app } = useApp();
-  // In the order taken, so a burst of one aircraft sits together.
-  const photos = useMemo(() => [...open].sort((a, b) => String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.source.localeCompare(b.source)), [open]);
+  // In the order taken, so a burst of one aircraft sits together. Kept as the review opened: the import puts photos in
+  // the log, and the list must not change under it while it works.
+  const [photos] = useState(() => [...open].sort((a, b) => String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.source.localeCompare(b.source)));
   const proposals = useMemo(() => photoProposals(photos), [photos]);
 
   // A pick the log still has, or a sighting the file offers: a record removed since is dropped from saved choices.
