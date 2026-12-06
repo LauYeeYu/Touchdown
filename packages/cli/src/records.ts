@@ -235,6 +235,12 @@ export async function sightingsCommand(args: string[]) {
   const withPhotos = sightingsWithPhotos(log.store);
   const photoCount = new Map<string, number>();
   for (const p of log.store.all("photos")) if (p.ownerTable === "sightings") photoCount.set(p.ownerId, (photoCount.get(p.ownerId) ?? 0) + 1);
+  // As the Spotting page lists them: the newest day first, each day and place in the order seen (core sessionsOf).
+  const order = new Map(
+    sessionsOf(log.store)
+      .flatMap((x) => x.sightings)
+      .map((s, i) => [s.id, i]),
+  );
   const shown = log.store
     .all("sightings")
     .filter((s) => inPeriod(s.seenOn, year))
@@ -243,7 +249,7 @@ export async function sightingsCommand(args: string[]) {
     .filter((s) => !type || s.typeCode === type)
     .filter((s) => sightingMatches(log, s, matches))
     .filter((s) => (a.flags.has("--no-photos") ? photoMissing(s, withPhotos) : a.flags.has("--photos") ? withPhotos.has(s.id) : true))
-    .sort((x, y) => (y.seenOn ?? "").localeCompare(x.seenOn ?? "") || (y.seenAt ?? "").localeCompare(x.seenAt ?? "") || x.id.localeCompare(y.id));
+    .sort((x, y) => order.get(x.id)! - order.get(y.id)!);
   const aircraft = new Set(shown.map((s) => s.airframeId ?? s.id)).size;
   const airports = new Set(shown.map((s) => s.airportId ?? s.airportRaw).filter(Boolean)).size;
 

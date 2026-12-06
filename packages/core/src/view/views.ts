@@ -71,9 +71,42 @@ export interface Session {
   newAircraft: number; // airframes first seen in the whole log in this session
 }
 
-/** Spotting sessions: sightings grouped by day and place. */
+/** When each sighting's first photo of the user's own was taken, in milliseconds. */
+function photoTimes(store: Store): Map<string, number> {
+  const at = new Map<string, number>();
+  for (const p of store.all("photos")) {
+    if (p.ownerTable !== "sightings" || !p.takenAt) continue;
+    const taken = Date.parse(p.takenAt);
+    const cur = at.get(p.ownerId);
+    if (Number.isFinite(taken) && (cur === undefined || taken < cur)) at.set(p.ownerId, taken);
+  }
+  return at;
+}
+
+/**
+ * One day's sightings at one place in the order they were seen, not the order they were added: by the time seen, else
+ * by when the sighting's first photo was taken. A sighting with neither stays right after the one added before it, as
+ * a session is typed in the order seen.
+ */
+function inSeenOrder(sightings: Sighting[], photoAt: Map<string, number>): Sighting[] {
+  const added = [...sightings].sort((a, b) => a.id.localeCompare(b.id));
+  let last = -Infinity;
+  const at = added.map((s) => {
+    const own = s.seenAt ? Date.parse(s.seenAt) : NaN;
+    const seen = Number.isFinite(own) ? own : photoAt.get(s.id);
+    if (seen !== undefined) last = seen;
+    return last;
+  });
+  return added
+    .map((s, i) => ({ s, i, at: at[i]! }))
+    .sort((a, b) => (a.at === b.at ? a.i - b.i : a.at - b.at))
+    .map((x) => x.s);
+}
+
+/** Spotting sessions: sightings grouped by day and place, newest first, each in the order seen. */
 export function sessionsOf(store: Store): Session[] {
   const all = store.all("sightings");
+  const photoAt = photoTimes(store);
   const firstSeen = new Map<string, string>();
   for (const s of all) {
     if (!s.airframeId) continue;
@@ -87,7 +120,8 @@ export function sessionsOf(store: Store): Session[] {
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
   return [...groups]
-    .map(([key, sightings]) => {
+    .map(([key, group]) => {
+      const sightings = inSeenOrder(group, photoAt);
       const ids = new Set(sightings.map((s) => s.airframeId).filter((x): x is string => !!x));
       let fresh = 0;
       for (const id of ids) if (firstSeen.get(id) === key) fresh++;
