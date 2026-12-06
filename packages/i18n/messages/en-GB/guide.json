@@ -89,7 +89,7 @@
   "sharing.figure.files": "Or an image or a video of its map, in every mode",
   "sharing.figure.mode": "Links need Standard mode",
   "export.title": "Taking your log elsewhere",
-  "export.text": "<link>Settings</link>, under Data, makes a backup of everything, each table as CSV, a Google Sheet with a tab for each table, and a file of your flights for myFR24's import. In Standard and Private mode, Touchdown also keeps daily copies of your log in your storage, listed there too.",
+  "export.text": "<link>Settings</link>, under Data, makes a backup of your log, with your photo files if you like, each table as CSV, a Google Sheet with a tab for each table, and a file of your flights for myFR24's import. In Standard and Private mode, Touchdown also keeps daily backups of your log in your storage, listed there too.",
   "export.figure.settings": "Settings › Data",
   "export.figure.backup": "Backup",
   "export.figure.backup.sub": "every table, as a .zip",
