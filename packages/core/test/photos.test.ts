@@ -9,6 +9,7 @@ import {
   photoCandidates,
   photoLeftOut,
   photoMatches,
+  photoMissing,
   photoRecords,
   PHOTOS_SCHEMA,
   readPhotosFile,
@@ -22,7 +23,9 @@ import {
   readPhotoFacts,
   RefIndex,
   saveSighting,
+  sightingsWithPhotos,
   undoImport,
+  usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 import { applyChanges, firstPicks, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, type InboxPhoto } from "../src/index.ts";
@@ -189,6 +192,21 @@ describe("photos in the log", () => {
     // Taken off one record, it stays with the others.
     store.remove("photos", first.id);
     expect(photoRecords(store, file).map((p) => p.ownerId).sort()).toEqual([b.id, c.id].sort());
+  });
+
+  it("finds the sightings still without a photo, counting a link as one and a photo count of 0 as none missed", () => {
+    const store = newStore();
+    const a = sighting(store);
+    const b = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    const c = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N789EF", airportRaw: "BOS" }).row;
+    const d = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N321GH", airportRaw: "BOS" }).row;
+    expect(usesPhotos(store)).toBe(false);
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: a.id, file: "a".repeat(32) }]);
+    store.insert("photo_links", { ownerTable: "sightings", ownerId: b.id, url: "https://example.com/photo", label: null });
+    store.update("sightings", d.id, { photoCount: 0 });
+    const withPhotos = sightingsWithPhotos(store);
+    expect(usesPhotos(store)).toBe(true);
+    expect([a, b, c, store.get("sightings", d.id)!].filter((s) => photoMissing(s, withPhotos)).map((s) => s.registration)).toEqual([c.registration]);
   });
 
   it("shows an aircraft's photo once when two of its records have it", () => {

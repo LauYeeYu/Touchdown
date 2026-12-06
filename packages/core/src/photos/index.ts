@@ -30,6 +30,23 @@ export function photoRecords(store: Store, file: string): Photo[] {
   return store.all("photos").filter((p) => p.file === file);
 }
 
+/** The sightings that have a photo (docs/25, "Missing photos"): one of the user's own, or a link to one kept elsewhere. */
+export function sightingsWithPhotos(store: Store): Set<string> {
+  const out = new Set<string>();
+  for (const p of store.all("photos")) if (p.ownerTable === "sightings") out.add(p.ownerId);
+  for (const l of store.all("photo_links")) if (l.ownerTable === "sightings") out.add(l.ownerId);
+  return out;
+}
+
+/**
+ * A sighting still without a photo: none of the user's own and no link to one. A sighting whose photo count says none
+ * was taken (0) is not one: nothing was missed.
+ */
+export const photoMissing = (s: Pick<Row<"sightings">, "id" | "photoCount">, withPhotos: ReadonlySet<string>): boolean => !withPhotos.has(s.id) && s.photoCount !== 0;
+
+/** Whether the log keeps any photo, of the user's own or as a link: the filters for photos show only then. */
+export const usesPhotos = (store: Store): boolean => store.all("photos").length > 0 || store.all("photo_links").length > 0;
+
 /** A record's picture: its first photo, or null. */
 export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: string): Photo | null {
   return photosOf(store, ownerTable, ownerId)[0] ?? null;
