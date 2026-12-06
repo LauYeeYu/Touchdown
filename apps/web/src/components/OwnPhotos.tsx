@@ -3,7 +3,7 @@
 // its details as a photo site's photo page does (its aircraft, where and when it was taken, the camera and exposure),
 // and downloads the export. Used on records' pages, on share links and in the review of a photos file.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { type Photo, type PhotoSize } from "@touchdown/core";
 import { photoCameraDetails, type PhotoAircraftDetails } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
@@ -19,11 +19,14 @@ export type ShownPhoto = Pick<Photo, "file" | "width" | "height" | "preview"> & 
  * shows a grey frame saying so; one that cannot be read now (offline, or no storage here) keeps its preview.
  */
 export function OwnPhoto({ photo, size = "display", alt, className = "" }: { photo: ShownPhoto; size?: PhotoSize; alt: string; className?: string }) {
-  const { url, state } = usePhotoFile(photo, size);
+  const box = useRef<HTMLDivElement>(null);
+  // Read once it comes near the screen: a review of hundreds of photos does not ask for every one at once.
+  const near = useNear(box);
+  const { url, state } = usePhotoFile(near ? photo : null, size);
   const [loaded, setLoaded] = useState(false);
   const preview = photo.preview ? ({ "--preview": `url("${photo.preview}")` } as CSSProperties) : undefined;
   return (
-    <div className={`photo own-photo${loaded ? " is-ready" : ""}${state === "missing" ? " is-missing" : ""}${className ? ` ${className}` : ""}`} style={preview}>
+    <div ref={box} className={`photo own-photo${loaded ? " is-ready" : ""}${state === "missing" ? " is-missing" : ""}${className ? ` ${className}` : ""}`} style={preview}>
       {url && <img src={url} alt={alt} decoding="async" className={loaded ? "is-loaded" : ""} onLoad={() => setLoaded(true)} />}
       {state === "missing" && (
         <span className="own-photo__gone">
@@ -33,6 +36,20 @@ export function OwnPhoto({ photo, size = "display", alt, className = "" }: { pho
       )}
     </div>
   );
+}
+
+/** Whether the element has come within a screen's height of the screen: once it has, it stays so. */
+function useNear(el: RefObject<HTMLElement | null>): boolean {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const node = el.current;
+    if (near || !node) return;
+    if (typeof IntersectionObserver === "undefined") return setNear(true);
+    const seen = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "100% 0px" });
+    seen.observe(node);
+    return () => seen.disconnect();
+  }, [el, near]);
+  return near;
 }
 
 /** A record's photos as thumbnails; each opens the viewer at it. */
