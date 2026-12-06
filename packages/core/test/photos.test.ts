@@ -34,7 +34,7 @@ import { planChanges } from "../src/view/index.ts";
 // Every registration and date here is made up.
 
 /** A JPEG holding only an Exif segment: IFD0 with the given ASCII and short tags, an Exif IFD and a GPS IFD. */
-function jpeg(o: { little?: boolean; original?: string; offset?: string; orientation?: number; model?: string; gps?: boolean; xmpGps?: boolean }): Uint8Array {
+function jpeg(o: { little?: boolean; original?: string; offset?: string; orientation?: number; model?: string; gps?: boolean; xmpGps?: boolean; make?: string; lens?: string; focal?: [number, number]; fNumber?: [number, number]; exposure?: [number, number]; iso?: number }): Uint8Array {
   const little = o.little ?? true;
   const bytes: number[] = [];
   const u16 = (v: number) => (little ? [v & 255, v >> 8] : [v >> 8, v & 255]);
@@ -44,6 +44,10 @@ function jpeg(o: { little?: boolean; original?: string; offset?: string; orienta
   const ifds: Entry[][] = [[], [], []];
   if (o.model) ifds[0]!.push({ tag: 0x0110, type: 2, count: o.model.length + 1, value: o.model });
   if (o.orientation) ifds[0]!.push({ tag: 0x0112, type: 3, count: 1, value: [...u16(o.orientation), 0, 0] });
+  if (o.make) ifds[0]!.push({ tag: 0x010f, type: 2, count: o.make.length + 1, value: o.make });
+  if (o.lens) ifds[1]!.push({ tag: 0xa434, type: 2, count: o.lens.length + 1, value: o.lens });
+  for (const [tag, r] of [[0x920a, o.focal], [0x829d, o.fNumber], [0x829a, o.exposure]] as const) if (r) ifds[1]!.push({ tag, type: 5, count: 1, value: [...u32(r[0]), ...u32(r[1])] });
+  if (o.iso) ifds[1]!.push({ tag: 0x8827, type: 3, count: 1, value: [...u16(o.iso), 0, 0] });
   if (o.original) ifds[1]!.push({ tag: 0x9003, type: 2, count: 20, value: o.original });
   if (o.offset) ifds[1]!.push({ tag: 0x9011, type: 2, count: 7, value: o.offset });
   if (o.gps) ifds[2]!.push({ tag: 0x0002, type: 5, count: 3, value: "\0".repeat(24) }, { tag: 0x0004, type: 5, count: 3, value: "\0".repeat(24) });
@@ -65,6 +69,11 @@ function jpeg(o: { little?: boolean; original?: string; offset?: string; orienta
           extra.push(...s);
           data += s.length;
         }
+      } else if (e.value.length > 4) {
+        // A value longer than four bytes (a rational) goes after the IFDs, as a string does.
+        out.push(...u32(data));
+        extra.push(...e.value);
+        data += e.value.length;
       } else out.push(...e.value);
     }
     out.push(0, 0, 0, 0);
@@ -91,8 +100,15 @@ describe("a photo's facts", () => {
   it("reads the time taken with the camera's offset, the orientation and the camera, in either byte order", () => {
     for (const little of [true, false]) {
       const facts = readPhotoFacts(jpeg({ little, original: "2026:03:14 09:26:53", offset: "-04:00", orientation: 6, model: "Camera X" }));
-      expect(facts).toEqual({ localTime: "2026-03-14T09:26:53", offset: "-04:00", orientation: 6, hasLocation: false, camera: "Camera X" });
+      expect(facts).toMatchObject({ localTime: "2026-03-14T09:26:53", offset: "-04:00", orientation: 6, hasLocation: false, camera: "Camera X", lens: null, aperture: null });
       expect(photoTakenAt(facts)).toBe("2026-03-14T09:26:53-04:00");
+    }
+  });
+
+  it("reads the camera's maker, the lens, the focal length and the exposure, in either byte order", () => {
+    for (const little of [true, false]) {
+      const facts = readPhotoFacts(jpeg({ little, original: "2026:03:14 09:26:53", model: "Camera X", make: "Maker", lens: "Lens 200-600mm", focal: [6000, 10], fNumber: [80, 10], exposure: [1, 1000], iso: 400 }));
+      expect(facts).toMatchObject({ make: "Maker", lens: "Lens 200-600mm", focalLength: 600, aperture: 8, exposure: 0.001, iso: 400 });
     }
   });
 

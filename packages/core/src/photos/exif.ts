@@ -1,6 +1,7 @@
-// The few facts Touchdown reads from a JPEG's metadata (docs/25, "touchdown photos DIR"): when it was taken, the
-// offset from UTC the camera recorded, its orientation, and whether it holds a location. Read in the browser and in
-// the CLI alike, so no library: Exif is a TIFF structure in the JPEG's APP1 segment.
+// The facts Touchdown reads from a JPEG's metadata (docs/25, "touchdown photos DIR" and "Viewing"): when it was taken,
+// the offset from UTC the camera recorded, its orientation, whether it holds a location (never where), and what the
+// viewer's details show: the camera and lens, the focal length and exposure, and who took it. Read in the browser and
+// in the CLI alike, so no library: Exif is a TIFF structure in the JPEG's APP1 segment.
 
 export interface PhotoFacts {
   /** The camera's clock when the photo was taken, "2026-08-30T11:12:36", or null. */
@@ -13,6 +14,21 @@ export interface PhotoFacts {
   hasLocation: boolean;
   /** The camera's model ("ILCE-7M4"), or null. */
   camera: string | null;
+  /** Its maker ("SONY"), or null. */
+  make: string | null;
+  /** The lens ("FE 200-600mm F5.6-6.3 G OSS"), or null. */
+  lens: string | null;
+  /** In millimetres, and as on a 35 mm camera when the camera says. */
+  focalLength: number | null;
+  focal35: number | null;
+  /** The f-number (8 for f/8). */
+  aperture: number | null;
+  /** The exposure time in seconds (0.001 for 1/1000 s). */
+  exposure: number | null;
+  iso: number | null;
+  /** Who took it, and the copyright line, as the photo software wrote them. */
+  artist: string | null;
+  copyright: string | null;
 }
 
 const EXIF = [0x45, 0x78, 0x69, 0x66, 0, 0]; // "Exif\0\0"
@@ -20,7 +36,7 @@ const XMP = "http://ns.adobe.com/xap/1.0/\0";
 
 /** The photo's facts, from the JPEG's bytes. A file that is not a JPEG, or has no Exif, gives empty facts. */
 export function readPhotoFacts(bytes: Uint8Array): PhotoFacts {
-  const facts: PhotoFacts = { localTime: null, offset: null, orientation: 1, hasLocation: false, camera: null };
+  const facts: PhotoFacts = { localTime: null, offset: null, orientation: 1, hasLocation: false, camera: null, make: null, lens: null, focalLength: null, focal35: null, aperture: null, exposure: null, iso: null, artist: null, copyright: null };
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return facts;
   let at = 2;
   while (at + 4 <= bytes.length && bytes[at] === 0xff) {
@@ -72,11 +88,30 @@ function readTiff(t: Uint8Array, facts: PhotoFacts) {
     const s = text(t.subarray(o, Math.min(t.length, o + count))).replace(/\0.*$/s, "").trim();
     return s || null;
   };
+  /** A RATIONAL's value (type 5), or a SHORT's or a LONG's (3, 4). */
+  const number = (entry: [number, number, number] | undefined) => {
+    if (!entry) return null;
+    const [type, , o] = entry;
+    if (type === 3) return u16(o) || null;
+    if (type === 4) return u32(o) || null;
+    if (type !== 5) return null;
+    const den = u32(o + 4);
+    return den ? u32(o) / den : null;
+  };
   const ifd0 = ifd(u32(4));
   const orientation = ifd0.get(0x0112);
   if (orientation) facts.orientation = u16(orientation[2]) || 1;
   facts.camera = ascii(ifd0.get(0x0110));
+  facts.make = ascii(ifd0.get(0x010f));
+  facts.artist = ascii(ifd0.get(0x013b));
+  facts.copyright = ascii(ifd0.get(0x8298));
   const exif = ifd(ifd0.has(0x8769) ? u32(ifd0.get(0x8769)![2]) : 0);
+  facts.lens = ascii(exif.get(0xa434));
+  facts.focalLength = number(exif.get(0x920a));
+  facts.focal35 = number(exif.get(0xa405));
+  facts.aperture = number(exif.get(0x829d));
+  facts.exposure = number(exif.get(0x829a));
+  facts.iso = number(exif.get(0x8827)) ?? number(exif.get(0x8833));
   const original = ascii(exif.get(0x9003)) ?? ascii(ifd0.get(0x0132));
   const m = original && /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(original);
   if (m) facts.localTime = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`;
