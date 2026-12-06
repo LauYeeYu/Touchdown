@@ -609,7 +609,7 @@
   "photos.mb": "{mb} MB",
   "photos.written": "已把{count, plural, other {#张照片}}放进{place}，文件名为{name}。",
   "photos.summary": "<bold>{sure}</bold>张已确定对应到你的记录，<bold>{review}</bold>张需要你安排。",
-  "photos.leftOut": "{count, plural, other {#张照片中没有飞机，或者只有飞机的一部分（驾驶舱、客舱、起落架），已跳过}}：{files}",
+  "photos.leftOut": "{count, plural, other {#张照片中没有飞机，或者只有飞机的一部分（驾驶舱、客舱、起落架），已跳过}}：{files}{more, plural, =0 {} other {，另有#张}}",
   "photos.next": "日志中还没有任何变化。请在网页版的导入页面检查，那里可以放大查看每张照片，或者用 ./touchdown review检查。",
   "photos.notUploaded": "{count, plural, other {#张照片无法上传，已跳过。再次运行命令即可添加}}：{files}",
   "photos.proposed": "{count, plural, other {照片上读到的#架飞机不在你当天的记录中，检查时会为每一架提供新的拍摄记录。}}",

@@ -1425,7 +1425,7 @@ export interface MessageArgs {
   "cliWrite.photos.mb": { mb: "text" };
   "cliWrite.photos.written": { count: "number"; name: "text"; place: "text" };
   "cliWrite.photos.summary": { "<bold>": "tag"; review: "text"; sure: "text" };
-  "cliWrite.photos.leftOut": { count: "number"; files: "text" };
+  "cliWrite.photos.leftOut": { count: "number"; files: "text"; more: "number" };
   "cliWrite.photos.next": {};
   "cliWrite.photos.notUploaded": { count: "number"; files: "text" };
   "cliWrite.photos.proposed": { count: "number" };

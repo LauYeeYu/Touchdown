@@ -609,7 +609,7 @@
   "photos.mb": "{mb} MB",
   "photos.written": "Put {count, plural, one {# photo} other {# photos}} in {place} as {name}.",
   "photos.summary": "<bold>{sure}</bold> matched to your records with no doubt, <bold>{review}</bold> for you to place.",
-  "photos.leftOut": "{count, plural, one {# photo shows no aircraft, or only a part of one (a cockpit, the cabin, the landing gear), and was left out} other {# photos show no aircraft, or only a part of one (a cockpit, the cabin, the landing gear), and were left out}}: {files}",
+  "photos.leftOut": "{count, plural, one {# photo shows no aircraft, or only a part of one (a cockpit, the cabin, the landing gear), and was left out} other {# photos show no aircraft, or only a part of one (a cockpit, the cabin, the landing gear), and were left out}}: {files}{more, plural, =0 {} other {, and # more}}",
   "photos.next": "Nothing is in your log yet. Review them on the web app's Import page, which shows each photo to zoom into, or with ./touchdown review.",
   "photos.notUploaded": "{count, plural, one {# photo could not be uploaded and was left out, so run the command again to add it} other {# photos could not be uploaded and were left out, so run the command again to add them}}: {files}",
   "photos.proposed": "{count, plural, one {# aircraft read on the photos is not among your records that day, so the review offers a new sighting of it.} other {# aircraft read on the photos are not among your records that day, so the review offers a new sighting of each.}}",

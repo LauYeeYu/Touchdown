@@ -609,7 +609,7 @@
   "photos.mb": "{mb} MB",
   "photos.written": "{count, plural, one {# Foto} other {# Fotos}} als {name} in {place} gelegt.",
   "photos.summary": "<bold>{sure}</bold> ohne Zweifel deinen Einträgen zugeordnet, <bold>{review}</bold> zum Zuordnen durch dich.",
-  "photos.leftOut": "{count, plural, one {# Foto zeigt kein Flugzeug oder nur einen Teil davon (ein Cockpit, die Kabine, das Fahrwerk) und wurde ausgelassen} other {# Fotos zeigen kein Flugzeug oder nur einen Teil davon (ein Cockpit, die Kabine, das Fahrwerk) und wurden ausgelassen}}: {files}",
+  "photos.leftOut": "{count, plural, one {# Foto zeigt kein Flugzeug oder nur einen Teil davon (ein Cockpit, die Kabine, das Fahrwerk) und wurde ausgelassen} other {# Fotos zeigen kein Flugzeug oder nur einen Teil davon (ein Cockpit, die Kabine, das Fahrwerk) und wurden ausgelassen}}: {files}{more, plural, =0 {} other { und # weitere}}",
   "photos.next": "Noch ist nichts in deinem Logbuch. Prüfe sie auf der Seite „Import“ der Web-App, die jedes Foto zum Hineinzoomen zeigt, oder mit ./touchdown review.",
   "photos.notUploaded": "{count, plural, one {# Foto ließ sich nicht hochladen und wurde ausgelassen, führe den Befehl also noch einmal aus, um es hinzuzufügen} other {# Fotos ließen sich nicht hochladen und wurden ausgelassen, führe den Befehl also noch einmal aus, um sie hinzuzufügen}}: {files}",
   "photos.proposed": "{count, plural, one {# auf den Fotos gelesenes Flugzeug ist nicht unter deinen Einträgen dieses Tages, daher bietet die Prüfung eine neue Sichtung davon an.} other {# auf den Fotos gelesene Flugzeuge sind nicht unter deinen Einträgen dieses Tages, daher bietet die Prüfung für jedes eine neue Sichtung an.}}",

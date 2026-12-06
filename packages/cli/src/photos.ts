@@ -360,7 +360,8 @@ export async function photosCommand(args: string[]): Promise<void> {
   const sure = up.filter((p) => p.sure && p.also.every((a) => a.sure)).length;
   console.log(green(t("cliWrite.photos.written", { count: up.length, name, place: place.name })));
   console.log(`  ${tc("cliWrite.photos.summary", { sure, review: up.length - sure }, { bold })}`);
-  if (noAircraft.length) console.log(dim(`  ${t("cliWrite.photos.leftOut", { count: noAircraft.length, files: noAircraft.slice(0, 6).map((f) => f.source).join(", ") })}`));
+  // The first few by name and how many more, so the line never reads as the whole list.
+  if (noAircraft.length) console.log(dim(`  ${t("cliWrite.photos.leftOut", { count: noAircraft.length, files: noAircraft.slice(0, 6).map((f) => f.source).join(", "), more: Math.max(0, noAircraft.length - 6) })}`));
   console.log(dim(t("cliWrite.photos.next")));
 }
 

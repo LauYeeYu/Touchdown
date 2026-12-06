@@ -609,7 +609,7 @@
   "photos.mb": "{mb} MB",
   "photos.written": "已把{count, plural, other {#張照片}}放進{place}，檔名為{name}。",
   "photos.summary": "<bold>{sure}</bold>張已確定對應到你的紀錄，<bold>{review}</bold>張需要你安排。",
-  "photos.leftOut": "{count, plural, other {#張照片中沒有飛機，或者只有飛機的一部分（駕駛艙、客艙、起落架），已略過}}：{files}",
+  "photos.leftOut": "{count, plural, other {#張照片中沒有飛機，或者只有飛機的一部分（駕駛艙、客艙、起落架），已略過}}：{files}{more, plural, =0 {} other {，另有#張}}",
   "photos.next": "日誌中還沒有任何變化。請在網頁版的「匯入」頁面檢查，那裡可以放大檢視每張照片，或者用./touchdown review檢查。",
   "photos.notUploaded": "{count, plural, other {#張照片無法上傳，已略過。再次執行命令即可加入}}：{files}",
   "photos.proposed": "{count, plural, other {照片上讀到的#架飛機不在你當天的紀錄中，檢查時會為每一架提供新的拍攝紀錄。}}",
