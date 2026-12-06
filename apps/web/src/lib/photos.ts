@@ -7,6 +7,7 @@ import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, photoTimeAtPlace, 
 import { useApp } from "../data/context.tsx";
 import type { AppData } from "../data/app.ts";
 import type { StoragePhotos } from "../data/sync.ts";
+import { readQueue } from "./readQueue.ts";
 
 const CACHE = "touchdown-photos";
 const INDEX = "td-photo-index";
@@ -24,19 +25,11 @@ export type PhotoState = { url: string | null; state: "loading" | "ready" | "mis
 const urls = new Map<string, string>();
 const blobs = new Map<string, Blob>();
 const pending = new Map<string, Promise<string | null | "offline">>();
-let running = 0;
-const queue: (() => void)[] = [];
-
-async function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  if (running >= AT_ONCE) await new Promise<void>((go) => queue.push(go));
-  running++;
-  try {
-    return await work();
-  } finally {
-    running--;
-    queue.shift()?.();
-  }
-}
+/**
+ * The reads, AT_ONCE at a time, and two more for the photo open in the viewer, which goes before every thumbnail
+ * still waiting (lib/readQueue.ts): a review of hundreds of photos asks for hundreds of thumbnails.
+ */
+const reads = readQueue(AT_ONCE, 2);
 
 /** The review's choices kept in this browser, by photos file (components/PhotoReview.tsx). */
 export const REVIEW_KEY = "td-photo-review:";
@@ -114,13 +107,17 @@ async function keep(name: string, blob: Blob): Promise<void> {
   }
 }
 
-/** A photo's file as an object URL: kept in the browser, else read from the storage. Null when the file is gone. */
-export function photoFileUrl(app: AppData, name: string): Promise<string | null | "offline"> {
+/**
+ * A photo's file as an object URL: kept in the browser, else read from the storage. Null when the file is gone.
+ * `urgent` for a file the person is waiting on, such as the photo open in the viewer: it is read first.
+ */
+export function photoFileUrl(app: AppData, name: string, urgent = false): Promise<string | null | "offline"> {
   const made = urls.get(name);
   if (made) return Promise.resolve(made);
   let p = pending.get(name);
+  if (p && urgent) reads.hurry(name);
   if (!p) {
-    p = inTurn(async () => {
+    p = reads.run(name, async () => {
       let blob = await fromCache(name);
       if (!blob) {
         // Undefined: the storage could not be read now. Null: it has no such file.
@@ -142,7 +139,7 @@ export function photoFileUrl(app: AppData, name: string): Promise<string | null 
       // The export's data, for the viewer's details; the copies carry no metadata.
       if (name === photoFileName(name.slice(0, 32), "original")) blobs.set(name, blob);
       return url;
-    })
+    }, urgent)
       .catch(() => "offline" as const)
       .finally(() => pending.delete(name));
     pending.set(name, p);
@@ -150,8 +147,11 @@ export function photoFileUrl(app: AppData, name: string): Promise<string | null 
   return p;
 }
 
-/** A photo at a size, as a URL to show: from the link on a share page, else read as above. */
-export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize): PhotoState {
+/**
+ * A photo at a size, as a URL to show: from the link on a share page, else read as above, first when `urgent` (the
+ * viewer's photo), and back in its place among the others once the photo is no longer shown.
+ */
+export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize, urgent = false): PhotoState {
   const { app } = useApp();
   const name = photo ? photoFileName(photo.file, size) : null;
   const link = name ? app.photoLink(name) : null;
@@ -166,7 +166,7 @@ export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize)
     let tries = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = () => {
-      void photoFileUrl(app, name).then((url) => {
+      void photoFileUrl(app, name, urgent).then((url) => {
         if (!live) return;
         if (url === "offline" && tries < AGAIN_MS.length) timer = setTimeout(load, AGAIN_MS[tries++]);
         setState(url === "offline" ? { url: null, state: "offline" } : url ? { url, state: "ready" } : { url: null, state: "missing" });
@@ -184,8 +184,9 @@ export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize)
       live = false;
       clearTimeout(timer);
       window.removeEventListener("online", online);
+      if (urgent) reads.ease(name);
     };
-  }, [app, name, link]);
+  }, [app, name, link, urgent]);
   return state;
 }
 

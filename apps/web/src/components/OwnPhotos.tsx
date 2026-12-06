@@ -60,7 +60,8 @@ function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; origi
   const box = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
-  const display = usePhotoFile(photo, "display");
+  // The photo being looked at: read before every thumbnail still waiting.
+  const display = usePhotoFile(photo, "display", true);
   const [originalIn, setOriginalIn] = useState(false);
   const [copyIn, setCopyIn] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -301,7 +302,7 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
   const setZoom = useCallback((z: { by: (f: number) => void; reset: () => void; zoomed: boolean }) => (zoom.current = z), []);
   const p = photos[i];
   // The export, read as soon as the photo opens: shown, read for its details, and downloaded.
-  const original = usePhotoFile(p ?? null, "original");
+  const original = usePhotoFile(p ?? null, "original", true);
   const facts = usePhotoFacts(p ?? null, original.state === "ready");
   const [details, setDetails] = useState(detailsAtFirst);
   const toggleDetails = () => {
