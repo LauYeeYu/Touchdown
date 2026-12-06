@@ -48,7 +48,7 @@
   "add.button": "Dafür gibt es oben auf jeder Seite die Schaltfläche +.",
   "add.flight": "Ein <link>Flug</link> braucht zuerst Flugnummer und Datum. Der Rest ist optional. Ein Flug, der noch bevorsteht, wird als geplant gespeichert, und nach dem Flug bittet Touchdown dich, ihn zu bestätigen.",
   "add.session": "In einer <link>Spotting-Session</link> gibst du Tag und Flughafen einmal ein und dann ein Kennzeichen nach dem anderen.",
-  "add.photos": "Auf der Seite einer gespeicherten Sichtung kannst du, wenn du möchtest, deine eigenen Fotos davon von diesem Gerät hinzufügen. Sie liegen in deinem Speicher, erscheinen auf der Seite des Flugzeugs und lassen sich bis zur vollen Größe vergrößern.",
+  "add.photos": "Auf der Seite einer gespeicherten Sichtung kannst du, wenn du möchtest, deine eigenen Fotos davon von diesem Gerät hinzufügen. Sie liegen in deinem Speicher, erscheinen auf der Seite des Flugzeugs und lassen sich bis zur vollen Größe vergrößern. Der Fotofilter der Seite „Spotting“ listet dann die Sichtungen auf, die noch keines haben.",
   "add.figure.flight": "Flug",
   "add.figure.flight.sub": "Zuerst Flugnummer und Datum",
   "add.figure.sighting": "Sichtung",

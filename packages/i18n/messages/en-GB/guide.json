@@ -48,7 +48,7 @@
   "add.button": "Use the + button at the top of every page.",
   "add.flight": "A <link>flight</link> needs its flight number and date first. The rest is optional. A flight still to come is saved as planned, and once it has flown Touchdown asks you to confirm it.",
   "add.session": "A <link>spotting session</link> takes the day and the airport once, then one registration after another.",
-  "add.photos": "A saved sighting's page takes your own photos of it, from this device, if you like. They are kept in your storage, show on its aircraft's page, and zoom to full size.",
+  "add.photos": "A saved sighting's page takes your own photos of it, from this device, if you like. They are kept in your storage, show on its aircraft's page, and zoom to full size. Spotting's Photos filter then lists the sightings still without one.",
   "add.figure.flight": "Flight",
   "add.figure.flight.sub": "Flight number and date first",
   "add.figure.sighting": "Sighting",
