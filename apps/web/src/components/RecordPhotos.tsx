@@ -9,7 +9,7 @@ import { photoAircraftDetails } from "@touchdown/core/view";
 import { codeStyle } from "../lib/codes.ts";
 import { series, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
-import { dateTimeLabel } from "../lib/format.ts";
+import { dateTimeYearLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { addPhotoFiles, PhotoAddFailed } from "../lib/photos.ts";
 import { toast } from "./overlay.tsx";
@@ -111,7 +111,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
           caption={(p) => (
             <>
               {name}
-              <small>{p.takenAt ? dateTimeLabel(p.takenAt) : t("ui.photos.noTime")}</small>
+              <small>{p.takenAt ? dateTimeYearLabel(p.takenAt) : t("ui.photos.noTime")}</small>
             </>
           )}
           panel={panel}
@@ -176,7 +176,7 @@ export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: st
             return (
               <>
                 {name}
-                <small>{p.takenAt ? dateTimeLabel(p.takenAt) : t("ui.photos.noTime")}</small>
+                <small>{p.takenAt ? dateTimeYearLabel(p.takenAt) : t("ui.photos.noTime")}</small>
                 {more.length > 0 && <small>{t("ui.photos.alsoIn", { aircraft: series(more) })}</small>}
               </>
             );

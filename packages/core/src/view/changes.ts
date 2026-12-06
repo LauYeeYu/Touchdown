@@ -19,7 +19,7 @@ import type { Row, Settings, Track } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import { airportWithCode, type CodeStyle } from "./codes.ts";
 import { filtersText, seatPositionLabel } from "./pivot.ts";
-import { airlineLabel, CABIN_LABEL, dateTimeLabel, FIELD_LABEL, dayMonthYear, distance, durShort, familyName, modelLabel, nf, PHASE_LABEL, REASON_LABEL, TAG_LABEL, TRACK_SOURCE, typeName, typeWithCode } from "./format.ts";
+import { airlineLabel, CABIN_LABEL, dateTimeLabel, dateTimeYearLabel, FIELD_LABEL, dayMonthYear, distance, durShort, familyName, modelLabel, nf, PHASE_LABEL, REASON_LABEL, TAG_LABEL, TRACK_SOURCE, typeName, typeWithCode } from "./format.ts";
 
 export interface PlannedLine {
   field: string;
@@ -459,7 +459,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         ];
       }
       if (active && c.op === "photoFirst") p.lines = [{ field: "first", label: t("changes.field.firstPhoto"), before: photoBefore, after: firstPhoto(shown, c.table, c.id), private: false }];
-      if (active && c.op === "photoTime") p.lines = [{ field: "taken", label: t("changes.field.photoTime"), before: photoBefore ? dateTimeLabel(photoBefore) : "", after: dateTimeLabel(c.takenAt), private: false }];
+      if (active && c.op === "photoTime") p.lines = [{ field: "taken", label: t("changes.field.photoTime"), before: photoBefore ? dateTimeYearLabel(photoBefore) : "", after: dateTimeYearLabel(c.takenAt), private: false }];
       if (active && c.op === "delete" && before) p.lines = lines(c.table === "flights" ? FLIGHT_SHOW.slice(0, 5) : SIGHTING_SHOW.slice(0, 5), before, ctx(shown), null, ctx(shown)).map((l) => ({ ...l, after: "" }));
       planned.push(p);
     });

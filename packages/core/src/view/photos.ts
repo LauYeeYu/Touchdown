@@ -10,7 +10,7 @@ import type { PhotoOwner } from "../photos/index.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Store } from "../store.ts";
 import { airportWithCode, type CodeStyle } from "./codes.ts";
-import { airlineLabel, dateTimeLabel, nf, typeName } from "./format.ts";
+import { airlineLabel, dateTimeYearLabel, nf, typeName } from "./format.ts";
 import type { PhotoFacts } from "../photos/exif.ts";
 import { photoRecords } from "../photos/index.ts";
 
@@ -152,7 +152,7 @@ function shutterText(seconds: number): string {
 export function photoCameraDetails(facts: PhotoFacts | null, photo: { takenAt: string | null; width: number | null; height: number | null; source: string | null }, bytes: number | null): PhotoDetail[] {
   const out: PhotoDetail[] = [];
   const add = (key: string, label: string, value: string | null) => value && out.push({ key, label, value });
-  add("taken", t("ui.photos.details.taken"), photo.takenAt ? dateTimeLabel(photo.takenAt) : null);
+  add("taken", t("ui.photos.details.taken"), photo.takenAt ? dateTimeYearLabel(photo.takenAt) : null);
   if (facts) {
     add("camera", t("ui.photos.details.camera"), cameraName(facts.make, facts.camera));
     add("lens", t("ui.photos.details.lens"), facts.lens);

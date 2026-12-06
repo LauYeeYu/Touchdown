@@ -546,7 +546,7 @@ Paper and ink with two data inks; neutrals are warm (hue around 85-95 in OKLCH) 
 
 **The Tabular Figures Rule.** Any number that sits in a column, a strip, a chart or a lead-sentence figure uses tabular figures, so values align and do not shift as they change.
 
-**The Dated Time Rule.** Every precise time is shown with its date and its UTC offset (for example "Tue 4 Mar · UTC+1"), in 24-hour local time of the airport, with a "+1 day" chip when the landing date differs. A clock time never appears alone.
+**The Dated Time Rule.** Every precise time is shown with its date and its UTC offset (for example "Tue 4 Mar · UTC+1"), in 24-hour local time of the airport, with a "+1 day" chip when the landing date differs. A clock time never appears alone. A photo's time also carries its year ("14:18 Sat, 13 Sept 2025 · UTC−4"): it is read in the viewer and its details, away from a page that gives the year, and a photo of another year would read as one of this year.
 
 ## Layout
 

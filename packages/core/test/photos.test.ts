@@ -466,7 +466,7 @@ describe("changes to photos in the log", () => {
     const change = { op: "photoTime" as const, file: two, takenAt: "2026-03-14T10:00-03:00" };
     const plan = planChanges(store, ref, [change]).changes[0]!;
     expect([plan.status, plan.title]).toEqual(["pending", expect.stringContaining("DSC0002.jpg")]);
-    expect(plan.lines.map((l) => [l.label, l.before, l.after])).toEqual([["Taken", "09:00 Sat 14 Mar · UTC−4", "10:00 Sat 14 Mar · UTC−3"]]);
+    expect(plan.lines.map((l) => [l.label, l.before, l.after])).toEqual([["Taken", "09:00 Sat, 14 Mar 2026 · UTC−4", "10:00 Sat, 14 Mar 2026 · UTC−3"]]);
     const { batchId } = applyChanges(store, ref, [change], () => true, { fileName: "photo-2.json", now: Date.UTC(2026, 2, 20, 11) });
     expect(photoRecords(store, two).map((r) => r.takenAt)).toEqual(["2026-03-14T10:00-03:00", "2026-03-14T10:00-03:00"]);
     expect(planChanges(store, ref, [change]).changes[0]!.status).toBe("done");

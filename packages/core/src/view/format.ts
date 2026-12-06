@@ -57,6 +57,7 @@ export function dateOnly(ymd: string, opts: Intl.DateTimeFormatOptions = { day: 
 export const dayShort = (ymd: string) => dateOnly(ymd, { weekday: "short", day: "numeric", month: "short" });
 export const dayLong = (ymd: string) => dateOnly(ymd, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 export const dayMonthYear = (ymd: string) => dateOnly(ymd, { day: "numeric", month: "short", year: "numeric" });
+export const dayShortYear = (ymd: string) => dateOnly(ymd, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
 /** Local clock time of a stored date-time: "00:12". */
 export function clock(dt: string | null | undefined): string {
@@ -73,6 +74,16 @@ export function dateTimeLabel(dt: string | null | undefined): string {
   if (!dt) return "";
   const d = localDay(dt);
   return d ? t("format.dateTime", { time: clock(dt), day: dayShort(d), offset: offsetLabel(dt) }) : t("format.timeOffset", { time: clock(dt), offset: offsetLabel(dt) });
+}
+
+/**
+ * "14:18 Sat 13 Sept 2025 · UTC−4": a precise time with its year too, for one read away from a page that gives the
+ * year, such as when a photo was taken: without it, a photo of another year reads as one of this year.
+ */
+export function dateTimeYearLabel(dt: string | null | undefined): string {
+  if (!dt) return "";
+  const d = localDay(dt);
+  return d ? t("format.dateTime", { time: clock(dt), day: dayShortYear(d), offset: offsetLabel(dt) }) : t("format.timeOffset", { time: clock(dt), offset: offsetLabel(dt) });
 }
 
 const pad2 = (n: number) => String(n).padStart(2, "0");

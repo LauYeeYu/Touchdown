@@ -8,7 +8,7 @@ import { series, t } from "@touchdown/i18n/cli";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { aircraftPhotos, photoFileName, photoRecords, photosOf, photoTimeAtPlace, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize } from "@touchdown/core";
-import { dateTimeLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
+import { dateTimeYearLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
 import { changeOptions, changesAfter, findRecord, parse, writeChanges } from "./change.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
 import { EXIT, fail, findAircraft, notFound, openOrFail, plain, printJson, readFrom, readOptions, table, type Found, type OpenedLog } from "./read.ts";
@@ -59,7 +59,7 @@ export function findPhoto(log: OpenedLog, text: string): Found<{ file: string; s
     error: t("cliWrite.photoCmd.severalPhotos", { photo: text, count: files.length }),
     candidates: files.map((file) => {
       const p = named.find((x) => x.file === file)!;
-      return { id: file, label: [p.takenAt ? plain(dateTimeLabel(p.takenAt)) : null, series(photoRecords(log.store, file).map((r) => registrationOf(log, r)))].filter(Boolean).join(" · ") };
+      return { id: file, label: [p.takenAt ? plain(dateTimeYearLabel(p.takenAt)) : null, series(photoRecords(log.store, file).map((r) => registrationOf(log, r)))].filter(Boolean).join(" · ") };
     }),
   };
 }
@@ -153,7 +153,7 @@ async function listPhotos(args: string[]) {
     console.log(t("cliWrite.photoCmd.none"));
     process.exit(EXIT.ok);
   }
-  const rows = photos.map((p, i) => [String(i + 1), p.source ?? "", p.takenAt ? plain(dateTimeLabel(p.takenAt)) : "", ...(s.kind === "aircraft" ? [registrationOf(log, p)] : []), series(others(p).map((r) => registrationOf(log, r))), p.file]);
+  const rows = photos.map((p, i) => [String(i + 1), p.source ?? "", p.takenAt ? plain(dateTimeYearLabel(p.takenAt)) : "", ...(s.kind === "aircraft" ? [registrationOf(log, p)] : []), series(others(p).map((r) => registrationOf(log, r))), p.file]);
   const columns = [
     { head: "#", align: "right" as const },
     { head: t("cliWrite.photoCmd.col.photo") },

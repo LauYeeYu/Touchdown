@@ -1,6 +1,6 @@
 import { setDateStyle } from "@touchdown/i18n";
 import { afterEach, describe, expect, it } from "vitest";
-import { dateTimeLabel, dayLong, dayMonthYear, dayShort, distance, durLong, durShort, momentLabelUtc, monthNames, nf, CABIN_LABEL } from "../src/view/format.ts";
+import { dateTimeLabel, dateTimeYearLabel, dayLong, dayMonthYear, dayShort, distance, durLong, durShort, momentLabelUtc, monthNames, nf, CABIN_LABEL } from "../src/view/format.ts";
 
 afterEach(() => setDateStyle("language"));
 
@@ -9,6 +9,8 @@ describe("display formatting", () => {
     expect(dayMonthYear("2025-03-15")).toBe("15 Mar 2025");
     expect(dayShort("2025-03-15")).toBe("Sat 15 Mar");
     expect(dateTimeLabel("2025-03-15T08:05-04:00")).toBe("08:05 Sat 15 Mar · UTC−4");
+    // A photo's time keeps its year: one of another year never reads as this year's.
+    expect(dateTimeYearLabel("2025-03-15T08:05-04:00")).toBe("08:05 Sat, 15 Mar 2025 · UTC−4");
     expect(monthNames()[2]).toBe("March");
   });
 
@@ -25,6 +27,7 @@ describe("display formatting", () => {
     expect(dayShort("2025-03-15")).toBe("Sat 03-15");
     expect(dayLong("2025-03-15")).toBe("Saturday 2025-03-15");
     expect(dateTimeLabel("2025-03-15T08:05+01:00")).toBe("08:05 Sat 03-15 · UTC+1");
+    expect(dateTimeYearLabel("2025-03-15T08:05+01:00")).toBe("08:05 Sat 2025-03-15 · UTC+1");
     expect(monthNames()[2]).toBe("March");
   });
 

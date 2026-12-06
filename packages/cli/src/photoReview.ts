@@ -32,7 +32,7 @@ import {
   type Store,
   type RefIndex,
 } from "@touchdown/core";
-import { dateOnly, dateTimeLabel, photoLabelLine, photoPickLabel, photoReadingText } from "@touchdown/core/view";
+import { dateOnly, dateTimeYearLabel, photoLabelLine, photoPickLabel, photoReadingText } from "@touchdown/core/view";
 import type { InboxPlace } from "./log.ts";
 import { EXIT, fail, plain, printJson } from "./read.ts";
 import { bold, dim, green, tc, yellow } from "./term.ts";
@@ -181,7 +181,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     if (o.json) break;
     const show = () => {
       const { d, suggested } = describe(p);
-      console.log(`\n  ${bold(p.source)}  ${dim(p.takenAt ? plain(dateTimeLabel(p.takenAt)) : t("import.photos.noTime"))}`);
+      console.log(`\n  ${bold(p.source)}  ${dim(p.takenAt ? plain(dateTimeYearLabel(p.takenAt)) : t("import.photos.noTime"))}`);
       console.log(`    ${plain(photoReadingText(p, ref, fixes))}`);
       if (p.reading?.note) console.log(`    ${dim(p.reading.note)}`);
       if (followed.has(p.file)) console.log(`    ${dim(t("import.photos.followed"))}`);

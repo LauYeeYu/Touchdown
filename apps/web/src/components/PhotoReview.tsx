@@ -15,7 +15,7 @@ import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/
 import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { markImported, removePhotoFiles, rewritePhotosFile, sessionLabel } from "../data/inbox.ts";
-import { dateOnly, dateTimeLabel } from "../lib/format.ts";
+import { dateOnly, dateTimeYearLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { REVIEW_KEY as SAVED } from "../lib/photos.ts";
 import { OwnPhoto, PhotoViewer } from "./OwnPhotos.tsx";
@@ -294,7 +294,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
               {p.reading?.note && <small>{p.reading.note}</small>}
               {followed.has(p.file) && <small>{t("import.photos.followed")}</small>}
               <small>
-                {p.takenAt ? dateTimeLabel(p.takenAt) : t("import.photos.noTime")} · {p.source}
+                {p.takenAt ? dateTimeYearLabel(p.takenAt) : t("import.photos.noTime")} · {p.source}
               </small>
             </>
           )}
