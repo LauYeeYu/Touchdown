@@ -29,6 +29,15 @@
         "value": "source sans 3 text",
         "createdAt": "2026-12-05T20:38:41.645Z",
         "reason": "DESIGN.md Typography: Source Sans 3 declared again with Latin line metrics"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "data/private/cache/render/*.html"
+        ],
+        "createdAt": "2026-12-06T04:55:26.742Z",
+        "reason": "the render page's build (git-ignored cache): the app's own #FAF8F1 ground, which the owner chose over white"
       }
     ]
   }
