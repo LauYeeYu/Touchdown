@@ -188,14 +188,15 @@ export async function photosCommand(args: string[]): Promise<void> {
     console.log(t("cliWrite.photos.toRecord", { count: fresh.length, record: plain(recordTitle(log, ref, target.table, target.id, "iata")) }));
   }
 
-  // A camera left on another time zone dates its photos by that zone, a day off at times: each photo's time at the place
-  // of the record it belongs to, the one given or one of a day near the camera's (core photoTimeAtPlace).
-  let retimed = 0;
-  for (const f of fresh) {
-    const at = photoTimeAtPlace(log, ref, f.takenAt, target);
-    if (at !== f.takenAt) [f.takenAt, retimed] = [at, retimed + 1];
-  }
-  if (retimed) console.log(yellow(t("cliWrite.photos.retimed", { count: retimed })));
+  // A camera on another time zone (daylight saving time not set, home time after a flight) dates its photos by that
+  // zone, a day off at times: each photo's time at the place of its record, the one given or one of a day near the
+  // camera's, and again once it is matched (core photoTimeAtPlace).
+  const retimed = new Set<string>();
+  const atPlace = (f: Found, owner: InboxPhoto["match"]) => {
+    const at = photoTimeAtPlace(log, ref, f.takenAt, owner);
+    if (at !== f.takenAt) [f.takenAt] = [at, retimed.add(f.name)];
+  };
+  for (const f of fresh) atPlace(f, target);
 
   const days = [...new Set(fresh.map((f) => photoDay(f.takenAt)).filter((d): d is string => !!d))].sort();
   for (const day of days) {
@@ -269,6 +270,7 @@ export async function photosCommand(args: string[]): Promise<void> {
     const day = photoDay(f.takenAt);
     const candidates = day ? photoCandidates(log, day) : [];
     const { match, sure } = matchReading(reading, candidates);
+    if (match) atPlace(f, match);
     // The other aircraft whose whole body is on it, each matched as the subject is; one the subject's record has already is left out.
     const also: AlsoOnPhoto[] = [];
     for (const o of reading?.others ?? []) {
@@ -280,6 +282,7 @@ export async function photosCommand(args: string[]): Promise<void> {
     }
     placed.push({ f, reading, match, sure, proposal: null, also });
   }
+  if (retimed.size) console.log(yellow(t("cliWrite.photos.retimed", { count: retimed.size })));
   // Files an earlier run uploaded for photos now left out go: no row names them.
   const there = new Set((await storage.backend.listFiles("photos")).map((f) => f.name));
   const inLog = new Set(log.all("photos").map((p) => p.file));

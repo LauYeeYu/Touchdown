@@ -362,11 +362,19 @@ describe("the time a photo was taken, at its place", () => {
     expect(photoTimeAtPlace(two, ref, "2026-03-15T11:30:00+08:00")).toBe("2026-03-15T11:30:00+08:00");
   });
 
-  it("puts a photo given its record on the record's day when the camera's zone put it on another", () => {
+  it("gives a photo with its record the time at the record's airport: another day, or daylight saving time not set", () => {
     const store = newStore();
     const s = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "LHR" }).row;
-    expect(photoTimeAtPlace(store, ref, "2026-03-15T06:10:00+08:00", { table: "sightings", id: s.id })).toBe("2026-03-14T22:10+00:00");
-    expect(photoTimeAtPlace(store, ref, "2026-03-14T23:10:00+01:00", { table: "sightings", id: s.id })).toBe("2026-03-14T23:10:00+01:00");
+    const at = { table: "sightings" as const, id: s.id };
+    expect(photoTimeAtPlace(store, ref, "2026-03-15T06:10:00+08:00", at)).toBe("2026-03-14T22:10+00:00");
+    // Summer time on the camera in March, before London's starts: the same day, an hour off.
+    expect(photoTimeAtPlace(store, ref, "2026-03-14T23:10:00+01:00", at)).toBe("2026-03-14T22:10+00:00");
+    // Already at the place's offset, or on another day there than the record's: as the camera has it.
+    expect(photoTimeAtPlace(store, ref, "2026-03-14T22:10:00+00:00", at)).toBe("2026-03-14T22:10:00+00:00");
+    expect(photoTimeAtPlace(store, ref, "2026-03-16T10:00:00+08:00", at)).toBe("2026-03-16T10:00:00+08:00");
+    // Boston on summer time from 8 March: a camera still on standard time is an hour behind.
+    const b = saveSighting(store, ref, { seenOn: "2026-03-28", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    expect(photoTimeAtPlace(store, ref, "2026-03-28T13:05:00-05:00", { table: "sightings", id: b.id })).toBe("2026-03-28T14:05-04:00");
   });
 });
 

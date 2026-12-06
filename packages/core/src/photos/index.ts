@@ -125,12 +125,23 @@ export function makeFirstPhoto(store: Store, file: string, owner: { table: Photo
 /** A photo whose record is a sighting the import makes: `newSighting` names it in the import's list of new sightings. */
 export type PhotoForNew = Omit<NewPhoto, "ownerTable" | "ownerId"> & { newSighting: string };
 
+/** A date-time's offset from UTC in minutes, as written at its end ("+08:00", "Z"). */
+const offsetOf = (s: string): number | null => {
+  if (s.endsWith("Z")) return 0;
+  const m = /([+-])(\d{2}):(\d{2})$/.exec(s);
+  return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : null;
+};
+
 /**
- * A photo's time at the place of the record it belongs to (docs/25, "The time a photo was taken"). A camera left on
- * another time zone, on home time after a flight, dates a photo by that zone, a day off at times, so its records are
- * not found. When the record is known (`owner`) and has another date than the camera's, or when no record has the
- * camera's date but one within two days has an airport whose time puts the photo on that record's date, the time is
- * given in that airport's offset: the same instant, on the record's day. Otherwise it is left as the camera has it.
+ * A photo's time at the place of the record it belongs to (docs/25, "The time a photo was taken, at its place"). A
+ * camera may keep another time zone than the place's: daylight saving time not set, or home time after a flight. The
+ * instant is right, but the clock and offset are the camera's, a day off at times, so its records are not found.
+ * - With its record known (`owner`): given in the offset of the record's airport (a sighting's, a flight's departure)
+ *   whenever it differs, when the time there falls on the record's date.
+ * - Not known: when no record has the camera's date but one within two days has an airport whose time puts the photo
+ *   on that record's date, given in that airport's offset, so the records of that day are found. Records that day at
+ *   airports of two offsets leave it as the camera has it.
+ * Otherwise it is left as the camera has it.
  */
 export function photoTimeAtPlace(store: Store, ref: RefIndex, takenAt: string | null, owner?: PhotoMatch | null): string | null {
   const at = takenAt ? Date.parse(takenAt) : NaN;
@@ -142,9 +153,9 @@ export function photoTimeAtPlace(store: Store, ref: RefIndex, takenAt: string | 
     const f = m.table === "flights" ? store.get("flights", m.id) : null;
     const day = s ? s.seenOn : f ? flightPhotoDay(f) : null;
     const tz = ref.airport(s ? s.airportId : f ? f.fromAirportId : null)?.tz;
-    if (!day || !tz || day === cameraDay) return null;
+    if (!day || !tz) return null;
     const there = toZoned(at, tz);
-    return there.slice(0, 10) === day ? there : null;
+    return there.slice(0, 10) === day && offsetOf(there) !== offsetOf(takenAt) ? there : null;
   };
   if (owner) return atPlace(owner) ?? takenAt;
   if (photoCandidates(store, cameraDay).length) return takenAt;

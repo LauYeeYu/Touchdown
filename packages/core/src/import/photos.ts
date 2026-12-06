@@ -2,7 +2,7 @@
 // correct or to make, as one import batch that can be undone.
 
 import { saveSighting } from "../edit.ts";
-import { addPhotos, type NewPhoto, type Photo, type PhotoForFix, type PhotoForNew } from "../photos/index.ts";
+import { addPhotos, photoTimeAtPlace, type NewPhoto, type Photo, type PhotoForFix, type PhotoForNew } from "../photos/index.ts";
 import { proposalKey, type NewSighting, type PhotoFix } from "../photos/inbox.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Change, Store } from "../store.ts";
@@ -13,7 +13,8 @@ import { applyChange, sightingEdit, type EditInput } from "./changes.ts";
  * Add photos from a reviewed photos file as one import batch (docs/25, step 7), which the Import page lists and can
  * undo. The sightings whose registration the review chose to correct are corrected first, as `touchdown edit` would
  * correct them, then the sightings it chose to make for aircraft no record of that day has are made, once each (one
- * standing in for a sighting just corrected is that sighting). Every row the import touches gets a history row with
+ * standing in for a sighting just corrected is that sighting). Each photo's time is given at its record's airport
+ * when the camera kept another zone (`photoTimeAtPlace`). Every row the import touches gets a history row with
  * its version before, none for a row it creates, so undoing it puts each back, a corrected registration included. A
  * photo of several aircraft comes once for each record; the batch counts photos, not rows.
  */
@@ -76,7 +77,8 @@ export function importPhotos(
         const { newSighting: _, ...rest } = p;
         return [{ ...rest, ownerTable: "sightings" as const, ownerId: id }];
       });
-      added = addPhotos(store, rows);
+      // Each row's time at its record's airport, the camera's zone aside (core photoTimeAtPlace): the records the review chose included.
+      added = addPhotos(store, rows.map((r) => ({ ...r, takenAt: photoTimeAtPlace(store, ref, r.takenAt ?? null, { table: r.ownerTable, id: r.ownerId }) })));
       const files = new Set(added.map((p) => p.file)).size;
       store.update("import_batches", batchId, { rowsAccepted: files, rowsRejected: Math.max(0, meta.read - files) });
     });
