@@ -1,9 +1,10 @@
-// Spotting: the period's figures, where the sightings happened, then each session (a day at a place).
+// Spotting: the period's figures, where the sightings happened, then each session (a day at a place). Once a log has
+// photos, the list can show the sightings still without one alone (docs/25, "Missing photos").
 
 import { useMemo, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Link } from "../lib/link.tsx";
-import { phaseIndex, sightingStats, type Sighting } from "@touchdown/core";
+import { phaseIndex, photoMissing, sightingStats, sightingsWithPhotos, usesPhotos, type Sighting } from "@touchdown/core";
 import { countedFlights, searchMatcher, searchText } from "@touchdown/core/view";
 import { list, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
@@ -36,6 +37,8 @@ export function Spotting() {
   const [q, setQ] = useViewState("q", "");
   const [airport, setAirport] = useViewState("airport", "");
   const [expanded, setExpanded] = useViewState<string[]>("expanded", []);
+  // "missing": only the sightings without a photo; "with": only those with one.
+  const [photos, setPhotos] = useViewState("photos", "");
 
   const data = useMemo(() => {
     const sightings = store.all("sightings").filter((s) => inPeriod(s.seenOn, year));
@@ -48,22 +51,27 @@ export function Spotting() {
     const review = new Set(app.findings().filter((f) => f.severity !== "info").flatMap((f) => f.records.filter((r) => r.table === "sightings").map((r) => r.id)));
     const tags = new Map<string, string[]>();
     for (const t of store.all("sighting_tags")) if (t.tag) tags.set(t.sightingId, [...(tags.get(t.sightingId) ?? []), t.tag]);
-    return { sightings, ss, sessions, flown, review, tags, phases };
+    const withPhotos = sightingsWithPhotos(store);
+    return { sightings, ss, sessions, flown, review, tags, phases, withPhotos, hasPhotos: usesPhotos(store) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, ref, version, year]);
 
-  const { sightings, ss, sessions, flown, review, tags, phases } = data;
+  const { sightings, ss, sessions, flown, review, tags, phases, withPhotos, hasPhotos } = data;
+  // Photos are the user's own: a share link lists no sighting as without one.
+  const photoFilter = hasPhotos && !app.readOnly;
   const newCount = ss.newPerDay.reduce((a, b) => a + b.count, 0);
   const airports = [...new Set(sightings.map((s) => s.airportId).filter((x): x is string => !!x))].sort((a, b) => shortAirport(a, ref).localeCompare(shortAirport(b, ref)));
   const needle = q.trim();
   const search = searchMatcher(needle);
   const matches = (s: Sighting) => {
     if (airport && s.airportId !== airport) return false;
+    if (photoFilter && photos === "missing" && !photoMissing(s, withPhotos)) return false;
+    if (photoFilter && photos === "with" && !withPhotos.has(s.id)) return false;
     if (!search) return true;
     return search(searchText([s.registration, s.typeCode, typeName(s.typeCode, ref), airlineLabel(s.operatorId, ref), s.operatorRaw, s.specialLivery, s.livery]));
   };
   const shownSessions = sessions.map((x) => ({ ...x, shown: x.sightings.filter(matches) })).filter((x) => x.shown.length);
-  const paging = usePaging(shownSessions, SESSIONS_PER_PAGE, `${year}|${needle}|${airport}`);
+  const paging = usePaging(shownSessions, SESSIONS_PER_PAGE, `${year}|${needle}|${airport}|${photoFilter ? photos : ""}`);
   // About "you", a shared whole log's owner by name, or nobody on a link to one record (lib/voice.tsx).
   const shared = app.readOnly;
   const voice = voiceOf(app);
@@ -127,6 +135,18 @@ export function Spotting() {
           <input className="input" type="search" placeholder={t("spotting.search.placeholder")} value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
         </label>
         <Select label={t("spotting.field.location")} value={airport} onChange={setAirport} options={[{ value: "", label: t("spotting.filters.allLocations") }, ...airports.map((id) => ({ value: id, label: airportWithCode(id, ref) }))]} />
+        {photoFilter && (
+          <Select
+            label={t("spotting.filters.photos")}
+            value={photos}
+            onChange={setPhotos}
+            options={[
+              { value: "", label: t("spotting.filters.anyPhotos") },
+              { value: "missing", label: t("spotting.filters.noPhoto") },
+              { value: "with", label: t("spotting.filters.withPhoto") },
+            ]}
+          />
+        )}
         <span className="filters__count">{t("common.count.sightings", { count: shownSessions.reduce((a, s) => a + s.shown.length, 0) })}</span>
       </div>
 
@@ -139,6 +159,7 @@ export function Spotting() {
             onClick={() => {
               setQ("");
               setAirport("");
+              setPhotos("");
             }}
           >
             {t("spotting.filters.clear")}

@@ -3183,6 +3183,10 @@ export interface MessageArgs {
   "spotting.filters.allLocations": {};
   "spotting.filters.noMatch": {};
   "spotting.filters.clear": {};
+  "spotting.filters.photos": {};
+  "spotting.filters.anyPhotos": {};
+  "spotting.filters.noPhoto": {};
+  "spotting.filters.withPhoto": {};
   "spotting.day.noDate": {};
   "spotting.day.unknownPlace": {};
   "spotting.day.new": { count: "text" };
