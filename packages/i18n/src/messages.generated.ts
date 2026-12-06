@@ -2244,6 +2244,7 @@ export interface MessageArgs {
   "import.photos.unknownAircraft": {};
   "import.photos.fixChip": { about: "text"; known: "choice"; was: "text" };
   "import.photos.fixOffered": { was: "text" };
+  "import.photos.fixesOffered": {};
   "import.importing": {};
   "importer.field.date": {};
   "importer.field.registration": {};

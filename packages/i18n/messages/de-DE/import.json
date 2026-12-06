@@ -179,5 +179,6 @@
   "photos.unknownAircraft": "ein nicht gelesenes Flugzeug",
   "photos.fixChip": "{known, select, yes {Korrigiert {was} · {about}} other {Korrigiert {was}}}",
   "photos.fixOffered": "Nicht unter deinen Einträgen dieses Tages. Deine Sichtung von {was} sieht nach einem Tippfehler dafür aus, daher wird angeboten, sie zu korrigieren.",
+  "photos.fixesOffered": "Angebotene Korrekturen",
   "importing": "Wird in dein Logbuch importiert…"
 }

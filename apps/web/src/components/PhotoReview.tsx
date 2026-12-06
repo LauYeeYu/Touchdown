@@ -1,7 +1,8 @@
 // The review of a photos file from `touchdown photos` (docs/25, step 7). Each photo is a tile: the photo, the aircraft
 // it goes with, and their airline and type. A photo opens full screen, where it zooms to the export to read a
 // registration, and where its aircraft are chosen: those the agent placed, those it saw and left to the user, any of
-// that day's records, a new sighting the file offers, or none, leaving the photo out. A photo may show several
+// that day's records, a new sighting the file offers, the correction of a sighting typed one keystroke off the
+// registration read, or none, leaving the photo out. A photo may show several
 // aircraft, and goes with each of their records. The photos placed with no doubt sit apart from those to look at, and
 // stay where they started whatever is changed. The choices are kept in this browser until the import, so a reload
 // loses none. Import adds the photos placed as one import, which can be undone. The ones still to place stay in the
@@ -9,7 +10,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { afterPaint } from "../lib/motion.ts";
-import { firstPicks, matchKey, photoDay, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, type InboxPhoto, type PhotoPick, type PhotosFile } from "@touchdown/core";
+import { firstPicks, matchKey, photoDay, photoFixes, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, type InboxPhoto, type PhotoFix, type PhotoPick, type PhotosFile } from "@touchdown/core";
 import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
 import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
@@ -25,8 +26,6 @@ const BURST_MS = 30_000;
 /** The aircraft chosen for a photo, or the photo left out. No picks and not out: still to place. */
 type Decision = { out: boolean; picks: PhotoPick[] };
 
-/** The choices `touchdown photos` made (core firstPicks). */
-const firstDecision = (p: InboxPhoto): Decision => ({ out: false, picks: firstPicks(p) });
 
 type Saved = { decisions: Record<string, Decision>; followed: string[] };
 
@@ -63,11 +62,15 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   // the log, and the list must not change under it while it works.
   const [photos] = useState(() => [...open].sort((a, b) => String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.source.localeCompare(b.source)));
   const proposals = useMemo(() => photoProposals(photos), [photos]);
+  // The sightings typed one keystroke off a registration read, offered for correction: fixed as the review opened, as the photos are.
+  const [fixes] = useState<ReadonlyMap<PhotoPick, PhotoFix>>(() => photoFixes(app.store, app.ref, photos, proposals));
+  /** The choices `touchdown photos` made (core firstPicks), a correction offered in place of a new sighting. */
+  const firstDecision = (p: InboxPhoto): Decision => ({ out: false, picks: firstPicks(p, fixes) });
 
   // A pick the log still has, or a sighting the file offers: a record removed since is dropped from saved choices.
   const valid = (k: PhotoPick) => {
     const r = pickRecord(k);
-    return r ? !!app.store.get(r.table, r.id) : proposals.has(k);
+    return r ? !!app.store.get(r.table, r.id) : proposals.has(k) || (fixes.has(k) && !!app.store.get("sightings", fixes.get(k)!.sightingId));
   };
   const [state, setState] = useState<{ decisions: Map<string, Decision>; followed: Set<string> }>(() => {
     const saved = loadSaved(name);
@@ -120,7 +123,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     setState({ decisions: d, followed: f });
   };
 
-  const chipOf = (k: PhotoPick): AircraftChip => ({ key: k, ...photoPickLabel(app.store, app.ref, k, proposals) });
+  const chipOf = (k: PhotoPick): AircraftChip => ({ key: k, ...photoPickLabel(app.store, app.ref, k, proposals, fixes) });
 
   const placed = photos.filter((p) => !decisionOf(p).out && decisionOf(p).picks.length);
   const leftOut = photos.filter((p) => decisionOf(p).out);
@@ -131,7 +134,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   // viewer's previous and next follow it.
   const shown = [...toCheck, ...sure];
 
-  const reading = (p: InboxPhoto) => photoReadingText(p, app.ref);
+  const reading = (p: InboxPhoto) => photoReadingText(p, app.ref, fixes);
   const readShort = (p: InboxPhoto) => photoReadingShort(p, app.ref);
 
   const commit = async () => {
@@ -144,7 +147,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
       let added = 0;
       let batchId: string | null = null;
       if (rows.length) {
-        const r = app.importPhotos(rows, name, photos.length, Object.fromEntries(proposals));
+        const r = app.importPhotos(rows, name, photos.length, Object.fromEntries(proposals), Object.fromEntries(fixes));
         added = new Set(r.added.map((x) => x.file)).size;
         batchId = r.batchId;
       }
@@ -212,10 +215,14 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     const d = decisionOf(p);
     if (d.out) return <p className="photo-viewer__out">{t("import.photos.outNote")}</p>;
     const day = photoDay(p.takenAt);
-    const suggested = photoSuggestions(p, d.picks).map(chipOf);
-    const offered = [...proposals.keys()].filter((k) => proposals.get(k)!.date === day && !d.picks.includes(k) && !suggested.some((c) => c.key === k));
+    const suggested = photoSuggestions(p, d.picks, fixes).map(chipOf);
+    const free = (k: PhotoPick) => !d.picks.includes(k) && !suggested.some((c) => c.key === k);
+    const corrections = [...fixes].filter(([k, f]) => f.proposal.date === day && free(k)).map(([k]) => k);
+    const offered = [...proposals.keys()].filter((k) => proposals.get(k)!.date === day && free(k));
+    // A sighting offered for correction stays among the day's records too, as it is now.
     const records = dayChips(app, day, new Set([...d.picks, ...suggested.map((c) => c.key)]));
     const options = [
+      ...(corrections.length ? [{ group: t("import.photos.fixesOffered"), options: corrections.map((k) => ({ value: k, label: chipLabel(chipOf(k)) })) }] : []),
       ...(offered.length ? [{ group: t("import.photos.offered"), options: offered.map((k) => ({ value: k, label: chipLabel(chipOf(k)) })) }] : []),
       ...(records.length ? [{ group: t("ui.photos.thatDay"), options: records.map((c) => ({ value: c.key, label: chipLabel(c) })) }] : []),
     ];

@@ -179,5 +179,6 @@
   "photos.unknownAircraft": "一架未读出的飞机",
   "photos.fixChip": "{known, select, yes {由{was}更正 · {about}} other {由{was}更正}}",
   "photos.fixOffered": "不在你当天的记录中。你的拍摄记录{was}很可能是它的输入错误，所以提供更正这条拍摄记录。",
+  "photos.fixesOffered": "提供的更正",
   "importing": "正在导入日志…"
 }

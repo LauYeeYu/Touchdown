@@ -179,5 +179,6 @@
   "photos.unknownAircraft": "an aircraft not read",
   "photos.fixChip": "{known, select, yes {Corrects {was} · {about}} other {Corrects {was}}}",
   "photos.fixOffered": "Not among your records that day. Your sighting of {was} looks like a typo for it, so correcting that sighting is offered.",
+  "photos.fixesOffered": "Corrections offered",
   "importing": "Importing into your log…"
 }
