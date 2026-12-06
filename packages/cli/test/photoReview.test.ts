@@ -20,6 +20,13 @@ describe("the photo review's answers at the terminal", () => {
     expect(resolve("N789EF")).toBeNull();
   });
 
+  it("takes the registration read to the correction offered for a sighting typed one keystroke off it", () => {
+    const fixes = new Map([[`fix:${b.id}|new:N555ZZ|2026-03-14`, { sightingId: b.id, was: "N456CD", proposal: proposals.get("new:N555ZZ|2026-03-14")! }]]);
+    expect(pickFor(store, proposals, "2026-03-14", "N555ZZ", fixes)).toBe(`fix:${b.id}|new:N555ZZ|2026-03-14`);
+    // The sighting as it is now is still there to choose by its own registration.
+    expect(pickFor(store, proposals, "2026-03-14", "N456CD", fixes)).toBe(`sightings:${b.id}`);
+  });
+
   it("keeps the choice on Enter, leaves out on -, waits on ?, adds those seen on +, and takes registrations", () => {
     const d = { out: false, picks: [`sightings:${a.id}`] };
     const seen = [`sightings:${b.id}`];

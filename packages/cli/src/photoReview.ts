@@ -12,9 +12,11 @@ import type { Interface } from "node:readline/promises";
 import {
   firstPicks,
   importPhotos,
+  offerFor,
   photoCandidates,
   photoDay,
   photoFileNames,
+  photoFixes,
   photoImportRows,
   photoProposals,
   photoSuggestions,
@@ -24,6 +26,7 @@ import {
   resolveAirframes,
   type InboxPhoto,
   type NewSighting,
+  type PhotoFix,
   type PhotoPick,
   type PhotosFile,
   type Store,
@@ -66,15 +69,16 @@ const named = (p: InboxPhoto, text: string) => {
 
 /**
  * The aircraft a registration names among those a photo may go with: that day's records, and the new sightings the
- * file offers that day. A registration two records of the day have (seen landing, logged again) names the sighting.
+ * file offers that day, or the correction offered in place of one (core offerFor). A registration two records of the
+ * day have (seen landing, logged again) names the sighting.
  */
-export function pickFor(store: Store, proposals: ReadonlyMap<PhotoPick, NewSighting>, day: string | null, registration: string): PhotoPick | null {
+export function pickFor(store: Store, proposals: ReadonlyMap<PhotoPick, NewSighting>, day: string | null, registration: string, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): PhotoPick | null {
   const want = registrationMatchForm(registration);
   if (!want) return null;
   const records = day ? photoCandidates(store, day).filter((c) => c.registration && registrationMatchForm(c.registration) === want) : [];
   const record = records.find((c) => c.table === "sightings") ?? records[0];
   if (record) return `${record.table}:${record.id}`;
-  for (const [k, n] of proposals) if (n.date === day && registrationMatchForm(n.registration) === want) return k;
+  for (const n of proposals.values()) if (n.date === day && registrationMatchForm(n.registration) === want) return offerFor(n, fixes);
   return null;
 }
 
@@ -120,12 +124,14 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     process.exit(EXIT.ok);
   }
   const proposals = photoProposals(photos);
-  const decisions = new Map<string, Decision>(photos.map((p) => [p.file, { out: false, picks: firstPicks(p) }]));
+  // A sighting typed one keystroke off a registration read is offered for correction in place of a new sighting.
+  const fixes = photoFixes(store, ref, photos, proposals);
+  const decisions = new Map<string, Decision>(photos.map((p) => [p.file, { out: false, picks: firstPicks(p, fixes) }]));
   const followed = new Set<string>();
   const sure = new Set(photos.filter(photoSure).map((p) => p.file));
   const toCheck = photos.filter((p) => !sure.has(p.file));
-  const resolverFor = (p: InboxPhoto) => (registration: string) => pickFor(store, proposals, photoDay(p.takenAt), registration);
-  const label = (k: PhotoPick) => photoPickLabel(store, ref, k, proposals);
+  const resolverFor = (p: InboxPhoto) => (registration: string) => pickFor(store, proposals, photoDay(p.takenAt), registration, fixes);
+  const label = (k: PhotoPick) => photoPickLabel(store, ref, k, proposals, fixes);
   const regs = (picks: PhotoPick[]) => series(picks.map((k) => label(k).registration));
 
   // --choose and --leave-out, before anything is asked.
@@ -138,7 +144,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     const eq = c.indexOf("=");
     if (eq < 1) return fail(o.json, t("cliWrite.photoReview.chooseForm"));
     const p = byName(c.slice(0, eq));
-    const d = answerFor(c.slice(eq + 1), decisions.get(p.file)!, photoSuggestions(p, decisions.get(p.file)!.picks), resolverFor(p));
+    const d = answerFor(c.slice(eq + 1), decisions.get(p.file)!, photoSuggestions(p, decisions.get(p.file)!.picks, fixes), resolverFor(p));
     if ("unknown" in d) return fail(o.json, t("cliWrite.photoReview.unknown", { registrations: series(d.unknown), day: dayOf(p) }));
     decisions.set(p.file, d);
   }
@@ -163,7 +169,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
 
   const describe = (p: InboxPhoto) => {
     const d = decisions.get(p.file)!;
-    const suggested = d.out ? [] : photoSuggestions(p, d.picks);
+    const suggested = d.out ? [] : photoSuggestions(p, d.picks, fixes);
     return { d, suggested };
   };
 
@@ -176,7 +182,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     const show = () => {
       const { d, suggested } = describe(p);
       console.log(`\n  ${bold(p.source)}  ${dim(p.takenAt ? plain(dateTimeLabel(p.takenAt)) : t("import.photos.noTime"))}`);
-      console.log(`    ${plain(photoReadingText(p, ref))}`);
+      console.log(`    ${plain(photoReadingText(p, ref, fixes))}`);
       if (p.reading?.note) console.log(`    ${dim(p.reading.note)}`);
       if (followed.has(p.file)) console.log(`    ${dim(t("import.photos.followed"))}`);
       const chosen = d.out ? yellow(t("import.photos.leftOut")) : d.picks.length ? d.picks.map((k) => plain(photoLabelLine(label(k)))).join("; ") : yellow(t("import.photos.notPlaced"));
@@ -225,11 +231,11 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
       file: p.file,
       takenAt: p.takenAt,
       sure: sure.has(p.file),
-      reading: photoReadingText(p, ref),
+      reading: photoReadingText(p, ref, fixes),
       note: p.reading?.note ?? null,
       state: d.out ? "left out" : d.picks.length ? "placed" : "to place",
       aircraft: d.out ? [] : d.picks.map((k) => ({ pick: k, ...label(k) })),
-      seen: d.out ? [] : photoSuggestions(p, d.picks).map((k) => ({ pick: k, ...label(k) })),
+      seen: d.out ? [] : photoSuggestions(p, d.picks, fixes).map((k) => ({ pick: k, ...label(k) })),
     };
   };
   if (o.json && !o.yes) {
@@ -249,13 +255,13 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     }
   }
 
-  // The import: one batch, the new sightings chosen made once each, then sent.
+  // The import: one batch, the corrections chosen made and the new sightings chosen made once each, then sent.
   let batchId: string | null = null;
   let added = 0;
   if (placed.length) {
     const rows = placed.flatMap((p) => photoImportRows(p, decisions.get(p.file)!.picks));
-    const r = importPhotos(store, ref, rows, { fileName: name, read: photos.length, newSightings: Object.fromEntries(proposals) });
-    if (r.sightings) resolveAirframes(store, ref);
+    const r = importPhotos(store, ref, rows, { fileName: name, read: photos.length, newSightings: Object.fromEntries(proposals), fixes: Object.fromEntries(fixes) });
+    if (r.sightings || r.corrected) resolveAirframes(store, ref);
     batchId = r.batchId;
     added = new Set(r.added.map((x) => x.file)).size;
   }
