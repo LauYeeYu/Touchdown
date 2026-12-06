@@ -815,7 +815,12 @@ a.photo-viewer__btn {
   height: 16px;
 }
 
-.photo-aircraft__empty,
+/* No aircraft chosen: said in the row's middle, where the chips would be, and not a control. */
+.photo-aircraft__empty {
+  font-size: 0.875rem;
+  color: var(--viewer-ink-2);
+}
+
 /* The select of that day's records: a dark pill with the dark theme's chevron, and its list on the dark menu
    surface, as the viewer takes the dark theme's tokens. */
 .photo-viewer .photo-viewer__select {
