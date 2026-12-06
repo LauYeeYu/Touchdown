@@ -10,8 +10,16 @@ import { PRIVATE_FIELDS, SCHEMA_NAME, SCHEMA_VERSION, TABLES, type TableName } f
 import { rowVersion, type Store } from "./store.ts";
 import { fnv1a } from "./ids.ts";
 import { addDays } from "./time/index.ts";
+import { photoFileName, PHOTO_FILE_RE } from "./photos/names.ts";
+import { ZipWriter, zipEntries, zipEntryData, type ZipEntry, type ZipReader } from "./zipfile.ts";
 
+/** A backup: the log as the folder in the storage lays it out, every table and track points included (docs/21). */
 export function backupZip(store: Store): Uint8Array {
+  return zipSync(backupFiles(store), { level: 6 });
+}
+
+/** The files of a backup, by their path in it. */
+export function backupFiles(store: Store): Record<string, Uint8Array> {
   const files: Record<string, Uint8Array> = {
     "Touchdown/manifest.json": strToU8(JSON.stringify(manifestFor(store), null, 2) + "\n"),
   };
@@ -22,7 +30,33 @@ export function backupZip(store: Store): Uint8Array {
   const byTrack = new Map<string, Record<string, unknown>[]>();
   for (const r of points.rows) byTrack.set(String(r.trackId), [...(byTrack.get(String(r.trackId)) ?? []), r]);
   for (const [trackId, rows] of byTrack) files[`Touchdown/tracks/${trackId}.json`] = strToU8(stringifyTableFile({ ...points, rows }));
-  return zipSync(files, { level: 6 });
+  return files;
+}
+
+/**
+ * A backup with the photos' files (docs/25, "Backups"), asked for when it is made: the files of `backupFiles`, then
+ * each photo's export as it is, under photos/ as in the storage. Written piece by piece through `write`, so a backup
+ * of gigabytes is never held whole. A photo whose file the storage no longer has is named in `missing`.
+ */
+export async function writeBackup(
+  store: Store,
+  o: { write: (bytes: Uint8Array) => Promise<void> | void; readPhoto: (name: string) => Promise<Uint8Array | null>; progress?: (done: number, total: number) => void; at?: Date },
+): Promise<{ photos: number; missing: string[]; bytes: number }> {
+  const zip = new ZipWriter(o.write, { at: o.at });
+  for (const [path, data] of Object.entries(backupFiles(store))) await zip.add(path, data);
+  const files = [...new Set(store.all("photos").map((p) => p.file))].sort();
+  const missing: string[] = [];
+  let photos = 0;
+  for (const [i, file] of files.entries()) {
+    const name = photoFileName(file, "original");
+    const data = await o.readPhoto(name);
+    if (data) {
+      await zip.add(`Touchdown/photos/${name}`, data, true);
+      photos++;
+    } else missing.push(name);
+    o.progress?.(i + 1, files.length);
+  }
+  return { photos, missing, bytes: await zip.end() };
 }
 
 // ---------- daily copies (docs/12, "Daily copies") ----------
@@ -112,7 +146,23 @@ export interface BackupContents {
 
 /** Read a backup zip. Files are checked against the schema; invalid tables are reported, not loaded. */
 export function readBackup(data: Uint8Array): BackupContents {
-  const files = unzipSync(data);
+  return readBackupFiles(unzipSync(data));
+}
+
+/**
+ * Read a backup of any size by its parts (a file chosen on the device, sliced as it is read): the tables and tracks,
+ * and the list of the photos' files it holds, read only when they are put back (`zipEntryData`).
+ */
+export async function readBackupFrom(read: ZipReader, size: number): Promise<BackupContents & { photos: ZipEntry[] }> {
+  const entries = await zipEntries(read, size);
+  const files: Record<string, Uint8Array> = {};
+  for (const e of entries) if (e.name.endsWith(".json")) files[e.name] = await zipEntryData(read, e);
+  const photos = entries.filter((e) => /(^|\/)photos\/[^/]+$/.test(e.name) && PHOTO_FILE_RE.test(e.name.slice(e.name.lastIndexOf("/") + 1)));
+  return { ...readBackupFiles(files), photos };
+}
+
+/** The tables of a backup's files, by their path. */
+function readBackupFiles(files: Record<string, Uint8Array>): BackupContents {
   const out: BackupContents = { tables: new Map(), problems: [], schemaVersion: null };
   const find = (suffix: string) => Object.keys(files).find((k) => k === suffix || k.endsWith("/" + suffix));
   const manifestPath = find("manifest.json");

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { strToU8, unzipSync } from "fflate";
-import { bytesReader, crc32, ZipWriter, zipEntries, zipEntryData } from "../src/index.ts";
+import { addPhotos, backupFiles, bytesReader, crc32, readBackupFrom, RefIndex, saveSighting, writeBackup, ZipWriter, zipEntries, zipEntryData } from "../src/index.ts";
+import { newStore, refTables } from "./fixtures.ts";
 
 // Every registration and date here is made up.
 
@@ -48,5 +49,38 @@ describe("zip files of any size", () => {
     const entries = await zipEntries(bytesReader(zip), zip.length);
     zip[40] = zip[40]! ^ 0xff;
     await expect(zipEntryData(bytesReader(zip), entries[0]!)).rejects.toThrow("two.jpg in the zip file is damaged");
+  });
+});
+
+describe("a backup with the photos' files", () => {
+  const ref = new RefIndex(refTables);
+
+  it("holds the tables and each photo's export, says which files the storage lacks, and reads back without the photos' bytes", async () => {
+    const store = newStore();
+    const s = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row;
+    addPhotos(store, [
+      { ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32) },
+      { ownerTable: "sightings", ownerId: s.id, file: "b".repeat(32) },
+    ]);
+    const exports = new Map([[`${"a".repeat(32)}.jpg`, Uint8Array.of(0xff, 0xd8, 1, 2, 3)]]);
+    const parts: Uint8Array[] = [];
+    const seen: number[] = [];
+    const r = await writeBackup(store, { write: (b) => void parts.push(b.slice()), readPhoto: async (name) => exports.get(name) ?? null, progress: (done) => seen.push(done) });
+    expect([r.photos, r.missing, seen]).toEqual([1, [`${"b".repeat(32)}.jpg`], [1, 2]]);
+    const zip = new Uint8Array(r.bytes);
+    let at = 0;
+    for (const p of parts) (zip.set(p, at), (at += p.length));
+    const read: [number, number][] = [];
+    const reader = async (offset: number, length: number) => (read.push([offset, length]), zip.subarray(offset, offset + length));
+    const back = await readBackupFrom(reader, zip.length);
+    expect(back.problems).toEqual([]);
+    expect(back.tables.get("sightings")).toHaveLength(1);
+    expect(back.tables.get("photos")).toHaveLength(2);
+    expect(back.photos.map((e) => e.name)).toEqual([`Touchdown/photos/${"a".repeat(32)}.jpg`]);
+    // The photo's own bytes are read only when asked for.
+    const photoAt = back.photos[0]!.offset;
+    expect(read.some(([o, l]) => o > photoAt && l === 5)).toBe(false);
+    expect(await zipEntryData(reader, back.photos[0]!)).toEqual(exports.get(`${"a".repeat(32)}.jpg`));
+    expect(Object.keys(backupFiles(store)).every((path) => unzipSync(zip)[path])).toBe(true);
   });
 });
