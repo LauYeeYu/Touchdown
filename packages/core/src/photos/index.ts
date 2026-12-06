@@ -2,8 +2,10 @@
 // record, and adding them to and taking them off records. A photo of several aircraft is one row for each of their
 // records, all naming the same file. The import of a reviewed photos file is in import/photos.ts.
 
+import type { RefIndex } from "../ref/index.ts";
 import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
+import { fixKey, photoMatches, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoPick } from "./inbox.ts";
 
 export { photoTakenAt, readPhotoFacts, type PhotoFacts } from "./exif.ts";
 export * from "./inbox.ts";
@@ -121,6 +123,31 @@ export function makeFirstPhoto(store: Store, file: string, owner: { table: Photo
 
 /** A photo whose record is a sighting the import makes: `newSighting` names it in the import's list of new sightings. */
 export type PhotoForNew = Omit<NewPhoto, "ownerTable" | "ownerId"> & { newSighting: string };
+
+/** A photo whose record is a sighting the import corrects first: `fix` names it in the import's list of corrections. */
+export type PhotoForFix = Omit<NewPhoto, "ownerTable" | "ownerId"> & { fix: string };
+
+/**
+ * The corrections a review of these photos offers (docs/25, "Reviewing"): for each sighting the photos would make, a
+ * sighting of that day typed one keystroke off its registration (core registrationsClose), at the same airport when
+ * both say one, with no photo of its own and none of these photos matched to it. A registration typed in a hurry is
+ * more likely than a second aircraft so like it that no photo shows.
+ */
+export function photoFixes(store: Store, ref: RefIndex, photos: readonly InboxPhoto[], proposals: ReadonlyMap<PhotoPick, NewSighting>): Map<PhotoPick, PhotoFix> {
+  const out = new Map<PhotoPick, PhotoFix>();
+  if (!proposals.size) return out;
+  const pictured = sightingsWithPhotos(store);
+  const matched = new Set(photos.flatMap((p) => photoMatches(p)).filter((m) => m.table === "sightings").map((m) => m.id));
+  for (const n of proposals.values()) {
+    const airportId = n.airport ? (ref.airportByCode(n.airport)?.id ?? null) : null;
+    for (const s of store.all("sightings")) {
+      if (s.seenOn !== n.date || !s.registration || pictured.has(s.id) || matched.has(s.id)) continue;
+      if (airportId && s.airportId && s.airportId !== airportId) continue;
+      if (registrationsClose(s.registration, n.registration)) out.set(fixKey(s.id, n), { sightingId: s.id, was: s.registration, proposal: n });
+    }
+  }
+  return out;
+}
 
 /** Put a record's photos in the order given; the first is the record's picture. */
 export function orderPhotos(store: Store, ids: string[]): void {

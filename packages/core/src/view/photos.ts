@@ -4,8 +4,8 @@
 // them, as on a photo site: its aircraft, where and when it was taken, and the camera, lens and exposure.
 
 import { series, sentenceGap, t } from "@touchdown/i18n";
-import type { InboxPhoto, NewSighting, PhotoPick } from "../photos/inbox.ts";
-import { pickRecord } from "../photos/inbox.ts";
+import type { InboxPhoto, NewSighting, PhotoFix, PhotoPick } from "../photos/inbox.ts";
+import { offerFor, pickRecord } from "../photos/inbox.ts";
 import type { PhotoOwner } from "../photos/index.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Store } from "../store.ts";
@@ -33,14 +33,25 @@ export function photoRecordLabel(store: Store, ref: RefIndex, table: PhotoOwner,
 
 /** A sighting the import would make: its registration over "New sighting" and what the lookups know of it. */
 export function photoProposalLabel(n: NewSighting, ref: RefIndex): PhotoAircraftLabel {
-  const about = [n.typeCode ? typeName(n.typeCode, ref) : n.model, n.operator ? (ref.operatorByCode(n.operator, n.date)?.name ?? n.operator) : null].filter(Boolean).join(" · ");
+  const about = proposalAbout(n, ref);
   return { registration: n.registration, detail: t("import.photos.newChip", { about, known: about ? "yes" : "no" }) };
 }
 
-/** A pick of the review, a record or a new sighting, as a label. */
-export function photoPickLabel(store: Store, ref: RefIndex, k: PhotoPick, proposals: ReadonlyMap<PhotoPick, NewSighting>): PhotoAircraftLabel {
+/** What the lookups know of the aircraft of a sighting the import would make: "Embraer Phenom 300 · NetJets". */
+const proposalAbout = (n: NewSighting, ref: RefIndex) => [n.typeCode ? typeName(n.typeCode, ref) : n.model, n.operator ? (ref.operatorByCode(n.operator, n.date)?.name ?? n.operator) : null].filter(Boolean).join(" · ");
+
+/** A sighting whose registration the import would correct: the registration read over "Corrects N529QS" and what the lookups know. */
+export function photoFixLabel(f: PhotoFix, ref: RefIndex): PhotoAircraftLabel {
+  const about = proposalAbout(f.proposal, ref);
+  return { registration: f.proposal.registration, detail: t("import.photos.fixChip", { was: f.was, about, known: about ? "yes" : "no" }) };
+}
+
+/** A pick of the review, a record, a new sighting or a correction, as a label. */
+export function photoPickLabel(store: Store, ref: RefIndex, k: PhotoPick, proposals: ReadonlyMap<PhotoPick, NewSighting>, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): PhotoAircraftLabel {
   const r = pickRecord(k);
   if (r) return photoRecordLabel(store, ref, r.table, r.id);
+  const f = fixes?.get(k);
+  if (f) return photoFixLabel(f, ref);
   const n = proposals.get(k);
   return n ? photoProposalLabel(n, ref) : { registration: k, detail: null };
 }
@@ -48,8 +59,11 @@ export function photoPickLabel(store: Store, ref: RefIndex, k: PhotoPick, propos
 /** "N123AB · Delta Air Lines · Boeing 737-900": a label on one line. */
 export const photoLabelLine = (l: PhotoAircraftLabel) => (l.detail ? `${l.registration} · ${l.detail}` : l.registration);
 
-/** What the agent read on a photo, as sentences: the registration and how, what it looks like, the others on it. */
-export function photoReadingText(p: InboxPhoto, ref: RefIndex): string {
+/**
+ * What the agent read on a photo, as sentences: the registration and how, what it looks like, what is offered for an
+ * aircraft not among the day's records (a sighting typed one keystroke off to correct, or a new one), the others on it.
+ */
+export function photoReadingText(p: InboxPhoto, ref: RefIndex, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): string {
   const r = p.reading;
   if (!r) return t("import.photos.notRead");
   if (!r.aircraft) return t("import.photos.noAircraft");
@@ -59,11 +73,17 @@ export function photoReadingText(p: InboxPhoto, ref: RefIndex): string {
   return [
     how,
     seen ? t("import.photos.seen", { what: seen }) : null,
-    p.match || !r.registration ? null : p.proposal ? t("import.photos.notLogged") : t("import.photos.notThatDay"),
+    p.match || !r.registration ? null : p.proposal ? notLogged(p.proposal, fixes) : t("import.photos.notThatDay"),
     others.length ? t("import.photos.alsoSeen", { aircraft: series(others) }) : null,
   ]
     .filter(Boolean)
     .join(sentenceGap());
+}
+
+/** For a registration no record of that day has: the correction of a sighting typed one keystroke off, or a new sighting. */
+function notLogged(n: NewSighting, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): string {
+  const fix = fixes?.get(offerFor(n, fixes));
+  return fix ? t("import.photos.fixOffered", { was: fix.was }) : t("import.photos.notLogged");
 }
 
 /** What the agent read, in short, for a photo still to place: "Read N123AB · Delta Air Lines · Boeing 737-900". */

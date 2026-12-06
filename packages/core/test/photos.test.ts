@@ -28,7 +28,7 @@ import {
   usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
-import { applyChanges, firstPicks, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, type InboxPhoto } from "../src/index.ts";
+import { applyChanges, firstPicks, fixKey, photoFixes, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
@@ -334,6 +334,65 @@ describe("the review's choices", () => {
     expect(firstPicks({ ...base, match: null, sure: false, proposal: n })).toEqual(["new:N555ZZ|2026-03-14"]);
     expect(firstPicks({ ...base, match: null, sure: false })).toEqual([]);
     expect(photoSure({ ...base, match: s1, sure: true })).toBe(true);
+  });
+});
+
+describe("a typed registration corrected from a photo", () => {
+  const ref = new RefIndex(refTables);
+  const day = "2026-03-14";
+  const n = { registration: "N995DL", date: day, airport: "BOS", operator: "DAL", typeCode: "A321", model: null };
+  const photo = (file: string, extra: Partial<InboxPhoto> = {}): InboxPhoto => ({ file: file.repeat(32), width: 6000, height: 4000, bytes: 1, takenAt: `${day}T09:26:53-04:00`, source: `${file}.jpg`, preview: null, reading: null, match: null, sure: false, proposal: n, ...extra });
+
+  it("takes two registrations one keystroke apart: one character changed, added or left out, or two side by side swapped", () => {
+    expect(registrationsClose("N529QS", "N429QS")).toBe(true);
+    expect(registrationsClose("N955AN", "N995AN")).toBe(true);
+    expect(registrationsClose("N3195J", "N3159J")).toBe(true);
+    expect(registrationsClose("N3195J", "N31955J")).toBe(true);
+    expect(registrationsClose("G-ABCD", "GABCD")).toBe(false);
+    expect(registrationsClose("N529QS", "N428QS")).toBe(false);
+    expect(registrationsClose("N3195J", "N5193J")).toBe(false);
+  });
+
+  it("offers a sighting of that day and place typed one keystroke off, with no photo, in place of a new sighting", () => {
+    const store = newStore();
+    const add = (registrationRaw: string, airportRaw = "BOS") => saveSighting(store, ref, { seenOn: day, registrationRaw, airportRaw, typeCodeRaw: "B738" }).row;
+    const typed = add("N955DL");
+    const pictured = add("N995DK");
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: pictured.id, file: "f".repeat(32) }]);
+    add("N995DJ", "JFK");
+    const matched = add("N995DH");
+    add("N995XX");
+    const photos = [photo("a"), photo("b", { match: { table: "sightings", id: matched.id }, sure: true, proposal: null })];
+    const fixes = photoFixes(store, ref, photos, photoProposals(photos));
+    const k = fixKey(typed.id, n);
+    expect([...fixes.keys()]).toEqual([k]);
+    expect(fixes.get(k)).toEqual({ sightingId: typed.id, was: "N955DL", proposal: n });
+    expect(firstPicks(photos[0]!, fixes)).toEqual([k]);
+    expect(photoImportRows(photos[0]!, [k])).toEqual([expect.objectContaining({ file: "a".repeat(32), fix: k })]);
+    // Two sightings one keystroke off: the new sighting is offered, and both corrections are listed.
+    const other = add("N996DL");
+    const two = photoFixes(store, ref, photos, photoProposals(photos));
+    expect([...two.keys()].sort()).toEqual([k, fixKey(other.id, n)].sort());
+    expect(firstPicks(photos[0]!, two)).toEqual(["new:N995DL|2026-03-14"]);
+  });
+
+  it("corrects the sighting as an edit would and puts the photos with it, and undo puts its registration back", () => {
+    const store = newStore();
+    const typed = saveSighting(store, ref, { seenOn: day, registrationRaw: "N955DL", airportRaw: "BOS", typeCodeRaw: "B738", modelRaw: "737-832" }).row;
+    const photos = [photo("a"), photo("b")];
+    const proposals = photoProposals(photos);
+    const fixes = photoFixes(store, ref, photos, proposals);
+    const k = fixKey(typed.id, n);
+    // One photo with the correction, the next with the new sighting it stands in for: one sighting all the same.
+    const rows = [...photoImportRows(photos[0]!, [k]), ...photoImportRows(photos[1]!, ["new:N995DL|2026-03-14"])];
+    const r = importPhotos(store, ref, rows, { fileName: "photos-1.json", read: 2, newSightings: Object.fromEntries(proposals), fixes: Object.fromEntries(fixes) });
+    expect([r.corrected, r.sightings, r.added.length]).toEqual([1, 0, 2]);
+    expect(store.all("sightings")).toHaveLength(1);
+    expect(store.get("sightings", typed.id)).toMatchObject({ registration: "N995DL", typeCode: "A321", model: null, operatorId: "op_dal" });
+    expect(photosOf(store, "sightings", typed.id).map((p) => p.file[0])).toEqual(["a", "b"]);
+    undoImport(store, ref, r.batchId);
+    expect(store.get("sightings", typed.id)).toMatchObject({ registration: "N955DL", typeCode: "B738", model: "737-832", operatorId: null });
+    expect(store.all("photos")).toHaveLength(0);
   });
 });
 

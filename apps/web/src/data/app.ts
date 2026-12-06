@@ -63,6 +63,8 @@ import {
   orderPhotos,
   type NewPhoto,
   type NewSighting,
+  type PhotoFix,
+  type PhotoForFix,
   type PhotoForNew,
 } from "@touchdown/core";
 import { isBasedOn, isNewer, mergeRow, type QueuedRow, type StoredRow as SyncRow, type SyncState } from "@touchdown/storage";
@@ -906,9 +908,9 @@ export class AppData {
   }
 
   /** Add the photos placed in a photos file's review, as one import (docs/25, step 7). */
-  importPhotos(photos: (NewPhoto | PhotoForNew)[], fileName: string, read: number, newSightings: Record<string, NewSighting> = {}) {
-    const r = importPhotos(this.store, this.ref, photos, { fileName, read, newSightings });
-    if (r.sightings) this.resolve();
+  importPhotos(photos: (NewPhoto | PhotoForNew | PhotoForFix)[], fileName: string, read: number, newSightings: Record<string, NewSighting> = {}, fixes: Record<string, PhotoFix> = {}) {
+    const r = importPhotos(this.store, this.ref, photos, { fileName, read, newSightings, fixes });
+    if (r.sightings || r.corrected) this.resolve();
     this.notify();
     return r;
   }

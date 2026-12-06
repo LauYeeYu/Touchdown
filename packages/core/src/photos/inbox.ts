@@ -4,7 +4,7 @@
 
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { Store } from "../store.ts";
-import type { NewPhoto, PhotoForNew, PhotoOwner } from "./index.ts";
+import type { NewPhoto, PhotoForFix, PhotoForNew, PhotoOwner } from "./index.ts";
 import { PHOTO_NAME_RE } from "./names.ts";
 
 export const PHOTOS_SCHEMA = "touchdown-photos";
@@ -58,6 +58,18 @@ export interface NewSighting {
   operator: string | null;
   typeCode: string | null;
   model: string | null;
+}
+
+/**
+ * A sighting typed one keystroke off the registration a photo read (N529QS for N429QS), with no photo of its own: the
+ * review offers to correct it, in place of the new sighting (docs/25, "Reviewing").
+ */
+export interface PhotoFix {
+  sightingId: string;
+  /** Its registration now, as typed. */
+  was: string;
+  /** The sighting the photo would make otherwise: the registration read, and what the lookups know of it. */
+  proposal: NewSighting;
 }
 
 /** A record of the log a photo goes with. */
@@ -209,7 +221,10 @@ export function matchAircraft(a: Pick<OtherAircraft, "registration" | "how" | "s
 
 // ---------- the review's choices (the Import page and `touchdown review`) ----------
 
-/** An aircraft chosen for a photo: a record of the log ("sightings:ID"), or a sighting the import makes ("new:REG|DAY"). */
+/**
+ * An aircraft chosen for a photo: a record of the log ("sightings:ID"), a sighting the import makes ("new:REG|DAY"), or
+ * a sighting whose registration the import corrects ("fix:ID|new:REG|DAY").
+ */
 export type PhotoPick = string;
 
 export const matchKey = (m: PhotoMatch): PhotoPick => `${m.table}:${m.id}`;
@@ -217,19 +232,49 @@ export const matchKey = (m: PhotoMatch): PhotoPick => `${m.table}:${m.id}`;
 /** A proposed sighting's key: one sighting for every photo of that aircraft that day. */
 export const proposalKey = (n: NewSighting): PhotoPick => `new:${registrationMatchForm(n.registration)}|${n.date}`;
 
-/** The record a pick names, or null for a new sighting. */
+/** A correction's key: the sighting, and the sighting it stands in for. */
+export const fixKey = (sightingId: string, n: NewSighting): PhotoPick => `fix:${sightingId}|${proposalKey(n)}`;
+
+/**
+ * Two registrations one keystroke apart, as they compare: one character changed, added or left out, or two side by
+ * side swapped (N529QS and N429QS, N955AN and N995AN, N3195J and N3159J).
+ */
+export function registrationsClose(a: string, b: string): boolean {
+  const x = registrationMatchForm(a);
+  const y = registrationMatchForm(b);
+  if (!x || !y || x === y) return false;
+  if (x.length === y.length) {
+    const at = [...x].flatMap((c, i) => (c === y[i] ? [] : [i]));
+    return at.length === 1 || (at.length === 2 && at[1] === at[0]! + 1 && x[at[0]!] === y[at[1]!] && x[at[1]!] === y[at[0]!]);
+  }
+  if (Math.abs(x.length - y.length) !== 1) return false;
+  const [long, short] = x.length > y.length ? [x, y] : [y, x];
+  return [...long].some((_, i) => long.slice(0, i) + long.slice(i + 1) === short);
+}
+
+/** What the review offers for a sighting a photo would make: the correction of a typed one when there is exactly one, else the new sighting. */
+export function offerFor(n: NewSighting, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): PhotoPick {
+  const k = proposalKey(n);
+  const mine = [...(fixes ?? new Map<PhotoPick, PhotoFix>()).entries()].filter(([, f]) => proposalKey(f.proposal) === k);
+  return mine.length === 1 ? mine[0]![0] : k;
+}
+
+/** The record a pick names, or null for a new sighting or a correction. */
 export function pickRecord(k: PhotoPick): PhotoMatch | null {
   const i = k.indexOf(":");
   const table = k.slice(0, i);
   return table === "sightings" || table === "flights" ? { table, id: k.slice(i + 1) } : null;
 }
 
-/** What the review starts with: the subject's record or the new sighting offered for it, and the other aircraft matched with no doubt. */
-export function firstPicks(p: InboxPhoto): PhotoPick[] {
+/**
+ * What the review starts with: the subject's record, or what is offered for it (a correction, else a new sighting),
+ * and the other aircraft matched with no doubt.
+ */
+export function firstPicks(p: InboxPhoto, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): PhotoPick[] {
   const picks: PhotoPick[] = [];
   const add = (k: PhotoPick) => !picks.includes(k) && picks.push(k);
   if (p.match) add(matchKey(p.match));
-  else if (p.proposal) add(proposalKey(p.proposal));
+  else if (p.proposal) add(offerFor(p.proposal, fixes));
   for (const a of p.also ?? []) if (a.match && a.sure) add(matchKey(a.match));
   return picks;
 }
@@ -237,11 +282,11 @@ export function firstPicks(p: InboxPhoto): PhotoPick[] {
 /** Placed with no doubt: its subject, and every other aircraft seen on it. */
 export const photoSure = (p: InboxPhoto): boolean => p.sure && (p.also ?? []).every((a) => a.sure);
 
-/** The aircraft seen on a photo and not chosen: a record not sure enough, or a new sighting offered. */
-export function photoSuggestions(p: InboxPhoto, picks: readonly PhotoPick[]): PhotoPick[] {
+/** The aircraft seen on a photo and not chosen: a record not sure enough, or a correction or a new sighting offered. */
+export function photoSuggestions(p: InboxPhoto, picks: readonly PhotoPick[], fixes?: ReadonlyMap<PhotoPick, PhotoFix>): PhotoPick[] {
   const out: PhotoPick[] = [];
   const offer = (a: { match: PhotoMatch | null; proposal?: NewSighting | null }) => {
-    const k = a.match ? matchKey(a.match) : a.proposal ? proposalKey(a.proposal) : null;
+    const k = a.match ? matchKey(a.match) : a.proposal ? offerFor(a.proposal, fixes) : null;
     if (k && !picks.includes(k) && !out.includes(k)) out.push(k);
   };
   if (p.match || p.proposal) offer(p);
@@ -257,11 +302,12 @@ export function photoProposals(photos: readonly InboxPhoto[]): Map<PhotoPick, Ne
 }
 
 /** The rows `importPhotos` takes for a photo placed with these aircraft: one for each. */
-export function photoImportRows(p: InboxPhoto, picks: readonly PhotoPick[]): (NewPhoto | PhotoForNew)[] {
+export function photoImportRows(p: InboxPhoto, picks: readonly PhotoPick[]): (NewPhoto | PhotoForNew | PhotoForFix)[] {
   const values = { file: p.file, width: p.width, height: p.height, bytes: p.bytes, takenAt: p.takenAt, source: p.source, preview: p.preview };
   return picks.map((k) => {
     const r = pickRecord(k);
-    return r ? { ...values, ownerTable: r.table, ownerId: r.id } : { ...values, newSighting: k };
+    if (r) return { ...values, ownerTable: r.table, ownerId: r.id };
+    return k.startsWith("fix:") ? { ...values, fix: k } : { ...values, newSighting: k };
   });
 }
 
