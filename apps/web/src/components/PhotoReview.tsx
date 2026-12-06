@@ -82,7 +82,8 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   const { decisions, followed } = state;
   // The sections are fixed when the review opens, so a photo changed stays where it is.
   const [sureFiles] = useState(() => new Set(photos.filter(photoSure).map((p) => p.file)));
-  const [viewing, setViewing] = useState<{ list: InboxPhoto[]; at: number } | null>(null);
+  // The photo open in the viewer, by its place in the review's order.
+  const [viewing, setViewing] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -124,6 +125,9 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   const waiting = photos.length - placed.length - leftOut.length;
   const toCheck = photos.filter((p) => !sureFiles.has(p.file));
   const sure = photos.filter((p) => sureFiles.has(p.file));
+  // The review's order, as the page lists the photos: those to look at, then those matched, each section by day. The
+  // viewer's previous and next follow it.
+  const shown = [...toCheck, ...sure];
 
   const reading = (p: InboxPhoto) => photoReadingText(p, app.ref);
   const readShort = (p: InboxPhoto) => photoReadingShort(p, app.ref);
@@ -155,7 +159,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     }
   };
 
-  const tile = (list: InboxPhoto[]) => (p: InboxPhoto) => {
+  const tile = (p: InboxPhoto) => {
     const d = decisionOf(p);
     const chips = d.picks.map(chipOf);
     // The subject's record known from part of its registration or its livery only: said on the tile.
@@ -165,7 +169,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     const detail = d.out ? readShort(p) : chips.length === 1 ? chips[0]!.detail : chips.length ? t("import.photos.aircraftCount", { count: chips.length }) : readShort(p);
     return (
       <li key={p.file} className={`photo-tile${d.out ? " is-out" : chips.length ? "" : " is-open"}`}>
-        <button type="button" className="photo-tile__open" onClick={() => setViewing({ list, at: list.indexOf(p) })} aria-label={t("import.photos.zoom", { file: p.source })}>
+        <button type="button" className="photo-tile__open" onClick={() => setViewing(shown.indexOf(p))} aria-label={t("import.photos.zoom", { file: p.source })}>
           <OwnPhoto photo={p} size="thumb" alt="" />
         </button>
         <div className="photo-tile__words">
@@ -194,7 +198,7 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
           {g.day ? dateOnly(g.day, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : t("import.photos.noTime")}
           <span>{t("ui.photos.total", { count: g.photos.length })}</span>
         </h3>
-        <ul className={`photo-tiles${small ? " photo-tiles--small" : ""}`}>{g.photos.map(tile(list))}</ul>
+        <ul className={`photo-tiles${small ? " photo-tiles--small" : ""}`}>{g.photos.map(tile)}</ul>
       </div>
     ));
   };
@@ -265,10 +269,10 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
           </button>
         </div>
       </div>
-      {viewing && (
+      {viewing !== null && (
         <PhotoViewer
-          photos={viewing.list}
-          start={viewing.at}
+          photos={shown}
+          start={viewing}
           alt={(p) => p.source}
           onClose={() => setViewing(null)}
           caption={(p) => (
