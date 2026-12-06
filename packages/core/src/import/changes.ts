@@ -56,7 +56,9 @@ export type InboxChange =
   /** A photo taken off a record; it stays with its other records. */
   | { op: "photoRemove"; file: string; table: RecordTable; id: string }
   /** A photo made its record's first, the record's picture. */
-  | { op: "photoFirst"; file: string; table: RecordTable; id: string };
+  | { op: "photoFirst"; file: string; table: RecordTable; id: string }
+  /** A photo's time, on every row of it: the same instant at the place it was taken (`touchdown photos times`). */
+  | { op: "photoTime"; file: string; takenAt: string };
 
 /** A track point in a change file: Unix seconds, latitude, longitude, altitude (ft), ground speed (kt), heading. */
 export type TrackPointTuple = [number, number, number, number | null, number | null, number | null];
@@ -87,7 +89,7 @@ function trackPointsProblem(points: unknown): string | null {
 }
 
 export type ChangeOp = InboxChange["op"];
-export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst"];
+export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime"];
 
 const text = (v: unknown, max: number) => v === null || (typeof v === "string" && v.length <= max);
 const dateOrNull = (v: unknown) => v === null || v === undefined || (typeof v === "string" && isValidDate(v));
@@ -279,6 +281,10 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
         if (keys(["file", "table", "id"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
         if (c.table !== "flights" && c.table !== "sightings") return bad(t("importer.changes.table"));
         if (!isId(c.id)) return bad(t("importer.changes.malformed"));
+        break;
+      case "photoTime":
+        if (keys(["file", "takenAt"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
+        if (typeof c.takenAt !== "string" || !isValidDateTime(c.takenAt)) return bad(t("importer.changes.malformed"));
         break;
     }
     out.push(c as unknown as InboxChange);
@@ -703,6 +709,11 @@ export function changeStatus(store: Store, ref: RefIndex, c: InboxChange, findin
       if (!here) return { status: "missing", note: t("importer.status.photoNotThere") };
       return on[0]?.file === c.file ? done(t("importer.status.photoFirst")) : ok;
     }
+    case "photoTime": {
+      const rows = photoRecords(store, c.file);
+      if (!rows.length) return { status: "missing", note: t("importer.status.photoGone") };
+      return rows.every((r) => r.takenAt === c.takenAt) ? done(t("importer.status.photoTimeSame")) : ok;
+    }
   }
 }
 
@@ -792,6 +803,9 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
       return null;
     case "photoFirst":
       makeFirstPhoto(store, c.file, { table: c.table, id: c.id });
+      return null;
+    case "photoTime":
+      for (const r of photoRecords(store, c.file)) if (r.takenAt !== c.takenAt) store.update("photos", r.id, { takenAt: c.takenAt });
       return null;
   }
 }

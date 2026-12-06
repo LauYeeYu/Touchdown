@@ -637,6 +637,7 @@
   "photoCmd.saved": "{count, plural, one {# Foto} other {# Fotos}} in {dir} gespeichert.",
   "photoCmd.givePhotoAndRef": "Gib ein Foto an und {command, select, link {die Einträge, denen es zugeordnet wird} unlink {die Einträge, von denen es genommen wird} other {seinen Eintrag}}.",
   "photoCmd.whichRecord": "{photo} gehört zu {records}. Gib den Eintrag an.",
+  "photoCmd.timesRight": "Die Zeit jedes Fotos ist schon die am Flughafen seines Eintrags.",
   "photoReview.severalNamed": "Mehrere Fotos in der Datei heißen {photo}. Gib seinen Namen im Speicher an.",
   "photoReview.notInFile": "Kein Foto in der Datei heißt {photo}.",
   "photoReview.chooseForm": "--choose braucht ein Foto und seine Flugzeuge: --choose 20260829-DSC02696.jpg=N123AB,N456CD",

@@ -347,6 +347,7 @@ export interface MessageArgs {
   "changes.action.photoAdd": {};
   "changes.action.photoRemove": {};
   "changes.action.photoFirst": {};
+  "changes.action.photoTime": {};
   "changes.field.type": {};
   "changes.field.distance": {};
   "changes.field.duration": {};
@@ -370,6 +371,7 @@ export interface MessageArgs {
   "changes.field.photo": {};
   "changes.field.photoAircraft": {};
   "changes.field.firstPhoto": {};
+  "changes.field.photoTime": {};
   "changes.private.recorded": {};
   "changes.private.added": {};
   "changes.private.changed": {};
@@ -473,6 +475,7 @@ export interface MessageArgs {
   "cli.help.photosSave": { options: "text" };
   "cli.help.photosChange": { after: "text"; options: "text" };
   "cli.help.photosShow": { options: "text" };
+  "cli.help.photosTimes": { after: "text"; options: "text" };
   "cli.count.photos": { count: "number" };
   "cliRead.help.usage": { synopsis: "text" };
   "cliRead.option.log": {};
@@ -1453,6 +1456,7 @@ export interface MessageArgs {
   "cliWrite.photoCmd.saved": { count: "number"; dir: "text" };
   "cliWrite.photoCmd.givePhotoAndRef": { command: "choice" };
   "cliWrite.photoCmd.whichRecord": { photo: "text"; records: "text" };
+  "cliWrite.photoCmd.timesRight": {};
   "cliWrite.photoReview.severalNamed": { photo: "text" };
   "cliWrite.photoReview.notInFile": { photo: "text" };
   "cliWrite.photoReview.chooseForm": {};
@@ -2428,6 +2432,7 @@ export interface MessageArgs {
   "importer.status.photoThere": {};
   "importer.status.photoGone": {};
   "importer.status.photoFirst": {};
+  "importer.status.photoTimeSame": {};
   "importer.apply.undoLeft": { count: "number" };
   "importer.apply.merged": {};
   "issues.title": {};

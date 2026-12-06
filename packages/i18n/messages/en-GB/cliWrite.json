@@ -637,6 +637,7 @@
   "photoCmd.saved": "Saved {count, plural, one {# photo} other {# photos}} in {dir}.",
   "photoCmd.givePhotoAndRef": "Give a photo and {command, select, link {the records to put it with} unlink {the records to take it off} other {its record}}.",
   "photoCmd.whichRecord": "{photo} is with {records}. Give the record.",
+  "photoCmd.timesRight": "Every photo's time is at its record's airport already.",
   "photoReview.severalNamed": "Several photos in the file are called {photo}. Give its name in the storage.",
   "photoReview.notInFile": "No photo in the file is called {photo}.",
   "photoReview.chooseForm": "--choose takes a photo and its aircraft: --choose 20260829-DSC02696.jpg=N123AB,N456CD",

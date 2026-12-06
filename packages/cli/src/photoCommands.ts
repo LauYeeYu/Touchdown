@@ -1,20 +1,20 @@
 // The user's photos in the log from the command line (docs/34, "Photos"), as the web app's pages and viewer have them
 // (docs/25, "Viewing"): a record's or an aircraft's photos (`photos list`), a photo's details as the viewer shows them
 // (`photos show`), a photo saved from the storage to look at (`photos save`), and the changes the viewer makes: another aircraft on a photo (`photos link`), a photo taken off a
-// record (`photos unlink`) and a record's first photo (`photos first`). The changes go to the inbox as one file, for
-// a review, as the other changing commands' do.
+// record (`photos unlink`) and a record's first photo (`photos first`), and the times a camera on another time zone gave
+// (`photos times`). The changes go to the inbox as one file, for a review, as the other changing commands' do.
 
 import { series, t } from "@touchdown/i18n/cli";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { aircraftPhotos, photoFileName, photoRecords, photosOf, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize } from "@touchdown/core";
+import { aircraftPhotos, photoFileName, photoRecords, photosOf, photoTimeAtPlace, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize } from "@touchdown/core";
 import { dateTimeLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
 import { changeOptions, changesAfter, findRecord, parse, writeChanges } from "./change.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
 import { EXIT, fail, findAircraft, notFound, openOrFail, plain, printJson, readFrom, readOptions, table, type Found, type OpenedLog } from "./read.ts";
 import { bold, dim, green } from "./term.ts";
 
-export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first"] as const;
+export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "times"] as const;
 export type PhotoCommand = (typeof PHOTO_COMMANDS)[number];
 
 const help = (command: PhotoCommand) =>
@@ -24,7 +24,9 @@ const help = (command: PhotoCommand) =>
       ? t("cli.help.photosSave", { options: readOptions(15) })
       : command === "show"
         ? t("cli.help.photosShow", { options: readOptions(15) })
-      : t("cli.help.photosChange", { options: changeOptions(15), after: changesAfter() });
+        : command === "times"
+          ? t("cli.help.photosTimes", { options: changeOptions(15), after: changesAfter() })
+          : t("cli.help.photosChange", { options: changeOptions(15), after: changesAfter() });
 
 /** Where `photos save` puts photos unless told. */
 const SAVED_DIR = privatePath("saved-photos");
@@ -83,7 +85,35 @@ export async function photoCommand(command: PhotoCommand, args: string[]): Promi
   if (command === "list") return listPhotos(args);
   if (command === "save") return savePhotos(args);
   if (command === "show") return showPhoto(args);
+  if (command === "times") return photoTimes(args);
   return changePhotos(command, args);
+}
+
+/**
+ * `photos times`: the photos whose time a camera on another time zone gave (daylight saving time not set, home time
+ * after a flight), each given at its record's airport, as `touchdown photos` and the import give photos added now (core
+ * photoTimeAtPlace). Written to the inbox as changes for a review.
+ */
+async function photoTimes(args: string[]) {
+  const c = parse(args, help("times"));
+  if (c.positional.length) return fail(c.json, help("times"));
+  const log = await openOrFail(c.json, c.log);
+  const changes: InboxChange[] = [];
+  const done = new Set<string>();
+  for (const p of log.store.all("photos")) {
+    if (done.has(p.file)) continue;
+    done.add(p.file);
+    // A photo of several aircraft has one time: the one at the airport of the record it is with first.
+    const first = photoRecords(log.store, p.file)[0]!;
+    const at = photoTimeAtPlace(log.store, log.ref, first.takenAt, { table: first.ownerTable as PhotoOwner, id: first.ownerId });
+    if (at && at !== first.takenAt) changes.push({ op: "photoTime", file: p.file, takenAt: at });
+  }
+  if (!changes.length) {
+    if (c.json) printJson({ ok: true, changes: 0, note: t("cliWrite.photoCmd.timesRight") });
+    else console.log(t("cliWrite.photoCmd.timesRight"));
+    process.exit(EXIT.ok);
+  }
+  return writeChanges(log, "photo", changes, c);
 }
 
 /** `photos list REF`: a record's photos in their order, or an aircraft's, newest first, with the other aircraft on each. */

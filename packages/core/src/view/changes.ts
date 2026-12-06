@@ -242,6 +242,7 @@ const ACTION: Record<InboxChange["op"], MessageKey> = {
   photoAdd: "changes.action.photoAdd",
   photoRemove: "changes.action.photoRemove",
   photoFirst: "changes.action.photoFirst",
+  photoTime: "changes.action.photoTime",
 };
 
 /** A photo by its export's name, as the user knows it. */
@@ -354,6 +355,13 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
           // Named before the change: a photo taken off its last record is in the log no more.
           photoName = photoSource(shown, c.file);
           break;
+        case "photoTime": {
+          // The photo by its export's name, and the record it goes with first.
+          const first = photoRecords(shown, c.file)[0];
+          p.title = first ? `${photoSource(shown, c.file)} · ${recordTitle(shown, ref, first.ownerTable, first.ownerId, o.codes)}` : c.file;
+          photoBefore = first?.takenAt ?? "";
+          break;
+        }
         case "airframe":
           p.title = aircraftTitle(shown, ref, c.id);
           before = rowOf("airframes", c.id);
@@ -451,6 +459,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         ];
       }
       if (active && c.op === "photoFirst") p.lines = [{ field: "first", label: t("changes.field.firstPhoto"), before: photoBefore, after: firstPhoto(shown, c.table, c.id), private: false }];
+      if (active && c.op === "photoTime") p.lines = [{ field: "taken", label: t("changes.field.photoTime"), before: photoBefore ? dateTimeLabel(photoBefore) : "", after: dateTimeLabel(c.takenAt), private: false }];
       if (active && c.op === "delete" && before) p.lines = lines(c.table === "flights" ? FLIGHT_SHOW.slice(0, 5) : SIGHTING_SHOW.slice(0, 5), before, ctx(shown), null, ctx(shown)).map((l) => ({ ...l, after: "" }));
       planned.push(p);
     });

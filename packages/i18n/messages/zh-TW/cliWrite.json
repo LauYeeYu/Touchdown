@@ -637,6 +637,7 @@
   "photoCmd.saved": "已把{count, plural, other {#張照片}}儲存到{dir}。",
   "photoCmd.givePhotoAndRef": "請指定一張照片和{command, select, link {要放進的紀錄} unlink {要從中移除的紀錄} other {它的紀錄}}。",
   "photoCmd.whichRecord": "{photo}在{records}的紀錄中。請指定紀錄。",
+  "photoCmd.timesRight": "每張照片的時間都已經是其紀錄所在機場的時間。",
   "photoReview.severalNamed": "檔案中有多張照片名為{photo}。請指定它在儲存空間中的名稱。",
   "photoReview.notInFile": "檔案中沒有名為{photo}的照片。",
   "photoReview.chooseForm": "--choose需要一張照片和它的飛機：--choose 20260829-DSC02696.jpg=N123AB,N456CD",

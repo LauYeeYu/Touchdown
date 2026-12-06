@@ -174,6 +174,7 @@
   "status.photoThere": "Das Foto gehört schon zu diesem Eintrag.",
   "status.photoGone": "Das Foto ist nicht mehr im Logbuch.",
   "status.photoFirst": "Es ist schon das erste Foto des Eintrags.",
+  "status.photoTimeSame": "Das Foto hat diese Zeit schon.",
   "apply.undoLeft": "{count, plural, one {{count} Eintrag, der nach diesem Import geändert wurde, blieb unverändert} other {{count} Einträge, die nach diesem Import geändert wurden, blieben unverändert}}, und der Import lässt sich weiterhin rückgängig machen.",
   "apply.merged": "Das Flugzeug hat die Seriennummer eines anderen Flugzeugs in deinem Logbuch, daher wurden beide zusammengeführt."
 }

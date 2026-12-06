@@ -174,6 +174,7 @@
   "status.photoThere": "這張照片已經在這筆紀錄中。",
   "status.photoGone": "這張照片已不在日誌中。",
   "status.photoFirst": "它已經是這筆紀錄的第一張照片。",
+  "status.photoTimeSame": "照片已經是這個時間。",
   "apply.undoLeft": "{count, plural, other {在那次匯入後變更過的{count}筆紀錄維持原狀}}，那次匯入仍可復原。",
   "apply.merged": "序號與日誌中另一架飛機相同，因此兩者已合併。"
 }

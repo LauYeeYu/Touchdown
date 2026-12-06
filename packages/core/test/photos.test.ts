@@ -458,6 +458,22 @@ describe("changes to photos in the log", () => {
     expect(readChanges([{ op: "photoFirst", file, table: "sightings", id: "01ABC", extra: 1 }])).toMatchObject({ error: expect.any(String) });
   });
 
+  it("gives a photo its time at the place on every row of it, shows it before and after, and undoes it", () => {
+    const { store, b } = setUp();
+    const two = "b".repeat(32);
+    applyChanges(store, ref, [{ op: "photoAdd", file: two, table: "sightings", id: b.id }], () => true, { fileName: "photo-1.json", now: Date.UTC(2026, 2, 20, 10) });
+    expect(readChanges([{ op: "photoTime", file: two, takenAt: "2026-03-14 10:00" }])).toMatchObject({ error: expect.any(String) });
+    const change = { op: "photoTime" as const, file: two, takenAt: "2026-03-14T10:00-03:00" };
+    const plan = planChanges(store, ref, [change]).changes[0]!;
+    expect([plan.status, plan.title]).toEqual(["pending", expect.stringContaining("DSC0002.jpg")]);
+    expect(plan.lines.map((l) => [l.label, l.before, l.after])).toEqual([["Taken", "09:00 Sat 14 Mar · UTC−4", "10:00 Sat 14 Mar · UTC−3"]]);
+    const { batchId } = applyChanges(store, ref, [change], () => true, { fileName: "photo-2.json", now: Date.UTC(2026, 2, 20, 11) });
+    expect(photoRecords(store, two).map((r) => r.takenAt)).toEqual(["2026-03-14T10:00-03:00", "2026-03-14T10:00-03:00"]);
+    expect(planChanges(store, ref, [change]).changes[0]!.status).toBe("done");
+    undoImport(store, ref, batchId);
+    expect(photoRecords(store, two).map((r) => r.takenAt)).toEqual(["2026-03-14T09:00:00-04:00", "2026-03-14T09:00:00-04:00"]);
+  });
+
   it("puts a photo with another record, shows the aircraft on it before and after, and undoes it", () => {
     const { store, a, b } = setUp();
     const add = { op: "photoAdd" as const, file, table: "sightings" as const, id: b.id };
