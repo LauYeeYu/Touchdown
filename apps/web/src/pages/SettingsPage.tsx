@@ -3,7 +3,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { backupZip, readBackup, tableCsv, tableRows, todayIn, toUtcIso, writeXlsx, type Settings, type XlsxCell } from "@touchdown/core";
+import { backupZip, bytesReader, readBackupFrom, tableCsv, tableRows, todayIn, toUtcIso, writeBackup, writeXlsx, zipEntryData, type Settings, type XlsxCell, type ZipReader } from "@touchdown/core";
 import { dateOnly, dayMonthYear, myFr24Flights } from "@touchdown/core/view";
 import { dateStyles, LOCALES, sentenceGap, t, type DateStyle, type MessageKey } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
@@ -25,7 +25,7 @@ import type { StorageCopies } from "../data/sync.ts";
 import { AccountSection } from "../components/AccountSettings.tsx";
 import { clause, tracksToComeText } from "../components/Shell.tsx";
 import { download } from "../lib/download.ts";
-import { forgetPhotos } from "../lib/photos.ts";
+import { forgetPhotos, putBackPhoto } from "../lib/photos.ts";
 import { connectStandard, foldersOnlyHere, standardUnavailable, takeStandardError } from "./FirstRun.tsx";
 import { standard, type StandardStatus } from "../data/standard.ts";
 import { StandardTerms } from "../components/StandardTerms.tsx";
@@ -365,6 +365,9 @@ export function SettingsPage() {
   const { store, ref } = app;
   const s = app.settings();
   const [includePrivate, setIncludePrivate] = useState(false);
+  // A backup with the photos' files (docs/25, "Backups"), and the work of making or restoring one, shown on its button.
+  const [includePhotos, setIncludePhotos] = useState(false);
+  const [working, setWorking] = useState<{ what: "backup" | "restore"; done: number; total: number } | null>(null);
   const [choosingFr24, setChoosingFr24] = useState(false);
   // The daily copies in the storage (docs/12, "Daily copies"): how many, the newest, and the dialog listing them.
   const syncState = useSyncInfo(app)?.state;
@@ -426,8 +429,18 @@ export function SettingsPage() {
   const families = [...ref.families.values()].sort((a, b) => a.name.localeCompare(b.name));
   const overrides = store.all("family_overrides");
 
-  const restore = async (data: Uint8Array) => {
-    const back = readBackup(data);
+  /**
+   * Restore a backup, read by its parts: a backup with the photos' files may be gigabytes. The files it holds that the
+   * storage lacks go back there, with their copies, before the page reloads.
+   */
+  const restore = async (read: ZipReader, size: number) => {
+    let back;
+    try {
+      back = await readBackupFrom(read, size);
+    } catch (e) {
+      window.alert(t("settings.restore.problems", { problems: (e as Error).message }));
+      return;
+    }
     if (back.problems.length) {
       window.alert(t("settings.restore.problems", { problems: back.problems.slice(0, 8).join("\n") }));
       return;
@@ -436,8 +449,61 @@ export function SettingsPage() {
     const synced = app.connection && app.connection.mode !== "local" ? "yes" : "no";
     if (!window.confirm(t("settings.restore.confirm", { count: n, synced }))) return;
     await app.replaceAll(back.tables);
+    const photos = app.sync?.photos();
+    const there = back.photos.length && photos ? await photos.list().catch(() => null) : null;
+    if (photos && there) {
+      const have = new Set(there);
+      const todo = back.photos.filter((e) => !have.has(e.name.slice(e.name.lastIndexOf("/") + 1)));
+      for (const [i, e] of todo.entries()) {
+        setWorking({ what: "restore", done: i, total: todo.length });
+        // A photo that does not go back keeps its row, shown as a grey frame, as one whose file was lost.
+        await zipEntryData(read, e)
+          .then((data) => putBackPhoto(photos, e.name.slice(e.name.lastIndexOf("/") + 1), data))
+          .catch(() => undefined);
+      }
+    }
     location.reload();
   };
+
+  /** A backup to download: the tables, and the photos' files when asked for, written as they are read. */
+  const exportBackup = async () => {
+    const name = `touchdown-backup-${todayIn()}.zip`;
+    const photos = includePhotos ? app.sync?.photos() : null;
+    if (!photos) {
+      download(name, backupZip(store) as BlobPart, "application/zip");
+      app.markBackup();
+      return;
+    }
+    // Straight to a file where the browser can save as it goes, else in parts the browser keeps on disk.
+    const pick = (window as { showSaveFilePicker?: (o: object) => Promise<{ createWritable(): Promise<{ write(b: Uint8Array): Promise<void>; close(): Promise<void>; abort(): Promise<void> }> }> }).showSaveFilePicker;
+    let file: Awaited<ReturnType<Awaited<ReturnType<NonNullable<typeof pick>>>["createWritable"]>> | null = null;
+    if (pick) {
+      try {
+        file = await (await pick({ suggestedName: name, types: [{ description: "Zip", accept: { "application/zip": [".zip"] } }] })).createWritable();
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+      }
+    }
+    const parts: Blob[] = [];
+    setWorking({ what: "backup", done: 0, total: 0 });
+    try {
+      const r = await writeBackup(store, {
+        write: async (b) => (file ? await file.write(b) : void parts.push(new Blob([b as BlobPart]))),
+        readPhoto: (n) => photos.read(n),
+        progress: (done, total) => setWorking({ what: "backup", done, total }),
+      });
+      if (file) await file.close();
+      else download(name, new Blob(parts, { type: "application/zip" }), "application/zip");
+      app.markBackup();
+      toast(t("settings.data.photosDone", { count: r.photos, missing: r.missing.length }));
+    } catch (e) {
+      await file?.abort().catch(() => undefined);
+      toast(t("settings.data.photosFailed", { problem: (e as Error).message }));
+    } finally {
+      setWorking(null);
+    }
+  };
+  const photoFiles = new Set(store.all("photos").map((p) => p.file)).size;
 
   const fr24New = myFr24Flights(store, true).length;
 
@@ -519,28 +585,29 @@ export function SettingsPage() {
       <ul className="account-card data-card">
         <li className="data-item">
           <span className="account-item__text">{t("settings.data.backup.title")}</span>
-          <div className="data-item__actions">
-            <button
-              type="button"
-              className="btn btn--quiet btn--small"
-              onClick={() => {
-                download(`touchdown-backup-${todayIn()}.zip`, backupZip(store) as BlobPart, "application/zip");
-                app.markBackup();
-              }}
-            >
-              <Icon name="download" />
-              {t("settings.data.export")}
+          {/* The photos' files only where the storage holds them: a backup without them restores their rows alone. */}
+          {photoFiles > 0 && app.sync?.photos() && (
+            <label className="check">
+              <input type="checkbox" checked={includePhotos} disabled={!!working} onChange={(e) => setIncludePhotos(e.target.checked)} />
+              {t("settings.data.includePhotos", { count: photoFiles })}
+            </label>
+          )}
+          <div className="data-item__actions" aria-busy={!!working}>
+            <button type="button" className="btn btn--quiet btn--small" disabled={!!working} onClick={() => void exportBackup()}>
+              <Icon name={working?.what === "backup" ? "loader-circle" : "download"} />
+              {working?.what === "backup" ? t("settings.data.photosProgress", { done: working.done, total: working.total || photoFiles }) : t("settings.data.export")}
             </button>
-            <label className="btn btn--quiet btn--small">
-              <Icon name="upload" />
-              {t("settings.data.restore")}
+            <label className={`btn btn--quiet btn--small${working ? " is-disabled" : ""}`}>
+              <Icon name={working?.what === "restore" ? "loader-circle" : "upload"} />
+              {working?.what === "restore" ? t("settings.restore.photosProgress", { done: working.done, total: working.total }) : t("settings.data.restore")}
               <input
                 type="file"
                 accept=".zip,application/zip"
                 className="visually-hidden"
+                disabled={!!working}
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) void f.arrayBuffer().then((b) => restore(new Uint8Array(b)));
+                  if (f) void restore((offset, length) => f.slice(offset, offset + length).arrayBuffer().then((b) => new Uint8Array(b)), f.size);
                   e.target.value = "";
                 }}
               />
@@ -560,7 +627,7 @@ export function SettingsPage() {
                 place={app.sync?.info.place ?? ""}
                 onRestore={(data) => {
                   setShowCopies(null);
-                  void restore(data);
+                  void restore(bytesReader(data), data.length);
                 }}
                 onClose={() => setShowCopies(null)}
               />

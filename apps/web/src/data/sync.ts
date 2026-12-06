@@ -84,12 +84,15 @@ const copiesOf = (b: Backend): StorageCopies => ({ list: () => listDailyCopies(b
 
 /** The storage's photos/ directory: files named by their content, so a name never changes what it holds. */
 export interface StoragePhotos {
+  /** The names of the files in photos/: each photo's export and its two copies. */
+  list(): Promise<string[]>;
   read(name: string): Promise<Uint8Array | null>;
   write(name: string, data: Uint8Array): Promise<void>;
   remove(name: string): Promise<void>;
 }
 
 const photosOf = (b: Backend): StoragePhotos => ({
+  list: async () => (await b.listFiles("photos")).map((f) => f.name),
   read: (name) => b.readFile("photos", name),
   write: async (name, data) => void (await b.writeFile("photos", name, data)),
   remove: (name) => b.removeFile("photos", name),

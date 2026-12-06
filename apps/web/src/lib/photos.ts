@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { PHOTO_SIZES, photoFileName, photoName, photoTakenAt, readPhotoFacts, type Photo, type PhotoFacts, type PhotoSize } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import type { AppData } from "../data/app.ts";
+import type { StoragePhotos } from "../data/sync.ts";
 
 const CACHE = "touchdown-photos";
 const INDEX = "td-photo-index";
@@ -243,6 +244,28 @@ async function jpegOf(bitmap: ImageBitmap, edge: number | null, quality: number)
 
 const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 
+/** A photo's 2,048 px and 480 px copies, made here without its metadata. */
+async function copiesOf(bitmap: ImageBitmap): Promise<{ display: Uint8Array; thumb: Uint8Array }> {
+  return { display: await bytesOf((await jpegOf(bitmap, PHOTO_SIZES.display, 0.84)).blob), thumb: await bytesOf((await jpegOf(bitmap, PHOTO_SIZES.thumb, 0.8)).blob) };
+}
+
+/**
+ * A photo's export put back in the storage from a backup that holds the photos' files (docs/25, "Backups"), with its
+ * two copies made again, as `addPhotoFiles` makes them. `name` is the export's name in photos/.
+ */
+export async function putBackPhoto(photos: StoragePhotos, name: string, original: Uint8Array): Promise<void> {
+  const bitmap = await createImageBitmap(new Blob([original as BlobPart], { type: "image/jpeg" }), { imageOrientation: "from-image" });
+  try {
+    const base = name.replace(/\.jpg$/, "");
+    const { display, thumb } = await copiesOf(bitmap);
+    await photos.write(photoFileName(base, "original"), original);
+    await photos.write(photoFileName(base, "display"), display);
+    await photos.write(photoFileName(base, "thumb"), thumb);
+  } finally {
+    bitmap.close();
+  }
+}
+
 /**
  * Photos chosen on a record's page (docs/25, "Adding photos in the web app"), as `touchdown photos` adds them: a JPEG
  * goes to the storage as it is, with its metadata, beside a 2,048 px and a 480 px copy made here without any; a photo
@@ -265,8 +288,7 @@ export async function addPhotoFiles(app: AppData, owner: { table: "flights" | "s
       const original = jpeg ? await bytesOf(file) : await bytesOf((await jpegOf(bitmap, null, 0.92)).blob);
       const facts = readPhotoFacts(original);
       const base = await photoName(original);
-      const display = await bytesOf((await jpegOf(bitmap, PHOTO_SIZES.display, 0.84)).blob);
-      const thumb = await bytesOf((await jpegOf(bitmap, PHOTO_SIZES.thumb, 0.8)).blob);
+      const { display, thumb } = await copiesOf(bitmap);
       const tiny = (await jpegOf(bitmap, 24, 0.5)).blob;
       const preview = await new Promise<string>((done) => {
         const r = new FileReader();

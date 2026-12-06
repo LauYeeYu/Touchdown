@@ -2833,8 +2833,13 @@ export interface MessageArgs {
   "settings.data.csv": { table: "choice" };
   "settings.data.tables.title": {};
   "settings.data.includePrivate": {};
+  "settings.data.includePhotos": { count: "number" };
+  "settings.data.photosProgress": { done: "text"; total: "text" };
+  "settings.data.photosDone": { count: "number"; missing: "number" };
+  "settings.data.photosFailed": { problem: "text" };
   "settings.restore.problems": { problems: "text" };
   "settings.restore.confirm": { count: "number"; synced: "choice" };
+  "settings.restore.photosProgress": { done: "text"; total: "text" };
   "settings.copies.button": {};
   "settings.copies.state": { count: "number"; latest: "text"; place: "text" };
   "settings.copies.title": {};

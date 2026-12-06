@@ -464,10 +464,16 @@ a.btn--primary {
   background: var(--alert-wash);
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn.is-disabled {
   opacity: 0.45;
   cursor: default;
   transform: none;
+}
+
+/* A label that works as a button (a file input's), while it cannot be used. */
+.btn.is-disabled {
+  pointer-events: none;
 }
 
 .link-btn {
