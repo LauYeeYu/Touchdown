@@ -176,5 +176,6 @@
   "photos.outNote": "Ausgelassen. Seine Dateien werden beim Import aus deinem Speicher entfernt.",
   "photos.kept": "Deine Auswahl bleibt bis zum Import in diesem Browser gespeichert.",
   "photos.alsoSeen": "Außerdem darauf: {aircraft}.",
-  "photos.unknownAircraft": "ein nicht gelesenes Flugzeug"
+  "photos.unknownAircraft": "ein nicht gelesenes Flugzeug",
+  "importing": "Wird in dein Logbuch importiert…"
 }

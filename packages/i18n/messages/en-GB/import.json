@@ -176,5 +176,6 @@
   "photos.outNote": "Left out. Its files leave your storage when you import.",
   "photos.kept": "Your choices are kept in this browser until you import.",
   "photos.alsoSeen": "Also on it: {aircraft}.",
-  "photos.unknownAircraft": "an aircraft not read"
+  "photos.unknownAircraft": "an aircraft not read",
+  "importing": "Importing into your log…"
 }

@@ -176,5 +176,6 @@
   "photos.outNote": "不加入這張照片。匯入時會從你的儲存空間中移除它的檔案。",
   "photos.kept": "你的選擇會保存在這個瀏覽器中，直到匯入。",
   "photos.alsoSeen": "照片中還有：{aircraft}。",
-  "photos.unknownAircraft": "一架未讀出的飛機"
+  "photos.unknownAircraft": "一架未讀出的飛機",
+  "importing": "正在匯入日誌…"
 }

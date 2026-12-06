@@ -3,6 +3,7 @@
 // batch that can be undone.
 
 import { useEffect, useMemo, useState } from "react";
+import { afterPaint } from "../lib/motion.ts";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   applySuggestions,
@@ -272,8 +273,12 @@ export function ImportPage() {
     return m;
   }, [base, accepted]);
 
-  const commit = () => {
-    if (!prepared) return;
+  const [committing, setCommitting] = useState(false);
+  const commit = async () => {
+    if (!prepared || committing) return;
+    // The button shows it is working before the import holds the page.
+    setCommitting(true);
+    await afterPaint();
     const withAgent = new Map(decisions);
     for (const [i, fields] of agentFields) {
       const d = withAgent.get(i) ?? {};
@@ -286,6 +291,9 @@ export function ImportPage() {
     setChoices(new Map());
     if (origin) void markImported(app, origin, r.batchId);
     setOrigin(null);
+    setCommitting(false);
+    // The result at the top of the page, where a new page would open.
+    window.scrollTo({ top: 0 });
     toast(t("import.done.toast", { created: r.created, updated: r.updated, merged: r.merged }));
   };
 
@@ -314,6 +322,7 @@ export function ImportPage() {
         onDiscard={() => discardReviewed(photoFile.name)}
         onImported={(added) => {
           setPhotoFile(null);
+          window.scrollTo({ top: 0 });
           toast(t("import.photos.done", { count: added }));
         }}
       />
@@ -335,6 +344,7 @@ export function ImportPage() {
           if (inbox) void markImported(app, inbox, batchId);
           setChangeFile(null);
           setChangesMade({ applied, messages });
+          window.scrollTo({ top: 0 });
           toast(t("import.changes.done", { count: applied }));
         }}
       />
@@ -637,18 +647,16 @@ export function ImportPage() {
           })}
         </ul>
         {shown.length > 400 && <p className="section__aside">{t("import.review.limit", { count: 400 })}</p>}
-        <div className="commit-bar">
-          <p>
-            {t("import.review.commit", { count: toImport, skipped, agent: agentCounts.used })}
-          </p>
+        <div className="commit-bar" aria-busy={committing}>
+          <p role="status">{committing ? t("import.importing") : t("import.review.commit", { count: toImport, skipped, agent: agentCounts.used })}</p>
           <div className="commit-bar__actions">
             {origin && (
-              <button type="button" className="btn btn--ghost" onClick={() => discardReviewed(origin)}>
+              <button type="button" className="btn btn--ghost" onClick={() => discardReviewed(origin)} disabled={committing}>
                 {t("import.discardFile")}
               </button>
             )}
-            <button type="button" className="btn btn--primary" onClick={commit} disabled={!toImport}>
-              <Icon name="check" />
+            <button type="button" className="btn btn--primary" onClick={() => void commit()} disabled={!toImport || committing}>
+              <Icon name={committing ? "loader-circle" : "check"} />
               {t("import.review.import", { count: toImport })}
             </button>
           </div>

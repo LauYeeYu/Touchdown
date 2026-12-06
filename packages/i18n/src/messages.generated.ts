@@ -2241,6 +2241,7 @@ export interface MessageArgs {
   "import.photos.kept": {};
   "import.photos.alsoSeen": { aircraft: "text" };
   "import.photos.unknownAircraft": {};
+  "import.importing": {};
   "importer.field.date": {};
   "importer.field.registration": {};
   "importer.field.airline": {};

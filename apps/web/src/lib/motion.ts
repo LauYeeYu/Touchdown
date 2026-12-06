@@ -6,6 +6,12 @@ import { foldedPanel, planformPath, type Pt } from "./silhouette.ts";
 import { reducedMotion } from "./reducedMotion.ts";
 
 
+/**
+ * Once the browser has drawn what was just set (a busy button), so work that holds the page for a moment (an import)
+ * starts after the user sees it began.
+ */
+export const afterPaint = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)));
+
 /** A box's rows: a list's items or a table's body rows. */
 const rowsOf = (box: HTMLElement) => [...box.querySelectorAll(":scope > li, :scope tbody > tr")];
 

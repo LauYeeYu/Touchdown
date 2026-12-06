@@ -3,6 +3,7 @@
 // is left unless the user takes it. Import applies the changes taken as one import, which can be undone.
 
 import { useMemo, useState } from "react";
+import { afterPaint } from "../lib/motion.ts";
 import type { ChangeStatus, InboxChange } from "@touchdown/core";
 import { inSentence, sentenceGap, t } from "@touchdown/i18n";
 import { planChanges, takeByDefault, type PlannedChange, type PlannedLine } from "@touchdown/core/view";
@@ -59,7 +60,12 @@ export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBa
   const changedSince = plan.changes.filter((p) => p.status === "changed").length;
   const nothing = plan.changes.length - plan.open;
 
-  const commit = () => {
+  const [busy, setBusy] = useState(false);
+  const commit = async () => {
+    if (busy) return;
+    // The button shows it is working before the import holds the page.
+    setBusy(true);
+    await afterPaint();
     const r = app.applyChanges(changes, take, fileName);
     onImported(r.applied, r.batchId, r.messages);
   };
@@ -115,18 +121,16 @@ export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBa
           <FindingList findings={plan.findings} showRule readOnly />
         </section>
       )}
-      <div className="commit-bar">
-        <p>
-          {t("import.changes.commit", { count: taken.length, left: taken.length < plan.open ? plan.open - taken.length : 0 })}
-        </p>
+      <div className="commit-bar" aria-busy={busy}>
+        <p role="status">{busy ? t("import.importing") : t("import.changes.commit", { count: taken.length, left: taken.length < plan.open ? plan.open - taken.length : 0 })}</p>
         <div className="commit-bar__actions">
           {fromInbox && (
-            <button type="button" className="btn btn--ghost" onClick={onDiscard}>
+            <button type="button" className="btn btn--ghost" onClick={onDiscard} disabled={busy}>
               {t("import.discardFile")}
             </button>
           )}
-          <button type="button" className="btn btn--primary" onClick={commit} disabled={!taken.length}>
-            <Icon name="check" />
+          <button type="button" className="btn btn--primary" onClick={() => void commit()} disabled={!taken.length || busy}>
+            <Icon name={busy ? "loader-circle" : "check"} />
             {t("import.changes.import", { count: taken.length })}
           </button>
         </div>

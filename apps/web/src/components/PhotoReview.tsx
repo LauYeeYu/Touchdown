@@ -8,6 +8,7 @@
 // inbox, and the ones left out are removed from the storage.
 
 import { useEffect, useMemo, useState } from "react";
+import { afterPaint } from "../lib/motion.ts";
 import { firstPicks, matchKey, photoDay, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, type InboxPhoto, type PhotoPick, type PhotosFile } from "@touchdown/core";
 import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
 import { inSentence, t } from "@touchdown/i18n";
@@ -134,7 +135,10 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
   const readShort = (p: InboxPhoto) => photoReadingShort(p, app.ref);
 
   const commit = async () => {
+    if (busy) return;
+    // The button shows it is working before the import holds the page.
     setBusy(true);
+    await afterPaint();
     try {
       const rows = placed.flatMap((p) => photoImportRows(p, decisionOf(p).picks));
       let added = 0;
@@ -256,8 +260,8 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
         </section>
       )}
       <div className="commit-bar">
-        <p>
-          {t("import.photos.commit", { count: placed.length, out: leftOut.length, waiting })}
+        <p role="status">
+          {busy ? t("import.importing") : t("import.photos.commit", { count: placed.length, out: leftOut.length, waiting })}
           <small>{t("import.photos.kept")}</small>
         </p>
         <div className="commit-bar__actions">
