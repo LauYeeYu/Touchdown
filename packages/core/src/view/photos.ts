@@ -1,6 +1,7 @@
-// The words of the photo review and the viewer (docs/25, "The review"), shared by the Import page and `touchdown
-// review`: an aircraft a photo may go with, by its registration over its airline and type, and what the agent read on
-// a photo, in a sentence for the viewer and in short for a tile or a line.
+// The words of the photo review and the viewer (docs/25, "The review" and "Viewing"), shared by the web app and the
+// command line: an aircraft a photo may go with, by its registration over its airline and type, what the agent read on
+// a photo, in a sentence for the viewer and in short for a tile or a line, and a photo's details as its viewer shows
+// them, as on a photo site: its aircraft, where and when it was taken, and the camera, lens and exposure.
 
 import { series, sentenceGap, t } from "@touchdown/i18n";
 import type { InboxPhoto, NewSighting, PhotoPick } from "../photos/inbox.ts";
@@ -8,7 +9,10 @@ import { pickRecord } from "../photos/inbox.ts";
 import type { PhotoOwner } from "../photos/index.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Store } from "../store.ts";
-import { airlineLabel, typeName } from "./format.ts";
+import { airportWithCode, type CodeStyle } from "./codes.ts";
+import { airlineLabel, dateTimeLabel, nf, typeName } from "./format.ts";
+import type { PhotoFacts } from "../photos/exif.ts";
+import { photoRecords } from "../photos/index.ts";
 
 /** An aircraft as a chip or a line shows it: its registration, then its airline and type, or what it is. */
 export interface PhotoAircraftLabel {
@@ -67,4 +71,84 @@ export function photoReadingShort(p: InboxPhoto, ref: RefIndex): string {
   const r = p.reading;
   if (!r?.aircraft) return r ? t("import.photos.noAircraft") : t("import.photos.notRead");
   return [r.registration ? t("import.photos.readShort", { registration: r.registration }) : t("import.photos.unreadShort"), r.airline, r.type ? typeName(r.type, ref) : null].filter(Boolean).join(" · ");
+}
+
+/** One line of a photo's details: what it is, and its value. */
+export interface PhotoDetail {
+  key: string;
+  label: string;
+  value: string;
+}
+
+/** An aircraft on a photo in the log, with what its record knows: one for each record the photo goes with. */
+export interface PhotoAircraftDetails {
+  table: PhotoOwner;
+  id: string;
+  registration: string;
+  /** "Delta Air Lines · Airbus A321". */
+  about: string | null;
+  lines: PhotoDetail[];
+}
+
+/** The aircraft a photo in the log shows, each with its type, airline, serial number and where it was seen or flown. */
+export function photoAircraftDetails(store: Store, ref: RefIndex, file: string, codes: CodeStyle = "iata"): PhotoAircraftDetails[] {
+  return photoRecords(store, file).flatMap((p) => {
+    const table = p.ownerTable as PhotoOwner;
+    const r = table === "sightings" ? store.get("sightings", p.ownerId) : store.get("flights", p.ownerId);
+    if (!r) return [];
+    const operator = table === "sightings" ? (r as { operatorId?: string | null }).operatorId : (r as { airlineId?: string | null }).airlineId;
+    const about = [operator ? airlineLabel(operator, ref) : null, r.typeCode ? typeName(r.typeCode, ref) : null].filter(Boolean).join(" · ");
+    const airframe = r.airframeId ? store.get("airframes", r.airframeId) : null;
+    const place =
+      table === "sightings"
+        ? airportWithCode((r as { airportId?: string | null }).airportId, ref, (r as { airportRaw?: string | null }).airportRaw, codes)
+        : [airportWithCode((r as { fromAirportId?: string | null }).fromAirportId, ref, null, codes), airportWithCode((r as { toAirportId?: string | null }).toAirportId, ref, null, codes)].filter(Boolean).join(" → ");
+    const lines: PhotoDetail[] = [
+      ...(airframe?.msn ? [{ key: "serial", label: t("ui.photos.details.serial"), value: airframe.msn }] : []),
+      ...(place ? [{ key: "place", label: table === "sightings" ? t("ui.photos.details.place") : t("ui.photos.details.flight"), value: place }] : []),
+    ];
+    return [{ table, id: r.id, registration: r.registration ?? t("ui.photos.noRegistration"), about: about || null, lines }];
+  });
+}
+
+/** "SONY" and "ILCE-7M4" as "Sony ILCE-7M4"; a model that names its maker ("Canon EOS R5") as it is. */
+function cameraName(make: string | null, model: string | null): string | null {
+  if (!model) return make;
+  if (!make || model.toLowerCase().startsWith(make.toLowerCase().split(" ")[0]!)) return model;
+  const maker = make === make.toUpperCase() && make.length > 3 ? make[0] + make.slice(1).toLowerCase() : make;
+  return `${maker} ${model}`;
+}
+
+/** The exposure time as photographers write it: "1/800 s", "2 s". */
+function shutterText(seconds: number): string {
+  if (seconds >= 1) return t("ui.photos.details.seconds", { n: nf.format(Math.round(seconds * 10) / 10) });
+  return t("ui.photos.details.fraction", { n: Math.round(1 / seconds) });
+}
+
+/**
+ * When a photo was taken and what took it, from its metadata and its row: the time with its offset, the camera, the lens,
+ * the focal length, the exposure, its size and its file. Only what the photo holds.
+ */
+export function photoCameraDetails(facts: PhotoFacts | null, photo: { takenAt: string | null; width: number | null; height: number | null; source: string | null }, bytes: number | null): PhotoDetail[] {
+  const out: PhotoDetail[] = [];
+  const add = (key: string, label: string, value: string | null) => value && out.push({ key, label, value });
+  add("taken", t("ui.photos.details.taken"), photo.takenAt ? dateTimeLabel(photo.takenAt) : null);
+  if (facts) {
+    add("camera", t("ui.photos.details.camera"), cameraName(facts.make, facts.camera));
+    add("lens", t("ui.photos.details.lens"), facts.lens);
+    if (facts.focalLength)
+      add(
+        "focal",
+        t("ui.photos.details.focal"),
+        t("ui.photos.details.mm", { n: nf.format(facts.focalLength), full: facts.focal35 && facts.focal35 !== Math.round(facts.focalLength) ? nf.format(facts.focal35) : "none" }),
+      );
+    const exposure = [facts.exposure ? shutterText(facts.exposure) : null, facts.aperture ? t("ui.photos.details.aperture", { n: nf.format(facts.aperture) }) : null, facts.iso ? t("ui.photos.details.iso", { n: facts.iso }) : null].filter(Boolean);
+    add("exposure", t("ui.photos.details.exposure"), exposure.join(" · ") || null);
+    add("artist", t("ui.photos.details.artist"), facts.artist);
+    add("copyright", t("ui.photos.details.copyright"), facts.copyright);
+  }
+  const mb = bytes ? t("ui.photos.details.megabytes", { n: nf.format(Math.round(bytes / 100_000) / 10) }) : null;
+  add("size", t("ui.photos.details.size"), [photo.width && photo.height ? t("ui.photos.details.pixels", { width: photo.width, height: photo.height }) : null, mb].filter(Boolean).join(" · ") || null);
+  add("file", t("ui.photos.details.file"), photo.source);
+  return out;
 }

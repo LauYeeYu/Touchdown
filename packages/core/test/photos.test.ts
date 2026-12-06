@@ -29,7 +29,7 @@ import {
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 import { applyChanges, firstPicks, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, type InboxPhoto } from "../src/index.ts";
-import { planChanges } from "../src/view/index.ts";
+import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
 
@@ -110,6 +110,22 @@ describe("a photo's facts", () => {
       const facts = readPhotoFacts(jpeg({ little, original: "2026:03:14 09:26:53", model: "Camera X", make: "Maker", lens: "Lens 200-600mm", focal: [6000, 10], fNumber: [80, 10], exposure: [1, 1000], iso: 400 }));
       expect(facts).toMatchObject({ make: "Maker", lens: "Lens 200-600mm", focalLength: 600, aperture: 8, exposure: 0.001, iso: 400 });
     }
+  });
+
+  it("shows the camera, lens, focal length and exposure as a photo site does", () => {
+    const facts = readPhotoFacts(jpeg({ original: "2026:03:14 09:26:53", model: "ILCE-7M4", make: "SONY", lens: "Lens 200-600mm", focal: [6000, 10], fNumber: [63, 10], exposure: [1, 800], iso: 100 }));
+    const lines = photoCameraDetails(facts, { takenAt: null, width: 6000, height: 4000, source: "DSC0001.jpg" }, 4_700_000);
+    expect(lines.map((l) => [l.key, l.value])).toEqual([
+      ["camera", "Sony ILCE-7M4"],
+      ["lens", "Lens 200-600mm"],
+      ["focal", "600 mm"],
+      ["exposure", "1/800 s · f/6.3 · ISO 100"],
+      ["size", "6000 × 4000 px · 4.7 MB"],
+      ["file", "DSC0001.jpg"],
+    ]);
+    // A model that names its maker keeps its own name; a photo without metadata says only what its row knows.
+    expect(photoCameraDetails({ ...facts, make: "Canon", camera: "Canon EOS R5" }, { takenAt: null, width: null, height: null, source: null }, null)[0]!.value).toBe("Canon EOS R5");
+    expect(photoCameraDetails(null, { takenAt: null, width: 3, height: 2, source: "a.jpg" }, null).map((l) => l.key)).toEqual(["size", "file"]);
   });
 
   it("takes the place's offset when the camera recorded none, and has no time without either", () => {
