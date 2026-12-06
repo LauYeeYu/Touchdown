@@ -2,7 +2,7 @@
 // its registration and matched to that day's record, uploaded to the storage's photos/ directory with two copies, and
 // left in the inbox as one photos file for the review on the Import page. Nothing reaches the log until then.
 
-import { t } from "@touchdown/i18n/cli";
+import { series, t } from "@touchdown/i18n/cli";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -89,8 +89,11 @@ const TIMEOUT_MS = 240_000;
 interface Options {
   /** Directories and JPEG files. */
   dirs: string[];
-  /** The record every photo goes with (`--to`, as Add photos on a sighting's page): no agent reads them. */
-  to?: string;
+  /**
+   * The records every photo goes with (`--to`, as Add photos on a sighting's page): no agent reads them. The first is
+   * each photo's subject, the others the other aircraft on it.
+   */
+  to: string[];
   checker?: AgentChoice;
   dryRun: boolean;
   yes: boolean;
@@ -98,7 +101,7 @@ interface Options {
 }
 
 function options(args: string[]): Options {
-  const o: Options = { dirs: [], dryRun: false, yes: false };
+  const o: Options = { dirs: [], to: [], dryRun: false, yes: false };
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--help" || a === "-h") {
@@ -114,7 +117,7 @@ function options(args: string[]): Options {
     else if (a === "--to") {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.photos.toFlag"));
-      o.to = v;
+      o.to.push(v);
     }
     else if (a.startsWith("-")) fail(t("cliWrite.photos.unknownOption", { option: a }));
     else o.dirs.push(userPath(a));
@@ -195,14 +198,17 @@ export async function photosCommand(args: string[]): Promise<void> {
   const undated = fresh.filter((f) => !f.takenAt).length;
   if (undated) console.log(yellow(t("cliWrite.photos.undated", { count: undated })));
 
-  // Photos given their record need no agent: every one goes with it, matched with no doubt.
-  let target: { table: "flights" | "sightings"; id: string } | null = null;
-  if (o.to) {
-    const f = findRecord({ store: log, ref }, o.to);
+  // Photos given their records need no agent: every one goes with them, matched with no doubt, the first record its
+  // subject's and the others those of the other aircraft on it.
+  const targets: { table: "flights" | "sightings"; id: string }[] = [];
+  for (const given of o.to) {
+    const f = findRecord({ store: log, ref }, given);
     if (!("row" in f)) fail([f.error, ...f.candidates.map((c) => `  ${c.id}  ${c.label}`)].join("\n"));
-    target = f.row;
-    console.log(t("cliWrite.photos.toRecord", { count: fresh.length, record: plain(recordTitle(log, ref, target.table, target.id, "iata")) }));
+    if (!targets.some((m) => m.table === f.row.table && m.id === f.row.id)) targets.push(f.row);
   }
+  const target = targets[0] ?? null;
+  if (target) console.log(t("cliWrite.photos.toRecord", { count: fresh.length, record: series(targets.map((m) => plain(recordTitle(log, ref, m.table, m.id, "iata")))) }));
+  const alsoGiven: AlsoOnPhoto[] = targets.slice(1).map((m) => ({ registration: (m.table === "flights" ? log.get("flights", m.id) : log.get("sightings", m.id))?.registration ?? null, match: m, sure: true, proposal: null }));
 
   // A camera on another time zone (daylight saving time not set, home time after a flight) dates its photos by that
   // zone, a day off at times: each photo's time at the place of its record, the one given or one of a day near the
@@ -276,7 +282,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   const noAircraft: Found[] = [];
   for (const f of fresh) {
     if (target) {
-      placed.push({ f, reading: null, match: target, sure: true, proposal: null, also: [] });
+      placed.push({ f, reading: null, match: target, sure: true, proposal: null, also: alsoGiven });
       continue;
     }
     const reading = agent ? (readingOf(readings, agent.checker, f) ?? null) : null;

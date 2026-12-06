@@ -32,6 +32,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 // Every registration and date here is made up.
 let backend: JsonTablesBackend;
 let sightingId = "";
+let otherId = "";
 
 beforeAll(async () => {
   mkdirSync(LOG, { recursive: true });
@@ -42,6 +43,7 @@ beforeAll(async () => {
   await engine.start();
   await engine.sync();
   sightingId = saveSighting(store, new RefIndex(loadRefTables()), { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row.id;
+  otherId = saveSighting(store, new RefIndex(loadRefTables()), { seenOn: "2026-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row.id;
   await engine.sync();
   saveStorage({ kind: "folder", path: LOG });
 });
@@ -129,7 +131,7 @@ describe("photos from a camera left on another time zone", () => {
     const path = await photo("DSC0002.jpg", "2026:03:15 09:10:00", "+08:00", "#cc8844");
     const r = await run([path, "--agent", "none"]);
     expect(r.code).toBe(0);
-    expect(r.text).toMatch(/2026-03-14: 1 photo, 1 record/);
+    expect(r.text).toMatch(/2026-03-14: 1 photo, 2 records/);
     const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0002.jpg");
     expect(mine?.takenAt).toBe("2026-03-14T21:10-04:00");
   });
@@ -179,5 +181,16 @@ describe("the photos files that wait", () => {
     expect((await backend.listFiles("inbox")).map((f) => f.name)).not.toContain(first);
     expect(await filesWith("DSC0005.jpg")).toEqual([second]);
     expect(await filesWith("DSC0006.jpg")).toHaveLength(1);
+  });
+});
+
+describe("photos given their records", () => {
+  it("puts a photo with each record given, the first its subject's and the others the other aircraft on it", async () => {
+    const path = await photo("DSC0007.jpg", "2026:03:14 11:00:00", "-04:00", "#66aa22");
+    const r = await run([path, "--to", sightingId, "--to", otherId, "--to", sightingId]);
+    expect(r.code).toBe(0);
+    expect(r.text).toContain("1 photo for N123AB at BOS on 14 Mar 2026, N456CD at BOS on 14 Mar 2026, with no agent.");
+    const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0007.jpg");
+    expect(mine).toMatchObject({ sure: true, match: { table: "sightings", id: sightingId }, also: [{ registration: "N456CD", match: { table: "sightings", id: otherId }, sure: true }] });
   });
 });
