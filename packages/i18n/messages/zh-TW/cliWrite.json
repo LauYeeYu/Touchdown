@@ -616,6 +616,7 @@
   "photos.toFlag": "--to需要一個航班或拍攝紀錄。",
   "photos.toRecord": "{count, plural, other {#張照片}}放進{record}，不經AI助理。",
   "photos.retimed": "{count, plural, other {#張照片的時間來自設在另一個時區的相機，所以改用其紀錄所在機場的時間。}}",
+  "photos.readAgain": "{count, plural, other {其中#張照片之前是依另一天的紀錄讀取的，會重新讀取。}}",
   "inbox.show.photos": "{count, plural, other {#張照片}}，{sure}張已確定對應。請在網頁版的「匯入」頁面檢查，那裡會顯示照片，或者用./touchdown review檢查。",
   "review.photosOnly": "--choose、--leave-out和--sure只用於照片檔。",
   "photoCmd.noRegistration": "無註冊號",

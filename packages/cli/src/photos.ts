@@ -60,10 +60,23 @@ const READINGS_FILE = privatePath("cache/photo-readings.json");
  */
 const READING = "3";
 const readingKey = (checker: string, name: string) => `${READING}:${checker}:${name}`;
-const readingOf = (readings: Record<string, PhotoReading>, checker: string, name: string): PhotoReading | undefined => {
+/** A reading as kept: with the day whose records the agent was shown, none in a reading kept before the day was. */
+type KeptReading = PhotoReading & { day?: string | null };
+const keptOf = (readings: Record<string, KeptReading>, checker: string, name: string): KeptReading | undefined => {
   const old = readings[`2:${checker}:${name}`];
   return readings[readingKey(checker, name)] ?? (old && photoLeftOut(old) ? old : undefined);
 };
+/**
+ * What the agent read of a photo, while it holds. One made with the records of another day than the photo's day at its
+ * place (a camera on another time zone, found since) is read again, a photo left out aside: no record decides that.
+ */
+function readingOf(readings: Record<string, KeptReading>, checker: string, f: Found): PhotoReading | undefined {
+  const kept = keptOf(readings, checker, f.name);
+  if (!kept) return undefined;
+  const { day, ...reading } = kept;
+  // A reading kept without its day was made with the camera's.
+  return photoLeftOut(reading) || (day === undefined ? f.cameraDay : day) === photoDay(f.takenAt) ? reading : undefined;
+}
 /** The long edge of the copy the agent sees; larger images are made smaller by the agents themselves. */
 const AGENT_EDGE = 1568;
 /** Photos taken this close together are one burst, most often of one aircraft, and go in one call. */
@@ -122,6 +135,8 @@ interface Found {
   name: string;
   bytes: number;
   takenAt: string | null;
+  /** The day by the camera's clock and zone, before the photo is given its time at its place. */
+  cameraDay: string | null;
   hasLocation: boolean;
 }
 
@@ -154,7 +169,8 @@ export async function photosCommand(args: string[]): Promise<void> {
       const f = basename(path);
       const data = new Uint8Array(readFileSync(path));
       const facts = readPhotoFacts(data);
-      found.push({ path, source: f, name: await photoName(data), bytes: data.length, takenAt: photoTakenAt(facts), hasLocation: facts.hasLocation });
+      const takenAt = photoTakenAt(facts);
+      found.push({ path, source: f, name: await photoName(data), bytes: data.length, takenAt, cameraDay: photoDay(takenAt), hasLocation: facts.hasLocation });
     }
   }
   if (!found.length) fail(t("cliWrite.photos.none"));
@@ -218,10 +234,12 @@ export async function photosCommand(args: string[]): Promise<void> {
   }
 
   const readings = loadReadings();
-  const toRead = agent ? fresh.filter((f) => !readingOf(readings, agent!.checker, f.name)) : [];
+  const toRead = agent ? fresh.filter((f) => !readingOf(readings, agent!.checker, f)) : [];
   const batches = batchesOf(toRead);
   if (agent && batches.length) {
     console.log(t("cliWrite.photos.calls", { count: toRead.length, calls: batches.length, agent: agent.name }));
+    const reread = toRead.filter((f) => keptOf(readings, agent!.checker, f.name)).length;
+    if (reread) console.log(dim(`  ${t("cliWrite.photos.readAgain", { count: reread })}`));
     if (!o.yes && !(await confirm(t("cliWrite.photos.goAhead")))) return;
   }
   if (o.dryRun) {
@@ -238,7 +256,7 @@ export async function photosCommand(args: string[]): Promise<void> {
         const answers = await readBatch(agent!, prompt, batch, log, ref, o.model);
         for (const f of batch) {
           const r = answers.get(f.name);
-          if (r) readings[readingKey(agent!.checker, f.name)] = r;
+          if (r) readings[readingKey(agent!.checker, f.name)] = { ...r, day: photoDay(f.takenAt) };
         }
         saveReadings(readings);
       } catch (e) {
@@ -261,7 +279,7 @@ export async function photosCommand(args: string[]): Promise<void> {
       placed.push({ f, reading: null, match: target, sure: true, proposal: null, also: [] });
       continue;
     }
-    const reading = agent ? (readingOf(readings, agent.checker, f.name) ?? null) : null;
+    const reading = agent ? (readingOf(readings, agent.checker, f) ?? null) : null;
     // No aircraft, or only a part of one (a cockpit, the cabin, the landing gear): not a photo of a sighting.
     if (photoLeftOut(reading)) {
       noAircraft.push(f);
@@ -639,15 +657,15 @@ async function writePhotosFile(place: InboxPlace, name: string, file: PhotosFile
   if ("error" in r) throw new Error(t("cliWrite.log.writtenUnreadable", { name, error: r.error }));
 }
 
-function loadReadings(): Record<string, PhotoReading> {
+function loadReadings(): Record<string, KeptReading> {
   try {
-    return JSON.parse(readFileSync(READINGS_FILE, "utf8")) as Record<string, PhotoReading>;
+    return JSON.parse(readFileSync(READINGS_FILE, "utf8")) as Record<string, KeptReading>;
   } catch {
     return {};
   }
 }
 
-function saveReadings(r: Record<string, PhotoReading>) {
+function saveReadings(r: Record<string, KeptReading>) {
   mkdirSync(privatePath("cache"), { recursive: true });
   writeFileSync(READINGS_FILE, JSON.stringify(r), { mode: 0o600 });
 }

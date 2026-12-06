@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { readPhotosFile, RefIndex, saveSighting, Store } from "@touchdown/core";
+import { photoName, readPhotosFile, RefIndex, saveSighting, Store } from "@touchdown/core";
 import { JsonTablesBackend, MemorySyncState, SyncEngine } from "@touchdown/storage";
 import { loadRefTables } from "@touchdown/refdata";
 import { NodeFolder } from "../src/folder.ts";
@@ -13,8 +13,20 @@ import { NodeFolder } from "../src/folder.ts";
 const dir = mkdtempSync(join(tmpdir(), "touchdown-phototime-"));
 const LOG = join(dir, "Touchdown");
 process.env.TOUCHDOWN_PRIVATE_DIR = join(dir, "private");
-const { saveStorage } = await import("../src/settings.ts");
+const { saveSendPhotos, saveStorage } = await import("../src/settings.ts");
 const { photosCommand } = await import("../src/photos.ts");
+
+// The agent, as the run sees it: it reads N123AB on every photo, sure, and says which day's records it was shown.
+const asked = vi.hoisted(() => [] as string[]);
+vi.mock("../src/agents.ts", async (actual) => ({
+  ...(await actual<typeof import("../src/agents.ts")>()),
+  findAgent: () => ({ checker: "claude", name: "Claude Code", command: "claude", version: "0", restricted: true, disableSlashCommands: true, disable: [], images: true }),
+  runAgentOnPhotos: async (_agent: unknown, _prompt: string, payload: string) => {
+    const p = JSON.parse(payload) as { day: string; photos: { n: number }[] };
+    asked.push(`${p.day}: ${p.photos.length}`);
+    return { answer: { photos: p.photos.map(({ n }) => ({ n, aircraft: true, view: "whole", registration: "N123AB", how: "read", sure: true, airline: null, type: null, note: "Read on the tail.", box: null, others: [] })) } };
+  },
+}));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 // Every registration and date here is made up.
@@ -111,5 +123,32 @@ describe("photos from a camera left on another time zone", () => {
     expect(r.text).toMatch(/2026-03-14: 1 photo, 1 record/);
     const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0002.jpg");
     expect(mine?.takenAt).toBe("2026-03-14T21:10-04:00");
+  });
+});
+
+describe("what the agent read", () => {
+  it("reads a photo again when the agent was shown another day's records, and keeps a reading of its own day", async () => {
+    const stale = await photo("DSC0003.jpg", "2026:03:15 09:40:00", "+08:00", "#44aa88");
+    const kept = await photo("DSC0004.jpg", "2026:03:14 21:45:00", "-04:00", "#aa4488");
+    const name = async (path: string) => photoName(new Uint8Array(readFileSync(path)));
+    const reading = { aircraft: true, view: "whole", registration: "N123AB", how: "read", airline: null, type: null, others: [] };
+    // DSC0003 was read before its time was given at its place, with the records of the camera's day (the 15th), which lack N123AB.
+    mkdirSync(join(dir, "private", "cache"), { recursive: true });
+    const cache = join(dir, "private", "cache", "photo-readings.json");
+    writeFileSync(cache, JSON.stringify({
+      [`3:claude:${await name(stale)}`]: { ...reading, sure: false, note: "It is not among the recorded aircraft." },
+      [`3:claude:${await name(kept)}`]: { ...reading, sure: true, note: "Kept.", day: "2026-03-14" },
+    }));
+    saveSendPhotos(true);
+    asked.length = 0;
+    const r = await run([stale, kept, "--agent", "claude", "--yes"]);
+    expect(r.code).toBe(0);
+    expect(asked).toEqual(["2026-03-14: 1"]);
+    expect(r.text).toContain("1 of them was read before with another day's records and is read again.");
+    const photos = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos));
+    expect(photos.find((p) => p.source === "DSC0003.jpg")).toMatchObject({ sure: true, match: { id: sightingId }, reading: { note: "Read on the tail." } });
+    expect(photos.find((p) => p.source === "DSC0004.jpg")).toMatchObject({ sure: true, reading: { note: "Kept." } });
+    expect(photos.find((p) => p.source === "DSC0004.jpg")?.reading).not.toHaveProperty("day");
+    expect(JSON.parse(readFileSync(cache, "utf8"))[`3:claude:${await name(stale)}`]).toMatchObject({ day: "2026-03-14", note: "Read on the tail." });
   });
 });
