@@ -286,10 +286,22 @@ a.photo-viewer__btn {
   height: 100%;
 }
 
-.zoom__next {
+/* The copy, then the export over it: each fades in once it can be drawn. */
+.zoom__copy,
+.zoom__full {
+  opacity: 0;
+  transition: opacity 280ms var(--ease);
+}
+
+.zoom__full {
   position: absolute;
   inset: 0;
-  opacity: 0;
+  transition-duration: 360ms;
+}
+
+.zoom__copy.is-in,
+.zoom__full.is-in {
+  opacity: 1;
 }
 
 .zoom__loading,
@@ -312,6 +324,35 @@ a.photo-viewer__btn {
 
 .zoom__loading .icon {
   animation: track-loading-turn 1s linear infinite;
+}
+
+/* While the export is read: a thin bar across the top of the stage, its light part running from left to right. */
+.zoom__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(15 14 11 / 0.45);
+}
+
+.zoom__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: inherit;
+  background: var(--viewer-ink);
+  animation: zoom-bar 1.2s var(--ease) infinite;
+}
+
+@keyframes zoom-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
 }
 
 .zoom__gone {
@@ -464,6 +505,18 @@ a.photo-viewer__btn {
   .zoom__loading .icon,
   .photo-viewer__btn.is-waiting .icon {
     animation: none;
+  }
+
+  .zoom__copy,
+  .zoom__full {
+    transition: none;
+  }
+
+  /* Without motion the bar stays, half lit. */
+  .zoom__bar::after {
+    animation: none;
+    width: 50%;
+    opacity: 0.6;
   }
 }
 

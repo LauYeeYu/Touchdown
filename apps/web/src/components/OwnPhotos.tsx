@@ -62,6 +62,7 @@ function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; origi
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
   const display = usePhotoFile(photo, "display");
   const [originalIn, setOriginalIn] = useState(false);
+  const [copyIn, setCopyIn] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ s: number; x: number; y: number; d: number; mx: number; my: number; moved: boolean } | null>(null);
 
@@ -171,7 +172,10 @@ function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; origi
     }
   };
 
-  const src = originalIn && original.url ? original.url : display.url;
+  // The loading bar and its words sit on the photo's own edges; zoomed, the photo fills the stage, and so do they.
+  const fitted = view.s <= 1.01 && fw > 0;
+  const edges = fitted ? { left: (area.w - fw) / 2, width: fw, top: (area.h - fh) / 2 } : undefined;
+  const corner = fitted ? { left: (area.w - fw) / 2 + 10, bottom: (area.h - fh) / 2 + 10 } : undefined;
   return (
     <div
       ref={box}
@@ -183,8 +187,25 @@ function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; origi
       onDoubleClick={(e) => toggle(e)}
     >
       <div className="zoom__layer" style={{ width: fw, height: fh, transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`, backgroundImage: photo.preview ? `url("${photo.preview}")` : undefined }}>
-        {src && <img src={src} alt={alt} draggable={false} decoding="async" />}
-        {original.url && !originalIn && <img className="zoom__next" src={original.url} alt="" draggable={false} decoding="async" onLoad={() => setOriginalIn(true)} />}
+        {/* The copy fades in over the blurred preview; the export, laid over it, fades in only once it is decoded, so
+            the photo never blinks while a large file is drawn. */}
+        {display.url && <img className={`zoom__copy${copyIn ? " is-in" : ""}`} src={display.url} alt={alt} draggable={false} decoding="async" onLoad={() => setCopyIn(true)} />}
+        {original.url && (
+          <img
+            className={`zoom__full${originalIn ? " is-in" : ""}`}
+            src={original.url}
+            alt=""
+            draggable={false}
+            decoding="async"
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              void img
+                .decode()
+                .catch(() => undefined)
+                .then(() => setOriginalIn(true));
+            }}
+          />
+        )}
       </div>
       {display.state === "missing" && (
         <span className="zoom__gone">
@@ -193,10 +214,14 @@ function ZoomImage({ photo, original, alt, zoomRef }: { photo: ShownPhoto; origi
         </span>
       )}
       {!originalIn && (original.state === "loading" || (original.state === "ready" && !!original.url)) && display.state !== "missing" && (
-        <span className="zoom__loading" role="status">
-          <Icon name="loader-circle" className="icon spin" />
-          {t("ui.photos.loadingFull")}
-        </span>
+        <>
+          {/* A bar along the top runs while the export is on its way. */}
+          <span className="zoom__bar" aria-hidden="true" style={edges} />
+          <span className="zoom__loading" role="status" style={corner}>
+            <Icon name="loader-circle" className="icon spin" />
+            {t("ui.photos.loadingFull")}
+          </span>
+        </>
       )}
     </div>
   );
