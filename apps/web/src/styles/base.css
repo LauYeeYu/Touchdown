@@ -336,6 +336,17 @@ main {
   }
 }
 
+/* A loader icon turns while something is under way (lib/icons.tsx gives the loader this class). */
+.spin {
+  animation: track-loading-turn 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
 @keyframes track-arrive {
   from {
     opacity: 0;

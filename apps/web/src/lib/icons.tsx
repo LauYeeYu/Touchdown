@@ -88,7 +88,8 @@ export type IconName = keyof typeof ICONS;
 export function Icon({ name, className = "icon", title }: { name: IconName; className?: string; title?: string }) {
   return (
     <svg
-      className={className}
+      // The loader always turns (base.css, `.spin`), wherever it shows that something is under way.
+      className={name === "loader-circle" && !/\bspin\b/.test(className) ? `${className} spin` : className}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
