@@ -18,7 +18,7 @@ The user's own photos of the aircraft they saw and flew on, kept beside the log 
 | A photo may show several aircraft (three parked side by side, one taxiing past another), and goes with each of their records. Another aircraft counts only when its whole body is in the photo, nose to tail inside the frame: one cut off by the frame's edge, or mostly hidden, is not added. A little of it behind another aircraft (a fin crossing its nose) does not matter. The agent names those it sees; the review places them, and a record's page adds or takes off the others on a photo in the log. | Decided |
 | Touchdown keeps three files of each photo: the export itself, as the photo software wrote it, its metadata included; a 2,048 px copy; and a 480 px thumbnail. The copies carry no metadata. | Decided |
 | An edited photo is not recognised as the one it replaces: the user points to the edited photo, and it replaces the photo it names (Q-PHOTO-SOURCEID). | Decided |
-| Backups (daily copies and downloaded backups) hold the photos' rows, not their files. | Decided |
+| Backups hold the photos' rows. A downloaded backup holds their files too when the user asks for them; the daily backups never do. | Decided |
 | A full storage stops writing and says so in a dialog, for every write, not only photos. | Decided |
 | Share links show the photos of the records they show. A whole log's link has an option to show its photos or not, on at first. | Decided |
 | Cloudflare's Workers Paid plan ($5 a month) is accepted if share links' photos need it. | Decided |
@@ -131,7 +131,7 @@ Built:
 - **Where.** `photos/` in the Touchdown directory, a file area beside `inbox`, `attachments` and `backups` ([12](12-storage-and-sync.md), "Backend interface"). Sync never lists it and never reads from it: only the rows sync, so a log with thousands of photos opens and syncs as fast as one without.
 - **Names.** A file's name holds a hash of the export's content, so a file never changes under its name and can be cached for good. An edited photo gets new files and new names.
 - **Order of writing.** The files go up before their rows. A row whose file is missing (removed by hand, a restored backup) shows a grey frame saying the photo was not found.
-- **Removing.** A photo removed from its record keeps its files (Proposed: removed after 30 days by the tab that makes the daily copies, [12](12-storage-and-sync.md), "Daily copies"). A photo left out in the review has its files removed at once.
+- **Removing.** A photo removed from its record keeps its files (Proposed: removed after 30 days by the tab that makes the daily backups, [12](12-storage-and-sync.md), "Daily copies"). A photo left out in the review has its files removed at once.
 - **Space.** About 4.7 MB per photo with a full-size export, so 1,000 photos take about 4.7 GB. (Proposed: Settings › Data shows the photos' total.)
 
 ## Full storage
@@ -173,10 +173,13 @@ Built:
 
 ## Backups
 
-Decided: backups hold the photos' rows, not their files.
-- **Why.** A log of 1,000 photos would make each copy gigabytes instead of under 1 MB, and daily copies are kept for years.
+Decided, built: a backup holds the photos' rows, and a downloaded backup their files too when asked.
+- **Why not always.** A log of 1,000 photos makes a backup with the files gigabytes instead of under 1 MB. The daily backups ([12](12-storage-and-sync.md), "Daily copies") are kept for years, so they never hold the files.
 - **What is in a backup.** The `photos` rows, like every table. Restored, they show their photos while the files are still in the storage, and a grey frame where a file is gone.
-- **The photos' own backup** is the originals in the photo software, and the exports in the storage. (Proposed: when files are lost, `touchdown photos DIR` over a fresh export puts the files back for the rows it recognises by their names, with no new rows; and `touchdown backup --photos` writes the photo files to a separate zip, for whoever wants one.)
+- **With the photo files.** Settings, Data, Backup has "Include the photo files (N photos)", off to start with and shown once the log has photos in a storage. Checked, "Export a backup" adds each photo's export as it is, metadata included, under `Touchdown/photos/` as the storage lays it out (not the two copies, which are made again from it). `touchdown backup --photos` does the same. A photo whose file the storage no longer has is left out and named.
+- **Written as it is read.** Such a file can be gigabytes, so it is never held whole (core `writeBackup`, `zipfile.ts`): each photo is read from the storage and written on, in a zip with ZIP64 records once it passes 4 GiB. The web app saves it straight to a file where the browser can (`showSaveFilePicker`, Chrome and Edge), else gathers it in parts the browser keeps on disk. The command line writes the file as it goes, readable only by the user, and removes it again if the writing fails. The export button shows "Adding the photos, 12 of 300…".
+- **Restoring.** "Restore from a local backup" reads a backup by its parts (core `readBackupFrom`): the tables, then the list of the photos' files, so one of gigabytes restores too. The files the storage lacks go back there, each with its 2,048 px and 480 px copies made again (`putBackPhoto`, `lib/photos.ts`), before the page reloads. A file that does not go back leaves its row with a grey frame.
+- **The photos' own backup** is still the originals in the photo software, and the exports in the storage. (Proposed: when files are lost, `touchdown photos DIR` over a fresh export puts the files back for the rows it recognises by their names, with no new rows.)
 
 ## Privacy
 

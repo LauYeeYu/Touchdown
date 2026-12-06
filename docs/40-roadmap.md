@@ -114,7 +114,7 @@ Built outside the phases: the aircraft types pages ([31](31-ui.md), "Aircraft ty
   - A log with thousands of photos opens and syncs as fast as without them: sync never lists `photos/` (test).
   - A link sends only the photos of the records it shows, a whole log's link none once its photos are off, and a file not named by its content gets the same "not found" as a guessed one (tests over every kind).
   - The copies carry no metadata, the export keeps what the photo software wrote (the user's choice), and no photo reaches the agent unless the user allowed it.
-  - Backups and daily copies hold the photos' rows, not their files.
+  - Daily backups hold the photos' rows, not their files. A downloaded backup holds the files too when asked ("Include the photo files", `touchdown backup --photos`).
 - Status: built, but for an edited photo replacing its files and the proposed parts of [25](25-photos.md)'s step 7 (a thumbnail in the Spotting list, a flight's own photos, removing a removed photo's files later, the photos' total in Settings).
 
 ## Phase 11: Planned flights
