@@ -617,6 +617,8 @@
   "photos.toRecord": "{count, plural, one {# photo} other {# photos}} for {record}, with no agent.",
   "photos.retimed": "{count, plural, one {# photo was dated by a camera on another time zone, so its time is given at its record's airport.} other {# photos were dated by a camera on another time zone, so their times are given at their records' airports.}}",
   "photos.readAgain": "{count, plural, one {# of them was read before with another day's records and is read again.} other {# of them were read before with another day's records and are read again.}}",
+  "photos.takenOut": "{count, plural, one {# photo also waiting in {files} is taken out of it} other {# photos also waiting in {files} are taken out of {fileCount, plural, one {it} other {them}}}}, so each photo waits in one file.",
+  "photos.emptied": "{fileCount, plural, one {{files} held no other photos and is removed from the inbox.} other {{files} held no other photos and are removed from the inbox.}}",
   "inbox.show.photos": "{count, plural, one {# photo} other {# photos}}, {sure} matched with no doubt. Review them on the web app's Import page, which shows the photos, or with ./touchdown review.",
   "review.photosOnly": "--choose, --leave-out and --sure are for a photos file.",
   "photoCmd.noRegistration": "No registration",

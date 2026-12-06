@@ -617,6 +617,8 @@
   "photos.toRecord": "{count, plural, one {# Foto} other {# Fotos}} für {record}, ohne Agenten.",
   "photos.retimed": "{count, plural, one {# Foto wurde von einer Kamera in einer anderen Zeitzone datiert. Seine Zeit wird darum am Flughafen seines Eintrags angegeben.} other {# Fotos wurden von einer Kamera in einer anderen Zeitzone datiert. Ihre Zeiten werden darum an den Flughäfen ihrer Einträge angegeben.}}",
   "photos.readAgain": "{count, plural, one {# davon wurde schon einmal mit den Einträgen eines anderen Tages gelesen und wird neu gelesen.} other {# davon wurden schon einmal mit den Einträgen eines anderen Tages gelesen und werden neu gelesen.}}",
+  "photos.takenOut": "{count, plural, one {# Foto, das auch in {files} wartet, wird aus {fileCount, plural, one {dieser Datei} other {diesen Dateien}} herausgenommen} other {# Fotos, die auch in {files} warten, werden aus {fileCount, plural, one {dieser Datei} other {diesen Dateien}} herausgenommen}}, damit jedes Foto in nur einer Datei wartet.",
+  "photos.emptied": "{fileCount, plural, one {{files} hatte keine anderen Fotos und wird aus dem Eingang entfernt.} other {{files} hatten keine anderen Fotos und werden aus dem Eingang entfernt.}}",
   "inbox.show.photos": "{count, plural, one {# Foto} other {# Fotos}}, {sure} ohne Zweifel zugeordnet. Prüfe sie auf der Seite „Import“ der Web-App, die die Fotos zeigt, oder mit ./touchdown review.",
   "review.photosOnly": "--choose, --leave-out und --sure gelten für eine Fotodatei.",
   "photoCmd.noRegistration": "Kein Kennzeichen",

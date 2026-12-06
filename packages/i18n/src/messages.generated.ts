@@ -1436,6 +1436,8 @@ export interface MessageArgs {
   "cliWrite.photos.toRecord": { count: "number"; record: "text" };
   "cliWrite.photos.retimed": { count: "number" };
   "cliWrite.photos.readAgain": { count: "number" };
+  "cliWrite.photos.takenOut": { count: "number"; fileCount: "number"; files: "text" };
+  "cliWrite.photos.emptied": { fileCount: "number"; files: "text" };
   "cliWrite.inbox.show.photos": { count: "number"; sure: "text" };
   "cliWrite.review.photosOnly": {};
   "cliWrite.photoCmd.noRegistration": {};

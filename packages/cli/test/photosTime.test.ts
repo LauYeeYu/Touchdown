@@ -101,8 +101,17 @@ async function run(args: string[]) {
 
 /** The photos files waiting in the storage's inbox. */
 async function inbox() {
+  return (await inboxByName()).map(([, f]) => f);
+}
+
+async function inboxByName() {
   const names = (await backend.listFiles("inbox")).map((f) => f.name).filter((n) => n.startsWith("photos-")).sort();
-  return Promise.all(names.map(async (n) => readPhotosFile(JSON.parse(new TextDecoder().decode((await backend.readFile("inbox", n))!)))));
+  return Promise.all(names.map(async (n) => [n, readPhotosFile(JSON.parse(new TextDecoder().decode((await backend.readFile("inbox", n))!)))] as const));
+}
+
+/** The names of the photos files holding the photo of this export. */
+async function filesWith(source: string) {
+  return (await inboxByName()).filter(([, f]) => !("error" in f) && f.photos.some((p) => p.source === source)).map(([n]) => n);
 }
 
 describe("photos from a camera left on another time zone", () => {
@@ -150,5 +159,25 @@ describe("what the agent read", () => {
     expect(photos.find((p) => p.source === "DSC0004.jpg")).toMatchObject({ sure: true, reading: { note: "Kept." } });
     expect(photos.find((p) => p.source === "DSC0004.jpg")?.reading).not.toHaveProperty("day");
     expect(JSON.parse(readFileSync(cache, "utf8"))[`3:claude:${await name(stale)}`]).toMatchObject({ day: "2026-03-14", note: "Read on the tail." });
+  });
+});
+
+describe("the photos files that wait", () => {
+  it("takes a run's photos out of an earlier photos file, and removes one left with none", async () => {
+    const a = await photo("DSC0005.jpg", "2026:03:14 10:00:00", "-04:00", "#2266aa");
+    const b = await photo("DSC0006.jpg", "2026:03:14 10:05:00", "-04:00", "#aa6622");
+    expect((await run([a, b, "--to", sightingId])).code).toBe(0);
+    const [first] = await filesWith("DSC0005.jpg");
+    expect(await filesWith("DSC0006.jpg")).toEqual([first]);
+    const again = await run([a, "--to", sightingId]);
+    expect(again.text).toContain(`1 photo also waiting in ${first} is taken out of it, so each photo waits in one file.`);
+    const [second] = await filesWith("DSC0005.jpg");
+    expect(second).not.toBe(first);
+    expect(await filesWith("DSC0006.jpg")).toEqual([first]);
+    const last = await run([b, "--to", sightingId]);
+    expect(last.text).toContain(`${first} held no other photos and is removed from the inbox.`);
+    expect((await backend.listFiles("inbox")).map((f) => f.name)).not.toContain(first);
+    expect(await filesWith("DSC0005.jpg")).toEqual([second]);
+    expect(await filesWith("DSC0006.jpg")).toHaveLength(1);
   });
 });

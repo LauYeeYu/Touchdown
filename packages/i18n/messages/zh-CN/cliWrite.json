@@ -617,6 +617,8 @@
   "photos.toRecord": "{count, plural, other {#张照片}}放进{record}，不经AI助手。",
   "photos.retimed": "{count, plural, other {#张照片的时间来自设在另一个时区的相机，所以改用其记录所在机场的时间。}}",
   "photos.readAgain": "{count, plural, other {其中#张照片之前是按另一天的记录读取的，会重新读取。}}",
+  "photos.takenOut": "{count, plural, other {#张照片也在{files}中等待，已从{fileCount, plural, =1 {这个文件} other {这些文件}}中移出}}，每张照片只留在一个文件里。",
+  "photos.emptied": "{fileCount, plural, other {{files}中没有其他照片，已从收件箱中删除。}}",
   "inbox.show.photos": "{count, plural, other {#张照片}}，{sure}张已确定对应。请在网页版的导入页面检查，那里会显示照片，或者用 ./touchdown review检查。",
   "review.photosOnly": "--choose、--leave-out和 --sure只用于照片文件。",
   "photoCmd.noRegistration": "无注册号",

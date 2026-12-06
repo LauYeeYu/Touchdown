@@ -308,8 +308,10 @@ export async function photosCommand(args: string[]): Promise<void> {
     if (inLog.has(f.name)) continue;
     for (const n of photoFileNames(f.name)) if (there.has(n)) await again(() => storage.backend.removeFile("photos", n)).catch(() => undefined);
   }
+  const place = inboxPlace(storage);
   if (!placed.length) {
     console.log(t("cliWrite.photos.nothingToAdd", { count: noAircraft.length }));
+    await takeOutOfEarlier(place, noAircraft.map((f) => f.name), null);
     return;
   }
 
@@ -378,7 +380,10 @@ export async function photosCommand(args: string[]): Promise<void> {
   process.stdout.write("\n");
   if (failed.length) console.log(yellow(t("cliWrite.photos.notUploaded", { count: failed.length, files: failed.slice(0, 4).join(", ") })));
   const up = placed.flatMap((p, i) => (sizes[i] ? [{ ...p, c: sizes[i]! }] : []));
-  if (!up.length) process.exit(1);
+  if (!up.length) {
+    await takeOutOfEarlier(place, noAircraft.map((f) => f.name), null);
+    process.exit(1);
+  }
 
   const file: PhotosFile = {
     schema: PHOTOS_SCHEMA,
@@ -387,12 +392,12 @@ export async function photosCommand(args: string[]): Promise<void> {
     checker: agent?.checker ?? null,
     photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal, ...(p.also.length ? { also: p.also } : {}) })),
   };
-  const place = inboxPlace(storage);
   const name = await freeName(place, `photos-${stamp()}`);
   await writePhotosFile(place, name, file);
 
   const sure = up.filter((p) => p.sure && p.also.every((a) => a.sure)).length;
   console.log(green(t("cliWrite.photos.written", { count: up.length, name, place: place.name })));
+  await takeOutOfEarlier(place, [...up.map((p) => p.f.name), ...noAircraft.map((f) => f.name)], name);
   console.log(`  ${tc("cliWrite.photos.summary", { sure, review: up.length - sure }, { bold })}`);
   // The first few by name and how many more, so the line never reads as the whole list.
   if (noAircraft.length) console.log(dim(`  ${t("cliWrite.photos.leftOut", { count: noAircraft.length, files: noAircraft.slice(0, 6).map((f) => f.source).join(", "), more: Math.max(0, noAircraft.length - 6) })}`));
@@ -655,6 +660,41 @@ async function writePhotosFile(place: InboxPlace, name: string, file: PhotosFile
   if (!back || back.length !== data.length) throw new Error(t("cliWrite.log.readBackDiffers", { name, place: place.name }));
   const r = readPhotosFile(JSON.parse(new TextDecoder().decode(back)));
   if ("error" in r) throw new Error(t("cliWrite.log.writtenUnreadable", { name, error: r.error }));
+}
+
+/**
+ * The photos this run placed or left out are taken out of the earlier photos files in the inbox that hold them: this
+ * run's file has them, matched to the log as it is now, or they are left out. A file left with none is removed. So each
+ * photo waits in one file, and a review that leaves out or discards a photo never takes the files another one names.
+ */
+async function takeOutOfEarlier(place: InboxPlace, names: string[], written: string | null): Promise<void> {
+  const mine = new Set(names);
+  if (!mine.size) return;
+  let count = 0;
+  const files: string[] = [];
+  const removed: string[] = [];
+  for (const other of await place.list()) {
+    if (other === written || !other.startsWith("photos-")) continue;
+    let r: PhotosFile | { error: string };
+    try {
+      const data = await place.read(other);
+      r = data ? readPhotosFile(JSON.parse(new TextDecoder().decode(data))) : { error: "gone" };
+    } catch {
+      continue;
+    }
+    if ("error" in r) continue;
+    const rest = r.photos.filter((p) => !mine.has(p.file));
+    if (rest.length === r.photos.length) continue;
+    count += r.photos.length - rest.length;
+    files.push(other);
+    if (rest.length) await writePhotosFile(place, other, { ...r, photos: rest });
+    else {
+      await place.remove(other);
+      removed.push(other);
+    }
+  }
+  if (count) console.log(yellow(`  ${t("cliWrite.photos.takenOut", { count, files: files.join(", "), fileCount: files.length })}`));
+  if (removed.length) console.log(dim(`  ${t("cliWrite.photos.emptied", { files: removed.join(", "), fileCount: removed.length })}`));
 }
 
 function loadReadings(): Record<string, KeptReading> {
