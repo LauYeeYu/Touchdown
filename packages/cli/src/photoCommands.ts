@@ -1,20 +1,20 @@
 // The user's photos in the log from the command line (docs/34, "Photos"), as the web app's pages and viewer have them
-// (docs/25, "Viewing"): a record's or an aircraft's photos (`photos list`), a photo saved from the storage to look at
-// (`photos save`), and the changes the viewer makes: another aircraft on a photo (`photos link`), a photo taken off a
+// (docs/25, "Viewing"): a record's or an aircraft's photos (`photos list`), a photo's details as the viewer shows them
+// (`photos show`), a photo saved from the storage to look at (`photos save`), and the changes the viewer makes: another aircraft on a photo (`photos link`), a photo taken off a
 // record (`photos unlink`) and a record's first photo (`photos first`). The changes go to the inbox as one file, for
 // a review, as the other changing commands' do.
 
 import { series, t } from "@touchdown/i18n/cli";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { aircraftPhotos, photoFileName, photoRecords, photosOf, type InboxChange, type Photo, type PhotoOwner, type PhotoSize } from "@touchdown/core";
-import { dateTimeLabel, recordTitle } from "@touchdown/core/view";
+import { aircraftPhotos, photoFileName, photoRecords, photosOf, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize } from "@touchdown/core";
+import { dateTimeLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
 import { changeOptions, changesAfter, findRecord, parse, writeChanges } from "./change.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
 import { EXIT, fail, findAircraft, notFound, openOrFail, plain, printJson, readFrom, readOptions, table, type Found, type OpenedLog } from "./read.ts";
 import { bold, dim, green } from "./term.ts";
 
-export const PHOTO_COMMANDS = ["list", "save", "link", "unlink", "first"] as const;
+export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first"] as const;
 export type PhotoCommand = (typeof PHOTO_COMMANDS)[number];
 
 const help = (command: PhotoCommand) =>
@@ -22,6 +22,8 @@ const help = (command: PhotoCommand) =>
     ? t("cli.help.photosList", { options: readOptions(15) })
     : command === "save"
       ? t("cli.help.photosSave", { options: readOptions(15) })
+      : command === "show"
+        ? t("cli.help.photosShow", { options: readOptions(15) })
       : t("cli.help.photosChange", { options: changeOptions(15), after: changesAfter() });
 
 /** Where `photos save` puts photos unless told. */
@@ -80,6 +82,7 @@ function findSubject(log: OpenedLog, text: string): Found<{ kind: "record"; tabl
 export async function photoCommand(command: PhotoCommand, args: string[]): Promise<void> {
   if (command === "list") return listPhotos(args);
   if (command === "save") return savePhotos(args);
+  if (command === "show") return showPhoto(args);
   return changePhotos(command, args);
 }
 
@@ -131,6 +134,33 @@ async function listPhotos(args: string[]) {
   ];
   for (const line of table(columns, rows)) console.log(line);
   console.log(dim(`\n${t("cliWrite.photoCmd.listNext")}`));
+  process.exit(EXIT.ok);
+}
+
+/** `photos show PHOTO`: a photo's details as the viewer shows them, its metadata read from the export in the storage. */
+async function showPhoto(args: string[]) {
+  const c = parse(args, help("show"));
+  if (c.positional.length !== 1) return fail(c.json, `${t("cliWrite.photoCmd.givePhoto")}\n\n${help("show")}`);
+  const log = await openOrFail(c.json, c.log);
+  const found = findPhoto(log, c.positional[0]!);
+  if (!("row" in found)) return notFound(c.json, found);
+  const row = photoRecords(log.store, found.row.file)[0]!;
+  // The export holds the metadata; without a storage (a backup file), the details are what the log has.
+  const data = log.storage ? await log.storage.backend.readFile("photos", photoFileName(row.file, "original")).catch(() => null) : null;
+  const facts = data ? readPhotoFacts(data.subarray(0, 512 * 1024)) : null;
+  const aircraft = photoAircraftDetails(log.store, log.ref, row.file, log.codes);
+  const details = photoCameraDetails(facts, { takenAt: row.takenAt, width: row.width, height: row.height, source: row.source }, data?.length ?? null);
+  if (c.json) {
+    printJson({ file: row.file, source: row.source, takenAt: row.takenAt, width: row.width, height: row.height, bytes: data?.length ?? null, aircraft: aircraft.map((a) => ({ table: a.table, id: a.id, registration: a.registration, about: a.about, details: a.lines })), facts, details, inStorage: !!data });
+    process.exit(EXIT.ok);
+  }
+  for (const a of aircraft) {
+    console.log(`${bold(a.registration)}${a.about ? `  ${plain(a.about)}` : ""}`);
+    for (const l of a.lines) console.log(`  ${dim(l.label.padEnd(14))}${plain(l.value)}`);
+  }
+  console.log("");
+  for (const l of details) console.log(`${dim(l.label.padEnd(16))}${plain(l.value)}`);
+  if (log.storage && !data) console.log(dim(`\n${t("cliWrite.photoCmd.notInStorage", { photo: found.row.source })}`));
   process.exit(EXIT.ok);
 }
 

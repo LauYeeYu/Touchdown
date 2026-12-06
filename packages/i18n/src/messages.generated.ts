@@ -472,6 +472,7 @@ export interface MessageArgs {
   "cli.help.photosList": { options: "text" };
   "cli.help.photosSave": { options: "text" };
   "cli.help.photosChange": { after: "text"; options: "text" };
+  "cli.help.photosShow": { options: "text" };
   "cli.count.photos": { count: "number" };
   "cliRead.help.usage": { synopsis: "text" };
   "cliRead.option.log": {};
