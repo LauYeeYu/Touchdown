@@ -293,6 +293,9 @@ async function airframesIntoLog(args: string[], lookup: LookupArgs) {
 // The CLI stays in UK English, whatever the terminal's language (docs/31-ui.md, "Language"): its own messages are not
 // translated, and in another language the core package's would be, mixing two languages in one report.
 async function main(argv: string[]) {
+  // Every write to a pipe finishes before the next line runs: a command often stops right after printing, and on macOS
+  // a pipe is written to later, so a long answer (--json for an agent) would stop at its first 64 KB.
+  for (const out of [process.stdout, process.stderr]) (out as unknown as { _handle?: { setBlocking?: (on: boolean) => void } })._handle?.setBlocking?.(true);
   // In the system's language (language.ts), before the first message.
   await useSystemLanguage(argv);
   const [cmd, ...all] = argv;
