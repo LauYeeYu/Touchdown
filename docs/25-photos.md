@@ -151,6 +151,12 @@ Built:
 - **Where.** A sighting's page (its photos, and Add photos); an aircraft's page (its photos, newest first, the first one as the aircraft's picture); and wherever a record's or an aircraft's picture is shown (Home, a flight's page, the special livery band), the record's own first photo, else its aircraft's newest, before planespotters.net's. A record without photos shows planespotters.net's as before. (Proposed: a thumbnail in the Spotting list, and a flight's own photos section.)
 - **Full screen.** A photo opens over the page in the viewer (`components/OwnPhotos.tsx`), fitted to the screen, with the next and previous photos of the record. The wheel, a pinch, a double click or tap and the + and − keys zoom, a drag moves it, and past the 2,048 px copy the export itself is read, so a registration can be read at its full size. On a record's page the viewer can make a photo the first one, or remove it from the record, and lists the other aircraft on it ("Also in this photo") as chips, each with a button to take the photo off that record, with "Add an aircraft" to put it with another record of that day. An aircraft's page names the other aircraft on a photo under its time. The command line has each of these: `photos list REF` and `photos save PHOTO…` (a copy from the storage to look at), and the viewer's changes as change files for a review, `photos link PHOTO REF…`, `photos unlink PHOTO [REF…]` and `photos first PHOTO [REF]` ([34](34-command-line.md)).
 
+## Missing photos
+
+Built. A sighting is without a photo when it has none of the user's own and no link to one kept elsewhere (`photo_links`); one whose photo count says none was taken (0) is not, as nothing was missed (core `sightingsWithPhotos`, `photoMissing`). Once the log has a photo or a link (core `usesPhotos`), so a user who keeps none is not told about them:
+- **Spotting.** The list's Photos filter shows the sightings without a photo, those with one, or both. It does not show on a share link, which does not hold the owner's photos as the owner does.
+- **The command line.** `touchdown sightings --no-photos` (or `--photos`) lists them, with a Photos column of each one's own photos, and `touchdown sessions` has a column with how many of each day's sightings are without a photo ([34](34-command-line.md), "Reading").
+
 ## Share links
 
 Built:
