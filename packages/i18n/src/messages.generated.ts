@@ -1919,6 +1919,9 @@ export interface MessageArgs {
   "format.nameWithCode": { code: "text"; name: "text" };
   "format.measure.m": { n: "text" };
   "format.measure.mb": { n: "text" };
+  "format.measure.kb": { n: "text" };
+  "format.measure.gb": { n: "text" };
+  "format.measure.tb": { n: "text" };
   "format.measure.t": { n: "text" };
   "format.measure.kg": { n: "text" };
   "format.measure.kt": { n: "text" };
@@ -3651,6 +3654,7 @@ export interface MessageArgs {
   "view.track.problem.tooLittle": { gc: "text"; km: "text" };
   "view.track.problem.noPositions": {};
   "view.track.problem.noLeg": {};
+  "view.space.part": { part: "choice" };
   "views.measure.flights": {};
   "views.measure.aircraftFlown": {};
   "views.measure.distance": {};

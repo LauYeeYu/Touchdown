@@ -44,5 +44,6 @@
   "track.problem.direction": "The track does not run from {from} to {to}: it starts {startKm} km from {from} and ends {endKm} km from {to}.",
   "track.problem.tooLittle": "The track covers too little of the flight to draw ({km} of {gc} km), so the great circle stays.",
   "track.problem.noPositions": "The aircraft has no positions that day.",
-  "track.problem.noLeg": "No leg in the aircraft's traces fits this flight."
+  "track.problem.noLeg": "No leg in the aircraft's traces fits this flight.",
+  "space.part": "{part, select, photos {Photos} tracks {Recorded tracks} log {Log} backups {Daily backups} other {Other files}}"
 }
