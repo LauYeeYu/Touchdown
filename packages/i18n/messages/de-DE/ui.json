@@ -55,6 +55,8 @@
   "photos.takeOff": "{registration} von diesem Foto nehmen",
   "photos.thatDay": "Einträge dieses Tages",
   "photos.download": "Das ganze Foto herunterladen",
+  "photos.share": "Teilen",
+  "photos.shareFailed": "Das Foto wurde nicht geteilt: {problem}",
   "photos.details.title": "Details",
   "photos.details.reading": "Die Angaben zum Foto werden gelesen…",
   "photos.details.serial": "Seriennummer",

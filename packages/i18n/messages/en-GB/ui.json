@@ -55,6 +55,8 @@
   "photos.takeOff": "Take {registration} off this photo",
   "photos.thatDay": "Records that day",
   "photos.download": "Download the full photo",
+  "photos.share": "Share",
+  "photos.shareFailed": "The photo was not shared: {problem}",
   "photos.details.title": "Details",
   "photos.details.reading": "Reading the photo's details…",
   "photos.details.serial": "Serial number",

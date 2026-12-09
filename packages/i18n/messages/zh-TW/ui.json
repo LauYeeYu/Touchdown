@@ -55,6 +55,8 @@
   "photos.takeOff": "從這張照片中移除{registration}",
   "photos.thatDay": "當天的紀錄",
   "photos.download": "下載完整照片",
+  "photos.share": "分享",
+  "photos.shareFailed": "照片未能分享：{problem}",
   "photos.details.title": "詳細資料",
   "photos.details.reading": "正在讀取照片資訊…",
   "photos.details.serial": "序號",

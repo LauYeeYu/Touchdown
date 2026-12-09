@@ -10,6 +10,7 @@ import { t } from "@touchdown/i18n";
 import { useModal } from "../lib/dialog.ts";
 import { Icon } from "../lib/icons.tsx";
 import { usePhotoFacts, usePhotoFile, type PhotoState } from "../lib/photos.ts";
+import { toast } from "./overlay.tsx";
 
 /** What a photo needs to be shown: its file, its size and its preview. Rows of the log and of a photos file both have it. */
 export type ShownPhoto = Pick<Photo, "file" | "width" | "height" | "preview"> & Partial<Pick<Photo, "source" | "takenAt">>;
@@ -299,6 +300,40 @@ export interface ViewerProps<P extends ShownPhoto> {
   onClose: () => void;
 }
 
+/** Whether this browser can hand a photo to the system's share sheet: phones, and some browsers on a computer. */
+const canShareFiles = () => typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([], "photo.jpg", { type: "image/jpeg" })] });
+
+/**
+ * The export as a file for the share sheet, made as soon as it is read: a browser opens the share sheet only inside the
+ * press itself, with no time to read a file first. Null until then, and where the browser cannot share files.
+ */
+function useShareFile(url: string | null, name: string, can: boolean): File | null {
+  const [file, setFile] = useState<File | null>(null);
+  useEffect(() => {
+    setFile(null);
+    if (!url || !can) return;
+    let live = true;
+    void fetch(url)
+      .then((r) => r.blob())
+      .then(
+        (b) => live && setFile(new File([b], name, { type: b.type || "image/jpeg" })),
+        () => undefined,
+      );
+    return () => {
+      live = false;
+    };
+  }, [url, name, can]);
+  return file;
+}
+
+/** The photo to the system's share sheet; closing the sheet without choosing is no fault. */
+function sharePhoto(file: File) {
+  navigator.share({ files: [file] }).catch((e: unknown) => {
+    if ((e as DOMException).name === "AbortError") return;
+    toast(t("ui.photos.shareFailed", { problem: (e as Error).message }));
+  });
+}
+
 /** Whether the details are open, kept in this browser: open at first where there is room for them. */
 const DETAILS_KEY = "td-photo-details";
 function detailsAtFirst(): boolean {
@@ -321,6 +356,10 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
   // The export, read as soon as the photo opens: shown, read for its details, and downloaded.
   const original = usePhotoFile(p ?? null, "original", true);
   const facts = usePhotoFacts(p ?? null, original.state === "ready");
+  // Shared as it is downloaded: the export, under its own file name.
+  const [shareable] = useState(canShareFiles);
+  const fileName = p ? (p.source ?? `${p.file}.jpg`) : "";
+  const shareFile = useShareFile(original.url, fileName, shareable);
   const [details, setDetails] = useState(detailsAtFirst);
   const toggleDetails = () => {
     setDetails((d) => {
@@ -372,6 +411,18 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
           >
             <Icon name={original.url ? "download" : "loader-circle"} />
           </a>
+          {shareable && (
+            <button
+              type="button"
+              className={`photo-viewer__btn${shareFile ? "" : " is-waiting"}`}
+              aria-disabled={!shareFile}
+              onClick={() => shareFile && sharePhoto(shareFile)}
+              aria-label={t("ui.photos.share")}
+              title={t("ui.photos.share")}
+            >
+              <Icon name={shareFile ? "share-2" : "loader-circle"} />
+            </button>
+          )}
           <button type="button" className="photo-viewer__btn" onClick={() => zoom.current?.by(1 / 1.4)} aria-label={t("ui.photos.zoomOut")} title={t("ui.photos.zoomOut")}>
             <Icon name="zoom-out" />
           </button>

@@ -3583,6 +3583,8 @@ export interface MessageArgs {
   "ui.photos.takeOff": { registration: "text" };
   "ui.photos.thatDay": {};
   "ui.photos.download": {};
+  "ui.photos.share": {};
+  "ui.photos.shareFailed": { problem: "text" };
   "ui.photos.details.title": {};
   "ui.photos.details.reading": {};
   "ui.photos.details.serial": {};

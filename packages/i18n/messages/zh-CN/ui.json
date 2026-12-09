@@ -55,6 +55,8 @@
   "photos.takeOff": "从这张照片中去掉{registration}",
   "photos.thatDay": "当天的记录",
   "photos.download": "下载完整照片",
+  "photos.share": "分享",
+  "photos.shareFailed": "照片未能分享：{problem}",
   "photos.details.title": "详细信息",
   "photos.details.reading": "正在读取照片信息…",
   "photos.details.serial": "序列号",
