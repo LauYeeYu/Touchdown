@@ -76,7 +76,6 @@
   "restore.confirm": "Replace everything in this browser with the backup ({count, plural, one {#\u00a0flight or sighting} other {#\u00a0flights and sightings}})?{synced, select, yes { Your directory's log is then merged in at the next sync. If both changed the same entry, the later change is kept.} other {}} Export a backup of the current data first if you might need it.",
   "restore.photosProgress": "Putting the photos back, {done} of {total}…",
   "copies.button": "Daily backups…",
-  "copies.state": "{count, plural, =0 {None in {place} yet} one {# in {place}, the latest from {latest}} other {# in {place}, the latest from {latest}}}",
   "copies.title": "Daily backups",
   "space.used": "{kind, select, gdrive {Touchdown takes <b>{total}</b> in Google Drive.} other {Touchdown takes <b>{total}</b> in {place}.}}",
   "space.counting": "Counting the space Touchdown takes…",

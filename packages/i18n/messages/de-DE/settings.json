@@ -76,7 +76,6 @@
   "restore.confirm": "Alles in diesem Browser durch die Sicherung ersetzen ({count, plural, one {#\u00a0Flug oder Sichtung} other {#\u00a0Flüge und Sichtungen}})?{synced, select, yes { Bei der nächsten Synchronisierung wird das Logbuch aus deinem Ordner damit zusammengeführt. Haben beide denselben Eintrag geändert, gilt die spätere Änderung.} other {}} Exportiere vorher eine Sicherung der aktuellen Daten, falls du sie noch brauchen könntest.",
   "restore.photosProgress": "Fotos werden zurückgelegt, {done} von {total}…",
   "copies.button": "Tägliche Sicherungen…",
-  "copies.state": "{count, plural, =0 {Noch keine in {place}} one {# in {place}, die neueste vom {latest}} other {# in {place}, die neueste vom {latest}}}",
   "copies.title": "Tägliche Sicherungen",
   "space.used": "{kind, select, gdrive {Touchdown belegt <b>{total}</b> in Google Drive.} other {Touchdown belegt <b>{total}</b> in {place}.}}",
   "space.counting": "Der Platz, den Touchdown belegt, wird gezählt…",

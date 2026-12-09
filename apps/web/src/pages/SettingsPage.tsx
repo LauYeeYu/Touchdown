@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { backupZip, bytesReader, readBackupFrom, tableCsv, tableRows, todayIn, toUtcIso, writeBackup, writeXlsx, zipEntryData, type Settings, type XlsxCell, type ZipReader } from "@touchdown/core";
-import { byteSize, dateOnly, dayMonthYear, myFr24Flights, spacePartName, spaceParts } from "@touchdown/core/view";
+import { byteSize, dateOnly, myFr24Flights, spacePartName, spaceParts } from "@touchdown/core/view";
 import { dateStyles, LOCALES, sentenceGap, t, type DateStyle, type MessageKey } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
 import { useApp } from "../data/context.tsx";
@@ -428,22 +428,8 @@ export function SettingsPage() {
   const [includePhotos, setIncludePhotos] = useState(false);
   const [working, setWorking] = useState<{ what: "backup" | "restore"; done: number; total: number } | null>(null);
   const [choosingFr24, setChoosingFr24] = useState(false);
-  // The daily copies in the storage (docs/12, "Daily copies"): how many, the newest, and the dialog listing them.
-  const syncState = useSyncInfo(app)?.state;
-  const [copies, setCopies] = useState<{ count: number; latest: string | null } | null>(null);
+  // The daily copies in the storage (docs/12, "Daily copies"): the dialog listing them.
   const [showCopies, setShowCopies] = useState<StorageCopies | null>(null);
-  useEffect(() => {
-    const c = app.sync?.copies();
-    if (!c || syncState !== "synced") return;
-    let live = true;
-    c.list().then(
-      (list) => live && setCopies({ count: list.length, latest: list[0]?.day ?? null }),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [app, syncState]);
   const [sheet, setSheet] = useState<{ busy: boolean; made: MadeSheet | null }>({ busy: false, made: null });
   const [designator, setDesignator] = useState("");
   const [family, setFamily] = useState("");
@@ -677,7 +663,6 @@ export function SettingsPage() {
                   <Icon name="clock" />
                   {t("settings.copies.button")}
                 </button>
-                {copies && <span className="data-item__state">{t("settings.copies.state", { count: copies.count, place: app.sync.info.place, latest: copies.latest ? dayMonthYear(copies.latest) : "" })}</span>}
               </>
             )}
             {showCopies && (

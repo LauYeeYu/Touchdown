@@ -2856,7 +2856,6 @@ export interface MessageArgs {
   "settings.restore.confirm": { count: "number"; synced: "choice" };
   "settings.restore.photosProgress": { done: "text"; total: "text" };
   "settings.copies.button": {};
-  "settings.copies.state": { count: "number"; latest: "text"; place: "text" };
   "settings.copies.title": {};
   "settings.space.used": { "<b>": "tag"; kind: "choice"; place: "text"; total: "text" };
   "settings.space.counting": {};

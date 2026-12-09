@@ -76,7 +76,6 @@
   "restore.confirm": "要用这个备份（{count, plural, other {#条记录}}）替换此浏览器中的全部内容吗？{synced, select, yes {下次同步时会再合并文件夹中的日志，如果两边改了同一条记录，会保留较晚的更改。} other {}}如果当前数据以后还可能用到，请先导出备份。",
   "restore.photosProgress": "正在放回照片，{done}/{total}…",
   "copies.button": "每日备份…",
-  "copies.state": "{count, plural, =0 {{place}中还没有备份} other {{place}中有#份，最新一份在{latest}}}",
   "copies.title": "每日备份",
   "space.used": "{kind, select, gdrive {Touchdown在Google云端硬盘中占用<b>{total}</b>。} other {Touchdown在{place}中占用<b>{total}</b>。}}",
   "space.counting": "正在统计Touchdown占用的空间…",

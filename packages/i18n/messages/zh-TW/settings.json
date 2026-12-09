@@ -76,7 +76,6 @@
   "restore.confirm": "要用這個備份（{count, plural, other {#筆紀錄}}）取代此瀏覽器中的所有內容嗎？{synced, select, yes {下次同步時會再合併資料夾中的日誌，如果兩邊修改了同一筆紀錄，會保留較晚的變更。} other {}}如果之後可能還需要目前的資料，請先匯出備份。",
   "restore.photosProgress": "正在放回照片，{done}/{total}…",
   "copies.button": "每日備份…",
-  "copies.state": "{count, plural, =0 {{place}中還沒有備份} other {{place}中有#份，最新一份在{latest}}}",
   "copies.title": "每日備份",
   "space.used": "{kind, select, gdrive {Touchdown在Google雲端硬碟中佔用<b>{total}</b>。} other {Touchdown在{place}中佔用<b>{total}</b>。}}",
   "space.counting": "正在統計Touchdown佔用的空間…",
