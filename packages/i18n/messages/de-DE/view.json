@@ -45,5 +45,6 @@
   "track.problem.tooLittle": "Der Flugweg deckt zu wenig vom Flug ab, um ihn zu zeichnen ({km} von {gc} km), daher bleibt der Großkreis.",
   "track.problem.noPositions": "Das Flugzeug hat an diesem Tag keine Positionen.",
   "track.problem.noLeg": "Kein Abschnitt in den Aufzeichnungen des Flugzeugs passt zu diesem Flug.",
-  "space.part": "{part, select, photos {Fotos} tracks {Aufgezeichnete Flugwege} log {Logbuch} backups {Tägliche Sicherungen} other {Andere Dateien}}"
+  "space.part": "{part, select, photos {Fotos} tracks {Aufgezeichnete Flugwege} log {Logbuch} backups {Tägliche Sicherungen} other {Andere Dateien}}",
+  "space.google": "{used} von {limit} in deinem Google-Konto belegt"
 }

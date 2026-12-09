@@ -5,7 +5,7 @@
 
 import { FILE_TABLES, SCHEMA_VERSION, settleOlder, todayIn, ulid, type Store } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
-import { GoogleDrive, JsonTablesBackend, listDailyCopies, makeDailyCopy, SchemaTooNewError, SignInNeeded, StorageFull, SyncEngine, tablePath, type Backend, type FileAdapter, type QueuedRow, type SyncState, type SyncStateStore } from "@touchdown/storage";
+import { GoogleDrive, JsonTablesBackend, listDailyCopies, makeDailyCopy, SchemaTooNewError, SignInNeeded, StorageFull, SyncEngine, tablePath, type Backend, type FileAdapter, type QueuedRow, type SpaceUsed, type SyncState, type SyncStateStore } from "@touchdown/storage";
 import { placeName, type StorageKind, type SyncedConnection } from "./connection.ts";
 import { db } from "./db.ts";
 import { folderAllowed, LocalFolder } from "./folder.ts";
@@ -62,6 +62,8 @@ export interface SyncHandle {
   copies(): StorageCopies | null;
   /** The photos' files in the storage (docs/25, "Storage"), while it may be used; null otherwise. */
   photos(): StoragePhotos | null;
+  /** The space the log takes in the storage (docs/12, "Space used"); null while it may not be used, or where it cannot say. */
+  spaceUsed(): Promise<SpaceUsed | null>;
   stop(): void;
 }
 
@@ -527,6 +529,12 @@ export class SyncController implements SyncHandle {
     return photosOf(b);
   }
 
+  async spaceUsed(): Promise<SpaceUsed | null> {
+    const b = this.backend;
+    if (!b || this.stopped || this.info.state === "permission" || this.info.state === "offline") return null;
+    return b.spaceUsed();
+  }
+
   stop() {
     this.stopped = true;
     for (const c of this.cleanups) c();
@@ -647,6 +655,12 @@ export class TabSync implements SyncHandle {
     if (this.stopped || this.info.state === "permission" || this.info.state === "offline") return null;
     this.backend ??= new JsonTablesBackend(this.storage.files, "tab");
     return photosOf(this.backend);
+  }
+
+  async spaceUsed(): Promise<SpaceUsed | null> {
+    if (this.stopped || this.info.state === "permission" || this.info.state === "offline") return null;
+    this.backend ??= new JsonTablesBackend(this.storage.files, "tab");
+    return this.backend.spaceUsed();
   }
 
   /** This tab now writes the copy, or the page goes: requests still waiting end. */

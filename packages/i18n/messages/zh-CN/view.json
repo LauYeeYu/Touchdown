@@ -45,5 +45,6 @@
   "track.problem.tooLittle": "轨迹只覆盖航程的一小段（{km}/{gc}\u202f公\u2060里），无法绘制，仍显示大圆航线。",
   "track.problem.noPositions": "这架飞机当天没有位置数据。",
   "track.problem.noLeg": "这架飞机的位置记录中没有与这个航班相符的航段。",
-  "space.part": "{part, select, photos {照片} tracks {记录的轨迹} log {日志} backups {每日备份} other {其他文件}}"
+  "space.part": "{part, select, photos {照片} tracks {记录的轨迹} log {日志} backups {每日备份} other {其他文件}}",
+  "space.google": "Google账户已用{used}，共{limit}"
 }

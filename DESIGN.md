@@ -781,6 +781,8 @@ A full-width band under the masthead for something waiting on the user (spotting
 ### Status lines
 A row of icon plus sentence at 0.9375rem in `ink-2`, the icon nudged 3px down to sit on the first line. Passed checks use a circle-check icon in `good`; a finding uses an info icon with the text in ink and a bold lead word ("Needs a look."). Import provenance uses the info icon in the default tone.
 
+The space the log takes, last of Settings' sync lines, is a status line with what it goes to under it, lined up with its text (pie-chart icon): a short sentence with the total at 600 in `ink` ("Touchdown takes **2.8 GB** in Google Drive."), then a row for each part, largest first and other files last, at 0.875rem, as a ranked list's: the name in `ink-3`, a bar against the largest part, and the size right-aligned at 600 in `ink-2` with tabular figures, in three columns every row shares (the bar's up to 240px, 14px apart, 4px between rows). The bar is a ranked list's (8px, 2px corners, no track, growing from its start as it appears), in `ink-3`: the parts are not flights or spotting, so no data ink (The Two Inks Rule); a part too small to see keeps 2px. Under the rows, in Google Drive, the account's storage at 0.875rem in `ink-3` ("1,022 GB of 5 TB used in your Google account"). Not a division bar or a pie: with photos most of a log, the other parts would be slivers too thin to see, and a log's share of an account's storage is often too small to show.
+
 ### Inputs / Fields
 - **Style:** 42px high, 1px `rule-strong` outline, 12px corners, `field` background, 12px padding, 0.9375rem.
 - **Text areas:** keep their rows instead of the single-line height: at least 88px, 12px 14px padding, 16px corners, resizable vertically.

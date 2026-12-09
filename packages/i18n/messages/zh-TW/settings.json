@@ -78,6 +78,8 @@
   "copies.button": "每日備份…",
   "copies.state": "{count, plural, =0 {{place}中還沒有備份} other {{place}中有#份，最新一份在{latest}}}",
   "copies.title": "每日備份",
+  "space.used": "{kind, select, gdrive {Touchdown在Google雲端硬碟中佔用<b>{total}</b>。} other {Touchdown在{place}中佔用<b>{total}</b>。}}",
+  "space.counting": "正在統計Touchdown佔用的空間…",
   "copies.intro": "每天打開Touchdown後的第一次同步，如果日誌自上一份備份以來有變化，就會把日誌備份一份存到{place}，所以備份保存的是當天修改之前的日誌。保留的備份能顯示最近7天每天結束時、最近8週每週結束時、最近12個月每月結束時，以及更早每年年底時的日誌。這些備份從不包含照片檔案。",
   "copies.reading": "正在讀取備份…",
   "copies.none": "還沒有備份。日誌有變化後，某一天的第一次同步時會產生第一份。",

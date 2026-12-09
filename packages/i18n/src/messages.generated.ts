@@ -2857,6 +2857,8 @@ export interface MessageArgs {
   "settings.copies.button": {};
   "settings.copies.state": { count: "number"; latest: "text"; place: "text" };
   "settings.copies.title": {};
+  "settings.space.used": { "<b>": "tag"; kind: "choice"; place: "text"; total: "text" };
+  "settings.space.counting": {};
   "settings.copies.intro": { place: "text" };
   "settings.copies.reading": {};
   "settings.copies.none": {};
@@ -3655,6 +3657,7 @@ export interface MessageArgs {
   "view.track.problem.noPositions": {};
   "view.track.problem.noLeg": {};
   "view.space.part": { part: "choice" };
+  "view.space.google": { limit: "text"; used: "text" };
   "views.measure.flights": {};
   "views.measure.aircraftFlown": {};
   "views.measure.distance": {};

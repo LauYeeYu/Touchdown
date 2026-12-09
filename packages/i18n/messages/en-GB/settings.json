@@ -78,6 +78,8 @@
   "copies.button": "Daily backups…",
   "copies.state": "{count, plural, =0 {None in {place} yet} one {# in {place}, the latest from {latest}} other {# in {place}, the latest from {latest}}}",
   "copies.title": "Daily backups",
+  "space.used": "{kind, select, gdrive {Touchdown takes <b>{total}</b> in Google Drive.} other {Touchdown takes <b>{total}</b> in {place}.}}",
+  "space.counting": "Counting the space Touchdown takes…",
   "copies.intro": "Each day you open Touchdown, its first sync keeps a backup of your log in {place} if the log changed since the last one, so a backup holds the log as it was before that day's edits. Backups are kept that show the log at the end of each of the last 7 days, the last 8 weeks and the last 12 months, and at the end of each year before that. They never hold the photo files.",
   "copies.reading": "Reading the backups…",
   "copies.none": "None yet. The first is made at the first sync of a day after the log changes.",

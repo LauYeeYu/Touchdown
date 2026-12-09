@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { backupZip, bytesReader, readBackupFrom, tableCsv, tableRows, todayIn, toUtcIso, writeBackup, writeXlsx, zipEntryData, type Settings, type XlsxCell, type ZipReader } from "@touchdown/core";
-import { dateOnly, dayMonthYear, myFr24Flights } from "@touchdown/core/view";
+import { byteSize, dateOnly, dayMonthYear, myFr24Flights, spacePartName, spaceParts } from "@touchdown/core/view";
 import { dateStyles, LOCALES, sentenceGap, t, type DateStyle, type MessageKey } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
 import { useApp } from "../data/context.tsx";
@@ -22,6 +22,7 @@ import { Select } from "../components/Select.tsx";
 import { MyFr24Dialog } from "../components/MyFr24Dialog.tsx";
 import { CopiesDialog } from "../components/CopiesDialog.tsx";
 import type { StorageCopies } from "../data/sync.ts";
+import type { SpaceUsed } from "@touchdown/storage";
 import { AccountSection } from "../components/AccountSettings.tsx";
 import { clause, tracksToComeText } from "../components/Shell.tsx";
 import { download } from "../lib/download.ts";
@@ -50,6 +51,7 @@ function WhereTheLogLives({ app }: { app: AppData }) {
   const conflicts = app.conflicts().length;
   const place = c && c.mode !== "local" ? placeName(c) : null;
   const choosing = chosen === "private" && (current !== "private" || moving);
+  const space = useSpaceUsed(app, sync?.state === "synced");
 
   useEffect(() => {
     const back = takeStandardError();
@@ -274,6 +276,13 @@ function WhereTheLogLives({ app }: { app: AppData }) {
               <span>{tx("settings.sync.conflicts", { count: conflicts }, { link: (text) => <Link to="/issues">{text}</Link> })}</span>
             </p>
           )}
+          {space === "counting" && (
+            <p className="status-line">
+              <Icon name="chart-pie" />
+              <span>{t("settings.space.counting")}</span>
+            </p>
+          )}
+          {space && space !== "counting" && <SpaceLine space={space} place={sync.place} google={sync.adapter === "gdrive"} />}
           <div className="button-row">
             {sync.state !== "permission" && (
               <button type="button" className="btn btn--quiet btn--small" disabled={sync.state === "syncing"} onClick={() => void app.sync?.run()}>
@@ -290,6 +299,56 @@ function WhereTheLogLives({ app }: { app: AppData }) {
         </>
       )}
     </>
+  );
+}
+
+/**
+ * The space the log takes in its storage (docs/12, "Space used"), counted once on each visit, when sync first finishes.
+ * Null before then, and where the storage cannot say.
+ */
+function useSpaceUsed(app: AppData, synced: boolean): SpaceUsed | "counting" | null {
+  const [space, setSpace] = useState<SpaceUsed | "counting" | null>(null);
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!synced || counted.current || !app.sync) return;
+    counted.current = true;
+    setSpace("counting");
+    app.sync.spaceUsed().then(setSpace, (e: unknown) => {
+      // Only shown for the user's interest: without an answer there is none.
+      console.warn("The space the log takes was not counted:", e);
+      setSpace(null);
+    });
+  }, [app, synced]);
+  return space;
+}
+
+/**
+ * "Touchdown takes 2.8 GB in Google Drive.", the total set off, then what it goes to, largest first: each part's name, a
+ * bar against the largest and its size, and in Google Drive the Google account's storage (DESIGN.md, "Status lines").
+ */
+function SpaceLine({ space, place, google }: { space: SpaceUsed; place: string; google: boolean }) {
+  const { total, parts } = spaceParts(space.byDir);
+  const largest = Math.max(1, ...parts.map((p) => p.bytes));
+  const storage = space.storage;
+  return (
+    <div className="status-line space-line">
+      <Icon name="chart-pie" />
+      <div>
+        <p>{tx("settings.space.used", { kind: google ? "gdrive" : "folder", total: byteSize(total), place }, { b: (text) => <b className="space-line__total">{text}</b> })}</p>
+        <ul className="space-line__parts">
+          {parts.map((p) => (
+            <li key={p.part}>
+              <span className="space-line__name">{spacePartName(p.part)}</span>
+              <span className="space-line__bar" aria-hidden="true">
+                <span style={{ width: `${(p.bytes / largest) * 100}%` }} />
+              </span>
+              <span className="space-line__size">{byteSize(p.bytes)}</span>
+            </li>
+          ))}
+        </ul>
+        {google && storage && storage.limit !== null && <p className="space-line__account">{t("view.space.google", { used: byteSize(storage.used), limit: byteSize(storage.limit) })}</p>}
+      </div>
+    </div>
   );
 }
 

@@ -524,6 +524,74 @@
   color: var(--ink);
 }
 
+/* The space the log takes in its storage (Settings): a short line with the total set off, then what it goes to, a row
+   for each part with a bar against the largest, then the Google account's storage, lined up with the line's text. */
+.space-line p {
+  margin: 0;
+}
+
+.space-line__total {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Name, bar and size in three columns shared by every row, as a ranked list's, the sizes right-aligned so their units
+   line up. The bar column takes what the names and sizes leave, up to 240px. */
+.space-line__parts {
+  display: grid;
+  grid-template-columns: max-content minmax(40px, 240px) max-content;
+  gap: 4px 14px;
+  align-items: center;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.space-line__parts li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.space-line__name {
+  color: var(--ink-3);
+}
+
+/* As a ranked list's bar: 8px with 2px corners, no track behind it, growing from its start as it appears. One neutral
+   tone: the parts are not flights or spotting, so no data ink (The Two Inks Rule). A part too small to see keeps 2px. */
+.space-line__bar span {
+  display: block;
+  min-width: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  transform-origin: left center;
+  animation: bar-grow 600ms var(--ease) both;
+}
+
+.space-line__size {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-line__bar span {
+    animation: none;
+  }
+}
+
+/* With the line's class too, over .space-line p's margin. */
+.space-line .space-line__account {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+
 .subhead {
   margin: 32px 0 4px;
   font-size: 1rem;
