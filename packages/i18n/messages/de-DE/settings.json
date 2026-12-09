@@ -131,7 +131,6 @@
   "reference.source.wikidata": "Wikidata (wikidata.org), CC0",
   "reference.source.touchdown": "Von Touchdown gepflegte Tabelle",
   "shares.line": "{count, plural, =0 {Keine Freigabelinks.} one {#\u00a0Freigabelink.} other {#\u00a0Freigabelinks.}} <link>Links verwalten</link>",
-  "standard.connected": "Seit {date} mit Google Drive verbunden{named, select, yes { ({account})} other {}}.",
   "standard.terms": "Du hast am {date} Version {version} der Bedingungen des Modus Standard akzeptiert. <read>Bedingungen lesen</read>",
   "standard.termsChanged": "Die Bedingungen des Modus Standard haben sich geändert, seit du sie akzeptiert hast. <read>Neue Bedingungen lesen</read>",
   "standard.termsAccept": "Neue Bedingungen akzeptieren",

@@ -2911,7 +2911,6 @@ export interface MessageArgs {
   "settings.reference.source.wikidata": {};
   "settings.reference.source.touchdown": {};
   "settings.shares.line": { "<link>": "tag"; count: "number" };
-  "settings.standard.connected": { account: "text"; date: "text"; named: "choice" };
   "settings.standard.terms": { "<read>": "tag"; date: "text"; version: "text" };
   "settings.standard.termsChanged": { "<read>": "tag" };
   "settings.standard.termsAccept": {};

@@ -847,12 +847,6 @@ function StandardLines({ std, onAccepted }: { std: StandardStatus; onAccepted: (
   };
   return (
     <>
-      {std.connected && std.status === "ok" && std.connectedAt && (
-        <p className="status-line">
-          <Icon name="cloud" />
-          <span>{t("settings.standard.connected", { named: std.account ? "yes" : "no", account: std.account ?? "", date: momentDay(Date.parse(std.connectedAt)) })}</span>
-        </p>
-      )}
       {std.accepted && std.acceptedAt && (
         <p className="status-line">
           <Icon name="file" />
