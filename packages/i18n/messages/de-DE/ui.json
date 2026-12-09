@@ -78,5 +78,7 @@
   "photos.details.file": "Datei",
   "photos.searchAircraft": "Kennzeichen, Airline oder Typ",
   "select.noMatch": "Nichts passt zu „{query}“.",
-  "select.find": "Option suchen"
+  "select.find": "Option suchen",
+  "select.findAirline": "Name oder Code der Airline",
+  "select.findAirport": "Flughafen, Stadt oder Code"
 }

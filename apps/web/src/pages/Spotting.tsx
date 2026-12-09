@@ -9,6 +9,7 @@ import { countedFlights, searchMatcher, searchText } from "@touchdown/core/view"
 import { list, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { airportWithCode, textCode } from "../lib/codes.ts";
+import { airportOption } from "../lib/options.ts";
 import { inPeriod, usePeriod } from "../lib/period.ts";
 import { sessionsOf } from "../lib/views.ts";
 import { mapSpots } from "../lib/mapdata.ts";
@@ -134,7 +135,7 @@ export function Spotting() {
           <Icon name="search" />
           <input className="input" type="search" placeholder={t("spotting.search.placeholder")} value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
         </label>
-        <Select label={t("spotting.field.location")} value={airport} onChange={setAirport} options={[{ value: "", label: t("spotting.filters.allLocations") }, ...airports.map((id) => ({ value: id, label: airportWithCode(id, ref) }))]} />
+        <Select label={t("spotting.field.location")} value={airport} onChange={setAirport} options={[{ value: "", label: t("spotting.filters.allLocations") }, ...airports.map((id) => airportOption(id, ref))]} search={t("ui.select.findAirport")} />
         {photoFilter && (
           <Select
             label={t("spotting.filters.photos")}

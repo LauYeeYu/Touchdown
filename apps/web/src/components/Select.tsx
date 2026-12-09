@@ -5,8 +5,9 @@
 // more room there, inside a 16px margin from the screen's sides. Keys as a native select's: arrows, Home, End,
 // Page Up and Down, typing to jump, Enter or Space to choose, Escape to close. onChange is called only when the
 // value changes. A list of more than eight options opens with a search field over it, as a filter's panel does, which
-// narrows it to the options holding each word typed, read as every search on the site reads (docs/31, "Searching"):
-// typing goes there, the arrows go down into the list and back up, and Enter chooses the first option left.
+// narrows it to the options holding each word typed, in their labels or their other `terms`, read as every search on
+// the site reads (docs/31, "Searching"): typing goes there, the arrows go down into the list and back up, and Enter
+// chooses the first option left.
 
 import { searchMatcher, searchText } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
@@ -17,6 +18,8 @@ export interface SelectOption<T extends string = string> {
   value: T;
   label: string;
   disabled?: boolean;
+  /** More text the search finds the option by besides its label, such as an airline's codes and its name in English. */
+  terms?: readonly (string | null | undefined)[];
 }
 
 /** Options under a heading, as an optgroup. */
@@ -75,7 +78,7 @@ export function Select<T extends string>({ value, options, onChange, label, labe
   const box = () => (searching ? wrap.current : list.current);
   // The options the search leaves, in their groups; every option without one.
   const match = searching ? searchMatcher(query) : null;
-  const holds = (o: SelectOption<T>) => !match || match(searchText([o.label]));
+  const holds = (o: SelectOption<T>) => !match || match(searchText([o.label, ...(o.terms ?? [])]));
   const shown = match ? options.flatMap((i): SelectItem<T>[] => (isGroup(i) ? (i.options.some(holds) ? [{ ...i, options: i.options.filter(holds) }] : []) : holds(i) ? [i] : [])) : options;
   const shownFlat = shown.flatMap((i) => (isGroup(i) ? i.options : [i]));
   // A value no option has shows the first option, as a native select does, or the placeholder.

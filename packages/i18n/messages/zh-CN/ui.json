@@ -78,5 +78,7 @@
   "photos.details.file": "文件",
   "photos.searchAircraft": "注册号、航空公司或机型",
   "select.noMatch": "没有与“{query}”相符的选项。",
-  "select.find": "查找选项"
+  "select.find": "查找选项",
+  "select.findAirline": "航空公司名称或代码",
+  "select.findAirport": "机场、城市或代码"
 }

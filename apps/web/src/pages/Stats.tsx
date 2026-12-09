@@ -13,6 +13,7 @@ import { mapFlights, mapSpots } from "../lib/mapdata.ts";
 import { airlineLabel, CABIN_LABEL, countryName, dateOnly, dayMonthYear, distance, familyName, makerName, nf, oneDecimal, PHASE_LABEL, typeName, typeWithCode } from "../lib/format.ts";
 import { Link } from "../lib/link.tsx";
 import { airportWithCode, routeCodes } from "../lib/codes.ts";
+import { airlineOption } from "../lib/options.ts";
 import { Icon } from "../lib/icons.tsx";
 import { PeriodControl } from "../components/PeriodControl.tsx";
 import { Duration } from "../components/Duration.tsx";
@@ -131,7 +132,7 @@ export function Stats() {
               </button>
             </div>
             {globe.airlines.length > 1 && (
-              <Select label={t("stats.globe.airline")} value={globe.picked} onChange={setAirline} options={[{ value: "", label: t("stats.globe.allAirlines") }, ...globe.airlines.map((a) => ({ value: a, label: airlineLabel(a, ref) }))]} />
+              <Select label={t("stats.globe.airline")} value={globe.picked} onChange={setAirline} options={[{ value: "", label: t("stats.globe.allAirlines") }, ...globe.airlines.map((a) => airlineOption(a, ref))]} search={t("ui.select.findAirline")} />
             )}
           </>
         }

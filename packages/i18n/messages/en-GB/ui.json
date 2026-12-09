@@ -78,5 +78,7 @@
   "photos.details.file": "File",
   "photos.searchAircraft": "Registration, airline or type",
   "select.noMatch": "Nothing matches “{query}”.",
-  "select.find": "Find an option"
+  "select.find": "Find an option",
+  "select.findAirline": "Airline name or code",
+  "select.findAirport": "Airport, city or code"
 }

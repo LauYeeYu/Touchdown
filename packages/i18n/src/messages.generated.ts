@@ -3603,6 +3603,8 @@ export interface MessageArgs {
   "ui.photos.searchAircraft": {};
   "ui.select.noMatch": { query: "text" };
   "ui.select.find": {};
+  "ui.select.findAirline": {};
+  "ui.select.findAirport": {};
   "view.dimension.airline": {};
   "view.dimension.manufacturer": {};
   "view.dimension.family": {};

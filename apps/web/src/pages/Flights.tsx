@@ -8,6 +8,7 @@ import { flightName, flightStats, flownDistances, todayIn } from "@touchdown/cor
 import { flightSearch, flightsWithoutTrack, missingTracksCsv } from "@touchdown/core/view";
 import { useApp } from "../data/context.tsx";
 import { routeCodes } from "../lib/codes.ts";
+import { airlineOption } from "../lib/options.ts";
 import { inPeriod, usePeriod } from "../lib/period.ts";
 import { sortedFlights, type FlightView } from "../lib/views.ts";
 import { mapFlights, trackIndex, trackInfo } from "../lib/mapdata.ts";
@@ -249,7 +250,7 @@ export function Flights() {
           <Icon name="search" />
           <input className="input" type="search" placeholder={t("flights.filters.placeholder")} value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
         </label>
-        <Select label={t("flights.filters.airline")} value={airline} onChange={setAirline} options={[{ value: "", label: t("flights.filters.allAirlines") }, ...airlines.map((id) => ({ value: id, label: airlineLabel(id, ref) }))]} />
+        <Select label={t("flights.filters.airline")} value={airline} onChange={setAirline} options={[{ value: "", label: t("flights.filters.allAirlines") }, ...airlines.map((id) => airlineOption(id, ref))]} search={t("ui.select.findAirline")} />
         <label className="check">
           <input type="checkbox" checked={recordedOnly} onChange={(e) => setRecordedOnly(e.target.checked)} />
           {t("flights.filters.recordedOnly")}
