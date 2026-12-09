@@ -179,8 +179,9 @@ export function Select<T extends string>({ value, options, onChange, label, labe
     }
     place();
     if (search) {
-      // As wide as it opened, so the options the search leaves do not make it narrower.
-      pop.style.width = `${pop.offsetWidth}px`;
+      // As wide as it opened, so the options the search leaves do not make it narrower: its exact width, rounded up,
+      // as a width a fraction of a pixel short would cut the longest label.
+      pop.style.width = `${Math.ceil(pop.getBoundingClientRect().width)}px`;
       field.current?.focus({ preventScroll: true });
       return;
     }
