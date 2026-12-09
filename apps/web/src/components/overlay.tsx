@@ -70,16 +70,29 @@ export function toast(text: string) {
 
 export function Overlays() {
   const tip = useRef<HTMLDivElement>(null);
+  const note = useRef<HTMLDivElement>(null);
   const [text, setText] = useState("");
   const [on, setOn] = useState(false);
   useEffect(() => {
     tipEl = tip.current;
     let timer: ReturnType<typeof setTimeout>;
+    // A modal dialog (the photo viewer) is drawn over everything else and leaves the rest of the page inert: a toast
+    // raised from it is shown in it, and goes back once it has faded.
+    const toastHome = note.current!.parentElement!;
+    const toastInto = (into: Element) => {
+      if (note.current && note.current.parentElement !== into) into.appendChild(note.current);
+    };
+    let back: ReturnType<typeof setTimeout>;
     pushToast = (t) => {
+      clearTimeout(back);
+      toastInto([...document.querySelectorAll("dialog")].filter((d) => d.open && d.matches(":modal")).pop() ?? toastHome);
       setText(t);
       setOn(true);
       clearTimeout(timer);
-      timer = setTimeout(() => setOn(false), 2800);
+      timer = setTimeout(() => {
+        setOn(false);
+        back = setTimeout(() => toastInto(toastHome), 400);
+      }, 2800);
     };
     const onScroll = () => hideTip();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -93,6 +106,8 @@ export function Overlays() {
     };
     document.addEventListener("fullscreenchange", onFullscreen);
     return () => {
+      clearTimeout(timer);
+      clearTimeout(back);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("fullscreenchange", onFullscreen);
       tipEl = null;
@@ -102,7 +117,7 @@ export function Overlays() {
   return (
     <>
       <div className="tooltip" ref={tip} role="tooltip" onClick={openTip} />
-      <div className={`toast${on ? " is-on" : ""}`} role="status" aria-live="polite">
+      <div ref={note} className={`toast${on ? " is-on" : ""}`} role="status" aria-live="polite">
         {text}
       </div>
     </>
