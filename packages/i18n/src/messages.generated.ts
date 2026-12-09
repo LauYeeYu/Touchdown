@@ -3602,6 +3602,7 @@ export interface MessageArgs {
   "ui.photos.details.file": {};
   "ui.photos.searchAircraft": {};
   "ui.select.noMatch": { query: "text" };
+  "ui.select.find": {};
   "view.dimension.airline": {};
   "view.dimension.manufacturer": {};
   "view.dimension.family": {};

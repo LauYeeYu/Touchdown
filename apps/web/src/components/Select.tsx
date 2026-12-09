@@ -4,9 +4,9 @@
 // in the top layer (popover), so no scrolling box or dialog clips it, below the button or above it when there is
 // more room there, inside a 16px margin from the screen's sides. Keys as a native select's: arrows, Home, End,
 // Page Up and Down, typing to jump, Enter or Space to choose, Escape to close. onChange is called only when the
-// value changes. With `search`, a field over the list narrows it to the options holding each word typed, read as every
-// search on the site reads (docs/31, "Searching"): typing goes there, the arrows go down into the list and back up, and
-// Enter chooses the first option left.
+// value changes. A list of more than eight options opens with a search field over it, as a filter's panel does, which
+// narrows it to the options holding each word typed, read as every search on the site reads (docs/31, "Searching"):
+// typing goes there, the arrows go down into the list and back up, and Enter chooses the first option left.
 
 import { searchMatcher, searchText } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
@@ -39,7 +39,7 @@ interface Props<T extends string> {
   className?: string;
   /** Words on the button while the value is none of the options, such as a choice still to make; no option is checked then. */
   placeholder?: string;
-  /** A field over the list that narrows it, named by these words, which it shows while empty. */
+  /** The words that name the search field over a long list, shown while it is empty: what it finds the options by. */
   search?: string;
 }
 
@@ -48,6 +48,7 @@ const EDGE = 12; // from its top and bottom
 const GAP = 6; // between the button and the list
 const MAX_HEIGHT = 434; // ten options and half of the next, so a longer list shows that it scrolls
 const TYPE_PAUSE = 600; // ms between key presses that still add to the typed text
+const SEARCH_OVER = 8; // options: a longer list opens with a search field, as a filter's panel does
 
 const isGroup = <T extends string>(i: SelectItem<T>): i is SelectGroup<T> => "group" in i;
 
@@ -69,11 +70,11 @@ export function Select<T extends string>({ value, options, onChange, label, labe
   const typed = useRef({ text: "", at: 0 });
   // The side of the button the list opened on, kept while it is open, so a list the search shortens stays there.
   const side = useRef<"below" | "above" | null>(null);
-  const box = () => (search ? wrap.current : list.current);
-
   const flat = options.flatMap((i) => (isGroup(i) ? i.options : [i]));
+  const searching = flat.length > SEARCH_OVER;
+  const box = () => (searching ? wrap.current : list.current);
   // The options the search leaves, in their groups; every option without one.
-  const match = search ? searchMatcher(query) : null;
+  const match = searching ? searchMatcher(query) : null;
   const holds = (o: SelectOption<T>) => !match || match(searchText([o.label]));
   const shown = match ? options.flatMap((i): SelectItem<T>[] => (isGroup(i) ? (i.options.some(holds) ? [{ ...i, options: i.options.filter(holds) }] : []) : holds(i) ? [i] : [])) : options;
   const shownFlat = shown.flatMap((i) => (isGroup(i) ? i.options : [i]));
@@ -83,6 +84,14 @@ export function Select<T extends string>({ value, options, onChange, label, labe
 
   const optionEls = () => [...(list.current?.querySelectorAll<HTMLElement>("[role=option]") ?? [])];
   const enabled = (els: HTMLElement[], i: number) => i >= 0 && i < els.length && els[i]!.getAttribute("aria-disabled") !== "true";
+
+  const chosenEl = () => optionEls().find((el) => el.getAttribute("aria-selected") === "true");
+
+  /** The chosen option sits in the middle of a list that scrolls, not at its edge. */
+  const toMiddle = (el: HTMLElement | undefined) => {
+    const scroller = list.current;
+    if (el && scroller && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = el.offsetTop - (scroller.clientHeight - el.offsetHeight) / 2;
+  };
 
   /** Show the option (scrolling the list only, never the page) and focus it. */
   const focusOption = (el: HTMLElement | undefined) => {
@@ -152,7 +161,7 @@ export function Select<T extends string>({ value, options, onChange, label, labe
     start.current = s;
     side.current = null;
     // A key typed on the button starts the search.
-    setQuery(search && typeof s === "object" ? s.typed : "");
+    setQuery(searching && typeof s === "object" ? s.typed : "");
     setOpen(true);
   };
 
@@ -177,15 +186,16 @@ export function Select<T extends string>({ value, options, onChange, label, labe
       // Without the popover API the list is still fixed in place, above the page.
     }
     place();
-    if (search) {
+    const scroller = list.current!;
+    const els = optionEls();
+    if (searching) {
       // As wide as it opened, so the options the search leaves do not make it narrower: its exact width, rounded up,
       // as a width a fraction of a pixel short would cut the longest label.
       pop.style.width = `${Math.ceil(pop.getBoundingClientRect().width)}px`;
+      if (!query) toMiddle(chosenEl());
       field.current?.focus({ preventScroll: true });
       return;
     }
-    const scroller = list.current!;
-    const els = optionEls();
     const s = start.current;
     const at = els.findIndex((el) => el.getAttribute("aria-selected") === "true");
     let target: HTMLElement | undefined;
@@ -193,18 +203,19 @@ export function Select<T extends string>({ value, options, onChange, label, labe
     else if (s === "last") target = [...els].reverse().find((el) => el.getAttribute("aria-disabled") !== "true");
     else if (typeof s === "object") target = typeAhead(s.typed, at);
     target ??= enabled(els, at) ? els[at] : els.find((_, i) => enabled(els, i));
-    // The chosen option sits in the middle of a list that scrolls, not at its edge.
-    if (target && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = target.offsetTop - (scroller.clientHeight - target.offsetHeight) / 2;
+    toMiddle(target);
     if (target) focusOption(target);
     else scroller.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // The search shortened or lengthened the list: placed again, on the side it opened on, scrolled to its top.
+  // The search shortened or lengthened the list: placed again, on the side it opened on, scrolled to its top, or to the
+  // chosen option once the field is empty again.
   useLayoutEffect(() => {
-    if (!open || !search || !list.current) return;
-    list.current.scrollTop = 0;
+    if (!open || !searching || !list.current) return;
     place();
+    if (query) list.current.scrollTop = 0;
+    else toMiddle(chosenEl());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
@@ -270,14 +281,14 @@ export function Select<T extends string>({ value, options, onChange, label, labe
     };
     const typing = Date.now() - typed.current.at < TYPE_PAUSE && typed.current.text !== "";
     // With a search: typing goes on in the field, and up from the first option goes back to it.
-    if (search && (printable(e) || e.key === "Backspace")) {
+    if (searching && (printable(e) || e.key === "Backspace")) {
       field.current?.focus({ preventScroll: true });
       if (e.key === "Backspace") setQuery((v) => v.slice(0, -1));
       else setQuery((v) => v + e.key);
       e.preventDefault();
       return;
     }
-    if (search && e.key === "ArrowUp" && !step(i, -1)) field.current?.focus({ preventScroll: true });
+    if (searching && e.key === "ArrowUp" && !step(i, -1)) field.current?.focus({ preventScroll: true });
     else if (e.key === "ArrowDown") focusOption(step(i, 1));
     else if (e.key === "ArrowUp") focusOption(step(i, -1));
     else if (e.key === "PageDown") focusOption(step(i, 10));
@@ -386,20 +397,20 @@ export function Select<T extends string>({ value, options, onChange, label, labe
           {label}
         </span>
       )}
-      {open && (search ? (
+      {open && (searching ? (
         <div ref={wrap} popover="manual" className="menu select-menu select-menu--search" onClick={(e) => e.preventDefault()} onBlur={onBlur}>
           <input
             ref={field}
             className="select-menu__search"
             value={query}
-            placeholder={search}
-            aria-label={search}
+            placeholder={search ?? t("ui.select.find")}
+            aria-label={search ?? t("ui.select.find")}
             role="combobox"
             aria-expanded="true"
             aria-controls={listId}
             aria-autocomplete="list"
             autoComplete="off"
-            autoCapitalize="characters"
+            autoCapitalize="none"
             spellCheck={false}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onSearchKey}
