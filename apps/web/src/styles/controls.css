@@ -1106,6 +1106,8 @@ button.select {
 }
 
 .select-menu__list {
+  /* The options' offsets are taken from the list, under the search field, as they scroll in it. */
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
