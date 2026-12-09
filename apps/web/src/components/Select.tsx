@@ -4,9 +4,11 @@
 // in the top layer (popover), so no scrolling box or dialog clips it, below the button or above it when there is
 // more room there, inside a 16px margin from the screen's sides. Keys as a native select's: arrows, Home, End,
 // Page Up and Down, typing to jump, Enter or Space to choose, Escape to close. onChange is called only when the
-// value changes. With `search`, a field over the list narrows it to the options holding what is typed: typing goes
-// there, the arrows go down into the list and back up, and Enter chooses the first option left.
+// value changes. With `search`, a field over the list narrows it to the options holding each word typed, read as every
+// search on the site reads (docs/31, "Searching"): typing goes there, the arrows go down into the list and back up, and
+// Enter chooses the first option left.
 
+import { searchMatcher, searchText } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "../lib/icons.tsx";
@@ -49,9 +51,6 @@ const TYPE_PAUSE = 600; // ms between key presses that still add to the typed te
 
 const isGroup = <T extends string>(i: SelectItem<T>): i is SelectGroup<T> => "group" in i;
 
-/** Text as the search compares it: in lower case, without spaces or hyphens, so "n 980" and "N-980" find N980JT. */
-const folded = (s: string) => s.toLocaleLowerCase().replace(/[\s\-\u2010-\u2014]/g, "");
-
 type Start = "current" | "first" | "last" | { typed: string };
 
 export function Select<T extends string>({ value, options, onChange, label, labelledBy, className = "", placeholder, search }: Props<T>) {
@@ -74,9 +73,9 @@ export function Select<T extends string>({ value, options, onChange, label, labe
 
   const flat = options.flatMap((i) => (isGroup(i) ? i.options : [i]));
   // The options the search leaves, in their groups; every option without one.
-  const q = search ? folded(query) : "";
-  const holds = (o: SelectOption<T>) => !q || folded(o.label).includes(q);
-  const shown = q ? options.flatMap((i): SelectItem<T>[] => (isGroup(i) ? (i.options.some(holds) ? [{ ...i, options: i.options.filter(holds) }] : []) : holds(i) ? [i] : [])) : options;
+  const match = search ? searchMatcher(query) : null;
+  const holds = (o: SelectOption<T>) => !match || match(searchText([o.label]));
+  const shown = match ? options.flatMap((i): SelectItem<T>[] => (isGroup(i) ? (i.options.some(holds) ? [{ ...i, options: i.options.filter(holds) }] : []) : holds(i) ? [i] : [])) : options;
   const shownFlat = shown.flatMap((i) => (isGroup(i) ? i.options : [i]));
   // A value no option has shows the first option, as a native select does, or the placeholder.
   const current = flat.find((o) => o.value === value) ?? (placeholder === undefined ? flat.find((o) => !o.disabled) : undefined);
