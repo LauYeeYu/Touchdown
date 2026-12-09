@@ -269,4 +269,8 @@ export class JsonTablesBackend implements Backend {
     checkName(name);
     await this.files.remove(`${area}/${name}`);
   }
+
+  async spaceUsed() {
+    return (await this.files.spaceUsed?.()) ?? null;
+  }
 }

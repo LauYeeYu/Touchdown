@@ -2,7 +2,7 @@
 // local-folder adapter (docs/12, "File adapters"). The folder may sit inside Dropbox, OneDrive, iCloud Drive or
 // Google Drive for desktop, which then carry it to the user's other computers.
 
-import { StorageFull, type FileAdapter, type FileInfo } from "@touchdown/storage";
+import { StorageFull, type FileAdapter, type FileInfo, type SpaceUsed } from "@touchdown/storage";
 
 // Parts of the API that TypeScript's DOM library does not describe yet.
 type Access = { mode: "readwrite" };
@@ -107,6 +107,24 @@ export class LocalFolder implements FileAdapter {
       if (handle.kind === "file") out.push({ name, version: LocalFolder.version(await (handle as FileSystemFileHandle).getFile()) });
     }
     return out;
+  }
+
+  /** Every file below the folder, each folder's files read at once. */
+  async spaceUsed(): Promise<SpaceUsed> {
+    const byDir: Record<string, number> = {};
+    const walk = async (dir: Folder, top: string | null): Promise<void> => {
+      const files: FileSystemFileHandle[] = [];
+      const dirs: Promise<void>[] = [];
+      for await (const [name, handle] of dir.entries()) {
+        if (handle.kind === "directory") dirs.push(walk(handle as Folder, top ?? name));
+        else files.push(handle as FileSystemFileHandle);
+      }
+      const sizes = await Promise.all(files.map(async (f) => (await f.getFile()).size));
+      if (files.length) byDir[top ?? ""] = (byDir[top ?? ""] ?? 0) + sizes.reduce((a, b) => a + b, 0);
+      await Promise.all(dirs);
+    };
+    await walk(this.root as Folder, null);
+    return { byDir };
   }
 
   async read(path: string) {

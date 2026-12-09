@@ -259,6 +259,23 @@ describe("Google Drive files", () => {
     drive.quota = { limit: "100", usage: "120" };
     expect(await files.freeSpace()).toBe(0);
   });
+
+  it("counts the space the Touchdown folder takes, each folder at its top with everything below it", async () => {
+    const drive = new FakeDrive();
+    const files = adapter(drive);
+    expect(await files.spaceUsed()).toEqual({ byDir: {}, storage: { used: 0, limit: null } });
+    await files.write("manifest.json", text("{}"));
+    await files.write("tables/flights.json", text("flights"));
+    await files.write("tables/sightings.json", text("sightings"));
+    await files.write("attachments/imports/b1/sheet.xlsx", text("a sheet"));
+    await files.write("photos/abc.jpg", text("a photo"));
+    // A file of the app's outside the Touchdown folder is not the log's.
+    await files.write("elsewhere.txt", text("elsewhere"));
+    drive.at("elsewhere.txt")[0]!.parents = ["root"];
+    drive.quota = { limit: "16106127360", usage: "5000000000" };
+
+    expect(await files.spaceUsed()).toEqual({ byDir: { "": 2, tables: 16, attachments: 7, photos: 7 }, storage: { used: 5_000_000_000, limit: 16_106_127_360 } });
+  });
 });
 
 describe("sync through Google Drive", () => {

@@ -16,6 +16,17 @@ export interface FileInfo {
   version: string;
 }
 
+/** The space the log takes in its storage (docs/12, "Space used"). */
+export interface SpaceUsed {
+  /**
+   * Bytes of the files in each directory at the top of the Touchdown directory, everything below it included, by its
+   * name ("photos", "tracks"); "" for the files at the top itself, such as manifest.json.
+   */
+  byDir: Record<string, number>;
+  /** The whole storage the log is in, where it can say (a Google account's): bytes in use and its limit, null for none. */
+  storage?: { used: number; limit: number | null };
+}
+
 /** Where a file backend keeps its files. Paths are relative to the Touchdown folder, with "/" between parts. */
 export interface FileAdapter {
   /** Files directly in a folder; an empty list when the folder does not exist. */
@@ -26,6 +37,8 @@ export interface FileAdapter {
   remove(path: string): Promise<void>;
   /** Bytes the storage has left, or null when it has no limit. Left out where the storage cannot say. */
   freeSpace?(): Promise<number | null>;
+  /** The space every file below the Touchdown directory takes, as the storage counts it. */
+  spaceUsed?(): Promise<SpaceUsed>;
 }
 
 /** The version of each data file at the last pull, by path. */
@@ -82,4 +95,6 @@ export interface Backend {
   readFile(area: FileArea, name: string): Promise<Uint8Array | null>;
   writeFile(area: FileArea, name: string, data: Uint8Array): Promise<void>;
   removeFile(area: FileArea, name: string): Promise<void>;
+  /** The space the log takes in the storage; null where the storage cannot say. */
+  spaceUsed(): Promise<SpaceUsed | null>;
 }

@@ -81,6 +81,12 @@ interface Backend {
   readFile(area: FileArea, name: string): Promise<Uint8Array | null>;
   writeFile(area: FileArea, name: string, data: Uint8Array): Promise<void>;
   removeFile(area: FileArea, name: string): Promise<void>;
+  spaceUsed(): Promise<SpaceUsed | null>;                      // the space the log takes; null where it cannot say
+}
+
+interface SpaceUsed {
+  byDir: Record<string, number>;          // bytes below each directory at the Touchdown directory's top ("" for its own files)
+  storage?: { used: number; limit: number | null };   // the whole storage: a Google account's
 }
 
 interface FileAdapter {                                         // used by file backends only
@@ -89,6 +95,7 @@ interface FileAdapter {                                         // used by file 
   write(path: string, data: Uint8Array): Promise<{ version: string }>;  // throws StorageFull when there is no space
   remove(path: string): Promise<void>;
   freeSpace?(): Promise<number | null>;                         // bytes left, where the storage can say (Google Drive)
+  spaceUsed?(): Promise<SpaceUsed>;                             // every file below the Touchdown directory
 }
 ```
 

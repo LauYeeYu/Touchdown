@@ -5,7 +5,7 @@ import { t } from "@touchdown/i18n/cli";
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { StorageFull, type FileAdapter, type FileInfo } from "@touchdown/storage";
+import { StorageFull, type FileAdapter, type FileInfo, type SpaceUsed } from "@touchdown/storage";
 
 const missing = (e: unknown) => (e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR";
 /** The disk is full, or the user's share of it is used up. */
@@ -41,6 +41,20 @@ export class NodeFolder implements FileAdapter {
       if (missing(e)) return [];
       throw e;
     }
+  }
+
+  /** Every file below the folder, hidden ones included. */
+  async spaceUsed(): Promise<SpaceUsed> {
+    const byDir: Record<string, number> = {};
+    const walk = (at: string, top: string | null) => {
+      for (const e of readdirSync(at, { withFileTypes: true })) {
+        const path = join(at, e.name);
+        if (e.isDirectory()) walk(path, top ?? e.name);
+        else if (e.isFile()) byDir[top ?? ""] = (byDir[top ?? ""] ?? 0) + statSync(path).size;
+      }
+    };
+    walk(this.root, null);
+    return { byDir };
   }
 
   async read(path: string) {

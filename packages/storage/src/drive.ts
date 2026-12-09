@@ -7,7 +7,7 @@
 
 import { t } from "@touchdown/i18n";
 import { StorageFull } from "./errors.ts";
-import type { FileAdapter, FileInfo } from "./types.ts";
+import type { FileAdapter, FileInfo, SpaceUsed } from "./types.ts";
 
 /** The user has to sign in to their storage again before sync can go on. */
 export class SignInNeeded extends Error {
@@ -48,6 +48,8 @@ const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
 const FIELDS = "id,name,mimeType,md5Checksum,version,createdTime";
+/** A file's size as it counts against the account's storage: the file and the earlier versions Drive keeps for good. */
+const SPACE_FIELDS = "id,name,mimeType,createdTime,size,quotaBytesUsed";
 /** Marks the Touchdown folder, so it is found wherever the user moves it and whatever they rename it to. */
 const MARK = { key: "touchdown", value: "log" };
 /** Drive's simple and multipart uploads take up to 5 MB; larger files go up as resumable uploads. */
@@ -68,6 +70,8 @@ interface DriveFile {
   md5Checksum?: string;
   version?: string;
   createdTime?: string;
+  size?: string;
+  quotaBytesUsed?: string;
 }
 
 const encoder = new TextEncoder();
@@ -148,6 +152,31 @@ export class GoogleDrive implements FileAdapter {
   async account(): Promise<string> {
     const about = (await this.json(`${API}/about?fields=user(emailAddress)`)) as { user?: { emailAddress?: string } };
     return about.user?.emailAddress ?? "";
+  }
+
+  /**
+   * The space the Touchdown folder takes: every file below it, as Drive counts it against the account's storage, and
+   * the account's storage, which Gmail and Google Photos share. The folders of one depth are listed at once.
+   */
+  async spaceUsed(): Promise<SpaceUsed> {
+    const [root, about] = await Promise.all([this.dir("", false), this.json(`${API}/about?fields=storageQuota(limit,usage)`) as Promise<{ storageQuota?: { limit?: string; usage?: string } }>]);
+    const byDir: Record<string, number> = {};
+    // Each folder at the top is counted with everything below it, under its name.
+    let level: { id: string; top: string | null }[] = root ? [{ id: root, top: null }] : [];
+    while (level.length) {
+      const listed = await Promise.all(level.map(async (d) => ({ d, items: await this.children(d.id, undefined, SPACE_FIELDS) })));
+      level = [];
+      for (const { d, items } of listed) {
+        for (const f of items) {
+          const top = d.top ?? (f.mimeType === FOLDER ? f.name : "");
+          if (f.mimeType === FOLDER) level.push({ id: f.id, top });
+          else byDir[top] = (byDir[top] ?? 0) + Number(f.quotaBytesUsed ?? f.size ?? 0);
+        }
+      }
+    }
+    const quota = about.storageQuota;
+    const limit = Number(quota?.limit ?? NaN);
+    return { byDir, ...(quota?.usage !== undefined && { storage: { used: Number(quota.usage), limit: Number.isFinite(limit) ? limit : null } }) };
   }
 
   /** Bytes left in the account's storage, which Gmail and Google Photos share; null when it has no limit. */
@@ -332,12 +361,12 @@ export class GoogleDrive implements FileAdapter {
   // ---------- Drive requests ----------
 
   /** Files and folders matching a query, oldest first; in one folder unless `parent` is null. */
-  private async children(parent: string | null, match?: string): Promise<DriveFile[]> {
+  private async children(parent: string | null, match?: string, fields = FIELDS): Promise<DriveFile[]> {
     const q = [parent && `${quote(parent)} in parents`, "trashed = false", match].filter(Boolean).join(" and ");
     const out: DriveFile[] = [];
     let page: string | undefined;
     do {
-      const params = new URLSearchParams({ q, fields: `nextPageToken,files(${FIELDS})`, pageSize: "1000", orderBy: "createdTime", spaces: "drive" });
+      const params = new URLSearchParams({ q, fields: `nextPageToken,files(${fields})`, pageSize: "1000", orderBy: "createdTime", spaces: "drive" });
       if (page) params.set("pageToken", page);
       const res = (await this.json(`${API}/files?${params}`)) as { files?: DriveFile[]; nextPageToken?: string };
       out.push(...(res.files ?? []));

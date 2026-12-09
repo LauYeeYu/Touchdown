@@ -168,7 +168,8 @@ export class FakeDrive {
   }
 
   private out(f: FakeFile) {
-    return { id: f.id, name: f.name, mimeType: f.mimeType, md5Checksum: f.mimeType === FOLDER ? undefined : f.md5, version: String(f.version), createdTime: f.createdTime };
+    const folder = f.mimeType === FOLDER;
+    return { id: f.id, name: f.name, mimeType: f.mimeType, md5Checksum: folder ? undefined : f.md5, version: String(f.version), createdTime: f.createdTime, size: folder ? undefined : String(f.data.length), quotaBytesUsed: folder ? "0" : String(f.data.length) };
   }
 
   // ---------- for tests ----------

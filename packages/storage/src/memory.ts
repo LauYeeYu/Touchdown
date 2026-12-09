@@ -1,7 +1,7 @@
 // A folder held in memory: for tests, and for trying sync without an account.
 
 import { StorageFull } from "./errors.ts";
-import type { FileAdapter, FileInfo } from "./types.ts";
+import type { FileAdapter, FileInfo, SpaceUsed } from "./types.ts";
 
 export class MemoryFolder implements FileAdapter {
   readonly files = new Map<string, { data: Uint8Array; version: string }>();
@@ -45,5 +45,15 @@ export class MemoryFolder implements FileAdapter {
 
   async freeSpace() {
     return this.free;
+  }
+
+  async spaceUsed(): Promise<SpaceUsed> {
+    await this.pause();
+    const byDir: Record<string, number> = {};
+    for (const [path, f] of this.files) {
+      const top = path.includes("/") ? path.slice(0, path.indexOf("/")) : "";
+      byDir[top] = (byDir[top] ?? 0) + f.data.length;
+    }
+    return { byDir };
   }
 }
