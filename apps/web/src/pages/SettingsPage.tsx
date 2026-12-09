@@ -121,6 +121,18 @@ function WhereTheLogLives({ app }: { app: AppData }) {
           if (m === "standard" && current !== "standard") setTermsOpen(true);
         }}
         unavailable={std?.available || current === "standard" ? {} : { standard: standardUnavailable() }}
+        details={
+          chosen === current && current === "standard"
+            ? {
+                standard: (
+                  <>
+                    <SharedLinksLine />
+                    {std && <StandardLines std={std} onAccepted={() => void standard.status().then(setStd, () => undefined)} />}
+                  </>
+                ),
+              }
+            : undefined
+        }
       />
       {std && (
         <StandardTerms
@@ -143,8 +155,6 @@ function WhereTheLogLives({ app }: { app: AppData }) {
           }}
         />
       )}
-      {chosen === current && current === "standard" && <SharedLinksLine />}
-      {chosen === current && current === "standard" && std && <StandardLines std={std} onAccepted={() => void standard.status().then(setStd, () => undefined)} />}
       {choosing && (
         <>
           <h3 className="form-subsection">{t("settings.storage.title")}</h3>
@@ -847,18 +857,8 @@ function StandardLines({ std, onAccepted }: { std: StandardStatus; onAccepted: (
   };
   return (
     <>
-      {std.accepted && std.acceptedAt && (
-        <p className="status-line">
-          <Icon name="file" />
-          <span>{tx("settings.standard.terms", { version: std.termsVersion, date: momentDay(Date.parse(std.acceptedAt)) }, { read })}</span>
-        </p>
-      )}
-      {!std.accepted && (
-        <p className="status-line">
-          <Icon name="file" />
-          <span>{tx("settings.standard.termsChanged", {}, { read })}</span>
-        </p>
-      )}
+      {std.accepted && std.acceptedAt && <p className="mode__line">{tx("settings.standard.terms", { version: std.termsVersion, date: momentDay(Date.parse(std.acceptedAt)) }, { read })}</p>}
+      {!std.accepted && <p className="mode__line">{tx("settings.standard.termsChanged", {}, { read })}</p>}
       <StandardTerms
         open={reading}
         busy={busy}
@@ -876,13 +876,8 @@ function StandardLines({ std, onAccepted }: { std: StandardStatus; onAccepted: (
   );
 }
 
-/** In Standard mode: how many links are shared, and the way to them (docs/32, "Settings in Standard mode"). */
+/** In Standard mode's card: how many links are shared, and the way to them (docs/32, "Settings in Standard mode"). */
 function SharedLinksLine() {
   const list = useShares(true);
-  return (
-    <p className="status-line">
-      <Icon name="link" />
-      <span>{list ? tx("settings.shares.line", { count: list.links.length }, { link: (text) => <Link to="/shares">{text}</Link> }) : tx("settings.shares.lineLoading", {}, { link: (text) => <Link to="/shares">{text}</Link> })}</span>
-    </p>
-  );
+  return <p className="mode__line">{list ? tx("settings.shares.line", { count: list.links.length }, { link: (text) => <Link to="/shares">{text}</Link> }) : tx("settings.shares.lineLoading", {}, { link: (text) => <Link to="/shares">{text}</Link> })}</p>;
 }

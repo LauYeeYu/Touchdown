@@ -1,7 +1,7 @@
 // Where the log lives: the three data modes as one choice (docs/32-modes-and-sharing.md), at first run and in
 // Settings; for Private, its storage; and the warning that comes with Local.
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { t } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
 import type { StorageKind } from "../data/connection.ts";
@@ -48,14 +48,18 @@ export const STORAGE_BUTTON: Record<StorageKind, string> = {
   },
 };
 
-/** A choice of cards; `unavailable` says why an option cannot be chosen here. */
-function Choice<T extends string>({ label, name, options, value, onChange, unavailable = {} }: { label: string; name: string; options: Option<T>[]; value: T; onChange: (v: T) => void; unavailable?: Partial<Record<T, string>> }) {
+/**
+ * A choice of cards; `unavailable` says why an option cannot be chosen here. An option's `details` sit in its card under a
+ * hairline, outside the radio's label, so their links are not part of the option's name and do not choose it.
+ */
+function Choice<T extends string>({ label, name, options, value, onChange, unavailable = {}, details = {} }: { label: string; name: string; options: Option<T>[]; value: T; onChange: (v: T) => void; unavailable?: Partial<Record<T, string>>; details?: Partial<Record<T, ReactNode>> }) {
   return (
     <div className="modes" role="radiogroup" aria-label={label}>
       {options.map((m) => {
         const why = unavailable[m.value];
         const on = value === m.value;
-        return (
+        const more = details[m.value];
+        const card = (
           <label key={m.value} className={`mode${on ? " mode--on" : ""}${why ? " mode--off" : ""}`}>
             <input type="radio" name={name} className="visually-hidden" value={m.value} checked={on} disabled={!!why} onChange={() => onChange(m.value)} />
             <Icon name={m.icon} />
@@ -72,12 +76,20 @@ function Choice<T extends string>({ label, name, options, value, onChange, unava
             </span>
           </label>
         );
+        if (!more) return card;
+        return (
+          <div key={m.value} className={`mode-card${on ? " mode-card--on" : ""}`}>
+            {card}
+            <div className="mode__details">{more}</div>
+          </div>
+        );
       })}
     </div>
   );
 }
 
-export function ModeChoice(props: { value: Mode; onChange: (m: Mode) => void; unavailable?: Partial<Record<Mode, string>> }) {
+/** `details`: lines about a mode in use, shown in its card under its description (Standard's shared links and terms). */
+export function ModeChoice(props: { value: Mode; onChange: (m: Mode) => void; unavailable?: Partial<Record<Mode, string>>; details?: Partial<Record<Mode, ReactNode>> }) {
   return <Choice label={t("settings.syncMode")} name="data-mode" options={modes()} {...props} />;
 }
 

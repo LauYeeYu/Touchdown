@@ -389,6 +389,31 @@ a.shares-list__title:hover {
   border-color: currentColor;
 }
 
+/* A mode in use with lines of its own (Standard's shared links and terms): its card holds them under a hairline, lined
+   up with its text (18px padding, 20px icon, 14px gap), outside the radio's label. */
+.mode-card {
+  border-radius: 16px;
+  background: var(--surface-low);
+}
+
+.mode-card--on {
+  background: var(--selected-container);
+}
+
+.mode__details {
+  display: grid;
+  gap: 6px;
+  margin: 0 18px 0 52px;
+  padding: 12px 0 16px;
+  border-top: 1px solid color-mix(in srgb, var(--on-selected-container) 14%, transparent);
+  font-size: 0.875rem;
+  color: var(--on-selected-container);
+}
+
+.mode__line {
+  margin: 0;
+}
+
 .mode--off,
 .mode--off:hover {
   background: var(--surface-low);
