@@ -29,6 +29,12 @@ export const duration = (ms: number) => {
 };
 
 /** Pad or cut to n characters. */
+/** The columns a string takes in a terminal: wide characters, such as Chinese ones, take two. */
+export const cells = (s: string) => [...s].reduce((n, c) => n + (/[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(c) ? 2 : 1), 0);
+
+/** `s` and spaces after it, to take `n` columns. */
+export const padCells = (s: string, n: number) => s + " ".repeat(Math.max(0, n - cells(s)));
+
 export const fit = (s: string, n: number) => (s.length <= n ? s.padEnd(n) : s.slice(0, n - 1) + "…");
 
 export const wrap = (s: string, n: number): string[] => {

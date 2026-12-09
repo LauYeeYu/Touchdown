@@ -364,6 +364,16 @@ Decided:
 | "Changed on two devices" after switching from Local back to syncing the same log | Edits made in Local mode are not queued (a known limit above) | Choose on the Issues page. |
 | A restored backup's older values do not come back in a synced mode | The storage's newer versions replace the restored copies | Restore in Local mode, or edit the entries again. |
 
+### Space used
+
+Built (`spaceUsed` on the backend and its file adapters, `packages/core/src/view/space.ts`). Settings shows how much space the log takes in its storage, under the sync state, and `touchdown storage` shows the same on its Space line: the total ("Touchdown takes 2.8 GB in Google Drive."), then what it goes to ("Photos 2.8 GB · Daily backups 6.5 MB · Recorded tracks 5.4 MB · Log 4.7 MB · Other files 1.9 MB"), then in Google Drive the account's storage ("1,022 GB of 5 TB used in your Google account").
+
+- **What is counted.** Every file below the Touchdown directory, each directory at its top counted with everything below it. The parts: photos (`photos/`), recorded tracks (`tracks/`), the log (`manifest.json`, `tables/`, `private/`), daily backups (`backups/`) and other files (the inbox, the agent check's files, imports' source files). Largest first, other files last.
+- **Google Drive.** The Touchdown folder is listed folder by folder, the folders of one depth at once, each file as Drive counts it against the account's storage (`quotaBytesUsed`: the file and the earlier versions Drive keeps for good). The account's storage, which Gmail and Google Photos share, comes from Drive's `about` request.
+- **A local directory.** Each file's size, read from the directory in the browser and the CLI alike, hidden files included. The disk's own space is not shown.
+- **Units.** Google Drive's: 1 GB is 1,024 MB, so the figures agree with what Google shows for the same files and account. One decimal below ten of a unit, unless it is nought ("1.2 GB", "15 GB").
+- **When.** Settings counts once each time it is opened, when sync first finishes, saying "Counting the space Touchdown takes…" meanwhile. A count that fails shows nothing.
+
 ## File adapters
 
 | Adapter | How | Sync across devices | Notes |

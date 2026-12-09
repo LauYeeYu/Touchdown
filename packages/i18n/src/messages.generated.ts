@@ -879,6 +879,7 @@ export interface MessageArgs {
   "cliWrite.storage.label.inbox": {};
   "cliWrite.storage.log": { "<dim>": "tag"; flights: "number"; sightings: "number"; version: "text" };
   "cliWrite.storage.inbox": { files: "number" };
+  "cliWrite.storage.label.space": {};
   "cliWrite.storage.driveName": { account: "text" };
   "cliWrite.inbox.label.import": { file: "text"; when: "text" };
   "cliWrite.inbox.label.other": { command: "choice"; when: "text" };

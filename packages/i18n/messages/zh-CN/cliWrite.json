@@ -60,6 +60,7 @@
   "storage.label.inbox": "收件箱",
   "storage.log": "{flights, plural, other {#个航班}}、{sightings, plural, other {#条拍摄记录}}<dim>（数据结构版本{version}）</dim>",
   "storage.inbox": "{files, plural, =0 {空} other {#个文件等待在网页版中检查}}",
+  "storage.label.space": "空间",
   "storage.driveName": "Google云端硬盘（{account}）",
   "inbox.label.import": "./touchdown import生成的文件{file}，{when}",
   "inbox.label.other": "{command, select, spot {拍摄场次，{when}} sheet {spot读取的表格，{when}} photos {来自./touchdown photos的照片，{when}} add {用./touchdown add添加，{when}} other {来自./touchdown {command}的更改，{when}}}",

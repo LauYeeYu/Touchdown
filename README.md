@@ -48,7 +48,7 @@ npm run dev -w @touchdown/web     # http://127.0.0.1:5173
 | Command | Does |
 |---|---|
 | `./touchdown login [SITE]`, `logout` | Sign the command line in to Touchdown (the hosted site unless SITE is given): you allow it in the browser. It stays signed in until you sign it out. |
-| `./touchdown storage [drive \| folder PATH \| none]` | Use your log where the web app syncs it. With Google Drive, Standard mode needs nothing more; in Private mode your browser gives the command line an hour's access at a time. |
+| `./touchdown storage [drive \| folder PATH \| none]` | Use your log where the web app syncs it. With Google Drive, Standard mode needs nothing more; in Private mode your browser gives the command line an hour's access at a time. It also shows how much space your log takes there. |
 | `./touchdown spot [--at AIRPORT]` | Type the aircraft you saw, one per line. Each registration is looked up, empty fields are filled, the agent checks them, and you are asked for what is missing. |
 | `./touchdown add [FILE.json \| -] [--json] [--dry-run]` | Check flights and sightings given as JSON against your log, as the Import page would. Made for agents too: a JSON report, and exit status 0 written, 1 errors, 2 unreadable. |
 | `./touchdown import FILE…` | Check a spreadsheet or your myFR24 export against your log, as the Import page does, and put it in the inbox for review. |

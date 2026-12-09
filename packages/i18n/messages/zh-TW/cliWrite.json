@@ -60,6 +60,7 @@
   "storage.label.inbox": "收件匣",
   "storage.log": "{flights, plural, other {#個航班}}、{sightings, plural, other {#筆拍攝紀錄}}<dim>（資料結構版本{version}）</dim>",
   "storage.inbox": "{files, plural, =0 {空} other {#個檔案等待在網頁版中檢查}}",
+  "storage.label.space": "空間",
   "storage.driveName": "Google雲端硬碟（{account}）",
   "inbox.label.import": "來自./touchdown import的檔案{file}，{when}",
   "inbox.label.other": "{command, select, spot {拍攝場次，{when}} sheet {spot讀取的試算表，{when}} photos {來自./touchdown photos的照片，{when}} add {用./touchdown add新增，{when}} other {來自./touchdown {command}的變更，{when}}}",

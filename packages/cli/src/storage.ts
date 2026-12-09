@@ -7,13 +7,14 @@ import { t } from "@touchdown/i18n/cli";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { operatorFromOverride, SCHEMA_NAME, SCHEMA_VERSION, Store, type RefIndex } from "@touchdown/core";
-import { GoogleDrive, JsonTablesBackend, type FileAdapter } from "@touchdown/storage";
+import { byteSize, spacePartName, spaceParts } from "@touchdown/core/view";
+import { GoogleDrive, JsonTablesBackend, type FileAdapter, type SpaceUsed } from "@touchdown/storage";
 import { NodeFolder } from "./folder.ts";
 import { BrowserDriveAuth, forgetDriveAccess, StandardDriveAuth } from "./google.ts";
 import { savedSession, siteFetch } from "./site.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
 import { savedStorage, saveStorage, type StorageChoice } from "./settings.ts";
-import { bold, dim, green, red, tc } from "./term.ts";
+import { bold, cells, dim, green, padCells, red, tc } from "./term.ts";
 
 export const storageHelp = () => t("cli.help.storage");
 
@@ -88,16 +89,25 @@ async function storageJson(ref: RefIndex) {
   if (!c) return void console.log(JSON.stringify({ ok: true, storage: null, inbox: shownPath(privatePath("inbox")) }, null, 2));
   try {
     const s = await openStorage(c);
-    const { store, problems } = await readLog(s, ref);
-    console.log(JSON.stringify({ ok: true, storage: { kind: c.kind, name: s.name, schemaVersion: s.schemaVersion }, log: { flights: store.count("flights"), sightings: store.count("sightings") }, inbox: (await inboxFiles(s)).length, problems }, null, 2));
+    const [{ store, problems }, space] = await Promise.all([readLog(s, ref), spaceOf(s)]);
+    const used = space && { bytes: spaceParts(space.byDir).total, byPart: Object.fromEntries(spaceParts(space.byDir).parts.map((p) => [p.part, p.bytes])), storage: space.storage ?? null };
+    console.log(JSON.stringify({ ok: true, storage: { kind: c.kind, name: s.name, schemaVersion: s.schemaVersion }, log: { flights: store.count("flights"), sightings: store.count("sightings") }, inbox: (await inboxFiles(s)).length, space: used, problems }, null, 2));
   } catch (e) {
     console.log(JSON.stringify({ ok: false, storage: { kind: c.kind, name: storageName(c) }, error: (e as Error).message }, null, 2));
     process.exit(2);
   }
 }
 
+/** Characters in the longest bar of `storage`'s Space rows. */
+const SPACE_BAR = 20;
+
+/** The space the log takes in the storage (docs/12, "Space used"); null where it cannot say or was not counted. */
+async function spaceOf(s: OpenedStorage): Promise<SpaceUsed | null> {
+  return s.backend.spaceUsed().catch(() => null);
+}
+
 async function describe(s: OpenedStorage, ref: RefIndex) {
-  const { store, problems } = await readLog(s, ref);
+  const [{ store, problems }, space] = await Promise.all([readLog(s, ref), spaceOf(s)]);
   const waiting = await inboxFiles(s);
   // Labels lined up in a column of nine.
   const gap = (label: string) => " ".repeat(Math.max(1, 9 - label.length));
@@ -105,6 +115,24 @@ async function describe(s: OpenedStorage, ref: RefIndex) {
   console.log(`${bold(t("cliWrite.storage.label.storage"))}${gap(t("cliWrite.storage.label.storage"))}${s.name}`);
   console.log(`${label(t("cliWrite.storage.label.log"))}${tc("cliWrite.storage.log", { flights: store.all("flights").length, sightings: store.all("sightings").length, version: s.schemaVersion }, { dim })}`);
   console.log(`${label(t("cliWrite.storage.label.inbox"))}${t("cliWrite.storage.inbox", { files: waiting.length })}`);
+  if (space) {
+    // The total, then a row for each part, its name, a bar against the largest and its size, then the Google account's
+    // storage, as Settings shows them.
+    const { total, parts } = spaceParts(space.byDir);
+    console.log(`${label(t("cliWrite.storage.label.space"))}${byteSize(total)}`);
+    const names = parts.map((p) => spacePartName(p.part));
+    const sizes = parts.map((p) => byteSize(p.bytes));
+    const nameWidth = Math.max(...names.map(cells));
+    const sizeWidth = Math.max(...sizes.map(cells));
+    const largest = Math.max(1, ...parts.map((p) => p.bytes));
+    parts.forEach((p, i) => {
+      const n = Math.round((p.bytes / largest) * SPACE_BAR);
+      const bar = n > 0 ? "█".repeat(n) : "▏";
+      console.log(`${label("")}${padCells(names[i]!, nameWidth)}  ${dim(bar.padEnd(SPACE_BAR))}  ${" ".repeat(sizeWidth - cells(sizes[i]!))}${sizes[i]}`);
+    });
+    const google = space.storage;
+    if (s.choice.kind === "gdrive" && google && google.limit !== null) console.log(`${label("")}${dim(t("view.space.google", { used: byteSize(google.used), limit: byteSize(google.limit) }))}`);
+  }
   for (const p of problems) console.log(red(`  ${p}`));
 }
 

@@ -60,6 +60,7 @@
   "storage.label.inbox": "Eingang",
   "storage.log": "{flights, plural, one {# Flug} other {# Flüge}}, {sightings, plural, one {# Sichtung} other {# Sichtungen}} <dim>(Schemaversion {version})</dim>",
   "storage.inbox": "{files, plural, =0 {leer} one {# Datei wartet auf Prüfung in der Web-App} other {# Dateien warten auf Prüfung in der Web-App}}",
+  "storage.label.space": "Platz",
   "storage.driveName": "Google Drive ({account})",
   "inbox.label.import": "Datei {file} von ./touchdown import, {when}",
   "inbox.label.other": "{command, select, spot {Spotting-Session, {when}} sheet {Von spot gelesene Tabelle, {when}} photos {Fotos von ./touchdown photos, {when}} add {Mit ./touchdown add hinzugefügt, {when}} other {Änderungen von ./touchdown {command}, {when}}}",
