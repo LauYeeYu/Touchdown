@@ -170,6 +170,14 @@
   gap: 8px;
 }
 
+/* A map's key, kept together beside its Map and Globe switch (components/MapStyle.tsx): it wraps as a legend does. */
+.legend__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+
 .swatch-line {
   width: 18px;
   height: 0;

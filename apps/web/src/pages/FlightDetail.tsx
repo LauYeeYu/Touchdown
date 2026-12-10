@@ -251,35 +251,37 @@ export function FlightDetail() {
   // narrow), so switching between them moves nothing. Both draw the great circle dashed beside a recorded track.
   const mapHead = (
     <>
-      {track ? (
-        <>
-          {/* What the legend's items mean, and where the track comes from, on hover or a tap (components/HelpTip.tsx). */}
-          <Hint className="legend__item" text={[t("flights.detail.legend.recordedTitle"), trackRow?.attribution].filter(Boolean).join(" ")}>
-            <span className="swatch-line" />
-            {t("flights.detail.recordedTrack")}
-          </Hint>
-          {!!mark?.gaps?.length && (
-            <Hint className="legend__item" text={t("flights.detail.legend.gapTitle")}>
-              <span className="swatch-line swatch-line--unrecorded" />
-              {t("flights.legend.notRecorded")}
+      <span className="legend__keys">
+        {track ? (
+          <>
+            {/* What the legend's items mean, and where the track comes from, on hover or a tap (components/HelpTip.tsx). */}
+            <Hint className="legend__item" text={[t("flights.detail.legend.recordedTitle"), trackRow?.attribution].filter(Boolean).join(" ")}>
+              <span className="swatch-line" />
+              {t("flights.detail.recordedTrack")}
             </Hint>
-          )}
+            {!!mark?.gaps?.length && (
+              <Hint className="legend__item" text={t("flights.detail.legend.gapTitle")}>
+                <span className="swatch-line swatch-line--unrecorded" />
+                {t("flights.legend.notRecorded")}
+              </Hint>
+            )}
+            <span className="legend__item">
+              <span className="swatch-line swatch-line--faint" />
+              {t("flights.detail.legend.greatCircle")}
+            </span>
+          </>
+        ) : trackRow && !shared ? (
+          <Hint className="legend__item" text={t("flights.detail.legend.syncTitle")}>
+            <span className="swatch-line" />
+            {t("flights.detail.legend.notHere")}
+          </Hint>
+        ) : (
           <span className="legend__item">
-            <span className="swatch-line swatch-line--faint" />
-            {t("flights.detail.legend.greatCircle")}
+            <span className="swatch-line" />
+            {trackRow ? t("flights.detail.legend.loading") : t("flights.detail.legend.none")}
           </span>
-        </>
-      ) : trackRow && !shared ? (
-        <Hint className="legend__item" text={t("flights.detail.legend.syncTitle")}>
-          <span className="swatch-line" />
-          {t("flights.detail.legend.notHere")}
-        </Hint>
-      ) : (
-        <span className="legend__item">
-          <span className="swatch-line" />
-          {trackRow ? t("flights.detail.legend.loading") : t("flights.detail.legend.none")}
-        </span>
-      )}
+        )}
+      </span>
       <MapStyleSwitch value={mapStyle.style} onChange={mapStyle.set} />
     </>
   );

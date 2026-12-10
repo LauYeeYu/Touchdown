@@ -579,7 +579,15 @@
 }
 
 @media (max-width: 720px) {
+  /* On a phone the switch takes a row of its own above the key, which stays next to the map it explains. */
+  .legend:has(> .map-style) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
   .map-style {
+    order: -1;
     margin-left: 0;
   }
 

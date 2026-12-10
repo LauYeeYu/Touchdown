@@ -76,19 +76,21 @@ export function AirportPage() {
   const nothing = !here.length && !sightings.length;
   const mapHead = (
     <>
-      {here.length > 0 && (
-        <span className="legend__item">
-          <span className="swatch-line" />
-          {t("airport.legend.flights", { code })}
-        </span>
-      )}
-      {sightings.length > 0 && (
-        <span className="legend__item">
-          <span className="swatch-dot" />
-          {t("airport.legend.spots")}
-        </span>
-      )}
-      <span className="legend__item">{t("airport.legend.click")}</span>
+      <span className="legend__keys">
+        {here.length > 0 && (
+          <span className="legend__item">
+            <span className="swatch-line" />
+            {t("airport.legend.flights", { code })}
+          </span>
+        )}
+        {sightings.length > 0 && (
+          <span className="legend__item">
+            <span className="swatch-dot" />
+            {t("airport.legend.spots")}
+          </span>
+        )}
+        <span className="legend__item">{t("airport.legend.click")}</span>
+      </span>
       <MapStyleSwitch value={mapStyle.style} onChange={mapStyle.set} />
     </>
   );
