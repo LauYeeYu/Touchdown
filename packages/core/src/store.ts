@@ -142,11 +142,13 @@ export class Store {
 
   /**
    * Put back an earlier version of a row (undoing an import): its values as a new version, live again even if the
-   * row was deleted since. A row the store never had is created with them.
+   * row was deleted since. A row the store never had is created with them. A column a later schema version dropped
+   * is left out (docs/12, "Schema migrations").
    */
   restore<N extends TableName>(table: N, id: string, earlier: Record<string, unknown>): Row<N> {
     const before = this.map(table).get(id) ?? null;
-    const values = Object.fromEntries(Object.entries(earlier).filter(([k]) => !["id", "rev", "updatedAt", "updatedBy", "basedOn", "versionVector", "deleted"].includes(k)));
+    const columns = new Set(allColumns(TABLES[table]).map((c) => c.name));
+    const values = Object.fromEntries(Object.entries(earlier).filter(([k]) => columns.has(k) && !["id", "rev", "updatedAt", "updatedBy", "basedOn", "versionVector", "deleted"].includes(k)));
     if (!before) return this.insert(table, values as Partial<Values<N>>, id);
     const after = { ...before, ...values, deleted: false, ...this.stamp(before as Record<string, unknown>) } as Row<N>;
     return this.write(table, before, after);

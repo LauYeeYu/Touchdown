@@ -133,6 +133,16 @@ describe("schema versions", () => {
     expect(back.tables.get("settings")?.[0]).toMatchObject({ theme: "dark", codeDisplay: "icao", language: null, dateFormat: null });
   });
 
+  it("puts back a version saved with a column the schema no longer has", () => {
+    const store = new Store({ deviceId: "dev_a" });
+    const f = store.insert("flights", { flightNumber: "XY1" });
+    store.update("flights", f.id, { flightNumber: "XY2" });
+    // A copy kept in the history (undoing an import puts it back) from before a later version dropped a column.
+    const back = store.restore("flights", f.id, { ...f, dropped: null });
+    expect(back.flightNumber).toBe("XY1");
+    expect(back).not.toHaveProperty("dropped");
+  });
+
   it("records which other device's version an edit was based on, through later edits", () => {
     const a = new Store({ deviceId: "dev_a", now: () => Date.parse("2026-01-01T00:00:00Z") });
     const b = new Store({ deviceId: "dev_b", now: () => Date.parse("2026-01-01T00:00:05Z") });
