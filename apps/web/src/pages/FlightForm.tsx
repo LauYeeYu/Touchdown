@@ -229,8 +229,8 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
           <DateTimeField label={t("flightForm.field.boarding")} {...dt(d, "boarding", setTime)} hint={tzHint("boarding", from?.tz, textCode(from, d.fromRaw))} />
           {scheduledTimes && (
             <>
-              <DateTimeField label={t("flightForm.field.departure")} {...dt(d, "departure", setTime)} hint={tzHint("departure", from?.tz, textCode(from, d.fromRaw))} />
-              <DateTimeField label={t("flightForm.field.arrival")} {...dt(d, "arrival", setTime)} hint={tzHint("arrival", to?.tz, textCode(to, d.toRaw))} />
+              <DateTimeField label={t("flightForm.field.departureScheduled")} {...dt(d, "departure", setTime)} hint={tzHint("departure", from?.tz, textCode(from, d.fromRaw))} />
+              <DateTimeField label={t("flightForm.field.arrivalScheduled")} {...dt(d, "arrival", setTime)} hint={tzHint("arrival", to?.tz, textCode(to, d.toRaw))} />
             </>
           )}
           {flownTimes && (

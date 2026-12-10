@@ -16,8 +16,6 @@
   "field.boarding": "登机",
   "field.takeoff": "起飞",
   "field.landing": "降落",
-  "field.departure": "出发",
-  "field.arrival": "到达",
   "field.departureScheduled": "计划出发",
   "field.arrivalScheduled": "计划到达",
   "hint.planned": "起飞和降落时间在航班飞行后补充。",

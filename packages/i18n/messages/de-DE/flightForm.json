@@ -16,8 +16,6 @@
   "field.boarding": "Boarding",
   "field.takeoff": "Start",
   "field.landing": "Landung",
-  "field.departure": "Abflug",
-  "field.arrival": "Ankunft",
   "field.departureScheduled": "Planmäßiger Abflug",
   "field.arrivalScheduled": "Planmäßige Ankunft",
   "hint.planned": "Start und Landung trägst du ein, wenn der Flug stattgefunden hat.",

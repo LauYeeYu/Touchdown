@@ -16,8 +16,6 @@
   "field.boarding": "Boarding",
   "field.takeoff": "Takeoff",
   "field.landing": "Landing",
-  "field.departure": "Departure",
-  "field.arrival": "Arrival",
   "field.departureScheduled": "Scheduled departure",
   "field.arrivalScheduled": "Scheduled arrival",
   "hint.planned": "Takeoff and landing are added once the flight has flown.",

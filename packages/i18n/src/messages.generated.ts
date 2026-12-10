@@ -1671,8 +1671,6 @@ export interface MessageArgs {
   "flightForm.field.boarding": {};
   "flightForm.field.takeoff": {};
   "flightForm.field.landing": {};
-  "flightForm.field.departure": {};
-  "flightForm.field.arrival": {};
   "flightForm.field.departureScheduled": {};
   "flightForm.field.arrivalScheduled": {};
   "flightForm.hint.planned": {};

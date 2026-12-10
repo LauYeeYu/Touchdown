@@ -16,8 +16,6 @@
   "field.boarding": "登機",
   "field.takeoff": "起飛",
   "field.landing": "降落",
-  "field.departure": "出發",
-  "field.arrival": "抵達",
   "field.departureScheduled": "表定出發",
   "field.arrivalScheduled": "表定抵達",
   "hint.planned": "起飛和降落時間在航班飛行後補上。",
