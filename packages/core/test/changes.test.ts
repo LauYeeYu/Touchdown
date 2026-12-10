@@ -185,12 +185,11 @@ describe("a change file's review", () => {
     // Written as a change file holds them, by their stored names.
     const edit = (table: "flights" | "sightings", id: string, rev: number, set: Record<string, string | number | null>): InboxChange => ({ op: "edit", table, id, rev, set, clear: [] });
     const lines = (c: InboxChange) => planChanges(store, ref, [c]).changes[0]!.lines;
-    expect(lines(edit("flights", flight.id, flight.rev, { divertedToAirportId: "ap_kbos", departureAt: "2025-03-14T10:40+00:00", arrivalAt: "2025-03-14T14:10-04:00", arrivalTerminal: "4", arrivalGate: "B22" })).map((l) => l.label)).toEqual([
+    expect(lines(edit("flights", flight.id, flight.rev, { divertedToAirportId: "ap_kbos", departureScheduledAt: "2025-03-14T10:40+00:00", arrivalScheduledAt: "2025-03-14T14:10-04:00", departureTerminal: "4" })).map((l) => l.label)).toEqual([
       "Diverted to",
-      "Departure",
-      "Arrival",
-      "Arrival terminal",
-      "Arrival gate",
+      "Scheduled departure",
+      "Scheduled arrival",
+      "Terminal",
     ]);
     expect(lines(edit("sightings", sighting.id, sighting.rev, { lat: 42.36, lon: -71.01 }))).toMatchObject([{ label: "Position", before: "", after: "42.36, -71.01" }]);
     // The type as typed changes and the type read from it does not, so no line shows it: it is named as stored.

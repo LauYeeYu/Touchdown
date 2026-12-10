@@ -173,7 +173,7 @@ A visible folder in the user's storage, created by the app:
 
 ```
 Touchdown/
-  manifest.json            { "schema": "touchdown", "schemaVersion": 11, "backend": "json_tables",
+  manifest.json            { "schema": "touchdown", "schemaVersion": 12, "backend": "json_tables",
                              "tables": { "flights": "tables/flights.json", ... }, "lastWriter": "dev_8f2c" }
   tables/
     flights.json
@@ -212,7 +212,7 @@ Table file format:
 ```json
 {
   "schema": "touchdown",
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "table": "flights",
   "columns": ["id", "rev", "updatedAt", "updatedBy", "deleted", "scheduledDate", "flightNumber", "takeoffAt", "..."],
   "rows": [
@@ -325,6 +325,7 @@ What went wrong before this was decided, at version 7: the app moved ticket numb
 | 9 | `flights.planned`, `flights.remindAt` | Added as empty: an older flight is a flown one. Nothing moves, so nothing is written when a copy opens. An older app stops at the first file version 9 wrote, so it never reads a planned flight as a flown one. | Fine. |
 | 10 | `stamps_seen` | A missing table file is an empty table, so each hidden stamp already earned plays once. Nothing moves. | Fine. |
 | 11 | `photos` | A missing table file is an empty table. Nothing moves. The photos' files are in `photos/`, which sync never lists. | Fine. |
+| 12 | `flights.departureAt`, `arrivalAt`, `arrivalTerminal` and `arrivalGate` removed | Columns dropped when read, as at version 4. Nothing could set them, so no value is lost and nothing is written when a copy opens. A copy of a row kept from before (an import's history, which undoing it puts back) has its dropped columns left out (`Store.restore`). | Fine. |
 
 The other stores with versions:
 

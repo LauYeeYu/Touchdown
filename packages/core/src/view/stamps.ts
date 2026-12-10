@@ -217,8 +217,8 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
 
   const flights: FlightIn[] = allFlights
     .map((f) => {
-      const leaves = f.takeoffAt ?? f.departureAt ?? f.departureScheduledAt ?? null;
-      const lands = f.landingAt ?? f.arrivalAt ?? f.arrivalScheduledAt ?? null;
+      const leaves = f.takeoffAt ?? f.departureScheduledAt ?? null;
+      const lands = f.landingAt ?? f.arrivalScheduledAt ?? null;
       const day = flightDay(f);
       const from = ref.airport(f.fromAirportId);
       const to = ref.airport(arrivalAirportId(f));

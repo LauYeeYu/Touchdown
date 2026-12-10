@@ -80,7 +80,7 @@ class Collector {
 const F = (id: string): RecordRef => ({ table: "flights", id });
 const S = (id: string): RecordRef => ({ table: "sightings", id });
 
-const FLIGHT_TIME_FIELDS = ["boardingAt", "departureAt", "takeoffAt", "landingAt", "arrivalAt"] as const;
+const FLIGHT_TIME_FIELDS = ["boardingAt", "takeoffAt", "landingAt"] as const;
 
 
 function flightLabel(f: Flight): string {
@@ -239,11 +239,9 @@ function checkFlight(out: Collector, f: Flight, ref: RefIndex, today: TodayAt, n
   const zones: [string, string | null | undefined][] = [
     ["boardingAt", from?.tz],
     ["departureScheduledAt", from?.tz],
-    ["departureAt", from?.tz],
     ["takeoffAt", from?.tz],
     ["landingAt", landed?.tz],
     ["arrivalScheduledAt", to?.tz],
-    ["arrivalAt", landed?.tz],
   ];
   for (const [field, tz] of zones) {
     const v = f[field as keyof Flight] as string | null;
@@ -266,7 +264,7 @@ function checkFlight(out: Collector, f: Flight, ref: RefIndex, today: TodayAt, n
       out.add("V-DAY-ROLLOVER", "error", [r], ["takeoffAt"], t("rules.dayRolloverDays", { label, date: takeoffDay, days: diff }), [f.scheduledDate, f.takeoffAt]);
     } else {
       const clock = parseDateTime(f.takeoffAt)!.time;
-      const evidence = f.boardingAt || f.departureScheduledAt || f.departureAt;
+      const evidence = f.boardingAt || f.departureScheduledAt;
       if (clock < "04:00" && !evidence) {
         out.add("V-DAY-ROLLOVER", "warning", [r], ["takeoffAt"], t("rules.dayRolloverEarly", { label, clock: clock.slice(0, 5), date: addDays(f.scheduledDate, 1) }), [f.takeoffAt]);
       }
@@ -318,7 +316,7 @@ function checkFlight(out: Collector, f: Flight, ref: RefIndex, today: TodayAt, n
  * (and landing) were on the next day. Offer to move them.
  */
 function afterMidnightFix(f: Flight, r: RecordRef, ka: string, kb: string, fromTz: string | null | undefined, toTz: string | null | undefined): SuggestedFix[] {
-  if (kb !== "takeoffAt" || !["boardingAt", "departureAt"].includes(ka) || !f.takeoffAt) return [];
+  if (kb !== "takeoffAt" || ka !== "boardingAt" || !f.takeoffAt) return [];
   const before = instant(f[ka as keyof Flight] as string)!;
   const p = parseDateTime(f.takeoffAt)!;
   // The same clock time a day later, with the offset in force then: the clocks may change overnight.

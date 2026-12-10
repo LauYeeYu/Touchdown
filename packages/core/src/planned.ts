@@ -12,7 +12,7 @@ import { addDays, instant, todayIn, zonedInstant } from "./time/index.ts";
 export type FlightStatus = "upcoming" | "due" | "flown";
 
 // What a flight's status reads, from a stored flight or from values about to be saved.
-type Timed = Partial<Pick<Flight, "scheduledDate" | "fromAirportId" | "toAirportId" | "divertedToAirportId" | "departureScheduledAt" | "takeoffAt" | "departureAt" | "arrivalScheduledAt" | "landingAt" | "arrivalAt">>;
+type Timed = Partial<Pick<Flight, "scheduledDate" | "fromAirportId" | "toAirportId" | "divertedToAirportId" | "departureScheduledAt" | "takeoffAt" | "arrivalScheduledAt" | "landingAt">>;
 type Planned = Timed & Partial<Pick<Flight, "planned">>;
 
 /** The speed and the time on the ground that make a flight's time from its great circle, when it has no arrival. */
@@ -21,12 +21,12 @@ const TAXI_MIN = 30;
 
 /** The departure as an instant: the scheduled gate departure, else the takeoff, else the gate departure. */
 export function departureInstant(f: Timed): number | null {
-  return instant(f.departureScheduledAt) ?? instant(f.takeoffAt) ?? instant(f.departureAt);
+  return instant(f.departureScheduledAt) ?? instant(f.takeoffAt);
 }
 
 /** The arrival as an instant: the scheduled gate arrival, else the landing, else the gate arrival. */
 export function arrivalInstant(f: Timed): number | null {
-  return instant(f.arrivalScheduledAt) ?? instant(f.landingAt) ?? instant(f.arrivalAt);
+  return instant(f.arrivalScheduledAt) ?? instant(f.landingAt);
 }
 
 /**

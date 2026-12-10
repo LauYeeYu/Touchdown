@@ -112,7 +112,6 @@ Saved views: the user can save a custom view (dimensions, measure, filters) unde
 | Per year | flights, distance, time, new airports, new airlines, new types | date |
 | Calendar heatmap | flights per flight day (local date of takeoff, else `scheduledDate`) | takeoff or scheduledDate |
 | Time of day | departures by local hour | departure time |
-| Delays | actual − scheduled departure and arrival, when both exist | times |
 | Route extension | the distance flown beyond the great circle, along the recorded track ([23](23-tracks-and-maps.md), "Route extension"): the most indirect flights, and by route for routes with two or more such flights, sorted by the extra distance (the default) or by the percentage (a percentage puts short flights first, since climbing out and coming in add the same few miles to any flight). Built. | a recorded track |
 
 ## Combined
@@ -137,7 +136,7 @@ Decided (G13). Stamps mark things done in the log: a 747 flown, an aircraft phot
 - A stamp not yet earned is shown greyed with its rule. A hidden one is not shown until it is earned.
 - Some stamps have parts: each part is ticked with the record that earned it. A stamp earned by any part (a maker's factories, Tricky approaches) is earned at its first. A stamp that needs every part (Full family, Six continents) is earned at its last.
 - Some have levels (Registers, Special liveries): earned at the first, then showing the highest reached and the next.
-- A record's type is its own type code, else its aircraft's. A flight's airports are its departure and its arrival, the diversion airport when it diverted. Its local times are read from its stored times, which carry their airport's UTC offset: takeoff, else gate departure, else the scheduled departure; landing, else gate arrival, else the scheduled arrival.
+- A record's type is its own type code, else its aircraft's. A flight's airports are its departure and its arrival, the diversion airport when it diverted. Its local times are read from its stored times, which carry their airport's UTC offset: takeoff, else the scheduled departure; landing, else the scheduled arrival.
 - Lines on the globe are great circles between the airports. A recorded track is not used, so a stamp does not depend on which flights have one.
 - Distance is the flight's distance as in the flights summary (entered, else along its track, else the great circle).
 

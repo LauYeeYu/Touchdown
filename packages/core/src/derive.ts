@@ -7,8 +7,8 @@ import { haversineKm } from "./geo/index.ts";
 import { addDays, instant, localDateOf, minutesBetween } from "./time/index.ts";
 
 /** Flight day: local date of takeoff, else of gate departure, else the scheduled date. */
-export function flightDay(f: Pick<Flight, "takeoffAt" | "departureAt" | "scheduledDate">): string | null {
-  return localDateOf(f.takeoffAt) ?? localDateOf(f.departureAt) ?? f.scheduledDate ?? null;
+export function flightDay(f: Pick<Flight, "takeoffAt" | "scheduledDate">): string | null {
+  return localDateOf(f.takeoffAt) ?? f.scheduledDate ?? null;
 }
 
 /**
@@ -30,8 +30,8 @@ export function arrivalAirportId(f: Pick<Flight, "toAirportId" | "divertedToAirp
  */
 export function nextLegOf(a: Flight, b: Flight): boolean {
   if (!a.flightNumber || a.flightNumber !== b.flightNumber || !b.fromAirportId || arrivalAirportId(a) !== b.fromAirportId) return false;
-  const landed = instant(a.landingAt) ?? instant(a.arrivalAt);
-  const off = instant(b.takeoffAt) ?? instant(b.departureAt);
+  const landed = instant(a.landingAt);
+  const off = instant(b.takeoffAt);
   if (landed !== null && off !== null) return off > landed && off - landed <= 24 * 3600_000;
   const day = flightDay(a);
   const next = flightDay(b);

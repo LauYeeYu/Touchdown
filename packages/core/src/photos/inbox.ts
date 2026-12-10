@@ -189,8 +189,8 @@ export interface PhotoCandidate {
 }
 
 /** The day a flight's photos have: its date, at its departure. */
-export const flightPhotoDay = (f: Pick<Row<"flights">, "scheduledDate" | "departureAt" | "departureScheduledAt">): string | null =>
-  f.scheduledDate ?? f.departureAt?.slice(0, 10) ?? f.departureScheduledAt?.slice(0, 10) ?? null;
+export const flightPhotoDay = (f: Pick<Row<"flights">, "scheduledDate" | "departureScheduledAt">): string | null =>
+  f.scheduledDate ?? f.departureScheduledAt?.slice(0, 10) ?? null;
 
 /** The records of a day a photo may belong to: the sightings that day, and flights that day with a registration. */
 export function photoCandidates(store: Store, day: string): PhotoCandidate[] {

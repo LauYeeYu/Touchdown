@@ -434,7 +434,7 @@ function ComingUp({ flights }: { flights: FlightView[] }) {
       </h2>
       <ul className="coming-up__list">
         {flights.map((v) => {
-          const leaves = v.f.departureScheduledAt ?? v.f.takeoffAt ?? v.f.departureAt;
+          const leaves = v.f.departureScheduledAt ?? v.f.takeoffAt;
           const day = localDay(leaves) ?? v.day;
           const when = day ? (leaves ? t("format.momentShort", { day: dayShort(day), time: clock(leaves) }) : dayShort(day)) : t("data.map.noDate");
           return (

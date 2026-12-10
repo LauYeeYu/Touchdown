@@ -40,7 +40,7 @@ Severity:
 | V-FLIGHTNO-FORMAT | flightNumber | 2–3 character airline designator + 1–4 digits + optional letter, or the aircraft's own registration (a private flight's callsign: "GABCD" or "G-ABCD" on G-ABCD). | warning | Uppercase, remove spaces. |
 | V-FLIGHTNO-AIRLINE | flightNumber, airline | Designator prefix matches the airline's IATA or ICAO code. | warning | Fill airline from flight number. |
 | V-SEAT-FORMAT | seat | 1–3 digits + one letter. | warning | Uppercase. |
-| V-TIMES-ORDER | flight times | boarding ≤ departure ≤ takeoff < landing ≤ arrival, compared as instants. | error | |
+| V-TIMES-ORDER | flight times | boarding ≤ takeoff < landing, compared as instants. | error | |
 | V-TIME-OFFSET | any date-time | The UTC offset matches the airport's time zone on that date (catches a wrong zone or a missed daylight-saving change). A diverted flight's landing and arrival are checked against the airport it landed at. | error | Recompute the offset from the airport. |
 | V-DAY-ROLLOVER | flight | The local date of takeoff is `scheduledDate` or the day after. The day after is fine (late departure) and is shown as info; anything else is an error. | error / info | |
 | V-SCHEDULE-DATE | scheduledDate, departureScheduledAt | The scheduled departure's local date is `scheduledDate`, which is defined as that date. A day apart (a retimed flight) is a warning, more is an error: one of the two belongs to another flight. | warning / error | |

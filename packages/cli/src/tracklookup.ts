@@ -74,7 +74,7 @@ function hexFor(store: Store, f: Flight, openSky: Map<string, OpenSkyRow[]> | nu
 
 /** The UTC days the flight may have flown on: around takeoff and landing, else its day at the departure airport. */
 function daysFor(f: Flight, tz: string | null): string[] {
-  const t0 = instant(f.takeoffAt) ?? instant(f.departureAt);
+  const t0 = instant(f.takeoffAt);
   const t1 = instant(f.landingAt) ?? (t0 !== null ? t0 + 20 * 3600_000 : null);
   let from: number;
   let to: number;

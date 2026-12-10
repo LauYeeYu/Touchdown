@@ -58,7 +58,7 @@ export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: str
 export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
   const records: { table: PhotoOwner; id: string; day: string }[] = [
     ...store.all("sightings").filter((s) => s.airframeId === airframeId).map((s) => ({ table: "sightings" as const, id: s.id, day: s.seenAt ?? s.seenOn ?? "" })),
-    ...store.all("flights").filter((f) => f.airframeId === airframeId).map((f) => ({ table: "flights" as const, id: f.id, day: f.departureAt ?? f.scheduledDate ?? "" })),
+    ...store.all("flights").filter((f) => f.airframeId === airframeId).map((f) => ({ table: "flights" as const, id: f.id, day: f.scheduledDate ?? "" })),
   ];
   const by = new Map<string, Photo[]>();
   for (const p of store.all("photos")) {

@@ -42,6 +42,17 @@ export const MIGRATIONS: { to: number; addColumns?: { table: TableName | "*"; co
   { to: 10 },
   // The user's own photos (docs/25): the new photos table starts empty, and its files are in the storage's photos/.
   { to: 11 },
+  // A flight's actual gate times and its arrival gate and terminal went: nothing could set them, so they were empty
+  // (docs/10, "Schema versions").
+  {
+    to: 12,
+    dropColumns: [
+      { table: "flights", column: "departureAt" },
+      { table: "flights", column: "arrivalAt" },
+      { table: "flights", column: "arrivalTerminal" },
+      { table: "flights", column: "arrivalGate" },
+    ],
+  },
 ];
 
 /** A table file written with an older schema version, brought up to this one. Newer or unknown files are left. */

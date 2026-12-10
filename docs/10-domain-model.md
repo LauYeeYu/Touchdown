@@ -150,14 +150,11 @@ Built by `packages/refdata` from the sources in [13](13-reference-data.md), vers
 | `fromRaw`, `toRaw` | text | `LHR`, `KJFK` | Codes as entered (IATA or ICAO). |
 | `divertedToAirportId` | ref airports | | Distance and maps use it when set. |
 | `boardingAt` | datetime | `2025-03-14T23:20+01:00` | |
-| `departureScheduledAt` | datetime | `2025-03-14T23:45+01:00` | Gate departure, scheduled. |
-| `departureAt` | datetime | `2025-03-14T23:58+01:00` | Gate departure, actual. |
+| `departureScheduledAt` | datetime | `2025-03-14T23:45+01:00` | Gate departure, scheduled: the ticket's time, which a planned flight has before it flies. |
 | `takeoffAt` | datetime | `2025-03-15T00:12+01:00` | Wheels off. What Flightradar24 calls departure time. |
 | `landingAt` | datetime | `2025-03-15T03:05+00:00` | Wheels on, local time at the landing airport. |
 | `arrivalScheduledAt` | datetime | | Gate arrival, scheduled. |
-| `arrivalAt` | datetime | | Gate arrival, actual. |
 | `departureTerminal`, `departureGate` | text | `1`, `A12` | |
-| `arrivalTerminal`, `arrivalGate` | text | | |
 | `seat` | text | `14A` | |
 | `seatPosition` | enum | `window` | `window`, `middle`, `aisle`. When empty, a guess from the seat letter is shown as derived. |
 | `cabinClass` | enum | `economy` | `economy`, `premium_economy`, `business`, `first`, `private` |
@@ -183,7 +180,7 @@ Built by `packages/refdata` from the sources in [13](13-reference-data.md), vers
 
 **flight_private**: a flight's private data, kept in the `private/` folder apart from the tables a share link reads ([32](32-modes-and-sharing.md), "Private data"). One row per flight, its id the flight's id. `flightId` (ref flights), `ticketNumber` (text; 13 digits + `/coupon`), `bookingRef` (text; PNR). Both private.
 
-Derived, not stored: manufacturer and family (from type), route, distance (unless overridden: the distance flown along the recorded track when its positions are here, else the great circle; [23](23-tracks-and-maps.md), "Distance"), duration (unless overridden), and the **flight day** (local date of `takeoffAt`, else `departureAt`, else `scheduledDate`; used for stats, calendars, and ordering).
+Derived, not stored: manufacturer and family (from type), route, distance (unless overridden: the distance flown along the recorded track when its positions are here, else the great circle; [23](23-tracks-and-maps.md), "Distance"), duration (unless overridden), and the **flight day** (local date of `takeoffAt`, else `scheduledDate`; used for stats, calendars, and ordering).
 
 **A flight's status** (Decided, derived, not stored). Worked out against the clock wherever the flight is shown, so a planned flight changes status on its own when its time passes, on every device and on a share link, without anything being written:
 
@@ -193,8 +190,8 @@ Derived, not stored: manufacturer and family (from type), route, distance (unles
 | Due | `planned`, and its time has passed: flown, as far as the app knows, but not confirmed by the user | Yes |
 | Flown | Not `planned` | Yes |
 
-- **Still to come**, when a flight is saved: its departure (`departureScheduledAt`, else `takeoffAt`, else `departureAt`) is after now. With only a date, the date is after today at the departure airport. A flight with a date of today and no time is taken as flown, as before.
-- **Its time has passed**: after its arrival (`arrivalScheduledAt`, else `landingAt`, else `arrivalAt`). Without one, after its departure and the time the flight should take (the great circle at 800 km/h and 30 minutes, or an hour when the arrival airport is not known). With only a date, at the end of that date at the departure airport, or, when the airport's time zone is not known, at the end of that date at UTC−12, the last place where it ends.
+- **Still to come**, when a flight is saved: its departure (`departureScheduledAt`, else `takeoffAt`) is after now. With only a date, the date is after today at the departure airport. A flight with a date of today and no time is taken as flown, as before.
+- **Its time has passed**: after its arrival (`arrivalScheduledAt`, else `landingAt`). Without one, after its departure and the time the flight should take (the great circle at 800 km/h and 30 minutes, or an hour when the arrival airport is not known). With only a date, at the end of that date at the departure airport, or, when the airport's time zone is not known, at the end of that date at UTC−12, the last place where it ends.
 - **Time zones.** Every comparison is between instants (UTC). A stored date-time carries its offset, so it is one instant wherever it is read. A date alone is read in the departure airport's time zone, never the viewer's: a flight from Tokyo on 24 November is still to come in London on the evening of the 23rd only until midnight in Tokyo.
 
 ### sightings
@@ -335,3 +332,4 @@ The schema has a single version number. Every change (new column, rename, new ta
 | 9 | `flights.planned` and `flights.remindAt`, for planned flights. Older rows have neither: they are flown flights. |
 | 10 | `stamps_seen` table: the hidden stamps whose first press has played. It starts empty, so each hidden stamp already earned plays once. |
 | 11 | `photos` table: the user's own photos ([25](25-photos.md)). It starts empty: a log without photos is unchanged. |
+| 12 | `flights.departureAt`, `flights.arrivalAt` (the actual gate times), `flights.arrivalTerminal` and `flights.arrivalGate` removed. No form, import column, command or lookup set them (Flightradar24's departure and arrival times are takeoff and landing), so they were empty. A flight keeps boarding, takeoff and landing, the ticket's scheduled departure and arrival, and the departure terminal and gate. Older files have the columns dropped when read. |

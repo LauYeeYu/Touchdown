@@ -3,7 +3,7 @@ import { counted, dueAt, flightStatus, nextPlannedChange, stillToCome, toConfirm
 import { ref } from "./fixtures.ts";
 
 // A made-up flight: only what the status reads.
-const flight = (v: Partial<Flight>): Flight => ({ scheduledDate: null, fromAirportId: null, toAirportId: null, divertedToAirportId: null, departureScheduledAt: null, takeoffAt: null, departureAt: null, arrivalScheduledAt: null, landingAt: null, arrivalAt: null, planned: null, remindAt: null, ...v }) as Flight;
+const flight = (v: Partial<Flight>): Flight => ({ scheduledDate: null, fromAirportId: null, toAirportId: null, divertedToAirportId: null, departureScheduledAt: null, takeoffAt: null, arrivalScheduledAt: null, landingAt: null, planned: null, remindAt: null, ...v }) as Flight;
 const at = (iso: string) => Date.parse(iso);
 
 describe("stillToCome", () => {

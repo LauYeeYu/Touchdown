@@ -34,8 +34,8 @@ const dayOf = (ymd: string) => dateOnly(ymd, { weekday: "long", day: "numeric", 
 export function dueText(f: Flight, ref: RefIndex): string {
   const name = flightName(f);
   const flight = { numbered: name ? "yes" : "no", flight: name ?? "" };
-  const arrives = f.arrivalScheduledAt ?? f.landingAt ?? f.arrivalAt;
-  const leaves = f.departureScheduledAt ?? f.takeoffAt ?? f.departureAt;
+  const arrives = f.arrivalScheduledAt ?? f.landingAt;
+  const leaves = f.departureScheduledAt ?? f.takeoffAt;
   const to = cityOf(arrivalAirportId(f), ref) || f.toRaw || "";
   const from = cityOf(f.fromAirportId, ref) || f.fromRaw || "";
   if (arrives && localDay(arrives)) return t("flights.planned.due.arrival", { ...flight, city: to, time: clock(arrives), date: dayOf(localDay(arrives)!) });
