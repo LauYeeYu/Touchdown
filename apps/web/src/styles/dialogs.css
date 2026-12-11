@@ -540,16 +540,13 @@
   margin-bottom: 10px;
   overflow: hidden;
   border-radius: 10px;
-  background: linear-gradient(100deg, var(--paper-3) 30%, var(--shimmer) 50%, var(--paper-3) 70%);
-  background-size: 300% 100%;
-  animation: shimmer 1.4s linear infinite;
   color: var(--ink-3);
 }
 
+/* Until drawn it shimmers (base.css, `.shimmer`): drawn, or with no map to show, it is the panel under it. */
 .share-tile__picture.is-drawn,
 .share-tile__picture.is-empty {
   background: var(--surface-highest);
-  animation: none;
 }
 
 /* A hairline inside the picture's edge, so a light map stands apart from the light tile and a dark one from the dark. */
@@ -694,10 +691,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .share-tile__picture {
-    animation: none;
-  }
-
   .share-tile,
   .share-tile__play,
   .share-tile__bar > span {

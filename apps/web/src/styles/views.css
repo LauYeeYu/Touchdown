@@ -860,20 +860,13 @@
   color: var(--ink);
 }
 
+/* A figure still worked out, shimmering (base.css, `.shimmer`). */
 .skeleton-bar {
+  position: relative;
   display: inline-block;
   height: 0.75em;
   border-radius: 4px;
   vertical-align: middle;
-  background: linear-gradient(100deg, var(--paper-3) 30%, var(--shimmer) 50%, var(--paper-3) 70%);
-  background-size: 300% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-bar {
-    animation: none;
-  }
 }
 
 /* The section's sort switch: "Sort by" and the two choices, at the head's end. */

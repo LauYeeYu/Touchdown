@@ -82,11 +82,9 @@
   display: none;
 }
 
+/* While the photo is looked up, its fallback shimmers (base.css, `.shimmer`) without its registration. */
 .photo.is-loading .photo__fallback {
   color: transparent;
-  background: linear-gradient(100deg, var(--paper-3) 30%, var(--shimmer) 50%, var(--paper-3) 70%);
-  background-size: 300% 100%;
-  animation: shimmer 1.4s linear infinite;
 }
 
 .gallery {

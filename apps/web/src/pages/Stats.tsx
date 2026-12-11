@@ -482,7 +482,7 @@ function trackWait(store: Store, flights: Flight[], views: FlightViews): TrackWa
 
 /** Bars in place of a row's figures, as many rows as the tables will have, with the loading note over them. */
 function ExtensionWaiting({ wait }: { wait: TrackWait }) {
-  const bar = (w: string) => <span className="skeleton-bar" style={{ width: w }} />;
+  const bar = (w: string) => <span className="skeleton-bar shimmer" style={{ width: w }} />;
   return (
     <div className="extension-grid extension-wait" aria-busy="true">
       <TrackLoadingNote waiting={wait.total - wait.done} total={wait.total} />

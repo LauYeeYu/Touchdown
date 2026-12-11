@@ -72,7 +72,7 @@ function SpottersPhoto({ reg, alt }: { reg: string | null | undefined; alt: stri
   return (
     <div className={`photo${done ? "" : " is-loading"}${loaded ? " is-ready" : ""}`}>
       {info && <img src={info.src} alt={alt} decoding="async" referrerPolicy="no-referrer" className={loaded ? "is-loaded" : ""} onLoad={() => setLoaded(true)} />}
-      <span className="photo__fallback">{reg ?? t("ui.photo.noRegistration")}</span>
+      <span className={`photo__fallback${done ? "" : " shimmer"}`}>{reg ?? t("ui.photo.noRegistration")}</span>
     </div>
   );
 }

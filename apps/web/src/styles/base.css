@@ -359,12 +359,43 @@ main {
   }
 }
 
+/* A placeholder's shimmer while what it holds is read or drawn (a photo, a Share tile's map, a figure still worked
+   out): a lighter band sweeping across the paper. The band is a layer of its own moved by a transform, so the
+   compositor runs it and nothing is painted again for it each frame, as it would be for a moving background: a card
+   opening over it (Share's, lib/dialog.ts) keeps its frames on a phone. Its element places it (it must be positioned)
+   and clips it. Still with reduced motion. */
+.shimmer {
+  overflow: hidden;
+  background: var(--paper-3);
+}
+
+.shimmer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 150%;
+  /* Clear at both ends at any height, the band tilted as it is. */
+  background: linear-gradient(100deg, transparent 15%, var(--shimmer) 50%, transparent 85%);
+  animation: shimmer 1.4s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::before {
+    display: none;
+  }
+}
+
+/* The band's middle from half the element's width before it to half after it, in its own widths (150% of the
+   element's). */
 @keyframes shimmer {
   from {
-    background-position: 100% 0;
+    transform: translateX(-83.333%);
   }
   to {
-    background-position: 0 0;
+    transform: translateX(50%);
   }
 }
 

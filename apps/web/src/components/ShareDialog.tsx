@@ -532,7 +532,7 @@ function FileTile({
   };
   const stop = () => run.current?.stop();
 
-  const state = `${drawn ? " is-drawn" : content === null ? " is-empty" : ""}${playing ? " is-playing" : ""}`;
+  const state = `${drawn ? " is-drawn" : content === null ? " is-empty" : " shimmer"}${playing ? " is-playing" : ""}`;
   const video = kind === "video" && content !== null;
   return (
     <button
