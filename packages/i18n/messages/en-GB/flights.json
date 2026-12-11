@@ -81,6 +81,7 @@
   "detail.hero.from": "{known, select, yes {{flight} from {airport}} other {{flight} from an unknown airport}}",
   "detail.hero.to": "{known, select, yes {to {airport}} other {to an unknown airport}}",
   "detail.hero.unknown": "Unknown airport",
+  "detail.hero.scheduled": "<label>Scheduled</label> {time}",
   "detail.noDate": "Date not recorded",
   "detail.recordedTrack": "Recorded track",
   "detail.track.kml": "Track as KML",

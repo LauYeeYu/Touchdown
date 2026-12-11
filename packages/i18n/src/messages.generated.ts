@@ -1795,6 +1795,7 @@ export interface MessageArgs {
   "flights.detail.hero.from": { airport: "text"; flight: "text"; known: "choice" };
   "flights.detail.hero.to": { airport: "text"; known: "choice" };
   "flights.detail.hero.unknown": {};
+  "flights.detail.hero.scheduled": { "<label>": "tag"; time: "text" };
   "flights.detail.noDate": {};
   "flights.detail.recordedTrack": {};
   "flights.detail.track.kml": {};

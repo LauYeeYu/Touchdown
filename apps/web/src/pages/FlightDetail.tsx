@@ -104,6 +104,11 @@ export function FlightDetail() {
 
   const slipped = f.takeoffAt && f.scheduledDate ? daysBetween(f.scheduledDate, localDay(f.takeoffAt)!) : 0;
   const { kind, landing, landingPart, days: landDays } = flightWhen(f.takeoffAt, f.landingAt, v.min);
+  // The time under each airport in the heading, at that airport: takeoff and landing, else the ticket's, a planned
+  // flight's. The landing's day after the takeoff's, as the times strip counts it.
+  const leaves = f.takeoffAt ?? f.departureScheduledAt;
+  const arrives = f.landingAt ?? f.arrivalScheduledAt;
+  const laterDays = leaves && arrives ? daysBetween(localDay(leaves)!, localDay(arrives)!) : 0;
   const guessed = !f.seatPosition ? guessSeatPosition(f.seat, ref.familyIdOf(f.typeCode)) : null;
 
   const scrollToAircraft = () => {
@@ -337,6 +342,7 @@ export function FlightDetail() {
           <h1 className="route-hero__code" aria-label={t("flights.detail.hero.from", { flight: flightName(f) ?? t("flights.flight"), known: heroFrom ? "yes" : "no", airport: heroFrom })}>
             {primaryCode(A, f.fromRaw)}
           </h1>
+          {leaves && <HeroTime dt={leaves} scheduled={!f.takeoffAt} label={t("flights.detail.time.takeoff", { code: v.fromCode })} />}
           <p className="route-hero__place">
             {A ? (
               <Link className="route-hero__city route-hero__link" to="/airports/$id" params={{ id: A.id }}>
@@ -372,6 +378,7 @@ export function FlightDetail() {
           <p className="route-hero__code" aria-label={t("flights.detail.hero.to", { known: heroTo ? "yes" : "no", airport: heroTo })}>
             {primaryCode(B, f.toRaw)}
           </p>
+          {arrives && <HeroTime dt={arrives} scheduled={!f.landingAt} label={t("flights.detail.time.landing", { code: v.toCode })} days={laterDays} />}
           <p className="route-hero__place">
             {B ? (
               <Link className="route-hero__city route-hero__link" to="/airports/$id" params={{ id: B.id }}>
@@ -853,6 +860,33 @@ export function FlightDetail() {
         )}
       </nav>
     </div>
+  );
+}
+
+/**
+ * A time under an airport's code in a flight's heading: the clock at that airport and its UTC offset, as the times
+ * strip has it (DESIGN.md, "Route hero"), with the "+1 day" pill when it falls on a later day. A ticket's time says it
+ * is the scheduled one, so it is not taken for a takeoff or a landing. The strip's label goes before it for a screen
+ * reader.
+ */
+function HeroTime({ dt, scheduled, label, days = 0 }: { dt: string; scheduled: boolean; label: string; days?: number }) {
+  const time = (
+    <span className="route-hero__when">
+      <span className="route-hero__clock">{clock(dt)}</span> {offsetLabel(dt)}
+    </span>
+  );
+  return (
+    <p className="route-hero__time">
+      {scheduled ? (
+        tx("flights.detail.hero.scheduled", { time }, { label: (text) => <span className="route-hero__label">{text}</span> })
+      ) : (
+        <>
+          <span className="visually-hidden">{label} </span>
+          {time}
+        </>
+      )}
+      {days > 0 && <span className="plus-day">{t("flights.detail.time.plusDays", { count: days })}</span>}
+    </p>
   );
 }
 

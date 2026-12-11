@@ -81,6 +81,7 @@
   "detail.hero.from": "{known, select, yes {{flight}從{airport}出發} other {{flight}從未知機場出發}}",
   "detail.hero.to": "{known, select, yes {飛往{airport}} other {飛往未知機場}}",
   "detail.hero.unknown": "未知機場",
+  "detail.hero.scheduled": "<label>表定</label>{time}",
   "detail.noDate": "未記錄日期",
   "detail.recordedTrack": "實際軌跡",
   "detail.track.kml": "KML軌跡",

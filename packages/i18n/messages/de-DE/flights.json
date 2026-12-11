@@ -81,6 +81,7 @@
   "detail.hero.from": "{known, select, yes {{flight} von {airport}} other {{flight} von einem unbekannten Flughafen}}",
   "detail.hero.to": "{known, select, yes {nach {airport}} other {zu einem unbekannten Flughafen}}",
   "detail.hero.unknown": "Unbekannter Flughafen",
+  "detail.hero.scheduled": "<label>Planmäßig</label> {time}",
   "detail.noDate": "Datum nicht erfasst",
   "detail.recordedTrack": "Aufgezeichneter Flugweg",
   "detail.track.kml": "Flugweg als KML",

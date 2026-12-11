@@ -1,12 +1,12 @@
 /* A flight's page (styles/app.css imports the parts in order). */
 
 /* The two airports in columns of one width, so the arc and the time and distance under it sit in the page's middle
-   whatever the airports' names; a long name wraps in its column. Both ends share their rows (a subgrid): the codes on
-   one line, then the places, which alone wrap, so a long name moves nothing beside it. */
+   whatever the airports' names; a long name wraps in its column. Both ends share three rows (a subgrid): the codes on
+   one line, the times on the next, then the places, which alone wrap, so a long name moves nothing beside it. */
 .route-hero {
   display: grid;
   grid-template-columns: 1fr minmax(120px, 1.5fr) 1fr;
-  grid-template-rows: repeat(2, auto);
+  grid-template-rows: repeat(3, auto);
   column-gap: 28px;
   margin-top: 36px;
 }
@@ -17,6 +17,19 @@
   grid-template-rows: subgrid;
   align-content: start;
   min-width: 0;
+}
+
+/* Each in its row, so an end without a time keeps its place in line with the other's. */
+.route-hero__end > .route-hero__code {
+  grid-row: 1;
+}
+
+.route-hero__end > .route-hero__time {
+  grid-row: 2;
+}
+
+.route-hero__end > .route-hero__place {
+  grid-row: 3;
 }
 
 .route-hero__end--to {
@@ -49,6 +62,32 @@
 .route-hero__icao {
   color: var(--ink-3);
   white-space: nowrap;
+}
+
+/* The time at each airport, under its code (FlightDetail.tsx, HeroTime): the clock at the strip's Clock weight a size
+   down, then its UTC offset in ink-3, and the outlined "+1 day" pill on a later day. */
+.route-hero__time {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+/* The clock and its offset stay together on one line. */
+.route-hero__when {
+  white-space: nowrap;
+}
+
+.route-hero__clock {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.route-hero__time .plus-day {
+  margin-left: 8px;
 }
 
 .route-hero__mid {
@@ -231,6 +270,24 @@
 
   .route-hero__place {
     font-size: 0.8125rem;
+  }
+
+  .route-hero__time {
+    margin-top: 8px;
+    font-size: 0.75rem;
+  }
+
+  .route-hero__clock {
+    font-size: 1.125rem;
+  }
+
+  /* "Scheduled" has a line of its own over the time, as a label in the times strip does. */
+  .route-hero__label {
+    display: block;
+  }
+
+  .route-hero__time .plus-day {
+    margin-left: 6px;
   }
 
   /* Without the name, the other code has a line of its own under the city, with no dot before it. */
