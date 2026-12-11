@@ -193,10 +193,17 @@ export function ShareDialog({ kind, subject = null, anchor = null, image, video,
     // The dialog itself takes the focus, not its first button: the image and the video are of equal weight, so
     // neither is chosen for Enter.
     dialog.current?.focus();
+    // The image is worked out once the card's first frame is out, not in the tap that opens it: on a phone it takes
+    // longer than a frame, and the tiles draw it only once the card has opened (FileTile).
     let live = true;
-    void makeImage().then((m) => live && setMade(m));
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => void makeImage().then((m) => live && setMade(m)));
+    });
     return () => {
       live = false;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
     };
     // The image is worked out for what the dialog opened on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
