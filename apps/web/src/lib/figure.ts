@@ -524,8 +524,25 @@ export function statTiles(stats: FigureStat[], u: number, left: number, right: n
   };
 }
 
+/**
+ * Where `lay` paints each part of a figure: all on one painter for a file, or each on its own for the preview, which
+ * moves the map when the statistics come or go (`drawFigureLayers`). The words are the title and the logo.
+ */
+interface Painters {
+  map: Painter;
+  words: Painter;
+  stats: Painter;
+}
+
+/** Where a figure's map lies: its projection's scale and translation, in the figure's pixels. */
+export interface MapPlace {
+  scale: number;
+  at: [number, number];
+}
+
 /** The figure, painted: the map fitted between the title and the statistics, the routes, the places, the words. */
-function lay(f: Figure, p: Painter, land: FeatureCollection) {
+function lay(f: Figure, painters: Painters, land: FeatureCollection): MapPlace {
+  const { map: p, words, stats } = painters;
   const c: Colours = COLOURS[f.theme];
   // Sizes are for a landscape picture 1,200 wide, any page at least a quarter wider than tall (US Letter's 11 × 8.5 as
   // A4's). A square or upright one sets its words a fifth larger, as it is seen smaller for its width (on a phone, in
@@ -623,37 +640,78 @@ function lay(f: Figure, p: Painter, land: FeatureCollection) {
 
   // Words: the title and its line over the top left, on the paper colour fading into the map.
   if (f.title) {
-    p.fade(band + 16 * u, band, 0, c.paper);
-    p.text(f.title, 64 * u, 92 * u, { size: 52 * u, weight: 700, fill: c.ink, maxWidth: f.width - 128 * u - logoW - 40 * u });
-    if (f.subtitle) p.text(f.subtitle, 64 * u, 132 * u, { size: 28 * u, weight: 400, fill: c.ink2, maxWidth: f.width - 128 * u });
+    words.fade(band + 16 * u, band, 0, c.paper);
+    words.text(f.title, 64 * u, 92 * u, { size: 52 * u, weight: 700, fill: c.ink, maxWidth: f.width - 128 * u - logoW - 40 * u });
+    if (f.subtitle) words.text(f.subtitle, 64 * u, 132 * u, { size: 28 * u, weight: 400, fill: c.ink2, maxWidth: f.width - 128 * u });
   }
 
   // The statistics: a label, the figure and a line under it, as the pages' figures are set.
   if (tiles) {
-    p.fade(statsTop - 36 * u, statsTop - 12 * u, f.height, c.paper);
+    stats.fade(statsTop - 36 * u, statsTop - 12 * u, f.height, c.paper);
     tiles.rows.forEach((row, i) => {
       const y = statsTop + i * (tiles.rowHeight + tiles.rowGap);
       for (const tile of row) {
-        p.text(tile.s.label, tile.x, y + 15 * u, { size: STAT.label * u, weight: 600, fill: c.ink3, maxWidth: tile.w });
-        for (const r of valueRuns(tile.s, STAT.value * u, 700, tile.w).runs) p.text(r.text, tile.x + r.x, y + 52 * u, { size: r.size, weight: r.weight, fill: r.unit ? c.ink2 : c.ink, maxWidth: r.maxWidth });
-        if (tile.s.detail) p.text(tile.s.detail, tile.x, y + 76 * u, { size: STAT.detail * u, weight: 400, fill: c.ink2, maxWidth: tile.w });
+        stats.text(tile.s.label, tile.x, y + 15 * u, { size: STAT.label * u, weight: 600, fill: c.ink3, maxWidth: tile.w });
+        for (const r of valueRuns(tile.s, STAT.value * u, 700, tile.w).runs) stats.text(r.text, tile.x + r.x, y + 52 * u, { size: r.size, weight: r.weight, fill: r.unit ? c.ink2 : c.ink, maxWidth: r.maxWidth });
+        if (tile.s.detail) stats.text(tile.s.detail, tile.x, y + 76 * u, { size: STAT.detail * u, weight: 400, fill: c.ink2, maxWidth: tile.w });
       }
     });
   }
 
-  p.mark(logoRight - logoW, logoBottom - markH, markScale, c.ink, c.flown, c.paper);
-  p.text("Touchdown", logoRight, logoBottom - markH / 2 + 0.36 * nameSize, { size: nameSize, weight: 600, fill: c.ink, align: "right", letterSpacing: -0.015 * nameSize, halo: { colour: c.paper, width: 5 * u } });
+  words.mark(logoRight - logoW, logoBottom - markH, markScale, c.ink, c.flown, c.paper);
+  words.text("Touchdown", logoRight, logoBottom - markH / 2 + 0.36 * nameSize, { size: nameSize, weight: 600, fill: c.ink, align: "right", letterSpacing: -0.015 * nameSize, halo: { colour: c.paper, width: 5 * u } });
+  const [tx, ty] = proj.translate();
+  return { scale: proj.scale(), at: [tx, ty] };
 }
 
 // ——— Output ———
 
-/** Draw a figure on a new canvas. Call `prepareFigure` first, for the fine land and the typeface. */
-export function drawFigure(f: Figure): HTMLCanvasElement {
+const canvasFor = (f: Figure) => {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(f.width);
   canvas.height = Math.round(f.height);
-  lay(f, new CanvasPainter(canvas.getContext("2d")!), fine ?? LAND);
   return canvas;
+};
+
+/** Draw a figure on a new canvas. Call `prepareFigure` first, for the fine land and the typeface. */
+export function drawFigure(f: Figure): HTMLCanvasElement {
+  const canvas = canvasFor(f);
+  const p = new CanvasPainter(canvas.getContext("2d")!);
+  lay(f, { map: p, words: p, stats: p }, fine ?? LAND);
+  return canvas;
+}
+
+/** A figure drawn in layers, each a canvas of its size: laid one on another in this order, they are `drawFigure`'s. */
+export interface FigureLayers {
+  map: HTMLCanvasElement;
+  /** The title and the logo, clear where the map shows through. */
+  words: HTMLCanvasElement;
+  /** The statistics' band, clear above it, when the figure has statistics. */
+  stats: HTMLCanvasElement | null;
+  place: MapPlace;
+}
+
+/**
+ * A figure drawn as `FigureLayers`, for the preview: when the statistics come or go, its map moves to its new place
+ * under the words, which stay (FigureDialog). Call `prepareFigure` first.
+ */
+export function drawFigureLayers(f: Figure): FigureLayers {
+  const map = canvasFor(f);
+  const words = canvasFor(f);
+  const stats = f.stats?.length ? canvasFor(f) : null;
+  const on = (c: HTMLCanvasElement) => new CanvasPainter(c.getContext("2d")!);
+  const wordsPainter = on(words);
+  const place = lay(f, { map: on(map), words: wordsPainter, stats: stats ? on(stats) : wordsPainter }, fine ?? LAND);
+  return { map, words, stats, place };
+}
+
+/**
+ * The move that lays one figure's map on another's of the same projection, fitted to another room: a pixel of `to`'s
+ * map is `k` times the same place's pixel in `from`'s, plus `x` and `y`.
+ */
+export function mapMove(from: MapPlace, to: MapPlace): { k: number; x: number; y: number } {
+  const k = to.scale / from.scale;
+  return { k, x: to.at[0] - k * from.at[0], y: to.at[1] - k * from.at[1] };
 }
 
 /** A unicode-range ("U+4e00-4e3f,U+5b57") as pairs of code points. */
@@ -710,7 +768,7 @@ async function svgFonts(words: string): Promise<string> {
 /** A figure as SVG: the same layout, as shapes and text that stay sharp at any size. */
 export async function figureSvg(f: Figure): Promise<string> {
   const p = new SvgPainter(f.width);
-  lay(f, p, fine ?? LAND);
+  lay(f, { map: p, words: p, stats: p }, fine ?? LAND);
   const family = sans().replace(/"/g, "'");
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${f.width}" height="${f.height}" viewBox="0 0 ${f.width} ${f.height}" font-family="${esc(family)}">`,
