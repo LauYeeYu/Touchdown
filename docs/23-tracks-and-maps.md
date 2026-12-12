@@ -114,7 +114,7 @@ A period's image and video draw only the flights counted, never a planned flight
 
 Scope (requirement F4): a single flight, a date range or year, all flights. Drawn with d3-geo on Natural Earth (public domain), on canvas or as SVG. No map tiles in exports, so there are no tile licensing limits.
 
-Built (`apps/web/src/lib/figure.ts`, `components/FigureDialog.tsx`), from the Share dialog of a flight, a sighting, an aircraft, Flights and Home ("Image", [31](31-ui.md), "Share"): a dialog with a preview of the image as it will be saved, drawn again on every change, and its choices, kept in the browser for the next image.
+Built (`apps/web/src/lib/figure.ts`, `components/FigureDialog.tsx`), from the Share dialog of a flight, a sighting, an aircraft, Flights and Home ("Image", [31](31-ui.md), "Share"): a dialog with a preview of the image as it will be saved, drawn again on every change (its map moving to make room when the statistics come or go), and its choices, kept in the browser for the next image.
 
 Share first (Decided, built): where the browser can hand a file of the chosen format to the system's share sheet (Web Share with files: phones, Safari, Chrome and Edge on most computers, not Firefox on a computer), the dialog is "Share an image" and its first button **Share** makes the file and opens the sheet, with **Download** beside it. Elsewhere it is "Download an image", with Download alone, as before. A browser lets a page open the sheet only for a moment after a press: a file that takes longer to make waits, the dialog says it is ready to share, and the next press of Share sends it without making it again (`lib/download.ts`, `shareFile`).
 

@@ -222,6 +222,21 @@
   box-shadow: 0 0 0 1px var(--rule-strong);
 }
 
+/* The image's preview in its layers (FigureDialog.tsx, `show`): the map, the title and logo, the statistics, each a
+   canvas over the whole frame, moved from its top left. */
+.figure-preview__layers {
+  position: relative;
+  overflow: hidden;
+}
+
+.figure-preview__layers * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+
 .figure-options {
   display: flex;
   flex-wrap: wrap;

@@ -1,18 +1,20 @@
 // Share or download a map as an image (docs/23-tracks-and-maps.md, "Export: figure"; docs/31-ui.md, "Image"): a
-// preview of the image as it will be saved, drawn again on every change, and its choices: the format, the size, light
-// or dark, the statistics and, on a busy map, the airport codes. The choices are kept in this browser for the next
+// preview of the image as it will be saved, drawn again on every change, its map moving to make room when the
+// statistics come or go, and its choices: the format, the size, light or dark, the statistics and, on a busy map, the
+// airport codes. The choices are kept in this browser for the next
 // image. Share hands the file to the system's share sheet where the browser can, else it is downloaded. Opened from a
 // flight's page, Flights and Home; the page gives what the image shows (lib/figure.ts, FigureContent).
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { t } from "@touchdown/i18n";
 import { canShareFile, download, shareFile } from "../lib/download.ts";
-import { canEncode, drawFigure, figureFile, FIGURE_FORMATS, FIGURE_SIZES, MAX_LABELS, pageTheme, placeCount, prepareFigure, type FigureContent, type FigureFormat, type FigureSize, type FigureTheme } from "../lib/figure.ts";
+import { canEncode, COLOURS, drawFigureLayers, figureFile, FIGURE_FORMATS, FIGURE_SIZES, mapMove, MAX_LABELS, pageTheme, placeCount, prepareFigure, type FigureContent, type FigureFormat, type FigureLayers, type FigureSize, type FigureTheme } from "../lib/figure.ts";
 import { Icon } from "../lib/icons.tsx";
 import { nf } from "../lib/format.ts";
 import { Select } from "./Select.tsx";
 import { openModal, readiness, useModal } from "../lib/dialog.ts";
 import { localJson, setLocalValue } from "../lib/localValue.ts";
+import { reducedMotion } from "../lib/reducedMotion.ts";
 
 interface Choice {
   format: FigureFormat;
@@ -41,6 +43,97 @@ function stored(): Choice {
   };
 }
 
+/** The one easing (DESIGN.md, "Motion"), the map's move when the statistics come or go, and a fade to another look. */
+const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const MOVE_MS = 400;
+const FADE_MS = 200;
+/** How far the statistics' band rises as it comes in, in CSS pixels. */
+const RISE = 12;
+
+/** The preview on the screen: its layers in their frame, what they were drawn for, and what moves them now. */
+interface Shown {
+  frame: HTMLDivElement;
+  layers: FigureLayers;
+  w: number;
+  h: number;
+  theme: FigureTheme;
+  stats: boolean;
+  codes: boolean;
+  moving: Animation[];
+}
+
+const layersOf = (l: FigureLayers) => (l.stats ? [l.map, l.words, l.stats] : [l.map, l.words]);
+
+/** A layer going: it holds its last frame until it is taken away, as its own movement ends. */
+function going(el: Element, keyframes: Keyframe[], timing: KeyframeAnimationOptions): Animation {
+  const a = el.animate(keyframes, { ...timing, fill: "forwards" });
+  a.finished.then(
+    () => el.remove(),
+    () => {},
+  );
+  return a;
+}
+
+/**
+ * Put the preview drawn for new choices in place of the one shown. When the statistics come or go, the map moves to its
+ * new place, the old map laid on the new all the way as one fades into the other, under the title and logo, which stay,
+ * and the statistics' band rises as it fades in, or fades out. A new theme or the codes fade the new picture in over the old. A
+ * new size, or reduced motion, changes it at once. Only transforms and opacity change, which the compositor runs.
+ */
+function show(box: HTMLElement, was: Shown | null, next: Omit<Shown, "frame" | "moving">): Shown {
+  for (const a of was?.moving ?? []) a.cancel();
+  let frame = was?.frame;
+  if (!was || !frame || was.w !== next.w || was.h !== next.h) {
+    frame = document.createElement("div");
+    frame.className = "figure-preview__image figure-preview__layers";
+    frame.style.width = `${next.w}px`;
+    frame.style.height = `${next.h}px`;
+    box.replaceChildren(frame);
+    was = null;
+  }
+  frame.style.background = COLOURS[next.theme].paper;
+  const shown: Shown = { ...next, frame, moving: [] };
+  const old = was?.layers;
+  const look = !!was && (was.theme !== next.theme || was.codes !== next.codes);
+  if (!was || !old || reducedMotion() || (!look && was.stats === next.stats)) {
+    frame.replaceChildren(...layersOf(next.layers));
+    return shown;
+  }
+  if (look) {
+    const leaving = document.createElement("div");
+    leaving.append(...layersOf(old));
+    frame.replaceChildren(...layersOf(next.layers), leaving);
+    shown.moving = [going(leaving, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: EASE })];
+    return shown;
+  }
+  // The move in CSS pixels: the canvases are drawn at the device's pixel ratio.
+  const m = mapMove(old.place, next.layers.place);
+  const px = next.w / next.layers.map.width;
+  const [k, x, y] = [m.k, m.x * px, m.y * px];
+  const timing = { duration: MOVE_MS, easing: EASE };
+  const still = "translate(0px, 0px) scale(1)";
+  const there = `translate(${x}px, ${y}px) scale(${k})`;
+  const back = `translate(${-x / k}px, ${-y / k}px) scale(${1 / k})`;
+  // The map made larger, which covers the frame all along, lies under the other, whole. The other fades over it, early
+  // in the move, so the two sizes of the same dots and codes show together only for a few frames.
+  const grows = k > 1;
+  const under = grows ? old.map : next.layers.map;
+  const over = grows ? next.layers.map : old.map;
+  frame.replaceChildren(under, over, next.layers.words, ...(old.stats ? [old.stats] : []), ...(next.layers.stats ? [next.layers.stats] : []));
+  shown.moving = grows
+    ? [
+        going(old.map, [{ transform: still }, { transform: there }], timing),
+        next.layers.map.animate([{ transform: back, opacity: 0 }, { opacity: 1, offset: 0.6 }, { transform: still, opacity: 1 }], timing),
+      ]
+    : [
+        going(old.map, [{ transform: still, opacity: 1 }, { opacity: 0, offset: 0.6 }, { transform: there, opacity: 0 }], timing),
+        next.layers.map.animate([{ transform: back }, { transform: still }], timing),
+      ];
+  if (old.stats) shown.moving.push(going(old.stats, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: EASE }));
+  if (next.layers.stats) shown.moving.push(next.layers.stats.animate([{ opacity: 0, transform: `translateY(${RISE}px)` }, { opacity: 1, transform: "translateY(0px)" }], { ...timing, delay: 80, fill: "backwards" }));
+  return shown;
+}
+
 /**
  * `onSent` runs once the file was shared or downloaded, as the dialog leaves: the Share dialog under it leaves with it.
  * Cancel, Escape and the backdrop run `onClose` only.
@@ -54,6 +147,7 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
   const [choice, setChoice] = useState<Choice>(stored);
   const [ready, setReady] = useState(false);
   const [resized, setResized] = useState(0);
+  const shown = useRef<Shown | null>(null);
   // The button being worked on, while a file takes long enough to make that the wait shows (`SLOW`).
   const [busy, setBusy] = useState<"share" | "download" | null>(null);
   // Whether a file is being made, so a second press waits for it, without the buttons changing.
@@ -102,8 +196,8 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
   const withCodes = choice.codes && busyMap;
   const key = `${format}|${choice.size}|${choice.theme}|${withStats}|${withCodes}`;
 
-  // The preview: the image itself, drawn at the size it takes on the screen. Every size of it is laid out in
-  // proportion to its width, so the preview is the saved image made smaller.
+  // The preview: the image itself, drawn at the size it takes on the screen, in layers (`show`). Every size of it is
+  // laid out in proportion to its width, so the preview is the saved image made smaller.
   useEffect(() => {
     const box = holder.current;
     if (!ready || !box || !box.clientWidth || !box.clientHeight) return;
@@ -112,11 +206,8 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
     const w = Math.max(1, Math.floor(size.width * scale));
     const h = Math.max(1, Math.floor(size.height * scale));
     const dpr = window.devicePixelRatio || 1;
-    const canvas = drawFigure({ ...content, stats: withStats ? content.stats : undefined, codes: withCodes, width: w * dpr, height: h * dpr, theme: choice.theme });
-    canvas.className = "figure-preview__image";
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
-    box.replaceChildren(canvas);
+    const layers = drawFigureLayers({ ...content, stats: withStats ? content.stats : undefined, codes: withCodes, width: w * dpr, height: h * dpr, theme: choice.theme });
+    shown.current = show(box, shown.current, { layers, w, h, theme: choice.theme, stats: withStats, codes: withCodes });
     drawn.resolve();
   }, [drawn, ready, resized, choice.size, choice.theme, withStats, withCodes, content]);
 
