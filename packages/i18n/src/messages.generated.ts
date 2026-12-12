@@ -1731,7 +1731,6 @@ export interface MessageArgs {
   "flights.figure.preview": {};
   "flights.figure.drawing": {};
   "flights.figure.format.label": {};
-  "flights.figure.format.hint": { format: "choice" };
   "flights.figure.size.label": {};
   "flights.figure.size.option": { height: "text"; size: "choice"; width: "text" };
   "flights.figure.stats.label": {};

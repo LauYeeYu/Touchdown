@@ -228,7 +228,6 @@ export function FigureDialog({ content, fileName, from, onClose, onSent }: { con
           </div>
         )}
       </div>
-      <p className="share-dialog__meta figure-hint">{t("flights.figure.format.hint", { format })}</p>
       {waiting === key && (
         <p className="status-line status-line--good figure-hint" role="status">
           <Icon name="circle-check" />
