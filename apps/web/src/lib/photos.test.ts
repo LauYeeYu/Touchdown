@@ -8,6 +8,10 @@ describe("copySize", () => {
     expect(copySize({ width: 1600, height: 1200 }, "display")).toEqual([1600, 1200]);
     expect(copySize({ width: 6000, height: 4000 }, "original")).toEqual([6000, 4000]);
   });
+
+  it("gives 0 × 0 for a photo of no known size", () => {
+    expect(copySize({ width: null, height: null }, "display")).toEqual([0, 0]);
+  });
 });
 
 describe("halvings", () => {

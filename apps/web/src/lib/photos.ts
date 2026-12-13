@@ -192,10 +192,14 @@ export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize,
   return state;
 }
 
-/** A copy's size in pixels: its photo fitted inside the copy's edge, never made larger (core PHOTO_SIZES). */
+/**
+ * A copy's size in pixels: its photo fitted inside the copy's edge, never made larger (core PHOTO_SIZES). A photo of no
+ * known size gives 0 × 0, so its copy is shown as it is.
+ */
 export function copySize(photo: Pick<Photo, "width" | "height">, size: PhotoSize): [number, number] {
-  const f = size === "original" ? 1 : Math.min(1, PHOTO_SIZES[size] / Math.max(photo.width, photo.height, 1));
-  return [photo.width * f, photo.height * f];
+  const [w, h] = [photo.width ?? 0, photo.height ?? 0];
+  const f = size === "original" ? 1 : Math.min(1, PHOTO_SIZES[size] / Math.max(w, h, 1));
+  return [w * f, h * f];
 }
 
 /**
