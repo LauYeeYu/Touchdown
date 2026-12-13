@@ -9,7 +9,7 @@ import { photoCameraDetails, type PhotoAircraftDetails } from "@touchdown/core/v
 import { t } from "@touchdown/i18n";
 import { useModal } from "../lib/dialog.ts";
 import { Icon } from "../lib/icons.tsx";
-import { usePhotoFacts, usePhotoFile, type PhotoState } from "../lib/photos.ts";
+import { copySize, halvedPhotoUrl, halvings, usePhotoFacts, usePhotoFile, type PhotoState } from "../lib/photos.ts";
 import { toast } from "./overlay.tsx";
 
 /** What a photo needs to be shown: its file, its size and its preview. Rows of the log and of a photos file both have it. */
@@ -24,11 +24,13 @@ export function OwnPhoto({ photo, size = "display", alt, className = "" }: { pho
   // Read once it comes near the screen: a review of hundreds of photos does not ask for every one at once.
   const near = useNear(box);
   const { url, state } = usePhotoFile(near ? photo : null, size);
+  const [nw, nh] = copySize(photo, size);
+  const shown = useFitted(url, box, nw, nh);
   const [loaded, setLoaded] = useState(false);
   const preview = photo.preview ? ({ "--preview": `url("${photo.preview}")` } as CSSProperties) : undefined;
   return (
     <div ref={box} className={`photo own-photo${loaded ? " is-ready" : ""}${state === "missing" ? " is-missing" : ""}${className ? ` ${className}` : ""}`} style={preview}>
-      {url && <img src={url} alt={alt} decoding="async" className={loaded ? "is-loaded" : ""} onLoad={() => setLoaded(true)} />}
+      {shown && <img src={shown} alt={alt} decoding="async" className={loaded ? "is-loaded" : ""} onLoad={() => setLoaded(true)} />}
       {state === "missing" && (
         <span className="own-photo__gone">
           <Icon name="image-off" />
@@ -37,6 +39,35 @@ export function OwnPhoto({ photo, size = "display", alt, className = "" }: { pho
       )}
     </div>
   );
+}
+
+/**
+ * The URL to show a copy `nw` × `nh` pixels at, filling `box`: its own, or, once made, the copy halved as often as the
+ * box allows (`halvings`, lib/photos.ts), so a 2,048 px copy in a card is not shrunk four times over by the browser.
+ * When the box changes size, the copy shown stays until the one for the new size is made.
+ */
+function useFitted(url: string | null, box: RefObject<HTMLElement | null>, nw: number, nh: number): string | null {
+  const [area, setArea] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setArea((a) => (a && a[0] === el.clientWidth && a[1] === el.clientHeight ? a : [el.clientWidth, el.clientHeight])));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [box]);
+  const times = url && area ? halvings([nw, nh], area, window.devicePixelRatio || 1) : null;
+  const [made, setMade] = useState<{ from: string; times: number; url: string } | null>(null);
+  useEffect(() => {
+    if (!url || !times) return;
+    let live = true;
+    void halvedPhotoUrl(url, times).then((half) => live && setMade({ from: url, times, url: half ?? url }));
+    return () => {
+      live = false;
+    };
+  }, [url, times]);
+  if (!url || times === null) return null;
+  if (times === 0) return url;
+  return made?.from === url ? made.url : null;
 }
 
 /** Whether the element has come within a screen's height of the screen: once it has, it stays so. */

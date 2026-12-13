@@ -38,6 +38,8 @@ export const REVIEW_KEY = "td-photo-review:";
 export async function forgetPhotos(): Promise<void> {
   for (const url of urls.values()) URL.revokeObjectURL(url);
   urls.clear();
+  for (const made of halved.values()) void made.then((url) => url && URL.revokeObjectURL(url));
+  halved.clear();
   blobs.clear();
   facts.clear();
   try {
@@ -188,6 +190,56 @@ export function usePhotoFile(photo: Pick<Photo, "file"> | null, size: PhotoSize,
     };
   }, [app, name, link, urgent]);
   return state;
+}
+
+/** A copy's size in pixels: its photo fitted inside the copy's edge, never made larger (core PHOTO_SIZES). */
+export function copySize(photo: Pick<Photo, "width" | "height">, size: PhotoSize): [number, number] {
+  const f = size === "original" ? 1 : Math.min(1, PHOTO_SIZES[size] / Math.max(photo.width, photo.height, 1));
+  return [photo.width * f, photo.height * f];
+}
+
+/**
+ * How many times a copy `natural` pixels across is halved before it fills a box `box` CSS pixels across (as
+ * `object-fit: cover` fills it) at `dpr` device pixels to the CSS pixel: as long as its half still covers the box. A
+ * browser shrinking a photo three or four times over in one step skips pixels, so thin lines come out broken and edges
+ * stepped (a 2,048 px copy in a card). Drawn at exactly half, each pixel is the mean of four, and the browser draws
+ * the less than twice that is left smoothly.
+ */
+export function halvings(natural: [number, number], box: [number, number], dpr: number): number {
+  const [w, h] = natural;
+  const [bw, bh] = box;
+  if (!(w > 0 && h > 0 && bw > 0 && bh > 0 && dpr > 0)) return 0;
+  const scale = Math.max((bw * dpr) / w, (bh * dpr) / h);
+  return Math.max(0, Math.floor(Math.log2(1 / scale)));
+}
+
+/** The copies made smaller (`halvedPhotoUrl`), by URL and times halved, kept for the page as `urls` are. */
+const halved = new Map<string, Promise<string | null>>();
+
+/** A photo's file at `url` halved `times` times, as a URL to show, or null if it could not be drawn. */
+export function halvedPhotoUrl(url: string, times: number): Promise<string | null> {
+  const key = `${url}#${times}`;
+  let made = halved.get(key);
+  if (!made) {
+    made = (async () => {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      let from: CanvasImageSource = img;
+      let [w, h] = [img.naturalWidth, img.naturalHeight];
+      for (let i = 0; i < times; i++) {
+        [w, h] = [Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2))];
+        const half = new OffscreenCanvas(w, h);
+        const g = half.getContext("2d")!;
+        g.imageSmoothingQuality = "high";
+        g.drawImage(from, 0, 0, w, h);
+        from = half;
+      }
+      return URL.createObjectURL(await (from as OffscreenCanvas).convertToBlob({ type: "image/jpeg", quality: 0.9 }));
+    })().catch(() => null);
+    halved.set(key, made);
+  }
+  return made;
 }
 
 /** What an export's metadata says (core readPhotoFacts) and its size, by file name. */
