@@ -96,6 +96,16 @@ export async function openForWriting(say: (line: string) => void = () => {}, sto
   return { store, ref, storage: s, engine, resent: before ? report.sent : 0, problems: report.problems };
 }
 
+/**
+ * Read again what other devices wrote since the log was read (docs/21, "One file in two places"): a review checks
+ * itself against the log as it is just before it imports, as the same file may have been imported elsewhere meanwhile.
+ */
+export async function catchUp(w: WritableLog): Promise<void> {
+  await w.engine.sync({ settle: () => settleOlder(w.store) });
+  w.ref.setUserOverrides(refOverridesOf(w.store));
+  reconcile(w.store, w.ref);
+}
+
 /** Send what changed, then read it back: rows the storage shows are confirmed; the others wait for the next run. */
 export async function sendChanges(w: WritableLog): Promise<{ sent: number; waiting: number }> {
   const settle = () => settleOlder(w.store);

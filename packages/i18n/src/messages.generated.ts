@@ -1206,6 +1206,9 @@ export interface MessageArgs {
   "cliWrite.review.notConfirmed": { count: "number" };
   "cliWrite.review.fileKept": {};
   "cliWrite.review.fileSavedAgain": {};
+  "cliWrite.review.gone": { file: "text" };
+  "cliWrite.review.logChanged": { file: "text" };
+  "cliWrite.photoReview.fileChanged": { file: "text" };
   "cliWrite.review.moreFiles": { count: "number" };
   "cliWrite.review.needsAgent": { none: "text" };
   "cliWrite.review.checking": { agent: "text"; notes: "choice"; version: "text" };

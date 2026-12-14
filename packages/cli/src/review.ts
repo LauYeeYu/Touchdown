@@ -17,6 +17,7 @@ import {
   commitImport,
   INBOX_PRIVATE_FIELDS,
   prepareImport,
+  sameMatches,
   readInbox,
   recordIdOf,
   settingsOf,
@@ -43,7 +44,7 @@ import { inboxPlace } from "./log.ts";
 import { EXIT, fail, plain, printJson } from "./read.ts";
 import { findingJson } from "./shape.ts";
 import { bold, dim, green, red, tc, yellow } from "./term.ts";
-import { openForWriting, sendChanges, type WritableLog } from "./write.ts";
+import { catchUp, openForWriting, sendChanges, type WritableLog } from "./write.ts";
 import { reviewPhotos } from "./photoReview.ts";
 
 export const reviewHelp = () => t("cli.help.review");
@@ -298,6 +299,20 @@ export async function reviewCommand(args: string[]) {
     if (interactive && !(await ask(`\n${t("cliWrite.review.importQuestion", { what, place: w.storage.name })}`, false))) {
       console.log(t("cliWrite.review.notImported"));
       process.exit(EXIT.notFound);
+    }
+
+    // The same file may have been imported elsewhere while it was reviewed (docs/21, "One file in two places"): it is
+    // read again and the file looked for again first, and a review the log no longer fits is not imported.
+    await catchUp(w);
+    if (!(await place.read(file.name))) return fail(json, t("cliWrite.review.gone", { file: file.name }));
+    if (prepared && rows) {
+      const fresh = prepareImport(w.store, w.ref, prepared.source as ParsedSource);
+      if (!sameMatches(prepared.matches, fresh.matches)) return fail(json, t("cliWrite.review.logChanged", { file: file.name }));
+      prepared = fresh;
+    }
+    if (plan && changes) {
+      const now = planChanges(w.store, w.ref, read.changes, { codes: settings.codeDisplay ?? "iata", unit: settings.distanceUnit, models: settings.modelNaming });
+      if (now.changes.some((p, i) => p.status !== plan.changes[i]?.status)) return fail(json, t("cliWrite.review.logChanged", { file: file.name }));
     }
 
     // The import: one batch for the rows, one for the changes, then sent.

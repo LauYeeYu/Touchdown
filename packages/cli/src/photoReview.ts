@@ -36,7 +36,7 @@ import { dateOnly, dateTimeYearLabel, photoLabelLine, photoPickLabel, photoReadi
 import type { InboxPlace } from "./log.ts";
 import { EXIT, fail, plain, printJson } from "./read.ts";
 import { bold, dim, green, tc, yellow } from "./term.ts";
-import { sendChanges, type WritableLog } from "./write.ts";
+import { catchUp, sendChanges, type WritableLog } from "./write.ts";
 
 const BURST_MS = 30_000;
 
@@ -254,6 +254,16 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
       process.exit(EXIT.notFound);
     }
   }
+
+  // The same file may have been imported or written again elsewhere while it was reviewed (docs/21, "One file in two
+  // places"): the log is read again and the file looked for again first, and nothing is imported unless both are as
+  // reviewed.
+  await catchUp(w);
+  const now = await place.read(name);
+  if (!now) return fail(o.json, t("cliWrite.review.gone", { file: name }));
+  if (now.length !== data.length || now.some((b, i) => b !== data[i])) return fail(o.json, t("cliWrite.photoReview.fileChanged", { file: name }));
+  const inLogNow = new Set(store.all("photos").map((p) => p.file));
+  if (photos.some((p) => inLogNow.has(p.file))) return fail(o.json, t("cliWrite.review.logChanged", { file: name }));
 
   // The import: one batch, the corrections chosen made and the new sightings chosen made once each, then sent.
   let batchId: string | null = null;
