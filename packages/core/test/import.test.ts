@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  phasesOf, buildFlightTimes, commitImport, matchCandidates, parseSource, readCsv, undoImport, checkAll } from "../src/index.ts";
+  phasesOf, buildFlightTimes, commitImport, matchCandidates, parseSource, prepareImport, readCsv, sameMatches, undoImport, checkAll } from "../src/index.ts";
 import { newStore, ref, refTables } from "./fixtures.ts";
 import { namedOperator, normaliseSighting, operatorFromOverride, RefIndex, type Store } from "../src/index.ts";
 
@@ -171,6 +171,20 @@ D-ABCD,45001,KBOS,DLH,Germany,Boeing,B757,B752,B757-2Q8,Parked,,`;
 });
 
 import { attachTrack, copyStore, matchTrack, parseTrackCsv, simplifyTrack, normaliseFlight } from "../src/index.ts";
+
+describe("one file in two places", () => {
+  it("tells a review apart from the log once the same rows were imported while it was open", () => {
+    const store = newStore();
+    const src = parseSource(readCsv(FR24), "fr24.csv", ref)!;
+    const review = prepareImport(store, ref, src);
+    expect(sameMatches(review.matches, prepareImport(store, ref, src).matches)).toBe(true);
+    // The same file imported elsewhere, and its rows synced in.
+    commitImport(store, ref, src, matchCandidates(store, src.candidates));
+    const now = prepareImport(store, ref, src);
+    expect(now.matches.map((m) => m.kind)).toEqual(["identical", "identical"]);
+    expect(sameMatches(review.matches, now.matches)).toBe(false);
+  });
+});
 
 describe("recorded tracks", () => {
   // A made-up track from Boston to JFK, one point a minute, in the FR24 playback format.

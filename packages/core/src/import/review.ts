@@ -41,3 +41,12 @@ export function prepareImport(store: Store, ref: RefIndex, source: ParsedSource)
     ref.setUserOverrides(refOverridesOf(store));
   }
 }
+
+/**
+ * Whether a review still holds against the log as it is now (docs/21, "One file in two places"): every row matches as
+ * it did when the review was prepared, the same kind of match with the same record. The log may have changed while the
+ * review was open, the same file imported on another device or with `touchdown review`.
+ */
+export function sameMatches(was: readonly Match[], now: readonly Match[]): boolean {
+  return was.length === now.length && was.every((m, i) => m.kind === now[i]!.kind && m.existingId === now[i]!.existingId && m.duplicateOf === now[i]!.duplicateOf);
+}
