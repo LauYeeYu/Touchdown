@@ -52,19 +52,10 @@ export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: str
 }
 
 /**
- * An aircraft's photos (docs/25, "Viewing"): the one chosen as its picture first (docs/25, "The aircraft's photo"),
- * then those of its sightings and flights, newest first, each record's in its own order. The first is the aircraft's
- * picture: its newest, until one is chosen.
+ * An aircraft's photos (docs/25, "Viewing"): those of its sightings and flights, newest first, each record's in its
+ * own order. The one chosen as its picture keeps its place (docs/25, "The aircraft's photo").
  */
 export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
-  const photos = newestPhotos(store, airframeId);
-  const chosen = store.get("airframes", airframeId)?.picture;
-  const i = chosen ? photos.findIndex((p) => p.file === chosen) : -1;
-  return i > 0 ? [photos[i]!, ...photos.slice(0, i), ...photos.slice(i + 1)] : photos;
-}
-
-/** An aircraft's photos, newest first, each record's in its own order. */
-function newestPhotos(store: Store, airframeId: string): Photo[] {
   const records: { table: PhotoOwner; id: string; day: string }[] = [
     ...store.all("sightings").filter((s) => s.airframeId === airframeId).map((s) => ({ table: "sightings" as const, id: s.id, day: s.seenAt ?? s.seenOn ?? "" })),
     ...store.all("flights").filter((f) => f.airframeId === airframeId).map((f) => ({ table: "flights" as const, id: f.id, day: f.scheduledDate ?? "" })),
@@ -83,8 +74,12 @@ function newestPhotos(store: Store, airframeId: string): Photo[] {
     .filter((p) => !seen.has(p.file) && !!seen.add(p.file));
 }
 
-/** An aircraft's picture (docs/25, "The aircraft's photo"): the photo chosen, else its newest. */
-export const aircraftPicture = (store: Store, airframeId: string): Photo | null => aircraftPhotos(store, airframeId)[0] ?? null;
+/** An aircraft's picture (docs/25, "The aircraft's photo"): the photo chosen, while it is one of its photos, else its newest. */
+export function aircraftPicture(store: Store, airframeId: string): Photo | null {
+  const photos = aircraftPhotos(store, airframeId);
+  const chosen = store.get("airframes", airframeId)?.picture;
+  return (chosen ? photos.find((p) => p.file === chosen) : undefined) ?? photos[0] ?? null;
+}
 
 /**
  * The picture for a record (docs/25, "The aircraft's photo"): for a flight, the photo chosen for it among its

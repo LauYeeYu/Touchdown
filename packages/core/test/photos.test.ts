@@ -553,11 +553,11 @@ describe("the aircraft's photo", () => {
   };
   const files = (photos: { file: string }[]) => photos.map((p) => p.file);
 
-  it("shows an aircraft's newest photo until one is chosen, then the one chosen, first among its photos", () => {
+  it("shows an aircraft's newest photo until one is chosen, then the one chosen, its photos staying newest first", () => {
     const { store, aircraft } = setUp();
     expect(files(aircraftPhotos(store, aircraft))).toEqual([newer, older]);
     expect(setPicture(store, "airframes", aircraft, older)).toBe(true);
-    expect(files(aircraftPhotos(store, aircraft))).toEqual([older, newer]);
+    expect(files(aircraftPhotos(store, aircraft))).toEqual([newer, older]);
     expect(aircraftPicture(store, aircraft)?.file).toBe(older);
     // A photo of another aircraft is not one it can show.
     expect(setPicture(store, "airframes", aircraft, other)).toBe(false);

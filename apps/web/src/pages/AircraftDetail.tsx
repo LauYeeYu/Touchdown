@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { inSentence, sentenceGap, series, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
-import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos, photoRecords, type Photo as OwnPhotoRow } from "@touchdown/core";
+import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos, aircraftPicture, photoRecords, type Photo as OwnPhotoRow } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import { aircraftViews } from "../lib/views.ts";
 import { airportWithCode, textCode } from "../lib/codes.ts";
@@ -63,8 +63,9 @@ export function AircraftDetail() {
   if (!v) return <NotFound what={t("aircraft.detail.notFound", { where: shared ? "link" : "log" })} back={{ to: "/aircraft", label: t("aircraft.detail.all") }} />;
   const a = v.airframe;
   const regs = store.all("registration_periods").filter((p) => p.airframeId === a.id);
-  // The user's own photos of it: the one chosen as its photo first, then newest first (docs/25, "The aircraft's photo").
+  // The user's own photos of it, newest first, and its picture: the one chosen, else the newest (docs/25, "The aircraft's photo").
   const own = aircraftPhotos(store, a.id);
+  const picture = aircraftPicture(store, a.id);
   // The other aircraft on a photo of it: its records that are not this aircraft's.
   const alsoOn = (p: OwnPhotoRow) =>
     photoRecords(store, p.file)
@@ -206,9 +207,9 @@ export function AircraftDetail() {
         </div>
         {!liveries.length && (
           <figure className="aircraft-hero__photo card">
-            <Photo reg={reg} own={own[0]} alt={`${reg}, ${typeText}`} />
+            <Photo reg={reg} own={picture} alt={`${reg}, ${typeText}`} />
             <figcaption className="card__body">
-              <Credit reg={reg} own={own[0]} />
+              <Credit reg={reg} own={picture} />
             </figcaption>
           </figure>
         )}
@@ -217,7 +218,7 @@ export function AircraftDetail() {
         <LiveryBand
           names={liveries}
           reg={reg || null}
-          own={own[0]}
+          own={picture}
           alt={`${reg}, ${typeText}`}
           about={[typeText, v.operatorId && airlineLabel(v.operatorId, ref)].filter(Boolean).join(" · ")}
           facts={[
