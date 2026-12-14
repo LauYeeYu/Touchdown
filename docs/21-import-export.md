@@ -214,6 +214,17 @@ The CLI reads the log and writes only to the inbox; the one exception is `touchd
 - the airframe facts are checked against the user's records and stored on the airframe, as in [13](13-reference-data.md), "Airframe facts";
 - the batch records the agent (`agentChecker`) and how many rows the agent changed (`rowsEdited`).
 
+**One file in two places (Decided, built).** A file can be under review in two places at once: the Import page on two devices, or the Import page and `touchdown review`. A review reads the log and the file when it opens, so without a check an import made elsewhere meanwhile would go in a second time. Before it imports, a review therefore syncs the log, so that what was imported elsewhere is in it, and looks for the file in the inbox again (`beforeImport` in the web app, `catchUp` in the CLI):
+
+| Found | What happens |
+|-------|--------------|
+| The file is no longer in the inbox | It was imported or discarded elsewhere. Nothing is imported, and the review says so. |
+| The log no longer fits the review: a row matches differently (core `sameMatches`), or a change's state moved | The Import page shows the review again against the log as it is, with a note, and imports nothing until the user presses Import again. `touchdown review` imports nothing and says to run it again. |
+| A photos file written again since the review read it, or some of its photos in the log now | The same, on the file as it is now. The choices made so far are kept. |
+| A records file saved again (a session still saving) | The review imports what it showed, as before. The records added wait in the file. |
+
+The photos import also leaves out any photo the log has already, before it makes a sighting for it (core `importPhotos`). Two imports pressed within the same few seconds on two devices can still both go in, because the storage offers no lock. Sync keeps both, and the Import page's list of imports can undo one.
+
 Not planned (Decided): typing a session in the web app with lookups, which would need the local bridge or the lookup service. Sightings are added mostly on a computer, so the terminal's session stays the way to type them with lookups.
 
 ## Source: records from the command line (`touchdown add`)
