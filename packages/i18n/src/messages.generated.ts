@@ -1892,7 +1892,6 @@ export interface MessageArgs {
   "flights.detail.altitude.title": {};
   "flights.detail.altitude.clock": { code: "text"; time: "text" };
   "flights.detail.aircraft.title": {};
-  "flights.detail.aircraft.noReg": {};
   "flights.detail.aircraft.thisFlight": {};
   "flights.detail.aircraft.choosePhoto": {};
   "flights.detail.aircraft.spotted": { airport: "text"; place: "choice" };
@@ -1907,6 +1906,7 @@ export interface MessageArgs {
   "flights.detail.seat.reason": {};
   "flights.detail.seat.flight": {};
   "flights.detail.seat.airports": {};
+  "flights.detail.seat.type": {};
   "flights.detail.seat.gate": {};
   "flights.detail.seat.terminal": { terminal: "text" };
   "flights.detail.seat.livery": {};

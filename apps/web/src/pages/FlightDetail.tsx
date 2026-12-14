@@ -101,6 +101,11 @@ export function FlightDetail() {
   const day = v.day;
   // A special livery takes the stage: the band under the sentence shows the aircraft's photo, so its card does not.
   const livery = f.specialLivery?.trim() ? liveryName(f.specialLivery) : null;
+  const picture = pictureFor(store, "flights", f.id, f.airframeId);
+  // The aircraft's card needs one of these to show: a registration, the aircraft's record or a photo of the flight.
+  // A planned flight often has none yet, so the page leaves the card out and lists the type with the seat.
+  const hasCard = Boolean(f.registration || airframe || picture);
+  const cardName = f.registration ?? (typeText || t("aircraft.noRegistration"));
   const spottedInLivery = spotted.filter((s) => sameLivery(s.specialLivery, f.specialLivery));
 
   const slipped = f.takeoffAt && f.scheduledDate ? daysBetween(f.scheduledDate, localDay(f.takeoffAt)!) : 0;
@@ -497,11 +502,14 @@ export function FlightDetail() {
             days: landDays,
           },
           {
-            phrase: (text) => (
-              <span className="phrase phrase--flown" {...phraseProps}>
-                {text}
-              </span>
-            ),
+            phrase: (text) =>
+              hasCard ? (
+                <span className="phrase phrase--flown" {...phraseProps}>
+                  {text}
+                </span>
+              ) : (
+                text
+              ),
           },
         )}
         {onThis.length > 1 && (
@@ -662,80 +670,82 @@ export function FlightDetail() {
         </section>
       )}
 
-      <section className="section detail-grid">
-        <div id="aircraft">
-          <div className="section__head">
-            <h2 className="section__title">{t("flights.detail.aircraft.title")}</h2>
-            <FlightPhotoChoice flightId={f.id} name={f.registration ?? typeText} />
-          </div>
-          {/* The whole card opens the aircraft's page, as on Home; the flights listed in it keep their own links. */}
-          <article className={`card aircraft-card${airframe ? " stretch" : ""}`} id="aircraft-card">
-            {!livery && <Photo reg={f.registration} own={pictureFor(store, "flights", f.id, f.airframeId)} alt={`${f.registration ?? ""}, ${typeText}`} />}
-            <div className="card__body">
-              {/* The registration and the type, with the type's silhouette at the right (G11), as the lists draw it. */}
-              <div className="card__head">
-                <div className="card__name">
-                  {airframe ? (
-                    <Link className="card__reg stretch__link" to="/aircraft/$id" params={{ id: airframe.id }}>
-                      {f.registration ?? t("flights.detail.aircraft.noReg")}
-                    </Link>
-                  ) : (
-                    <span className="card__reg">{f.registration ?? t("flights.detail.aircraft.noReg")}</span>
-                  )}
-                  <span className="card__type">
-                    {[typeText, f.airlineId ? airlineLabel(f.airlineId, ref) : ""].filter(Boolean).join(" · ")}
-                  </span>
-                </div>
-                <Silhouette code={f.typeCode} size={48} />
-              </div>
-              <ul className="card__events">
-                {onThis.map((o) => (
-                  <li key={o.f.id}>
-                    <span className="dot dot--flown" />
-                    {/* One item beside the dot, so the date follows the link with no gap before its comma. */}
-                    <span>
-                      {o.f.id === f.id ? (
-                        t("flights.detail.aircraft.thisFlight")
-                      ) : (
-                        <Link to="/flights/$id" params={{ id: o.f.id }}>
-                          {o.f.flightNumber ?? t("flights.flight")} {o.fromCode} → {o.toCode}
-                        </Link>
-                      )}
-                      {o.day && `, ${dayMonthYear(o.day)}`}
-                    </span>
-                  </li>
-                ))}
-                {spotted.map((s) => (
-                  <li key={s.id}>
-                    <span className="dot dot--spotted" />
-                    {t("flights.detail.aircraft.spotted", { place: s.airportId ? "yes" : "no", airport: s.airportId ? airportWithCode(s.airportId, ref) : "" })}
-                    {s.seenOn && `, ${dayMonthYear(s.seenOn)}`}
-                  </li>
-                ))}
-              </ul>
-              {airframe && (
-                <p className="identity">
-                  <Icon name="info" />
-                  <span>
-                    {t("flights.detail.aircraft.identity", {
-                      aged: age !== null && built ? "yes" : "no",
-                      built: built ?? "",
-                      age: age ?? 0,
-                      serial: airframe.provisional ? "unknown" : "known",
-                      msn: airframe.msn ?? "",
-                    })}
-                  </span>
-                </p>
-              )}
-              {!livery && <Credit reg={f.registration} own={pictureFor(store, "flights", f.id, f.airframeId)} />}
+      <section className={hasCard ? "section detail-grid" : "section"}>
+        {hasCard && (
+          <div id="aircraft">
+            <div className="section__head">
+              <h2 className="section__title">{t("flights.detail.aircraft.title")}</h2>
+              <FlightPhotoChoice flightId={f.id} name={f.registration ?? typeText} />
             </div>
-          </article>
-        </div>
+            {/* The whole card opens the aircraft's page, as on Home; the flights listed in it keep their own links. */}
+            <article className={`card aircraft-card${airframe ? " stretch" : ""}`} id="aircraft-card">
+              {!livery && <Photo reg={f.registration} own={picture} alt={`${f.registration ?? ""}, ${typeText}`} />}
+              <div className="card__body">
+                {/* The registration and the type, with the type's silhouette at the right (G11), as the lists draw it. */}
+                <div className="card__head">
+                  <div className="card__name">
+                    {airframe ? (
+                      <Link className="card__reg stretch__link" to="/aircraft/$id" params={{ id: airframe.id }}>
+                        {cardName}
+                      </Link>
+                    ) : (
+                      <span className="card__reg">{cardName}</span>
+                    )}
+                    <span className="card__type">
+                      {[f.registration ? typeText : "", f.airlineId ? airlineLabel(f.airlineId, ref) : ""].filter(Boolean).join(" · ")}
+                    </span>
+                  </div>
+                  <Silhouette code={f.typeCode} size={48} />
+                </div>
+                <ul className="card__events">
+                  {onThis.map((o) => (
+                    <li key={o.f.id}>
+                      <span className="dot dot--flown" />
+                      {/* One item beside the dot, so the date follows the link with no gap before its comma. */}
+                      <span>
+                        {o.f.id === f.id ? (
+                          t("flights.detail.aircraft.thisFlight")
+                        ) : (
+                          <Link to="/flights/$id" params={{ id: o.f.id }}>
+                            {o.f.flightNumber ?? t("flights.flight")} {o.fromCode} → {o.toCode}
+                          </Link>
+                        )}
+                        {o.day && `, ${dayMonthYear(o.day)}`}
+                      </span>
+                    </li>
+                  ))}
+                  {spotted.map((s) => (
+                    <li key={s.id}>
+                      <span className="dot dot--spotted" />
+                      {t("flights.detail.aircraft.spotted", { place: s.airportId ? "yes" : "no", airport: s.airportId ? airportWithCode(s.airportId, ref) : "" })}
+                      {s.seenOn && `, ${dayMonthYear(s.seenOn)}`}
+                    </li>
+                  ))}
+                </ul>
+                {airframe && (
+                  <p className="identity">
+                    <Icon name="info" />
+                    <span>
+                      {t("flights.detail.aircraft.identity", {
+                        aged: age !== null && built ? "yes" : "no",
+                        built: built ?? "",
+                        age: age ?? 0,
+                        serial: airframe.provisional ? "unknown" : "known",
+                        msn: airframe.msn ?? "",
+                      })}
+                    </span>
+                  </p>
+                )}
+                {!livery && <Credit reg={f.registration} own={picture} />}
+              </div>
+            </article>
+          </div>
+        )}
         <div>
           <div className="section__head">
             <h2 className="section__title">{t("flights.detail.seat.title")}</h2>
           </div>
-          <dl className="dl">
+          <dl className={hasCard ? "dl" : "dl dl--wide"}>
             <div>
               <dt>{t("flights.detail.seat.seat")}</dt>
               <dd>
@@ -774,6 +784,13 @@ export function FlightDetail() {
                 {[A?.iata, A?.icao].filter(Boolean).join(" / ") || f.fromRaw} → {[B?.iata, B?.icao].filter(Boolean).join(" / ") || f.toRaw}
               </dd>
             </div>
+            {/* The card names the type, so the list does only without one. */}
+            {!hasCard && typeText && (
+              <div>
+                <dt>{t("flights.detail.seat.type")}</dt>
+                <dd>{typeText}</dd>
+              </div>
+            )}
             {(f.departureGate || f.departureTerminal) && (
               <div>
                 <dt>{t("flights.detail.seat.gate")}</dt>

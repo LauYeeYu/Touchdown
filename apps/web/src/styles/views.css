@@ -499,6 +499,11 @@
   margin: 0;
 }
 
+/* Across the page, where nothing stands beside it: four to a row, two on a phone. */
+.dl--wide {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .dl > div {
   padding: 12px 0;
   border-bottom: 1px solid var(--rule);
@@ -627,6 +632,10 @@
 
   .lead--flight {
     font-size: 1.25rem;
+  }
+
+  .dl--wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .facts {
