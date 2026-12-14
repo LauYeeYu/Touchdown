@@ -13,6 +13,8 @@ import {
   matchReading,
   photoFileNames,
   photoLeftOut,
+  matchKey,
+  proposalKey,
   registrationMatchForm,
   type NewSighting,
   PHOTO_SIZES,
@@ -33,6 +35,7 @@ import {
   type OtherAircraft,
   type PhotoCandidate,
   type PhotoReading,
+  type PhotoPicture,
   type PhotosFile,
   type Store,
 } from "@touchdown/core";
@@ -48,6 +51,7 @@ import { findRecord } from "./change.ts";
 import { plain } from "./read.ts";
 import { recordTitle } from "@touchdown/core/view";
 import { bold, dim, green, red, tc, yellow } from "./term.ts";
+import { askPictures, pictureChoices, picturesNamed, type NewPicture } from "./pictureChoice.ts";
 
 export const photosHelp = () => t("cli.help.photos");
 
@@ -98,10 +102,12 @@ interface Options {
   dryRun: boolean;
   yes: boolean;
   model?: string;
+  /** `--picture PHOTO`, given again for more: made its aircraft's photo (docs/25, "The aircraft's photo"). */
+  pictures: string[];
 }
 
 function options(args: string[]): Options {
-  const o: Options = { dirs: [], to: [], dryRun: false, yes: false };
+  const o: Options = { dirs: [], to: [], dryRun: false, yes: false, pictures: [] };
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--help" || a === "-h") {
@@ -118,6 +124,10 @@ function options(args: string[]): Options {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.photos.toFlag"));
       o.to.push(v);
+    } else if (a === "--picture") {
+      const v = args[++i];
+      if (!v || v.startsWith("-")) fail(t("cliWrite.pictures.flag"));
+      o.pictures.push(v);
     }
     else if (a.startsWith("-")) fail(t("cliWrite.photos.unknownOption", { option: a }));
     else o.dirs.push(userPath(a));
@@ -356,6 +366,32 @@ export async function photosCommand(args: string[]): Promise<void> {
     console.log(dim(t("cliWrite.photos.proposed", { count: made.size })));
   }
 
+  // ---------- each aircraft's photo ----------
+
+  // The photo each aircraft shows from now on (docs/25, "The aircraft's photo"): named with --picture, or asked at a
+  // terminal before the uploads, and kept in the photos file for its review to make with the import.
+  const proposals = new Map(placed.flatMap((p) => (p.proposal ? [[proposalKey(p.proposal), p.proposal] as const] : [])));
+  const newPictures: NewPicture[] = placed.flatMap((p) => {
+    const pick = p.match ? matchKey(p.match) : p.proposal ? proposalKey(p.proposal) : null;
+    return pick ? [{ file: p.f.name, source: p.f.source, takenAt: p.f.takenAt, pick, look: async () => p.f.path }] : [];
+  });
+  let pictures: PhotoPicture[] = [];
+  if (o.pictures.length) {
+    const named = picturesNamed(o.pictures, newPictures, log, proposals);
+    if ("error" in named) fail(named.error);
+    pictures = named;
+  } else if (!o.yes && !o.dryRun && process.stdin.isTTY && process.stdout.isTTY) {
+    const choices = pictureChoices(log, newPictures, proposals, undefined, (n) => storage.backend.readFile("photos", n));
+    if (choices.length && (await confirm(t("cliWrite.pictures.chooseNow", { count: choices.length }), false))) {
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      try {
+        pictures = await askPictures(choices, rl);
+      } finally {
+        rl.close();
+      }
+    }
+  }
+
   // ---------- the files, then the inbox file ----------
 
   // The copies add about a sixth to the exports; checked before any file goes up.
@@ -398,6 +434,10 @@ export async function photosCommand(args: string[]): Promise<void> {
     checker: agent?.checker ?? null,
     photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal, ...(p.also.length ? { also: p.also } : {}) })),
   };
+  // A picture among the photos that went up, or one in the log kept as it is.
+  const upFiles = new Set(up.map((p) => p.f.name));
+  const keptPictures = pictures.filter((c) => upFiles.has(c.file) || inLog.has(c.file));
+  if (keptPictures.length) file.pictures = keptPictures;
   const name = await freeName(place, `photos-${stamp()}`);
   await writePhotosFile(place, name, file);
 
@@ -405,6 +445,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   console.log(green(t("cliWrite.photos.written", { count: up.length, name, place: place.name })));
   await takeOutOfEarlier(place, [...up.map((p) => p.f.name), ...noAircraft.map((f) => f.name)], name);
   console.log(`  ${tc("cliWrite.photos.summary", { sure, review: up.length - sure }, { bold })}`);
+  if (keptPictures.length) console.log(dim(`  ${t("cliWrite.pictures.inFile", { count: keptPictures.length })}`));
   // The first few by name and how many more, so the line never reads as the whole list.
   if (noAircraft.length) console.log(dim(`  ${t("cliWrite.photos.leftOut", { count: noAircraft.length, files: noAircraft.slice(0, 6).map((f) => f.source).join(", "), more: Math.max(0, noAircraft.length - 6) })}`));
   console.log(dim(t("cliWrite.photos.next")));
@@ -693,7 +734,9 @@ async function takeOutOfEarlier(place: InboxPlace, names: string[], written: str
     if (rest.length === r.photos.length) continue;
     count += r.photos.length - rest.length;
     files.push(other);
-    if (rest.length) await writePhotosFile(place, other, { ...r, photos: rest });
+    // A picture chosen among the photos moved out goes with them.
+    const pictures = r.pictures?.filter((c) => !mine.has(c.file));
+    if (rest.length) await writePhotosFile(place, other, { ...r, photos: rest, pictures: pictures?.length ? pictures : undefined });
     else {
       await place.remove(other);
       removed.push(other);

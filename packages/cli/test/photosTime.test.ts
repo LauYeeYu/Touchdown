@@ -194,3 +194,19 @@ describe("photos given their records", () => {
     expect(mine).toMatchObject({ sure: true, match: { table: "sightings", id: sightingId }, also: [{ registration: "N456CD", match: { table: "sightings", id: otherId }, sure: true }] });
   });
 });
+
+describe("each aircraft's photo", () => {
+  it("keeps the photo named with --picture in the photos file as its aircraft's, and refuses a photo not in the run", async () => {
+    const a = await photo("DSC0010.jpg", "2026:03:14 12:00:00", "-04:00", "#123456");
+    const b = await photo("DSC0011.jpg", "2026:03:14 12:01:00", "-04:00", "#654321");
+    const bad = await run([a, "--to", sightingId, "--picture", "NOPE.jpg"]);
+    expect(bad.code).toBe(2);
+    expect(bad.text).toContain("NOPE.jpg is not among these photos");
+    const r = await run([a, b, "--to", sightingId, "--picture", "DSC0011.jpg"]);
+    expect(r.code).toBe(0);
+    expect(r.text).toContain("The photo chosen for 1 aircraft goes with the file, made with its import.");
+    const [name] = await filesWith("DSC0011.jpg");
+    const f = (await inboxByName()).find(([n]) => n === name)![1];
+    expect(f).toMatchObject({ pictures: [{ registration: "N123AB", file: await photoName(new Uint8Array(readFileSync(b))) }] });
+  });
+});

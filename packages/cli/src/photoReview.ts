@@ -5,7 +5,9 @@
 // for each of their aircraft, and sent to the log as `touchdown review` sends any import; the photos left out have
 // their files removed from the storage; the ones still to place stay in the inbox file, written again with them alone.
 // The photos themselves are not shown: `photos save` cannot read them before they are imported, but the exports are
-// on the computer that ran `touchdown photos`, under the names given.
+// on the computer that ran `touchdown photos`, under the names given. Each aircraft's photo (docs/25, "The aircraft's
+// photo") is as `touchdown photos` chose it, or chosen here with --picture or at the terminal, `o` opening the photos'
+// copies from the storage to look at.
 
 import { series, t } from "@touchdown/i18n/cli";
 import type { Interface } from "node:readline/promises";
@@ -37,6 +39,7 @@ import type { InboxPlace } from "./log.ts";
 import { EXIT, fail, plain, printJson } from "./read.ts";
 import { bold, dim, green, tc, yellow } from "./term.ts";
 import { catchUp, sendChanges, type WritableLog } from "./write.ts";
+import { askPictures, lookFromStorage, mergePictures, pictureChoices, picturesNamed, type NewPicture } from "./pictureChoice.ts";
 
 const BURST_MS = 30_000;
 
@@ -54,6 +57,8 @@ export interface PhotoReviewOptions {
   choose: string[];
   /** --leave-out SOURCE. */
   leaveOut: string[];
+  /** --picture SOURCE: the photo its aircraft shows from now on. */
+  pictures: string[];
   /** --sure: only the photos placed with no doubt are imported; the others wait in the inbox for a review. */
   sureOnly: boolean;
   /** Other files waiting, for the last line. */
@@ -222,6 +227,27 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
   }
 
   const placed = photos.filter((p) => !decisions.get(p.file)!.out && decisions.get(p.file)!.picks.length);
+
+  // Each aircraft's photo: as the file has it, then --picture, or asked at the terminal (docs/25, "The aircraft's photo").
+  const readPhoto = (n: string) => w.storage.backend.readFile("photos", n);
+  const newPictures: NewPicture[] = placed.map((p) => ({ file: p.file, source: p.source, takenAt: p.takenAt, pick: decisions.get(p.file)!.picks[0]!, look: () => lookFromStorage(p, readPhoto) }));
+  let pictures = file.pictures ?? [];
+  if (o.pictures.length) {
+    const named = picturesNamed(o.pictures, newPictures, store, proposals, fixes);
+    if ("error" in named) return fail(o.json, named.error);
+    pictures = mergePictures(pictures, named);
+  } else if (o.interactive && !o.sureOnly && !o.json) {
+    const choices = pictureChoices(store, newPictures, proposals, fixes, readPhoto);
+    if (choices.length) {
+      const a = (await o.readline().question(`\n${t("cliWrite.pictures.chooseNow", { count: choices.length })} ${dim("[y/N]")} `)).trim().toLowerCase();
+      if (a === "y" || a === "yes") pictures = mergePictures(pictures, await askPictures(choices, o.readline()));
+    }
+  }
+  const shownPictures = pictures.filter((c) => placed.some((p) => p.file === c.file) || store.all("photos").some((p) => p.file === c.file));
+  if (!o.json && shownPictures.length) {
+    console.log(`\n${bold(t("cliWrite.pictures.title"))}`);
+    for (const c of shownPictures) console.log(`  ${c.registration}  ${placed.find((p) => p.file === c.file)?.source ?? store.all("photos").find((p) => p.file === c.file)?.source ?? c.file}`);
+  }
   const leftOut = photos.filter((p) => decisions.get(p.file)!.out);
   const waiting = photos.length - placed.length - leftOut.length;
   const shape = (p: InboxPhoto) => {
@@ -239,7 +265,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
     };
   };
   if (o.json && !o.yes) {
-    printJson({ ok: true, file: name, photos: photos.map(shape), wouldImport: { photos: placed.length, leftOut: leftOut.length, waiting } });
+    printJson({ ok: true, file: name, photos: photos.map(shape), pictures: shownPictures, wouldImport: { photos: placed.length, leftOut: leftOut.length, waiting } });
     process.exit(EXIT.ok);
   }
   if (!o.json) console.log(`\n${t("import.photos.commit", { count: placed.length, out: leftOut.length, waiting })}`);
@@ -270,7 +296,7 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
   let added = 0;
   if (placed.length) {
     const rows = placed.flatMap((p) => photoImportRows(p, decisions.get(p.file)!.picks));
-    const r = importPhotos(store, ref, rows, { fileName: name, read: photos.length, newSightings: Object.fromEntries(proposals), fixes: Object.fromEntries(fixes) });
+    const r = importPhotos(store, ref, rows, { fileName: name, read: photos.length, newSightings: Object.fromEntries(proposals), fixes: Object.fromEntries(fixes), pictures });
     if (r.sightings || r.corrected) resolveAirframes(store, ref);
     batchId = r.batchId;
     added = new Set(r.added.map((x) => x.file)).size;
@@ -289,7 +315,9 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
   }
   // What is still to place waits in the inbox; a file with nothing left goes with its import.
   const rest = photos.filter((p) => !decisions.get(p.file)!.out && !decisions.get(p.file)!.picks.length);
-  if (rest.length) await place.write(name, new TextEncoder().encode(JSON.stringify({ ...file, photos: rest }, null, 2) + "\n"));
+  // A picture chosen among the photos still to place waits with them.
+  const restPictures = pictures.filter((c) => rest.some((p) => p.file === c.file));
+  if (rest.length) await place.write(name, new TextEncoder().encode(JSON.stringify({ ...file, photos: rest, pictures: restPictures.length ? restPictures : undefined }, null, 2) + "\n"));
   else if (batchId) await place.imported(name, batchId, data);
   else await place.remove(name);
 

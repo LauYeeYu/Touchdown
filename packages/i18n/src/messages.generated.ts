@@ -1467,6 +1467,17 @@ export interface MessageArgs {
   "cliWrite.photoCmd.notOfAircraft": { photo: "text" };
   "cliWrite.photoCmd.noAircraft": {};
   "cliWrite.photoCmd.shown": { photo: "text"; why: "choice" };
+  "cliWrite.pictures.flag": {};
+  "cliWrite.pictures.chooseNow": { count: "number" };
+  "cliWrite.pictures.title": {};
+  "cliWrite.pictures.lead": {};
+  "cliWrite.pictures.now": { chosen: "choice" };
+  "cliWrite.pictures.new": {};
+  "cliWrite.pictures.ask": { inLog: "choice"; keep: "text" };
+  "cliWrite.pictures.noLook": {};
+  "cliWrite.pictures.unknown": { answer: "text" };
+  "cliWrite.pictures.notHere": { photo: "text" };
+  "cliWrite.pictures.inFile": { count: "number" };
   "cliWrite.photoCmd.timesRight": {};
   "cliWrite.photoReview.severalNamed": { photo: "text" };
   "cliWrite.photoReview.notInFile": { photo: "text" };
