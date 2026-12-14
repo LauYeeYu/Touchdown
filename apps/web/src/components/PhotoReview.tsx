@@ -3,14 +3,16 @@
 // registration, and where its aircraft are chosen: those the agent placed, those it saw and left to the user, any of
 // that day's records, a new sighting the file offers, the correction of a sighting typed one keystroke off the
 // registration read, or none, leaving the photo out. A photo may show several
-// aircraft, and goes with each of their records. The photos placed with no doubt sit apart from those to look at, and
+// aircraft, and goes with each of their records. In the viewer a photo is made its aircraft's photo, shown for it from
+// then on (docs/25, "The aircraft's photo"), as `touchdown photos` may have chosen already. The photos placed with no
+// doubt sit apart from those to look at, and
 // stay where they started whatever is changed. The choices are kept in this browser until the import, so a reload
 // loses none. Import adds the photos placed as one import, which can be undone. The ones still to place stay in the
 // inbox, and the ones left out are removed from the storage.
 
 import { useEffect, useMemo, useState } from "react";
 import { afterPaint } from "../lib/motion.ts";
-import { firstPicks, matchKey, photoDay, photoFixes, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, type InboxPhoto, type PhotoFix, type PhotoPick, type PhotosFile } from "@touchdown/core";
+import { firstPicks, matchKey, photoDay, photoFixes, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, pickRegistration, registrationMatchForm, type InboxPhoto, type PhotoFix, type PhotoPick, type PhotoPicture, type PhotosFile } from "@touchdown/core";
 import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
 import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
@@ -27,7 +29,7 @@ const BURST_MS = 30_000;
 type Decision = { out: boolean; picks: PhotoPick[] };
 
 
-type Saved = { decisions: Record<string, Decision>; followed: string[] };
+type Saved = { decisions: Record<string, Decision>; followed: string[]; pictures?: PhotoPicture[] };
 
 function loadSaved(name: string): Saved | null {
   try {
@@ -80,6 +82,11 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
     const r = pickRecord(k);
     return r ? !!app.store.get(r.table, r.id) : proposals.has(k) || (fixes.has(k) && !!app.store.get("sightings", fixes.get(k)!.sightingId));
   };
+  // The photo chosen as each aircraft's picture, by its registration as compared: as `touchdown photos` or this review left it.
+  const [pictures, setPictures] = useState<Map<string, PhotoPicture>>(() => {
+    const list = loadSaved(name)?.pictures ?? file.pictures ?? [];
+    return new Map(list.filter((c) => c && typeof c.registration === "string" && typeof c.file === "string").map((c) => [registrationMatchForm(c.registration), c]));
+  });
   const [state, setState] = useState<{ decisions: Map<string, Decision>; followed: Set<string> }>(() => {
     const saved = loadSaved(name);
     return {
@@ -101,11 +108,29 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
 
   useEffect(() => {
     try {
-      localStorage.setItem(SAVED + name, JSON.stringify({ decisions: Object.fromEntries(decisions), followed: [...followed] } satisfies Saved));
+      localStorage.setItem(SAVED + name, JSON.stringify({ decisions: Object.fromEntries(decisions), followed: [...followed], pictures: [...pictures.values()] } satisfies Saved));
     } catch {
       // A private window or a full disk: the choices last as long as the page.
     }
-  }, [name, decisions, followed]);
+  }, [name, decisions, followed, pictures]);
+
+  /** The registration of a photo's subject, the first aircraft chosen for it: the aircraft whose photo it may be made. */
+  const subjectOf = (p: InboxPhoto): string | null => {
+    const d = decisions.get(p.file);
+    return d && !d.out && d.picks[0] ? pickRegistration(app.store, d.picks[0], proposals, fixes) : null;
+  };
+  const isPicture = (p: InboxPhoto) => {
+    const reg = subjectOf(p);
+    return !!reg && pictures.get(registrationMatchForm(reg))?.file === p.file;
+  };
+  const togglePicture = (p: InboxPhoto) => {
+    const reg = subjectOf(p);
+    if (!reg) return;
+    const next = new Map(pictures);
+    if (isPicture(p)) next.delete(registrationMatchForm(reg));
+    else next.set(registrationMatchForm(reg), { registration: reg, file: p.file });
+    setPictures(next);
+  };
 
   const decisionOf = (p: InboxPhoto): Decision => decisions.get(p.file) ?? { out: false, picks: [] };
 
@@ -161,14 +186,19 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
       let added = 0;
       let batchId: string | null = null;
       if (rows.length) {
-        const r = app.importPhotos(rows, name, photos.length, Object.fromEntries(proposals), Object.fromEntries(fixes));
+        const r = app.importPhotos(rows, name, photos.length, Object.fromEntries(proposals), Object.fromEntries(fixes), [...pictures.values()]);
         added = new Set(r.added.map((x) => x.file)).size;
         batchId = r.batchId;
       }
       try {
         await removePhotoFiles(app, leftOut.map((p) => p.file));
         // What is still to place waits in the inbox; a file with nothing left goes with its import.
-        if (waiting) await rewritePhotosFile(app, name, { ...file, photos: photos.filter((p) => !decisionOf(p).out && !decisionOf(p).picks.length) });
+        if (waiting) {
+          const rest = photos.filter((p) => !decisionOf(p).out && !decisionOf(p).picks.length);
+          // A picture chosen among the photos still to place waits with them.
+          const kept = [...pictures.values()].filter((c) => rest.some((p) => p.file === c.file));
+          await rewritePhotosFile(app, name, { ...file, photos: rest, ...(kept.length ? { pictures: kept } : { pictures: undefined }) });
+        }
         else if (batchId) await markImported(app, name, batchId);
         else await rewritePhotosFile(app, name, null);
       } catch {
@@ -198,6 +228,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
           <p className="photo-tile__title">
             <span>{title}</span>
             {uncertain && <span className="photo-tile__how">{t("import.photos.how", { how: uncertain })}</span>}
+            {isPicture(p) && <span className="photo-tile__how">{t("ui.photos.isAircraft")}</span>}
           </p>
           {detail && <p className="photo-tile__detail">{detail}</p>}
         </div>
@@ -321,10 +352,17 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
           actions={(p) => {
             const d = decisionOf(p);
             return (
-              // Left out, the photo keeps its aircraft, so Put back brings back those it had.
-              <button type="button" className="photo-viewer__text-btn" aria-pressed={d.out} onClick={() => decide(p, d.out ? (d.picks.length ? { out: false, picks: d.picks } : firstDecision(p)) : { out: true, picks: d.picks })}>
-                {d.out ? t("import.photos.putBack") : t("import.photos.leaveOut")}
-              </button>
+              <>
+                {subjectOf(p) && (
+                  <button type="button" className="photo-viewer__text-btn" aria-pressed={isPicture(p)} onClick={() => togglePicture(p)}>
+                    {isPicture(p) ? t("ui.photos.isAircraft") : t("ui.photos.makeAircraft")}
+                  </button>
+                )}
+                {/* Left out, the photo keeps its aircraft, so Put back brings back those it had. */}
+                <button type="button" className="photo-viewer__text-btn" aria-pressed={d.out} onClick={() => decide(p, d.out ? (d.picks.length ? { out: false, picks: d.picks } : firstDecision(p)) : { out: true, picks: d.picks })}>
+                  {d.out ? t("import.photos.putBack") : t("import.photos.leaveOut")}
+                </button>
+              </>
             );
           }}
           panel={panel}

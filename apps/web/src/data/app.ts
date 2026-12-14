@@ -66,6 +66,7 @@ import {
   type NewPhoto,
   type NewSighting,
   type PhotoFix,
+  type PhotoPicture,
   type PhotoForFix,
   type PhotoForNew,
 } from "@touchdown/core";
@@ -910,8 +911,8 @@ export class AppData {
   }
 
   /** Add the photos placed in a photos file's review, as one import (docs/25, "The review"). */
-  importPhotos(photos: (NewPhoto | PhotoForNew | PhotoForFix)[], fileName: string, read: number, newSightings: Record<string, NewSighting> = {}, fixes: Record<string, PhotoFix> = {}) {
-    const r = importPhotos(this.store, this.ref, photos, { fileName, read, newSightings, fixes });
+  importPhotos(photos: (NewPhoto | PhotoForNew | PhotoForFix)[], fileName: string, read: number, newSightings: Record<string, NewSighting> = {}, fixes: Record<string, PhotoFix> = {}, pictures: PhotoPicture[] = []) {
+    const r = importPhotos(this.store, this.ref, photos, { fileName, read, newSightings, fixes, pictures });
     if (r.sightings || r.corrected) this.resolve();
     this.notify();
     return r;
