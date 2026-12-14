@@ -53,6 +53,9 @@ export const MIGRATIONS: { to: number; addColumns?: { table: TableName | "*"; co
       { table: "flights", column: "arrivalGate" },
     ],
   },
+  // The photo chosen as an aircraft's picture, and the one shown for a flight in place of its aircraft's (docs/25, "The
+  // aircraft's photo"): empty on older rows, which show the newest as before.
+  { to: 13, addColumns: [{ table: "airframes", column: "picture" }, { table: "flights", column: "picture" }] },
 ];
 
 /** A table file written with an older schema version, brought up to this one. Newer or unknown files are left. */

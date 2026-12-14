@@ -28,6 +28,7 @@ import {
   usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
+import { aircraftPicture, mergeAirframes, pictureFor, removePhotoFrom, saveFlight, setPicture } from "../src/index.ts";
 import { applyChanges, firstPicks, fixKey, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
@@ -524,5 +525,66 @@ describe("changes to photos in the log", () => {
     expect(planChanges(store, ref, [{ op: "photoAdd", file: "c".repeat(32), table: "sightings", id: b.id }]).changes[0]!.status).toBe("missing");
     expect(planChanges(store, ref, [{ op: "photoFirst", file, table: "sightings", id: b.id }]).changes[0]!.status).toBe("missing");
     expect(planChanges(store, ref, [{ op: "photoAdd", file, table: "sightings", id: "01NOPE" }]).changes[0]!.status).toBe("missing");
+  });
+});
+
+describe("the aircraft's photo", () => {
+  const ref = new RefIndex(refTables);
+  const [older, newer, other] = ["a".repeat(32), "b".repeat(32), "c".repeat(32)];
+  const setUp = () => {
+    const store = newStore();
+    const seen = saveSighting(store, ref, { seenOn: "2025-03-14", registrationRaw: "N123AB", airportRaw: "BOS", specialLivery: "Pride" }).row;
+    const again = saveSighting(store, ref, { seenOn: "2026-06-01", registrationRaw: "N123AB", airportRaw: "BOS" }).row;
+    const elsewhere = saveSighting(store, ref, { seenOn: "2026-06-01", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    const flight = saveFlight(store, ref, { scheduledDate: "2025-03-20", flightNumber: "XY101", fromRaw: "BOS", toRaw: "JFK", registrationRaw: "N123AB" }).row;
+    addPhotos(store, [
+      { ownerTable: "sightings", ownerId: seen.id, file: older, source: "OLDER.jpg", takenAt: "2025-03-14T10:00-04:00" },
+      { ownerTable: "sightings", ownerId: again.id, file: newer, source: "NEWER.jpg", takenAt: "2026-06-01T10:00-04:00" },
+      { ownerTable: "sightings", ownerId: elsewhere.id, file: other, source: "OTHER.jpg", takenAt: "2026-06-01T11:00-04:00" },
+    ]);
+    const aircraft = store.get("sightings", seen.id)!.airframeId!;
+    return { store, seen, again, flight: store.get("flights", flight.id)!, aircraft };
+  };
+  const files = (photos: { file: string }[]) => photos.map((p) => p.file);
+
+  it("shows an aircraft's newest photo until one is chosen, then the one chosen, first among its photos", () => {
+    const { store, aircraft } = setUp();
+    expect(files(aircraftPhotos(store, aircraft))).toEqual([newer, older]);
+    expect(setPicture(store, "airframes", aircraft, older)).toBe(true);
+    expect(files(aircraftPhotos(store, aircraft))).toEqual([older, newer]);
+    expect(aircraftPicture(store, aircraft)?.file).toBe(older);
+    // A photo of another aircraft is not one it can show.
+    expect(setPicture(store, "airframes", aircraft, other)).toBe(false);
+    expect(store.get("airframes", aircraft)!.picture).toBe(older);
+    setPicture(store, "airframes", aircraft, null);
+    expect(aircraftPicture(store, aircraft)?.file).toBe(newer);
+  });
+
+  it("shows a flight its aircraft's photo, or the one chosen for it, and its own first photo before its aircraft's", () => {
+    const { store, flight, aircraft } = setUp();
+    expect(pictureFor(store, "flights", flight.id, aircraft)?.file).toBe(newer);
+    // The livery it flew in, kept for the flight when the aircraft's photo shows another.
+    expect(setPicture(store, "flights", flight.id, older)).toBe(true);
+    expect(pictureFor(store, "flights", flight.id, aircraft)?.file).toBe(older);
+    expect(aircraftPicture(store, aircraft)?.file).toBe(newer);
+    setPicture(store, "flights", flight.id, null);
+    addPhotos(store, [{ ownerTable: "flights", ownerId: flight.id, file: "d".repeat(32), source: "GATE.jpg", takenAt: "2025-03-20T08:00-04:00" }]);
+    expect(pictureFor(store, "flights", flight.id, aircraft)?.file).toBe("d".repeat(32));
+  });
+
+  it("goes back to the newest when the photo chosen is taken off the aircraft's records", () => {
+    const { store, seen, aircraft } = setUp();
+    setPicture(store, "airframes", aircraft, older);
+    removePhotoFrom(store, older, { table: "sightings", id: seen.id });
+    expect(aircraftPicture(store, aircraft)?.file).toBe(newer);
+  });
+
+  it("keeps the photo chosen when its aircraft is merged into another without one", () => {
+    const { store, aircraft } = setUp();
+    const into = saveSighting(store, ref, { seenOn: "2026-07-01", registrationRaw: "N999ZZ", airportRaw: "BOS" }).row.airframeId!;
+    setPicture(store, "airframes", aircraft, older);
+    mergeAirframes(store, ref, into, aircraft);
+    expect(store.get("airframes", into)!.picture).toBe(older);
+    expect(aircraftPicture(store, into)?.file).toBe(older);
   });
 });

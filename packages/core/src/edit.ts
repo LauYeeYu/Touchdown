@@ -218,6 +218,12 @@ export function mergeAirframes(store: Store, ref: RefIndex, into: string, from: 
       if (dup) store.remove("registration_periods", p.id);
       else store.update("registration_periods", p.id, { airframeId: into });
     }
+    // The photo chosen for `from` stays chosen, its photos now `into`'s, unless `into` has one of its own (docs/25, "The aircraft's photo").
+    const chosen = store.get("airframes", from)?.picture;
+    if (chosen && !store.get("airframes", into)?.picture) {
+      keepHistory(store, "airframes", into, opts);
+      store.update("airframes", into, { picture: chosen });
+    }
     keepHistory(store, "airframes", from, opts);
     store.remove("airframes", from);
     return { resolved: resolveAirframes(store, ref) };

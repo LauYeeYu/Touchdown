@@ -3,7 +3,7 @@
 import { c, table, type RowOf, type TableDef, type ValuesOf } from "./columns.ts";
 
 export const SCHEMA_NAME = "touchdown";
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 export const SOURCE_KINDS = ["manual", "fr24_csv", "sheet", "csv", "api"] as const;
 export const SEAT_POSITIONS = ["window", "middle", "aisle"] as const;
@@ -62,6 +62,9 @@ export const flights = table("flights", "user", [
   c.ref("airframeId", "airframes"),
   c.text("livery"),
   c.text("specialLivery"),
+  // The photo shown for the flight in place of its aircraft's (docs/25, "The aircraft's photo"): the `file` of a photo of
+  // any record of its aircraft, such as one in the special livery it flew in. Empty: its own first photo, else its aircraft's.
+  c.text("picture"),
   c.real("distanceKmOverride"),
   c.integer("durationMinOverride"),
   c.text("notes"),
@@ -161,6 +164,9 @@ export const airframes = table("airframes", "user", [
   c.text("factsProvider"),
   c.datetime("factsFetchedAt"),
   c.text("notes"),
+  // The photo chosen as the aircraft's picture (docs/25, "The aircraft's photo"): the `file` of a photo of one of its
+  // records. Empty, or no longer one of its photos: its newest.
+  c.text("picture"),
 ]);
 
 export const registrationPeriods = table("registration_periods", "child", [

@@ -52,10 +52,19 @@ export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: str
 }
 
 /**
- * An aircraft's photos (docs/25, "Viewing"): those of its sightings and flights, newest first, each record's in its
- * own order. The first is the aircraft's picture.
+ * An aircraft's photos (docs/25, "Viewing"): the one chosen as its picture first (docs/25, "The aircraft's photo"),
+ * then those of its sightings and flights, newest first, each record's in its own order. The first is the aircraft's
+ * picture: its newest, until one is chosen.
  */
 export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
+  const photos = newestPhotos(store, airframeId);
+  const chosen = store.get("airframes", airframeId)?.picture;
+  const i = chosen ? photos.findIndex((p) => p.file === chosen) : -1;
+  return i > 0 ? [photos[i]!, ...photos.slice(0, i), ...photos.slice(i + 1)] : photos;
+}
+
+/** An aircraft's photos, newest first, each record's in its own order. */
+function newestPhotos(store: Store, airframeId: string): Photo[] {
   const records: { table: PhotoOwner; id: string; day: string }[] = [
     ...store.all("sightings").filter((s) => s.airframeId === airframeId).map((s) => ({ table: "sightings" as const, id: s.id, day: s.seenAt ?? s.seenOn ?? "" })),
     ...store.all("flights").filter((f) => f.airframeId === airframeId).map((f) => ({ table: "flights" as const, id: f.id, day: f.scheduledDate ?? "" })),
@@ -74,9 +83,46 @@ export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
     .filter((p) => !seen.has(p.file) && !!seen.add(p.file));
 }
 
-/** The picture for a record: its own first photo, else its aircraft's newest. */
+/** An aircraft's picture (docs/25, "The aircraft's photo"): the photo chosen, else its newest. */
+export const aircraftPicture = (store: Store, airframeId: string): Photo | null => aircraftPhotos(store, airframeId)[0] ?? null;
+
+/**
+ * The picture for a record (docs/25, "The aircraft's photo"): for a flight, the photo chosen for it among its
+ * aircraft's; else the record's own first photo, else its aircraft's picture.
+ */
 export function pictureFor(store: Store, ownerTable: PhotoOwner, ownerId: string, airframeId?: string | null): Photo | null {
-  return recordPicture(store, ownerTable, ownerId) ?? (airframeId ? (aircraftPhotos(store, airframeId)[0] ?? null) : null);
+  if (ownerTable === "flights") {
+    const chosen = store.get("flights", ownerId)?.picture;
+    const hit = chosen ? pictureChoices(store, "flights", ownerId).find((p) => p.file === chosen) : null;
+    if (hit) return hit;
+  }
+  return recordPicture(store, ownerTable, ownerId) ?? (airframeId ? aircraftPicture(store, airframeId) : null);
+}
+
+/** What has a picture chosen: an aircraft, or a flight that shows another of its aircraft's photos. */
+export type PictureOwner = "airframes" | "flights";
+
+/**
+ * The photos a picture is chosen from (docs/25, "The aircraft's photo"): an aircraft's, and for a flight its aircraft's,
+ * or its own when it has no aircraft.
+ */
+export function pictureChoices(store: Store, table: PictureOwner, id: string): Photo[] {
+  if (table === "airframes") return aircraftPhotos(store, id);
+  const f = store.get("flights", id);
+  if (!f) return [];
+  return f.airframeId ? aircraftPhotos(store, f.airframeId) : photosOf(store, "flights", id);
+}
+
+/**
+ * Choose an aircraft's picture, or the photo shown for a flight; null goes back to the aircraft's newest, or for a
+ * flight to its own first photo, else its aircraft's picture. Whether the photo is one it can show.
+ */
+export function setPicture(store: Store, table: PictureOwner, id: string, file: string | null): boolean {
+  const row = store.get(table, id);
+  if (!row) return false;
+  if (file !== null && !pictureChoices(store, table, id).some((p) => p.file === file)) return false;
+  if ((row.picture ?? null) !== file) store.update(table, id, { picture: file });
+  return true;
 }
 
 /** A photo to add: its row's values, without position, which follows the record's photos already there. */
