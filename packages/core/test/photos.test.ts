@@ -587,4 +587,26 @@ describe("the aircraft's photo", () => {
     expect(store.get("airframes", into)!.picture).toBe(older);
     expect(aircraftPicture(store, into)?.file).toBe(older);
   });
+
+  it("reads, shows, applies and undoes a change of the photo shown, and says when the photo is not the aircraft's", () => {
+    const { store, flight, aircraft } = setUp();
+    expect("changes" in readChanges([{ op: "picture", table: "airframes", id: aircraft, file: older }, { op: "picture", table: "flights", id: flight.id, file: null }])).toBe(true);
+    expect(readChanges([{ op: "picture", table: "sightings", id: aircraft, file: older }])).toMatchObject({ error: expect.stringContaining("table") });
+    expect(readChanges([{ op: "picture", table: "airframes", id: aircraft, file: "../x" }])).toMatchObject({ error: expect.any(String) });
+    const choose = { op: "picture" as const, table: "airframes" as const, id: aircraft, file: older };
+    const plan = planChanges(store, ref, [choose]).changes[0]!;
+    expect([plan.status, plan.action, plan.title]).toEqual(["pending", "Photo shown", expect.stringContaining("N123AB")]);
+    expect(plan.lines.map((l) => [l.label, l.before, l.after])).toEqual([["Photo", "NEWER.jpg, 1 Jun 2026", "OLDER.jpg, 14 Mar 2025"]]);
+    const { batchId } = applyChanges(store, ref, [choose], () => true, { fileName: "picture-1.json", now: Date.UTC(2026, 6, 1) });
+    expect(aircraftPicture(store, aircraft)?.file).toBe(older);
+    expect(planChanges(store, ref, [choose]).changes[0]!.status).toBe("done");
+    undoImport(store, ref, batchId);
+    expect(store.get("airframes", aircraft)!.picture ?? null).toBe(null);
+
+    const forFlight = { op: "picture" as const, table: "flights" as const, id: flight.id, file: older };
+    applyChanges(store, ref, [forFlight], () => true, { fileName: "picture-2.json" });
+    const back = planChanges(store, ref, [{ ...forFlight, file: null }]).changes[0]!;
+    expect(back.lines.map((l) => [l.before, l.after])).toEqual([["OLDER.jpg, 14 Mar 2025", "NEWER.jpg, 1 Jun 2026, the aircraft's photo"]]);
+    expect(planChanges(store, ref, [{ ...choose, file: other }]).changes[0]!.status).toBe("missing");
+  });
 });

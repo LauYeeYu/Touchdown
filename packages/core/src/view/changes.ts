@@ -10,7 +10,7 @@ import { phasesOf } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { applyChange, changeStatus, copyStore, currentFindings, type ChangeStatus, type InboxChange } from "../import/changes.ts";
 import { airframeFactsEffect } from "../identity/facts.ts";
-import { photoRecords, photosOf } from "../photos/index.ts";
+import { aircraftPicture, photoRecords, photosOf, pictureFor, type Photo, type PictureOwner } from "../photos/index.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { RefIndex } from "../ref/index.ts";
 import { RULES, type Finding } from "../rules/types.ts";
@@ -239,6 +239,7 @@ const ACTION: Record<InboxChange["op"], MessageKey> = {
   photoRemove: "changes.action.photoRemove",
   photoFirst: "changes.action.photoFirst",
   photoTime: "changes.action.photoTime",
+  picture: "changes.action.picture",
 };
 
 /** A photo by its export's name, as the user knows it. */
@@ -248,6 +249,17 @@ const photoSource = (s: Store, file: string) => photoRecords(s, file)[0]?.source
 function photoAircraft(s: Store, file: string): string {
   const regs = photoRecords(s, file).map((p) => (p.ownerTable === "flights" ? s.get("flights", p.ownerId) : s.get("sightings", p.ownerId))?.registration ?? "");
   return series([...new Set(regs.filter(Boolean))]);
+}
+
+/** A photo by its export's name and the day it was taken: "DSC_1234.jpg, 3 May 2024". */
+const photoLabel = (p: Photo | null) => (p ? [p.source ?? p.file, p.takenAt ? dayMonthYear(p.takenAt.slice(0, 10)) : ""].filter(Boolean).join(", ") : "");
+
+/** The photo an aircraft or a flight shows (docs/25, "The aircraft's photo"), by name; a flight's own choice apart from its aircraft's. */
+function pictureLabel(s: Store, table: PictureOwner, id: string): string {
+  if (table === "airframes") return photoLabel(aircraftPicture(s, id));
+  const f = s.get("flights", id);
+  const shown = f ? pictureFor(s, "flights", id, f.airframeId) : null;
+  return shown && !f?.picture && f?.airframeId && aircraftPicture(s, f.airframeId)?.file === shown.file ? t("changes.picture.aircraftOwn", { photo: photoLabel(shown) }) : photoLabel(shown);
 }
 
 /** A record's first photo, by its export's name. */
@@ -350,6 +362,10 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
           photoBefore = c.op === "photoFirst" ? firstPhoto(shown, c.table, c.id) : photoAircraft(shown, c.file);
           // Named before the change: a photo taken off its last record is in the log no more.
           photoName = photoSource(shown, c.file);
+          break;
+        case "picture":
+          p.title = c.table === "airframes" ? aircraftTitle(shown, ref, c.id) : recordTitle(shown, ref, "flights", c.id, o.codes);
+          photoBefore = pictureLabel(shown, c.table, c.id);
           break;
         case "photoTime": {
           // The photo by its export's name, and the record it goes with first.
@@ -455,6 +471,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         ];
       }
       if (active && c.op === "photoFirst") p.lines = [{ field: "first", label: t("changes.field.firstPhoto"), before: photoBefore, after: firstPhoto(shown, c.table, c.id), private: false }];
+      if (active && c.op === "picture") p.lines = [{ field: "picture", label: t("changes.field.picture"), before: photoBefore, after: pictureLabel(shown, c.table, c.id), private: false }];
       if (active && c.op === "photoTime") p.lines = [{ field: "taken", label: t("changes.field.photoTime"), before: photoBefore ? dateTimeYearLabel(photoBefore) : "", after: dateTimeYearLabel(c.takenAt), private: false }];
       if (active && c.op === "delete" && before) p.lines = lines(c.table === "flights" ? FLIGHT_SHOW.slice(0, 5) : SIGHTING_SHOW.slice(0, 5), before, ctx(shown), null, ctx(shown)).map((l) => ({ ...l, after: "" }));
       planned.push(p);

@@ -25,7 +25,7 @@ import { phasesOf, setPhases } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { undoImport } from "./pipeline.ts";
 import { attachTrack, MAX_TRACK_POINTS, removeTrack, simplifyTrack, trackDistanceKm, type TrackFile, type TrackPointInput } from "../tracks.ts";
-import { addPhotoTo, makeFirstPhoto, photoRecords, photosOf, removePhotoFrom } from "../photos/index.ts";
+import { addPhotoTo, makeFirstPhoto, photoRecords, photosOf, pictureChoices, removePhotoFrom, setPicture, type PictureOwner } from "../photos/index.ts";
 import { PHOTO_NAME_RE } from "../photos/names.ts";
 
 export type RecordTable = "flights" | "sightings";
@@ -58,7 +58,12 @@ export type InboxChange =
   /** A photo made its record's first, the record's picture. */
   | { op: "photoFirst"; file: string; table: RecordTable; id: string }
   /** A photo's time, on every row of it: the same instant at the place it was taken (`touchdown photos times`). */
-  | { op: "photoTime"; file: string; takenAt: string };
+  | { op: "photoTime"; file: string; takenAt: string }
+  /**
+   * The photo chosen as an aircraft's picture, or shown for a flight in place of its aircraft's (docs/25, "The
+   * aircraft's photo"); null goes back to the newest, or for a flight to its aircraft's.
+   */
+  | { op: "picture"; table: PictureOwner; id: string; file: string | null };
 
 /** A track point in a change file: Unix seconds, latitude, longitude, altitude (ft), ground speed (kt), heading. */
 export type TrackPointTuple = [number, number, number, number | null, number | null, number | null];
@@ -89,7 +94,7 @@ function trackPointsProblem(points: unknown): string | null {
 }
 
 export type ChangeOp = InboxChange["op"];
-export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime"];
+export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime", "picture"];
 
 const text = (v: unknown, max: number) => v === null || (typeof v === "string" && v.length <= max);
 const dateOrNull = (v: unknown) => v === null || v === undefined || (typeof v === "string" && isValidDate(v));
@@ -285,6 +290,11 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
       case "photoTime":
         if (keys(["file", "takenAt"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
         if (typeof c.takenAt !== "string" || !isValidDateTime(c.takenAt)) return bad(t("importer.changes.malformed"));
+        break;
+      case "picture":
+        if (keys(["table", "id", "file"]).length || !(c.file === null || (typeof c.file === "string" && PHOTO_NAME_RE.test(c.file)))) return bad(t("importer.changes.photo"));
+        if (c.table !== "airframes" && c.table !== "flights") return bad(t("importer.changes.table"));
+        if (!isId(c.id)) return bad(t("importer.changes.malformed"));
         break;
     }
     out.push(c as unknown as InboxChange);
@@ -714,6 +724,12 @@ export function changeStatus(store: Store, ref: RefIndex, c: InboxChange, findin
       if (!rows.length) return { status: "missing", note: t("importer.status.photoGone") };
       return rows.every((r) => r.takenAt === c.takenAt) ? done(t("importer.status.photoTimeSame")) : ok;
     }
+    case "picture": {
+      const row = store.get(c.table, c.id);
+      if (!row) return { status: "missing", note: c.table === "airframes" ? t("importer.status.aircraftGone") : t("importer.status.flightGone") };
+      if (c.file !== null && !pictureChoices(store, c.table, c.id).some((p) => p.file === c.file)) return { status: "missing", note: t("importer.status.pictureNotOf") };
+      return (row.picture ?? null) === c.file ? done(t("importer.status.pictureSame")) : ok;
+    }
   }
 }
 
@@ -806,6 +822,9 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
       return null;
     case "photoTime":
       for (const r of photoRecords(store, c.file)) if (r.takenAt !== c.takenAt) store.update("photos", r.id, { takenAt: c.takenAt });
+      return null;
+    case "picture":
+      setPicture(store, c.table, c.id, c.file);
       return null;
   }
 }

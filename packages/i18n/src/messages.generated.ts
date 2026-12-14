@@ -348,6 +348,9 @@ export interface MessageArgs {
   "changes.action.photoRemove": {};
   "changes.action.photoFirst": {};
   "changes.action.photoTime": {};
+  "changes.action.picture": {};
+  "changes.field.picture": {};
+  "changes.picture.aircraftOwn": { photo: "text" };
   "changes.field.type": {};
   "changes.field.distance": {};
   "changes.field.duration": {};
@@ -2440,6 +2443,8 @@ export interface MessageArgs {
   "importer.status.photoThere": {};
   "importer.status.photoGone": {};
   "importer.status.photoFirst": {};
+  "importer.status.pictureNotOf": {};
+  "importer.status.pictureSame": {};
   "importer.status.photoTimeSame": {};
   "importer.apply.undoLeft": { count: "number" };
   "importer.apply.merged": {};
