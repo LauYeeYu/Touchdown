@@ -1,10 +1,11 @@
 // A record's own photos on its page (docs/25, "Viewing"): thumbnails that open the viewer, and adding photos from
 // this device (docs/25, "Adding photos in the web app"). The first photo is the record's picture. In the viewer, the
-// other aircraft on a photo are its other records, added and taken off there (docs/25, "Photos of several aircraft").
-// On a share link the photos show without the controls.
+// other aircraft on a photo are its other records, added and taken off there (docs/25, "Photos of several aircraft"),
+// and a photo is made the aircraft's photo there (docs/25, "The aircraft's photo"). On a share link the photos show
+// without the controls.
 
-import { useRef, useState } from "react";
-import { photoDay, photoRecords, photosOf, type Photo, type PhotoOwner } from "@touchdown/core";
+import { useRef, useState, type ReactNode } from "react";
+import { aircraftPhotos, aircraftPicture, photoDay, photoRecords, photosOf, pictureChoices, pictureFor, type Photo, type PhotoOwner } from "@touchdown/core";
 import { photoAircraftDetails } from "@touchdown/core/view";
 import { codeStyle } from "../lib/codes.ts";
 import { series, t } from "@touchdown/i18n";
@@ -28,6 +29,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
 
   // The photo's rows for its other records: the other aircraft on it.
   const others = (p: Photo) => photoRecords(app.store, p.file).filter((r) => !(r.ownerTable === table && r.ownerId === id));
+  const record = table === "sightings" ? app.store.get("sightings", id) : app.store.get("flights", id);
   const recordDay = table === "sightings" ? (app.store.get("sightings", id)?.seenOn ?? null) : null;
   const panel = (p: Photo) => {
     const rows = others(p);
@@ -128,6 +130,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
                       </button>
                     )}
                     {i === 0 && photos.length > 1 && <span className="photo-viewer__first">{t("ui.photos.isFirst")}</span>}
+                    {record?.airframeId && <AircraftPhotoChoice airframeId={record.airframeId} photo={p} />}
                     <button
                       type="button"
                       className="photo-viewer__text-btn"
@@ -153,7 +156,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
  * Photos to look at, with no controls: an aircraft's on its page, a sighting's on a share link. `also` names the other
  * aircraft on a photo, where the page knows them.
  */
-export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: string; also?: (p: Photo) => string[] }) {
+export function PhotoSection({ photos, name, also, actions }: { photos: Photo[]; name: string; also?: (p: Photo) => string[]; actions?: (p: Photo, i: number) => ReactNode }) {
   const { app } = useApp();
   const [viewing, setViewing] = useState<number | null>(null);
   return (
@@ -171,6 +174,7 @@ export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: st
           onClose={() => setViewing(null)}
           aircraft={(p) => photoAircraftDetails(app.store, app.ref, p.file, codeStyle())}
           credit={creditOf(app)}
+          actions={actions}
           caption={(p) => {
             const more = also?.(p) ?? [];
             return (
@@ -184,6 +188,78 @@ export function PhotoSection({ photos, name, also }: { photos: Photo[]; name: st
         />
       )}
     </section>
+  );
+}
+
+/**
+ * The viewer's choice of an aircraft's photo (docs/25, "The aircraft's photo"): a mark on the one it shows, its newest
+ * until one is chosen, and a button on the others.
+ */
+export function AircraftPhotoChoice({ airframeId, photo }: { airframeId: string; photo: Photo }) {
+  const { app } = useApp();
+  // One photo is its photo whatever is chosen.
+  if (aircraftPhotos(app.store, airframeId).length < 2) return null;
+  if (aircraftPicture(app.store, airframeId)?.file === photo.file) return <span className="photo-viewer__first">{t("ui.photos.isAircraft")}</span>;
+  return (
+    <button type="button" className="photo-viewer__text-btn" onClick={() => app.setPicture("airframes", airframeId, photo.file)}>
+      {t("ui.photos.makeAircraft")}
+    </button>
+  );
+}
+
+/**
+ * The photo a flight shows, chosen among its aircraft's (docs/25, "The aircraft's photo"): the aircraft's photo until
+ * another is chosen, such as one in the special livery it flew in. A button that opens them in the viewer, starting
+ * at the one shown.
+ */
+export function FlightPhotoChoice({ flightId, name }: { flightId: string; name: string }) {
+  const { app } = useApp();
+  const [viewing, setViewing] = useState<number | null>(null);
+  const f = app.store.get("flights", flightId);
+  const photos = pictureChoices(app.store, "flights", flightId);
+  if (app.readOnly || !f || photos.length < 2) return null;
+  const shown = pictureFor(app.store, "flights", flightId, f.airframeId);
+  // Shown because it was chosen, or as the flight's own first photo; otherwise as its aircraft's photo.
+  const forFlight = (!!f.picture && f.picture === shown?.file) || photosOf(app.store, "flights", flightId).some((p) => p.file === shown?.file);
+  return (
+    <>
+      <button type="button" className="btn btn--quiet btn--small" onClick={() => setViewing(Math.max(0, photos.findIndex((p) => p.file === shown?.file)))}>
+        <Icon name="images" />
+        {t("flights.detail.aircraft.choosePhoto")}
+      </button>
+      {viewing !== null && (
+        <PhotoViewer
+          photos={photos}
+          start={viewing}
+          alt={(p) => t("ui.photos.alt", { name, n: photos.indexOf(p) + 1 })}
+          onClose={() => setViewing(null)}
+          aircraft={(p) => photoAircraftDetails(app.store, app.ref, p.file, codeStyle())}
+          credit={creditOf(app)}
+          caption={(p) => (
+            <>
+              {name}
+              <small>{p.takenAt ? dateTimeYearLabel(p.takenAt) : t("ui.photos.noTime")}</small>
+            </>
+          )}
+          actions={(p) =>
+            p.file === shown?.file ? (
+              <>
+                <span className="photo-viewer__first">{forFlight ? t("ui.photos.isForFlight") : t("ui.photos.isAircraft")}</span>
+                {f.picture && (
+                  <button type="button" className="photo-viewer__text-btn" onClick={() => app.setPicture("flights", flightId, null)}>
+                    {t("ui.photos.useAircraft")}
+                  </button>
+                )}
+              </>
+            ) : (
+              <button type="button" className="photo-viewer__text-btn" onClick={() => app.setPicture("flights", flightId, p.file)}>
+                {t("ui.photos.showForFlight")}
+              </button>
+            )
+          }
+        />
+      )}
+    </>
   );
 }
 

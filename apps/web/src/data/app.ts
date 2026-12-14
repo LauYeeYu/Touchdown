@@ -61,6 +61,8 @@ import {
   addPhotos,
   addPhotoTo,
   orderPhotos,
+  setPicture,
+  type PictureOwner,
   type NewPhoto,
   type NewSighting,
   type PhotoFix,
@@ -941,6 +943,13 @@ export class AppData {
   orderPhotos(ids: string[]) {
     orderPhotos(this.store, ids);
     this.notify();
+  }
+
+  /** Choose an aircraft's photo, or the photo shown for a flight; null goes back to the default (docs/25, "The aircraft's photo"). */
+  setPicture(table: PictureOwner, id: string, file: string | null) {
+    const done = setPicture(this.store, table, id, file);
+    this.notify();
+    return done;
   }
 
   undoImport(batchId: string, force = false) {

@@ -159,6 +159,7 @@
   "detail.aircraft.title": "飞机",
   "detail.aircraft.noReg": "未记录注册号",
   "detail.aircraft.thisFlight": "本次航班",
+  "detail.aircraft.choosePhoto": "选择照片",
   "detail.aircraft.spotted": "{place, select, yes {在{airport}拍到} other {拍到}}",
   "detail.aircraft.identity": "{aged, select, yes {{built}\u2060年首飞，执飞本次航班时机龄约{age, plural, other {#年}}。} other {}}{serial, select, known {序列号{msn}。} other {序列号尚未查到，暂按注册号和日期匹配。}}",
   "detail.seat.title": "座位和机票",

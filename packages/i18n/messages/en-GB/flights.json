@@ -159,6 +159,7 @@
   "detail.aircraft.title": "The aircraft",
   "detail.aircraft.noReg": "No registration recorded",
   "detail.aircraft.thisFlight": "This flight",
+  "detail.aircraft.choosePhoto": "Choose the photo",
   "detail.aircraft.spotted": "{place, select, yes {Spotted at {airport}} other {Spotted}}",
   "detail.aircraft.identity": "{aged, select, yes {First flown in {built}, about {age, plural, one {#\u00a0year} other {#\u00a0years}} old on this flight. } other {}}{serial, select, known {Serial number {msn}.} other {Serial number not known yet, so this aircraft is matched by registration and date until one is.}}",
   "detail.seat.title": "Seat and ticket",

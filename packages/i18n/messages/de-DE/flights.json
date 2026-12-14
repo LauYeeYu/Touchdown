@@ -159,6 +159,7 @@
   "detail.aircraft.title": "Das Flugzeug",
   "detail.aircraft.noReg": "Kein Kennzeichen erfasst",
   "detail.aircraft.thisFlight": "Dieser Flug",
+  "detail.aircraft.choosePhoto": "Foto wählen",
   "detail.aircraft.spotted": "{place, select, yes {Gesichtet in {airport}} other {Gesichtet}}",
   "detail.aircraft.identity": "{aged, select, yes {Erstflug {built}, bei diesem Flug etwa {age, plural, one {#\u00a0Jahr} other {#\u00a0Jahre}} alt. } other {}}{serial, select, known {Seriennummer {msn}.} other {Seriennummer noch nicht bekannt, daher wird dieses Flugzeug über Kennzeichen und Datum zugeordnet, bis sie bekannt ist.}}",
   "detail.seat.title": "Sitzplatz und Ticket",

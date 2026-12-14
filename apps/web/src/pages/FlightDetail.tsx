@@ -30,6 +30,7 @@ import type { FigureContent } from "../lib/figure.ts";
 import { flightFigure } from "../lib/preview.ts";
 import { flightWords } from "../lib/figureWords.ts";
 import { Credit, Photo } from "../components/Photo.tsx";
+import { FlightPhotoChoice } from "../components/RecordPhotos.tsx";
 import { Silhouette, trackMarker } from "../components/Silhouette.tsx";
 import { flownIn, LiveryBand, photographedIn } from "../components/LiveryBand.tsx";
 import { FindingList } from "../components/Findings.tsx";
@@ -665,6 +666,7 @@ export function FlightDetail() {
         <div id="aircraft">
           <div className="section__head">
             <h2 className="section__title">{t("flights.detail.aircraft.title")}</h2>
+            <FlightPhotoChoice flightId={f.id} name={f.registration ?? typeText} />
           </div>
           {/* The whole card opens the aircraft's page, as on Home; the flights listed in it keep their own links. */}
           <article className={`card aircraft-card${airframe ? " stretch" : ""}`} id="aircraft-card">

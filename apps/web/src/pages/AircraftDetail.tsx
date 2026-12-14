@@ -15,7 +15,7 @@ import { airlineLabel, dateOnly, dayMonthYear, modelLabel, PHASE_LABEL, typeName
 import { Icon } from "../lib/icons.tsx";
 import { Credit, Photo } from "../components/Photo.tsx";
 import { ShareButton } from "../components/ShareDialog.tsx";
-import { PhotoSection } from "../components/RecordPhotos.tsx";
+import { AircraftPhotoChoice, PhotoSection } from "../components/RecordPhotos.tsx";
 import { periodVideo } from "../lib/videoContent.ts";
 import { aircraftWords } from "../lib/figureWords.ts";
 import { sortedFlights } from "@touchdown/core/view";
@@ -63,7 +63,7 @@ export function AircraftDetail() {
   if (!v) return <NotFound what={t("aircraft.detail.notFound", { where: shared ? "link" : "log" })} back={{ to: "/aircraft", label: t("aircraft.detail.all") }} />;
   const a = v.airframe;
   const regs = store.all("registration_periods").filter((p) => p.airframeId === a.id);
-  // The user's own photos of it, newest first: the first is its picture (docs/25, "Viewing").
+  // The user's own photos of it: the one chosen as its photo first, then newest first (docs/25, "The aircraft's photo").
   const own = aircraftPhotos(store, a.id);
   // The other aircraft on a photo of it: its records that are not this aircraft's.
   const alsoOn = (p: OwnPhotoRow) =>
@@ -227,7 +227,7 @@ export function AircraftDetail() {
         />
       )}
 
-      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} also={alsoOn} />}
+      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} also={alsoOn} actions={shared || own.length < 2 ? undefined : (p) => <AircraftPhotoChoice airframeId={a.id} photo={p} />} />}
 
       <section className="section detail-grid">
         <div>

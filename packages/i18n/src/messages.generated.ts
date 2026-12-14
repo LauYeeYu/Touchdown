@@ -1879,6 +1879,7 @@ export interface MessageArgs {
   "flights.detail.aircraft.title": {};
   "flights.detail.aircraft.noReg": {};
   "flights.detail.aircraft.thisFlight": {};
+  "flights.detail.aircraft.choosePhoto": {};
   "flights.detail.aircraft.spotted": { airport: "text"; place: "choice" };
   "flights.detail.aircraft.identity": { age: "number"; aged: "choice"; built: "text"; msn: "text"; serial: "choice" };
   "flights.detail.seat.title": {};
@@ -3568,6 +3569,11 @@ export interface MessageArgs {
   "ui.photos.noTime": {};
   "ui.photos.makeFirst": {};
   "ui.photos.isFirst": {};
+  "ui.photos.makeAircraft": {};
+  "ui.photos.isAircraft": {};
+  "ui.photos.showForFlight": {};
+  "ui.photos.isForFlight": {};
+  "ui.photos.useAircraft": {};
   "ui.photos.remove": {};
   "ui.photos.removeConfirm": {};
   "ui.photos.yours": {};
