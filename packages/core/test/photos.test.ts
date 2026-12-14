@@ -207,6 +207,17 @@ describe("photos in the log", () => {
     expect(store.all("photos")).toHaveLength(0);
   });
 
+  it("leaves out a photo the log has already, imported on another device, and makes no sighting for it", () => {
+    const store = newStore();
+    const s = sighting(store);
+    importPhotos(store, ref, [{ ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32) }], { fileName: "photos-1.json", read: 1 });
+    const newSightings = { n1: { registration: "N555ZZ", date: "2026-03-14", airport: "BOS", operator: null, typeCode: "B738", model: null } };
+    const { added, sightings } = importPhotos(store, ref, [{ newSighting: "n1", file: "a".repeat(32) }], { fileName: "photos-1.json", read: 1, newSightings });
+    expect([added.length, sightings]).toEqual([0, 0]);
+    expect(store.all("sightings")).toHaveLength(1);
+    expect(store.all("photos")).toHaveLength(1);
+  });
+
   it("puts one photo of several aircraft with each of their records, and counts it once in the import", () => {
     const store = newStore();
     const a = sighting(store);

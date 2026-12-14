@@ -16,15 +16,18 @@ import { applyChange, sightingEdit, type EditInput } from "./changes.ts";
  * standing in for a sighting just corrected is that sighting). Each photo's time is given at its record's airport
  * when the camera kept another zone (`photoTimeAtPlace`). Every row the import touches gets a history row with
  * its version before, none for a row it creates, so undoing it puts each back, a corrected registration included. A
- * photo of several aircraft comes once for each record; the batch counts photos, not rows.
+ * photo of several aircraft comes once for each record; the batch counts photos, not rows. A photo the log has already,
+ * imported from the same file on another device while this review was open, is left out before anything is made for it.
  */
 export function importPhotos(
   store: Store,
   ref: RefIndex,
-  photos: (NewPhoto | PhotoForNew | PhotoForFix)[],
+  given: (NewPhoto | PhotoForNew | PhotoForFix)[],
   meta: { fileName: string; read: number; now?: number; newSightings?: Record<string, NewSighting>; fixes?: Record<string, PhotoFix> },
 ): { batchId: string; added: Photo[]; sightings: number; corrected: number } {
   const now = meta.now ?? Date.now();
+  const inLog = new Set(store.all("photos").map((p) => p.file));
+  const photos = given.filter((p) => !inLog.has(p.file));
   const first = new Map<string, Change>();
   const unsubscribe = store.subscribe((list) => {
     for (const c of list) {
