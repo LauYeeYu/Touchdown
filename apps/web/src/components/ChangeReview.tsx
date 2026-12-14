@@ -8,6 +8,7 @@ import type { ChangeStatus, InboxChange } from "@touchdown/core";
 import { inSentence, sentenceGap, t } from "@touchdown/i18n";
 import { planChanges, takeByDefault, type PlannedChange, type PlannedLine } from "@touchdown/core/view";
 import { useApp } from "../data/context.tsx";
+import { beforeImport } from "../data/inbox.ts";
 import { codeStyle } from "../lib/codes.ts";
 import { Icon } from "../lib/icons.tsx";
 import { FindingList } from "./Findings.tsx";
@@ -42,16 +43,19 @@ export interface ChangeReviewProps {
   onBack: () => void;
   onImported: (applied: number, batchId: string, messages: string[]) => void;
   onDiscard: () => void;
+  /** The file left the inbox while it was open, imported or discarded elsewhere. */
+  onGone: () => void;
 }
 
-export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBack, onImported, onDiscard }: ChangeReviewProps) {
+export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBack, onImported, onDiscard, onGone }: ChangeReviewProps) {
   const { app, version } = useApp();
   // What the user chose, by change; the rest follow takeByDefault.
   const [chosen, setChosen] = useState<Map<number, boolean>>(new Map());
   const take = (i: number, status: ChangeStatus) => chosen.get(i) ?? takeByDefault(i, status);
   const settings = app.settings();
+  const planNow = () => planChanges(app.store, app.ref, changes, { codes: codeStyle(), unit: settings.distanceUnit, models: settings.modelNaming, showPrivate: true, take });
   const plan = useMemo(
-    () => planChanges(app.store, app.ref, changes, { codes: codeStyle(), unit: settings.distanceUnit, models: settings.modelNaming, showPrivate: true, take }),
+    planNow,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [app, version, changes, chosen],
   );
@@ -61,11 +65,20 @@ export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBa
   const nothing = plan.changes.length - plan.open;
 
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const commit = async () => {
     if (busy) return;
     // The button shows it is working before the import holds the page.
     setBusy(true);
     await afterPaint();
+    // The same file may have been imported elsewhere while the review was open (docs/21, "One file in two places"):
+    // the log is synced and the file looked for again first, and a change whose state moved meanwhile is shown again.
+    if (fromInbox && (await beforeImport(app, fileName)) === "gone") return onGone();
+    if (planNow().changes.some((p, i) => p.status !== plan.changes[i]?.status)) {
+      setNotice(t("import.inbox.logChanged"));
+      setBusy(false);
+      return;
+    }
     const r = app.applyChanges(changes, take, fileName);
     onImported(r.applied, r.batchId, r.messages);
   };
@@ -120,6 +133,12 @@ export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBa
           </div>
           <FindingList findings={plan.findings} showRule readOnly />
         </section>
+      )}
+      {notice && (
+        <p className="status-line status-line--check" role="alert">
+          <Icon name="triangle-alert" />
+          <span>{notice}</span>
+        </p>
       )}
       <div className="commit-bar" aria-busy={busy}>
         <p role="status">{busy ? t("import.importing") : t("import.changes.commit", { count: taken.length, left: taken.length < plan.open ? plan.open - taken.length : 0 })}</p>

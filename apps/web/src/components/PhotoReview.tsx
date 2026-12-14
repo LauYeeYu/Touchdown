@@ -14,7 +14,7 @@ import { firstPicks, matchKey, photoDay, photoFixes, photoImportRows, photoPropo
 import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
 import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
-import { markImported, removePhotoFiles, rewritePhotosFile, sessionLabel } from "../data/inbox.ts";
+import { beforeImport, markImported, removePhotoFiles, rewritePhotosFile, sessionLabel, waitingNow } from "../data/inbox.ts";
 import { dateOnly, dateTimeYearLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { REVIEW_KEY as SAVED } from "../lib/photos.ts";
@@ -51,16 +51,24 @@ export interface PhotoReviewProps {
   file: PhotosFile;
   /** The file's photos not in the log yet. */
   open: InboxPhoto[];
+  /** Why the review opened again: the file or the log changed while it was open. */
+  notice?: string | null;
   onBack: () => void;
   onDiscard: () => void;
   onImported: (added: number) => void;
+  /** The file left the inbox while it was open, imported or discarded elsewhere. */
+  onGone: () => void;
+  /** The file was written again ("file"), or some of its photos reached the log ("log"), while it was open. */
+  onChanged: (what: "file" | "log") => void;
 }
 
-export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }: PhotoReviewProps) {
+export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImported, onGone, onChanged }: PhotoReviewProps) {
   const { app } = useApp();
   // In the order taken, so a burst of one aircraft sits together. Kept as the review opened: the import puts photos in
   // the log, and the list must not change under it while it works.
   const [photos] = useState(() => [...open].sort((a, b) => String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.source.localeCompare(b.source)));
+  // The file as the review read it, to find it written again elsewhere before the import (docs/21, "One file in two places").
+  const [reviewed] = useState(() => waitingNow().find((w) => w.name === name)?.data ?? null);
   const proposals = useMemo(() => photoProposals(photos), [photos]);
   // The sightings typed one keystroke off a registration read, offered for correction: fixed as the review opened, as the photos are.
   const [fixes] = useState<ReadonlyMap<PhotoPick, PhotoFix>>(() => photoFixes(app.store, app.ref, photos, proposals));
@@ -143,6 +151,12 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
     setBusy(true);
     await afterPaint();
     try {
+      // Imported or written again elsewhere while the review was open: nothing is imported, and the review says so.
+      const state = await beforeImport(app, name, reviewed);
+      if (state === "gone") return onGone();
+      const inLog = new Set(app.store.all("photos").map((p) => p.file));
+      if (state === "changed") return onChanged("file");
+      if (photos.some((p) => inLog.has(p.file))) return onChanged("log");
       const rows = placed.flatMap((p) => photoImportRows(p, decisionOf(p).picks));
       let added = 0;
       let batchId: string | null = null;
@@ -266,6 +280,12 @@ export function PhotoReview({ name, file, open, onBack, onDiscard, onImported }:
           </div>
           {days(sure, true)}
         </section>
+      )}
+      {notice && (
+        <p className="status-line status-line--check" role="alert">
+          <Icon name="triangle-alert" />
+          <span>{notice}</span>
+        </p>
       )}
       <div className="commit-bar">
         <p role="status">

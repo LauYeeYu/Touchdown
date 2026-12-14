@@ -2174,6 +2174,9 @@ export interface MessageArgs {
   "import.changes.commit": { count: "number"; left: "number" };
   "import.changes.import": { count: "number" };
   "import.changes.done": { count: "number" };
+  "import.inbox.gone": {};
+  "import.inbox.logChanged": {};
+  "import.inbox.fileChanged": {};
   "import.changes.made": { "<link>": "tag"; count: "number"; messages: "text" };
   "import.agent.field.typeCode": {};
   "import.agent.field.model": {};

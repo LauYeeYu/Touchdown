@@ -150,6 +150,31 @@ export function refreshInbox(app: AppData): Promise<void> {
   return running;
 }
 
+const SYNC_WAIT_MS = 20_000;
+const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/**
+ * Before a file from the inbox is imported (docs/21, "One file in two places"): the log is synced, so what another
+ * device or `touchdown review` imported from it meanwhile is in the log, and the file is read again. "gone": it left
+ * the inbox, imported or discarded elsewhere, so nothing is imported. "changed": not the bytes `reviewed` (a photos
+ * file written again with the photos still to place). Otherwise "same". A storage that cannot be read now says
+ * "same": the import goes in, and sync merges it as any edit.
+ */
+export async function beforeImport(app: AppData, name: string, reviewed: Uint8Array | null = null): Promise<"same" | "changed" | "gone"> {
+  // A sync that does not finish (another tab syncs, and was closed) holds the import no longer than this.
+  await Promise.race([app.sync?.run().catch(() => undefined), new Promise((resolve) => setTimeout(resolve, SYNC_WAIT_MS))]);
+  const inbox = app.sync?.inbox();
+  if (!inbox || files.get(name)?.where === "dev") return "same";
+  let now: Uint8Array | null;
+  try {
+    now = await inbox.read(name);
+  } catch {
+    return "same";
+  }
+  if (!now) return "gone";
+  return reviewed && !sameBytes(now, reviewed) ? "changed" : "same";
+}
+
 /**
  * The file was imported: it leaves the inbox, kept with the import in the storage. A file saved again since it was
  * read stays, for the records added to it.
@@ -160,7 +185,7 @@ export async function markImported(app: AppData, name: string, batchId: string):
     const inbox = app.sync?.inbox();
     try {
       const now = await inbox?.read(name);
-      if (inbox && now && now.length === w.data.length && now.every((b, i) => b === w.data![i])) await inbox.imported(name, batchId, w.data);
+      if (inbox && now && sameBytes(now, w.data)) await inbox.imported(name, batchId, w.data);
     } catch {
       // Left in the inbox; it holds nothing new now, so the next look removes it.
     }

@@ -29,6 +29,7 @@ import {
   type Candidate,
   type CheckResultFile,
   prepareImport,
+  sameMatches,
   type CommitDecision,
   type InboxChange,
   type PreparedImport,
@@ -40,7 +41,7 @@ import { inSentence, inSourceLanguage, list, sentenceGap, series, t } from "@tou
 import { useApp } from "../data/context.tsx";
 import { ColumnMapping, type ColumnChoice } from "../components/ColumnMapping.tsx";
 import { savedMapping, saveMapping } from "../data/mappings.ts";
-import { discardSession, madeBy, markImported, readWaitingAgain, recordsText, sessionLabel, useWaitingSessions, type WaitingSession } from "../data/inbox.ts";
+import { beforeImport, discardSession, madeBy, markImported, readWaitingAgain, recordsText, refreshInbox, sessionLabel, useWaitingSessions, waitingNow, type WaitingSession } from "../data/inbox.ts";
 import { AirportDialog } from "../components/AirportDialog.tsx";
 import type { AppData } from "../data/app.ts";
 import { dayMonthYear, FIELD_LABEL, momentShort } from "../lib/format.ts";
@@ -97,6 +98,8 @@ export function ImportPage() {
   const [base, setBase] = useState<{ source: ParsedSource; batchId: string; asRead: Prepared; reread: (() => ParsedSource) | null; bytes: Uint8Array; inbox: string | null; again: (() => ParsedSource | null) | null } | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A review shown again with the log or the file as it is now, as the import found them changed (docs/21, "One file in two places").
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [decisions, setDecisions] = useState<Map<number, CommitDecision>>(new Map());
   const [filter, setFilter] = useState<"attention" | "all" | "new" | "update" | "identical" | "duplicate" | "agent">("attention");
@@ -144,6 +147,7 @@ export function ImportPage() {
     const p = prepare(app, source);
     setBase({ source, batchId: await checkBatchId(bytes), asRead: p, reread, bytes, inbox, again });
     setOrigin(inbox);
+    setNotice(null);
     setAgent(null);
     setChoices(new Map());
     setDecisions(new Map());
@@ -162,6 +166,7 @@ export function ImportPage() {
 
   const openSession = (w: WaitingSession) => {
     setError(null);
+    setNotice(null);
     setResult(null);
     setChangesMade(null);
     setColumns(null);
@@ -275,16 +280,30 @@ export function ImportPage() {
 
   const [committing, setCommitting] = useState(false);
   const commit = async () => {
-    if (!prepared || committing) return;
+    if (!prepared || !base || committing) return;
     // The button shows it is working before the import holds the page.
     setCommitting(true);
     await afterPaint();
+    // The same file may have been imported elsewhere while this review was open (docs/21, "One file in two places"):
+    // the log is synced and the file looked for again first, and a review the log no longer fits is shown again.
+    if (origin && (await beforeImport(app, origin)) === "gone") {
+      leaveGone();
+      setCommitting(false);
+      return;
+    }
+    const fresh = accepted.size ? prepare(app, applySuggestions(base.source, accepted, app.ref)) : prepare(app, base.source);
+    if (!sameMatches(prepared.matches, fresh.matches)) {
+      setBase({ ...base, asRead: accepted.size ? prepare(app, base.source) : fresh });
+      setNotice(t("import.inbox.logChanged"));
+      setCommitting(false);
+      return;
+    }
     const withAgent = new Map(decisions);
     for (const [i, fields] of agentFields) {
       const d = withAgent.get(i) ?? {};
       withAgent.set(i, { ...d, takeIncoming: [...new Set([...(d.takeIncoming ?? []), ...fields])] });
     }
-    const r = app.commitImport(prepared.source, prepared.matches, withAgent, agent && agentFields.size ? { checker: agent.checker, fields: agentFields } : undefined);
+    const r = app.commitImport(fresh.source, fresh.matches, withAgent, agent && agentFields.size ? { checker: agent.checker, fields: agentFields } : undefined);
     setResult(r);
     setBase(null);
     setAgent(null);
@@ -295,6 +314,28 @@ export function ImportPage() {
     // The result at the top of the page, where a new page would open.
     window.scrollTo({ top: 0 });
     toast(t("import.done.toast", { created: r.created, updated: r.updated, merged: r.merged }));
+  };
+
+  /** The file under review left the inbox, imported or discarded elsewhere: the review closes, and nothing is imported. */
+  const leaveGone = () => {
+    setBase(null);
+    setOrigin(null);
+    setAgent(null);
+    setChoices(new Map());
+    setChangeFile(null);
+    setPhotoFile(null);
+    setError(t("import.inbox.gone"));
+    window.scrollTo({ top: 0 });
+    void refreshInbox(app);
+  };
+
+  /** A photos file found saved again, or its photos in the log, at its import: its review opens again on the file as it is now. */
+  const [photoRound, setPhotoRound] = useState(0);
+  const photosChanged = async (name: string, what: "file" | "log") => {
+    await refreshInbox(app);
+    if (!waitingNow().some((x) => x.name === name)) return leaveGone();
+    setNotice(what === "file" ? t("import.inbox.fileChanged") : t("import.inbox.logChanged"));
+    setPhotoRound((n) => n + 1);
   };
 
   /** The file from the inbox under review is not wanted: it is deleted, and nothing goes into the log. */
@@ -314,12 +355,15 @@ export function ImportPage() {
     const now = waiting.find((x) => x.name === photoFile.name)?.photos ?? photoFile.photos;
     return (
       <PhotoReview
-        key={photoFile.name}
+        key={`${photoFile.name}|${photoRound}`}
         name={photoFile.name}
         file={now.file}
         open={now.open}
+        notice={notice}
         onBack={() => setPhotoFile(null)}
         onDiscard={() => discardReviewed(photoFile.name)}
+        onGone={leaveGone}
+        onChanged={(what) => void photosChanged(photoFile.name, what)}
         onImported={(added) => {
           setPhotoFile(null);
           window.scrollTo({ top: 0 });
@@ -338,6 +382,7 @@ export function ImportPage() {
         madeBy={inbox ? madeBy(inbox) : null}
         changes={changeFile.changes}
         fromInbox={!!inbox}
+        onGone={leaveGone}
         onBack={() => setChangeFile(null)}
         onDiscard={() => inbox && discardReviewed(inbox)}
         onImported={(applied, batchId, messages) => {
@@ -647,6 +692,12 @@ export function ImportPage() {
           })}
         </ul>
         {shown.length > 400 && <p className="section__aside">{t("import.review.limit", { count: 400 })}</p>}
+        {notice && (
+          <p className="status-line status-line--check" role="alert">
+            <Icon name="triangle-alert" />
+            <span>{notice}</span>
+          </p>
+        )}
         <div className="commit-bar" aria-busy={committing}>
           <p role="status">{committing ? t("import.importing") : t("import.review.commit", { count: toImport, skipped, agent: agentCounts.used })}</p>
           <div className="commit-bar__actions">
