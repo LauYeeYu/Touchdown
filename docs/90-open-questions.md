@@ -8,6 +8,7 @@ Questions that need an answer from the user (or a check during implementation). 
 |----|----------|-------|------------------|
 | Q-SERVER-DB | For the later server backends (Postgres / Supabase, Cloudflare D1): does each user bring their own instance, or does the owner host one for friends (their data would then sit in the owner's account)? | Later | Each user brings their own. |
 | Q-OPENSKY-FLIGHTS | Should `touchdown tracks` find the aircraft of a flight without a registration in OpenSky's flights data ([13](13-reference-data.md), "Flight lookups"), with the user's own OpenSky API client, and put the registration in the same inbox file as the track? | Later | Done by hand once, with the coverage docs/13 describes. Needs a place for the client credentials on the computer (like the agent settings) and the matching rules of docs/13 in code. |
+| Q-PHOTO-SHARE-PICTURE | Should a flight's share link carry the photo the flight shows when it comes from another record (its aircraft's photo, or one chosen for it from a sighting), so the shared page shows the picture the app shows? The full-size file keeps its metadata, the place it was taken included, and PRIVACY.md says a link sends only the photos of the records it shows. | 10 | Not until the user says: a flight's link shows planespotters.net's picture when the flight has no photo of its own, as before ([25](25-photos.md), "The aircraft's photo"). |
 
 ## Implementation checks (not for the user)
 

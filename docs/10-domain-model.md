@@ -169,6 +169,7 @@ Built by `packages/refdata` from the sources in [13](13-reference-data.md), vers
 | `airframeId` | ref airframes | | Set by the identity resolver. |
 | `livery` | text | | Regular livery variant (not special). |
 | `specialLivery` | text | `Anniversary Livery` | Special livery or sticker. |
+| `picture` | text | | Decided. The `file` of the photo shown for the flight in place of its aircraft's, one of its aircraft's photos from any of its records, such as one in the special livery it flew in ([25](25-photos.md), "The aircraft's photo"). Empty: its own first photo, else its aircraft's. |
 | `distanceKmOverride` | real | | Empty = use the derived great-circle distance. |
 | `durationMinOverride` | integer | | Empty = use landing − takeoff. |
 | `notes` | text | | Free text for the user, including URLs. |
@@ -247,6 +248,7 @@ The physical aircraft. Facts come from shared lookups and can be refreshed; user
 | `factsProvider` | text | `opensky-2025-08` | |
 | `factsFetchedAt` | datetime | | |
 | `notes` | text | | |
+| `picture` | text | | Decided. The `file` of the photo chosen as the aircraft's picture, shown on its page and for its flights and sightings without their own ([25](25-photos.md), "The aircraft's photo"). Empty, or a photo no longer of its records: its newest. |
 
 **registration_periods**: `airframeId` (ref), `registration` (text, normalised), `validFrom` (date), `validTo` (date; empty = current), `icaoHex` (text; changes with the registration, so it lives here), `source` (text).
 
@@ -333,3 +335,4 @@ The schema has a single version number. Every change (new column, rename, new ta
 | 10 | `stamps_seen` table: the hidden stamps whose first press has played. It starts empty, so each hidden stamp already earned plays once. |
 | 11 | `photos` table: the user's own photos ([25](25-photos.md)). It starts empty: a log without photos is unchanged. |
 | 12 | `flights.departureAt`, `flights.arrivalAt` (the actual gate times), `flights.arrivalTerminal` and `flights.arrivalGate` removed. No form, import column, command or lookup set them (Flightradar24's departure and arrival times are takeoff and landing), so they were empty. A flight keeps boarding, takeoff and landing, the ticket's scheduled departure and arrival, and the departure terminal and gate. Older files have the columns dropped when read. |
+| 13 | `airframes.picture` and `flights.picture`: the photo chosen as an aircraft's picture, and the one shown for a flight in place of its aircraft's ([25](25-photos.md), "The aircraft's photo"). Older rows have neither, and show the newest photo as before. |

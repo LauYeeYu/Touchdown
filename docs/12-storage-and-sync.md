@@ -326,6 +326,7 @@ What went wrong before this was decided, at version 7: the app moved ticket numb
 | 10 | `stamps_seen` | A missing table file is an empty table, so each hidden stamp already earned plays once. Nothing moves. | Fine. |
 | 11 | `photos` | A missing table file is an empty table. Nothing moves. The photos' files are in `photos/`, which sync never lists. | Fine. |
 | 12 | `flights.departureAt`, `arrivalAt`, `arrivalTerminal` and `arrivalGate` removed | Columns dropped when read, as at version 4. Nothing could set them, so no value is lost and nothing is written when a copy opens. A copy of a row kept from before (an import's history, which undoing it puts back) has its dropped columns left out (`Store.restore`). | Fine. |
+| 13 | `airframes.picture`, `flights.picture` | Added as empty: an aircraft shows its newest photo, a flight its own first or its aircraft's, as before. Nothing moves, so nothing is written when a copy opens. An older app stops at the first file version 13 wrote. | Fine. |
 
 The other stores with versions:
 
