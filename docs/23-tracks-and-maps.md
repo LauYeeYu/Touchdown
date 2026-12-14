@@ -17,7 +17,7 @@ A track has gaps where nothing was received: the stretch from the departure to i
 
 ### Sources, in order of preference
 
-Decided: recorded tracks come from files the user adds, a Flightradar24 download first (its tracks are the most complete, oceans and China included). The download is manual. adsb.lol is a fallback the user asks for, never a default.
+Decided: recorded tracks come from files the user adds, a Flightradar24 download first (its tracks are the most complete, oceans and China included). adsb.lol is a fallback the user asks for, never a default.
 
 1. **File upload.** The user uploads a track file for a flight:
    - FR24 CSV: `Timestamp,UTC,Callsign,Position,Altitude,Speed,Direction`, where Position is `"lat,lon"`, altitude is in feet, speed in knots.
@@ -50,11 +50,11 @@ Built in the CLI as `touchdown tracks` ([34](34-command-line.md)), from adsb.lol
 
 ### Helping each other
 
-Decided, built. Flightradar24's tracks are the best, and downloading them is manual, so a user without a subscription can ask someone who has one. The user sends them a short list of the flights without a recorded track:
+Decided, built. Flightradar24's tracks are the best, and they need a subscription, so a user without one can ask someone who has one. The user sends them a short list of the flights without a recorded track:
 
 - In the web app: the Flights page's "N without a track (CSV)" button, beside the filters. In the CLI: `touchdown export missing-tracks [--out FILE.csv]`. Both write the same CSV (`missingTracksCsv` in `packages/core/src/view/missing.ts`), of every year, oldest first.
 - Columns: `Date` (the flight's local date), `Flight`, `From`, `To` (IATA, else ICAO), `Registration`, `Type`, `Takeoff (UTC)`, `Landing (UTC)`. Nothing private: no seat, ticket number, booking reference or notes. It is still the user's travel history, so sending it is their choice.
-- The helper downloads the tracks by hand, within their source's terms (Flightradar24's are for them to check), and sends the files back. The user adds each on its flight's page (Add track) or with `touchdown track REF FILE`; each file is checked against its flight first.
+- The helper sends the track files back. The user adds each on its flight's page (Add track) or with `touchdown track REF FILE`; each file is checked against its flight first.
 - Nobody's log or account is shared: the helper sees only the list and returns only files.
 
 ### Download

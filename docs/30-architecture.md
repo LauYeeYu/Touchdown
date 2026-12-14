@@ -171,5 +171,5 @@ Each friend uses the same hosted web app and their own storage. On the server ea
 | Accounts, sessions, Standard-mode keys and links (Cloudflare D1) | Free tier |
 | Google Cloud project for OAuth | Free (non-sensitive scope, no verification) |
 | Domain | Optional, about $10/year |
-| Paid data providers | None in the app. Users who have an FR24 subscription can download tracks manually (see 13). |
+| Paid data providers | None in the app. Users who have an FR24 subscription can add its tracks (see 13). |
 | Agent checks | Each user's own Claude or ChatGPT subscription |

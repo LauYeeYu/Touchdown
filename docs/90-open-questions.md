@@ -47,7 +47,7 @@ Questions that need an answer from the user (or a check during implementation). 
 | Q-SIGHTING-UNIT | Is one aircraft photographed several times at one place on one day one sighting? | Yes. |
 | Q-FR24-TIMES | Are myFR24 export times local or UTC, takeoff or gate? | Local airport time; "Dep time" = takeoff, "Arr time" = touchdown. Checked against FR24 track files: within 1 minute. The flight log spreadsheet uses the same values. |
 | Q-LOOKUP | Lookup service or no server? | Cloudflare Worker. The owner will set API keys as Worker secrets; keys are not shared in chat. |
-| Q-BUDGET, Q-FR24-SUB | Paid data? FR24 subscription? | No paid source in the app. A user might have an FR24 subscription (Silver 90 days, Gold 365 days, Business 3 years of track downloads) and use it for manual track downloads. |
+| Q-BUDGET, Q-FR24-SUB | Paid data? FR24 subscription? | No paid source in the app. A user might have an FR24 subscription (Silver 90 days, Gold 365 days, Business 3 years of track downloads) and use it for track downloads. |
 | Q-LICENSES | OpenSky DB and tar1090-db for the airframe index? | Acceptable; no need to ask the maintainers. |
 | Q-FIRST-FLIGHT | Exact first flight dates can be read automatically only with a site's permission or paid data. Ask or pay, or keep the paste flow? | Keep the paste flow ([13](13-reference-data.md), "Airframe facts"). |
 | Q-FR24-MONTH | Store FR24's age month (a month, not a day), for example as a first-flight month column? | No. A first flight date is stored only when the exact day is known; FR24's month is used only as a loose check (it is not always the first flight). |
