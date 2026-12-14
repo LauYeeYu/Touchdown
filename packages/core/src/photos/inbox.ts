@@ -107,12 +107,23 @@ export interface InboxPhoto {
   also?: AlsoOnPhoto[];
 }
 
+/**
+ * The photo chosen as an aircraft's picture with a photos file (docs/25, "The aircraft's photo"): one of the file's
+ * photos, or one of the aircraft's in the log already, kept as its picture as the new ones come.
+ */
+export interface PhotoPicture {
+  registration: string;
+  file: string;
+}
+
 export interface PhotosFile {
   schema: typeof PHOTOS_SCHEMA;
   version: 1 | typeof PHOTOS_VERSION;
   createdAt: string;
   checker: "claude" | "codex" | null;
   photos: InboxPhoto[];
+  /** The photos chosen as their aircraft's pictures; none in a file written before. A reader that knows none leaves them. */
+  pictures?: PhotoPicture[];
 }
 
 const isText = (v: unknown, max: number): v is string | null => v === null || (typeof v === "string" && v.length <= max);
@@ -145,6 +156,10 @@ export function readPhotosFile(json: unknown): PhotosFile | { error: string } {
   if (f.version !== 1 && f.version !== PHOTOS_VERSION) return { error: `photos file version ${String(f.version)}` };
   if (f.checker !== null && f.checker !== "claude" && f.checker !== "codex") return { error: "unknown checker" };
   if (!Array.isArray(f.photos) || !f.photos.length || f.photos.length > MAX_PHOTOS) return { error: "no photos" };
+  if (f.pictures !== undefined) {
+    if (!Array.isArray(f.pictures) || f.pictures.length > MAX_PHOTOS) return { error: "pictures" };
+    for (const c of f.pictures) if (!c || typeof c !== "object" || typeof c.registration !== "string" || !c.registration || c.registration.length > 20 || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return { error: "pictures" };
+  }
   for (const [i, p] of f.photos.entries()) {
     const bad = (what: string) => ({ error: `photo ${i + 1}: ${what}` });
     if (!p || typeof p !== "object") return bad("not an object");
@@ -259,6 +274,26 @@ export function offerFor(n: NewSighting, fixes?: ReadonlyMap<PhotoPick, PhotoFix
   const k = proposalKey(n);
   const mine = [...(fixes ?? new Map<PhotoPick, PhotoFix>()).entries()].filter(([, f]) => proposalKey(f.proposal) === k);
   return mine.length === 1 ? mine[0]![0] : k;
+}
+
+/** The registration a pick names: its record's, or that of the sighting the import makes or corrects. */
+export function pickRegistration(store: Store, k: PhotoPick, proposals: ReadonlyMap<PhotoPick, NewSighting>, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): string | null {
+  const r = pickRecord(k);
+  if (r) return store.get(r.table, r.id)?.registration ?? null;
+  return (k.startsWith("fix:") ? fixes?.get(k)?.proposal.registration : proposals.get(k)?.registration) ?? null;
+}
+
+/**
+ * The aircraft in the log a pick goes with: its record's, or for a sighting the import makes or corrects, the one
+ * aircraft that registration names, if the log has one. Null for an aircraft new to the log.
+ */
+export function pickAirframe(store: Store, k: PhotoPick, proposals: ReadonlyMap<PhotoPick, NewSighting>, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): string | null {
+  const r = pickRecord(k);
+  if (r) return store.get(r.table, r.id)?.airframeId ?? null;
+  const reg = pickRegistration(store, k, proposals, fixes);
+  const want = reg ? registrationMatchForm(reg) : "";
+  const ids = new Set(store.all("registration_periods").filter((p) => p.registration && registrationMatchForm(p.registration) === want).map((p) => p.airframeId));
+  return want && ids.size === 1 ? [...ids][0]! : null;
 }
 
 /** The record a pick names, or null for a new sighting or a correction. */

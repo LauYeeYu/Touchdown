@@ -2,8 +2,9 @@
 // correct or to make, as one import batch that can be undone.
 
 import { saveSighting } from "../edit.ts";
-import { addPhotos, photoTimeAtPlace, type NewPhoto, type Photo, type PhotoForFix, type PhotoForNew } from "../photos/index.ts";
-import { proposalKey, type NewSighting, type PhotoFix } from "../photos/inbox.ts";
+import { addPhotos, photoRecords, photoTimeAtPlace, setPicture, type NewPhoto, type Photo, type PhotoForFix, type PhotoForNew } from "../photos/index.ts";
+import { proposalKey, type NewSighting, type PhotoFix, type PhotoPicture } from "../photos/inbox.ts";
+import { registrationMatchForm } from "../normalise/registration.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Change, Store } from "../store.ts";
 import { toUtcIso } from "../time/index.ts";
@@ -18,13 +19,15 @@ import { applyChange, sightingEdit, type EditInput } from "./changes.ts";
  * its version before, none for a row it creates, so undoing it puts each back, a corrected registration included. A
  * photo of several aircraft comes once for each record; the batch counts photos, not rows. A photo the log has already,
  * imported from the same file on another device while this review was open, is left out before anything is made for it.
+ * Last, each aircraft's picture is the photo the review chose for it, one of these or one in the log already (docs/25,
+ * "The aircraft's photo"), in the same batch, so undo puts back the one before.
  */
 export function importPhotos(
   store: Store,
   ref: RefIndex,
   given: (NewPhoto | PhotoForNew | PhotoForFix)[],
-  meta: { fileName: string; read: number; now?: number; newSightings?: Record<string, NewSighting>; fixes?: Record<string, PhotoFix> },
-): { batchId: string; added: Photo[]; sightings: number; corrected: number } {
+  meta: { fileName: string; read: number; now?: number; newSightings?: Record<string, NewSighting>; fixes?: Record<string, PhotoFix>; pictures?: PhotoPicture[] },
+): { batchId: string; added: Photo[]; sightings: number; corrected: number; pictures: number } {
   const now = meta.now ?? Date.now();
   const inLog = new Set(store.all("photos").map((p) => p.file));
   const photos = given.filter((p) => !inLog.has(p.file));
@@ -40,6 +43,7 @@ export function importPhotos(
   let added: Photo[] = [];
   let sightings = 0;
   let corrected = 0;
+  let pictures = 0;
   try {
     store.batch(() => {
       batchId = store.insert("import_batches", { createdAt: toUtcIso(now), sourceKind: "manual", fileName: meta.fileName, mappingPreset: "touchdown_photos", rowsRead: meta.read, agentChecker: "none", status: "committed" }).id;
@@ -84,6 +88,14 @@ export function importPhotos(
       added = addPhotos(store, rows.map((r) => ({ ...r, takenAt: photoTimeAtPlace(store, ref, r.takenAt ?? null, { table: r.ownerTable, id: r.ownerId }) })));
       const files = new Set(added.map((p) => p.file)).size;
       store.update("import_batches", batchId, { rowsAccepted: files, rowsRejected: Math.max(0, meta.read - files) });
+      // The aircraft of each picture chosen: the one whose record of that registration has the photo.
+      for (const c of meta.pictures ?? []) {
+        const want = registrationMatchForm(c.registration);
+        const aircraft = photoRecords(store, c.file)
+          .map((p) => (p.ownerTable === "flights" ? store.get("flights", p.ownerId) : store.get("sightings", p.ownerId)))
+          .find((r) => r?.airframeId && r.registration && registrationMatchForm(r.registration) === want)?.airframeId;
+        if (aircraft && store.get("airframes", aircraft)?.picture !== c.file && setPicture(store, "airframes", aircraft, c.file)) pictures++;
+      }
     });
   } finally {
     unsubscribe();
@@ -94,5 +106,5 @@ export function importPhotos(
       store.insert("record_history", { tableName: c.table, recordId: c.id, recordRev: before?.rev ?? null, row: (before as Record<string, unknown> | null) ?? null, changedAt: toUtcIso(now), batchId, reason: "import" });
     }
   });
-  return { batchId, added, sightings, corrected };
+  return { batchId, added, sightings, corrected, pictures };
 }

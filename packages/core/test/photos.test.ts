@@ -28,7 +28,7 @@ import {
   usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
-import { aircraftPicture, mergeAirframes, pictureFor, removePhotoFrom, saveFlight, setPicture } from "../src/index.ts";
+import { aircraftPicture, mergeAirframes, pickAirframe, pictureFor, removePhotoFrom, saveFlight, setPicture } from "../src/index.ts";
 import { applyChanges, firstPicks, fixKey, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
@@ -291,6 +291,12 @@ describe("a photos file", () => {
     expect(readPhotosFile(file([{ ...photo, extra: 1 }]))).toMatchObject({ error: expect.stringContaining("extra") });
     expect(readPhotosFile(file([]))).toMatchObject({ error: "no photos" });
     expect(readPhotosFile({ ...file([photo]), schema: "touchdown-inbox" })).toMatchObject({ error: "not a photos file" });
+  });
+
+  it("reads the photos chosen as their aircraft's pictures, and refuses one that names no photo", () => {
+    expect("error" in readPhotosFile({ ...file([photo]), pictures: [{ registration: "N123AB", file: "b".repeat(32) }] })).toBe(false);
+    expect(readPhotosFile({ ...file([photo]), pictures: [{ registration: "N123AB", file: "../x" }] })).toMatchObject({ error: "pictures" });
+    expect(readPhotosFile({ ...file([photo]), pictures: [{ registration: "", file: "b".repeat(32) }] })).toMatchObject({ error: "pictures" });
   });
 
   it("reads the other aircraft on a photo, and a version 1 file as one with none", () => {
@@ -586,6 +592,23 @@ describe("the aircraft's photo", () => {
     mergeAirframes(store, ref, into, aircraft);
     expect(store.get("airframes", into)!.picture).toBe(older);
     expect(aircraftPicture(store, into)?.file).toBe(older);
+  });
+
+  it("makes the photo a review chose its aircraft's picture with the import, a new one or one in the log, and undo puts back the one before", () => {
+    const { store, again, aircraft } = setUp();
+    const fresh = "e".repeat(32);
+    const one = importPhotos(store, ref, [{ ownerTable: "sightings", ownerId: again.id, file: fresh, source: "FRESH.jpg", takenAt: "2026-06-01T10:05-04:00" }], { fileName: "photos-1.json", read: 1, pictures: [{ registration: "n123ab", file: fresh }] });
+    expect([one.pictures, aircraftPicture(store, aircraft)?.file]).toEqual([1, fresh]);
+    undoImport(store, ref, one.batchId);
+    expect(store.get("airframes", aircraft)!.picture ?? null).toBe(null);
+    // Kept as it is: the photo in the log the aircraft shows now, though a newer one comes.
+    const two = importPhotos(store, ref, [{ ownerTable: "sightings", ownerId: again.id, file: fresh, source: "FRESH.jpg", takenAt: "2026-06-01T10:05-04:00" }], { fileName: "photos-2.json", read: 1, pictures: [{ registration: "N123AB", file: newer }] });
+    expect([two.pictures, aircraftPicture(store, aircraft)?.file]).toEqual([1, newer]);
+    // A sighting the import makes, of an aircraft new to the log: its aircraft gets the picture too.
+    const three = importPhotos(store, ref, [{ newSighting: "n1", file: "f".repeat(32) }], { fileName: "photos-3.json", read: 1, newSightings: { n1: { registration: "N777QQ", date: "2026-06-02", airport: "BOS", operator: null, typeCode: null, model: null } }, pictures: [{ registration: "N777QQ", file: "f".repeat(32) }] });
+    const made = store.all("sightings").find((x) => x.registration === "N777QQ")!;
+    expect([three.pictures, store.get("airframes", made.airframeId!)!.picture]).toEqual([1, "f".repeat(32)]);
+    expect(pickAirframe(store, "new:N123AB|2026-06-09", new Map([["new:N123AB|2026-06-09", { registration: "N123AB", date: "2026-06-09", airport: null, operator: null, typeCode: null, model: null }]]))).toBe(aircraft);
   });
 
   it("reads, shows, applies and undoes a change of the photo shown, and says when the photo is not the aircraft's", () => {
