@@ -1463,6 +1463,10 @@ export interface MessageArgs {
   "cliWrite.photoCmd.saved": { count: "number"; dir: "text" };
   "cliWrite.photoCmd.givePhotoAndRef": { command: "choice" };
   "cliWrite.photoCmd.whichRecord": { photo: "text"; records: "text" };
+  "cliWrite.photoCmd.whichAircraft": { aircraft: "text"; photo: "text" };
+  "cliWrite.photoCmd.notOfAircraft": { photo: "text" };
+  "cliWrite.photoCmd.noAircraft": {};
+  "cliWrite.photoCmd.shown": { photo: "text"; why: "choice" };
   "cliWrite.photoCmd.timesRight": {};
   "cliWrite.photoReview.severalNamed": { photo: "text" };
   "cliWrite.photoReview.notInFile": { photo: "text" };

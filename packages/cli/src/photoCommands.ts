@@ -1,20 +1,21 @@
 // The user's photos in the log from the command line (docs/34, "Photos"), as the web app's pages and viewer have them
 // (docs/25, "Viewing"): a record's or an aircraft's photos (`photos list`), a photo's details as the viewer shows them
 // (`photos show`), a photo saved from the storage to look at (`photos save`), and the changes the viewer makes: another aircraft on a photo (`photos link`), a photo taken off a
-// record (`photos unlink`) and a record's first photo (`photos first`), and the times a camera on another time zone gave
-// (`photos times`). The changes go to the inbox as one file, for a review, as the other changing commands' do.
+// record (`photos unlink`), a record's first photo (`photos first`) and the photo an aircraft or a flight shows (`photos
+// picture`, docs/25, "The aircraft's photo"), and the times a camera on another time zone gave (`photos times`). The
+// changes go to the inbox as one file, for a review, as the other changing commands' do.
 
 import { series, t } from "@touchdown/i18n/cli";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { aircraftPhotos, photoFileName, photoRecords, photosOf, photoTimeAtPlace, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize } from "@touchdown/core";
+import { aircraftPhotos, aircraftPicture, photoFileName, photoRecords, photosOf, photoTimeAtPlace, pictureChoices, pictureFor, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize, type PictureOwner } from "@touchdown/core";
 import { dateTimeYearLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
 import { changeOptions, changesAfter, findRecord, parse, writeChanges } from "./change.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
 import { EXIT, fail, findAircraft, notFound, openOrFail, plain, printJson, readFrom, readOptions, table, type Found, type OpenedLog } from "./read.ts";
 import { bold, dim, green } from "./term.ts";
 
-export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "times"] as const;
+export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "picture", "times"] as const;
 export type PhotoCommand = (typeof PHOTO_COMMANDS)[number];
 
 const help = (command: PhotoCommand) =>
@@ -86,6 +87,7 @@ export async function photoCommand(command: PhotoCommand, args: string[]): Promi
   if (command === "save") return savePhotos(args);
   if (command === "show") return showPhoto(args);
   if (command === "times") return photoTimes(args);
+  if (command === "picture") return choosePicture(args);
   return changePhotos(command, args);
 }
 
@@ -130,6 +132,8 @@ async function listPhotos(args: string[]) {
       ? plain(recordTitle(log.store, log.ref, s.table, s.id, log.codes))
       : (log.store.all("registration_periods").find((p) => p.airframeId === s.id && !p.validTo)?.registration ?? [...log.store.all("sightings"), ...log.store.all("flights")].find((r) => r.airframeId === s.id)?.registration ?? s.id);
   const others = (p: Photo) => photoRecords(log.store, p.file).filter((r) => !(r.ownerTable === p.ownerTable && r.ownerId === p.ownerId));
+  // The photo it shows (docs/25, "The aircraft's photo"), and why: chosen, its own first, or its aircraft's.
+  const picture = shownPicture(log, s);
   if (c.json) {
     printJson({
       ...(s.kind === "record" ? { record: { table: s.table, id: s.id, title } } : { aircraft: { id: s.id, registration: title } }),
@@ -144,6 +148,7 @@ async function listPhotos(args: string[]) {
         record: { table: p.ownerTable, id: p.ownerId, registration: registrationOf(log, p) },
         alsoOn: others(p).map((r) => ({ table: r.ownerTable, id: r.ownerId, registration: registrationOf(log, r) })),
       })),
+      picture: picture ? { file: picture.photo.file, source: picture.photo.source, why: picture.why } : null,
     });
     process.exit(EXIT.ok);
   }
@@ -151,6 +156,8 @@ async function listPhotos(args: string[]) {
   console.log(bold(t("cliWrite.photoCmd.title", { subject: title, count: photos.length })));
   if (!photos.length) {
     console.log(t("cliWrite.photoCmd.none"));
+    // A flight with no photo of its own shows its aircraft's.
+    if (picture) console.log(`\n${t("cliWrite.photoCmd.shown", { photo: picture.photo.source ?? picture.photo.file, why: picture.why })}`);
     process.exit(EXIT.ok);
   }
   const rows = photos.map((p, i) => [String(i + 1), p.source ?? "", p.takenAt ? plain(dateTimeYearLabel(p.takenAt)) : "", ...(s.kind === "aircraft" ? [registrationOf(log, p)] : []), series(others(p).map((r) => registrationOf(log, r))), p.file]);
@@ -163,8 +170,67 @@ async function listPhotos(args: string[]) {
     { head: t("cliWrite.photoCmd.col.file") },
   ];
   for (const line of table(columns, rows)) console.log(line);
+  if (picture) console.log(`\n${t("cliWrite.photoCmd.shown", { photo: picture.photo.source ?? picture.photo.file, why: picture.why })}`);
   console.log(dim(`\n${t("cliWrite.photoCmd.listNext")}`));
   process.exit(EXIT.ok);
+}
+
+/**
+ * The photo an aircraft or a record shows (docs/25, "The aircraft's photo"), and why: "chosen" (an aircraft's, or one
+ * chosen for a flight), "own" (the record's first), "aircraft" (its aircraft's) or "newest" (an aircraft's newest).
+ */
+function shownPicture(log: OpenedLog, s: { kind: "record"; table: PhotoOwner; id: string } | { kind: "aircraft"; id: string }): { photo: Photo; why: "chosen" | "own" | "aircraft" | "newest" } | null {
+  if (s.kind === "aircraft") {
+    const photo = aircraftPicture(log.store, s.id);
+    return photo ? { photo, why: log.store.get("airframes", s.id)?.picture === photo.file ? "chosen" : "newest" } : null;
+  }
+  const r = s.table === "flights" ? log.store.get("flights", s.id) : log.store.get("sightings", s.id);
+  const photo = pictureFor(log.store, s.table, s.id, r?.airframeId);
+  if (!photo) return null;
+  if (s.table === "flights" && log.store.get("flights", s.id)?.picture === photo.file) return { photo, why: "chosen" };
+  return { photo, why: photosOf(log.store, s.table, s.id).some((p) => p.file === photo.file) ? "own" : "aircraft" };
+}
+
+/**
+ * `photos picture PHOTO [REF]`, `photos picture --clear REF`: the photo an aircraft shows on every page, or a flight in
+ * place of its aircraft's, such as one in the livery it flew in (docs/25, "The aircraft's photo"). REF is an aircraft,
+ * a flight, or a sighting for its aircraft; without it, the one aircraft on the photo. --clear goes back to the newest
+ * photo, or for a flight to its aircraft's. Written to the inbox for a review.
+ */
+async function choosePicture(args: string[]) {
+  const c = parse(args, help("picture"), { switches: ["--clear"] });
+  const clear = c.switches.has("--clear");
+  const [first, second, ...more] = c.positional;
+  if (!first || more.length || (clear && second)) return fail(c.json, `${t("cliWrite.photoCmd.givePhotoAndRef", { command: "picture" })}\n\n${help("picture")}`);
+  const log = await openOrFail(c.json, c.log);
+  let photo: { file: string; source: string } | null = null;
+  if (!clear) {
+    const found = findPhoto(log, first);
+    if (!("row" in found)) return notFound(c.json, found);
+    photo = found.row;
+  }
+  const refText = clear ? first : second;
+  const airframeOf = (table: PhotoOwner, id: string) => (table === "flights" ? log.store.get("flights", id) : log.store.get("sightings", id))?.airframeId ?? null;
+  let target: { table: PictureOwner; id: string };
+  if (refText) {
+    const f = findSubject(log, refText);
+    if (!("row" in f)) return notFound(c.json, f);
+    const s = f.row;
+    if (s.kind === "aircraft") target = { table: "airframes", id: s.id };
+    else if (s.table === "flights") target = { table: "flights", id: s.id };
+    else {
+      const id = airframeOf(s.table, s.id);
+      if (!id) return fail(c.json, t("cliWrite.photoCmd.noAircraft"));
+      target = { table: "airframes", id };
+    }
+  } else {
+    const on = photoRecords(log.store, photo!.file);
+    const ids = [...new Set(on.map((r) => airframeOf(r.ownerTable as PhotoOwner, r.ownerId)).filter((x): x is string => !!x))];
+    if (ids.length !== 1) return fail(c.json, t("cliWrite.photoCmd.whichAircraft", { photo: photo!.source, aircraft: series([...new Set(on.map((r) => registrationOf(log, r)))]) }));
+    target = { table: "airframes", id: ids[0]! };
+  }
+  if (photo && !pictureChoices(log.store, target.table, target.id).some((p) => p.file === photo.file)) return fail(c.json, t("cliWrite.photoCmd.notOfAircraft", { photo: photo.source }));
+  return writeChanges(log, "photo", [{ op: "picture", table: target.table, id: target.id, file: photo?.file ?? null }], c);
 }
 
 /** `photos show PHOTO`: a photo's details as the viewer shows them, its metadata read from the export in the storage. */
