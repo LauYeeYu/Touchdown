@@ -682,5 +682,20 @@
   "photoReview.nothingChosen": "還沒有要匯入的內容。檔案留在收件匣中。",
   "photoReview.importQuestion": "要把{count, plural, other {#張照片}}匯入{place}中的日誌{out, plural, =0 {} other {，並移除不加入的#張照片的檔案}}嗎？",
   "photoReview.imported": "<green>已匯入</green>{count, plural, other {#張照片}}到{place}中的日誌{out, plural, =0 {。} other {，並移除了不加入的#張照片的檔案。}}",
-  "photoReview.stillWaiting": "{count, plural, other {#張照片}}在{file}中等待安排。"
+  "photoReview.stillWaiting": "{count, plural, other {#張照片}}在{file}中等待安排。",
+  "fr24Edit.noSet": "--fr24只用Flightradar24的資料填寫航班，不接受--set或--clear。你自己的值請另外用一次edit修改。",
+  "fr24Edit.noFlightNumber": "{flight}：沒有航班號碼和日期，無法在Flightradar24上查詢。",
+  "fr24Edit.stopped": "Flightradar24顯示了機器人驗證。請在那個Chrome視窗中通過驗證，然後重新執行。還有{count, plural, other {#個航班}}沒有查詢。",
+  "fr24Edit.notOnPage": "{flight}：Flightradar24上{flightNumber}的頁面沒有{date}從{from}到{to}的航班。它的歷史紀錄可能沒有那麼久。",
+  "fr24Edit.notLanded": "{flight}：Flightradar24顯示「{status}」，所以沒有採用任何資料。",
+  "fr24Edit.noAircraft": "{flight}：Flightradar24沒有說明執飛的飛機，所以沒有採用任何資料。",
+  "fr24Edit.found": "{flight}：{aircraft}，{status}。",
+  "fr24Edit.kept": "  已下載軌跡{name}，副本存放在{path}。",
+  "fr24Edit.noTrack": "{flight}：沒有從Flightradar24取得軌跡（{problem}）。起飛和降落時間取自軌跡，所以維持不變。",
+  "fr24Edit.notThisFlight": "{flight}：Flightradar24提供的軌跡與這個航班不符（{problem}），所以沒有採用任何資料。",
+  "fr24Edit.download.noChrome": "無法連線到Chrome",
+  "fr24Edit.download.noMenu": "頁面沒有提供那天的下載",
+  "fr24Edit.download.noCsv": "下載選單中沒有CSV",
+  "fr24Edit.download.none": "30秒內沒有收到檔案",
+  "fr24Edit.download.tooBig": "檔案超過50 MB"
 }

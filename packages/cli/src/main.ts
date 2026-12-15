@@ -60,6 +60,7 @@ import { importCommand } from "./importfile.ts";
 import { backupCommand, backupHelp, exportCommand, exportHelp } from "./backup.ts";
 import { renderCommand, renderHelp } from "./render.ts";
 import { tracksCommand, tracksHelp } from "./tracklookup.ts";
+import { fr24EditCommand } from "./fr24edit.ts";
 import { deleteCommand, deleteHelp, editCommand, editHelp, familiesCommand, familiesHelp, settingsCommand, settingsHelp, trackCommand, trackHelp, undoCommand, undoHelp, viewsHelp } from "./change.ts";
 import { importsCommand, importsHelp, issuesCommand, issuesHelp } from "./issues.ts";
 import { stampsCommand, stampsHelp } from "./stamps.ts";
@@ -322,7 +323,7 @@ async function main(argv: string[]) {
   if (cmd === "issues") return issuesCommand(all);
   if (cmd === "imports") return importsCommand(all);
   if (cmd === "stamps") return stampsCommand(all);
-  if (cmd === "edit") return editCommand(all);
+  if (cmd === "edit") return all.includes("--fr24") ? fr24EditCommand(all) : editCommand(all);
   if (cmd === "delete") return deleteCommand(all);
   if (cmd === "track") return trackCommand(all);
   if (cmd === "tracks") return tracksCommand(all);

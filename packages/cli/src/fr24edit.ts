@@ -1,0 +1,194 @@
+// `edit REF… --fr24` (docs/34, "Changing"): a flight filled from what Flightradar24 recorded of it, as one change file.
+// Its row on the flight number's page gives the aircraft (registration and type), the aircraft's page its model, the
+// row's track file its track and, from the track's own times, its takeoff and landing (trackGroundTimes); the facts
+// lookup then gives the aircraft's serial number and transponder address. The file holds, for each flight, the edit, the
+// track and the facts, in that order: the facts name the flight, whose aircraft the edit gives it (docs/34, "Change
+// files"), so one review imports them all. Everything rests on the track fitting the flight: a track that does not is
+// another day's or another route's row, and nothing of that flight is taken.
+
+import { t } from "@touchdown/i18n/cli";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { applyChange, copyStore, fitTrackFile, flightEdit, isEmptyChange, readTrackFile, refOverridesOf, trackChangeFor, trackGroundTimes, type EditInput, type Flight, type InboxChange, type RefIndex, type Store } from "@touchdown/core";
+import { lookupAirframes, type Provider } from "./airframes.ts";
+import { editHelp, parse, writeChanges } from "./change.ts";
+import { ChromeTab } from "./chrome.ts";
+import { privatePath, shownPath } from "./paths.ts";
+import { fr24Evidence, fr24Pages, fr24Url, type Fr24Options, type Fr24Page } from "./providers/fr24.ts";
+import { downloadFr24Track, fr24RowOf, landed, readFr24Flights, type Fr24DownloadProblem, type Fr24FlightRow } from "./providers/fr24flights.ts";
+import { CACHE_DAYS, DEFAULT_CACHE, DEFAULT_CHROME_PORT, DEFAULT_FR24_DELAY_S, providers } from "./providers/index.ts";
+import { fail, findFlight, notFound, openOrFail } from "./read.ts";
+
+/** Where a copy of each track file downloaded is kept, named after its day and the name Flightradar24 gave it. */
+export const FR24_TRACKS_DIR = privatePath("tracks/fr24-mine");
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+
+/** Flightradar24 as the command reads it: a flight number's page, a row's track file, an aircraft's page. */
+export interface Fr24FlightSource {
+  rows(flightNumber: string): Promise<Fr24FlightRow[] | { blocked: true }>;
+  /** The track file of a row of the page read last: its name and text, or why there is none. */
+  track(row: Fr24FlightRow): Promise<{ name: string; text: string } | { problem: string }>;
+  aircraft(registration: string): Promise<Fr24Page | { blocked: string }>;
+}
+
+/** The REF a flight is known by: "UA123@2026-12-14". */
+const refOf = (f: Flight) => (f.flightNumber && f.scheduledDate ? `${f.flightNumber}@${f.scheduledDate}` : f.id);
+
+/**
+ * The changes that fill the flights from Flightradar24, worked out on a copy of the log, and a note for each flight, or
+ * part of one, left out and why. The facts lookup (`providers`) runs on the copy once each flight's edit is on it.
+ */
+export async function fr24FlightChanges(store: Store, ref: RefIndex, flights: Flight[], src: Fr24FlightSource, sources: Provider[], say: (line: string) => void): Promise<{ changes: InboxChange[]; notes: string[] }> {
+  const work = copyStore(store);
+  const changes: InboxChange[] = [];
+  const notes: string[] = [];
+  const pages = new Map<string, Fr24FlightRow[]>();
+  const code = (id: string | null) => ref.airport(id)?.iata ?? ref.airport(id)?.icao ?? "?";
+  try {
+    for (const [i, f] of flights.entries()) {
+      const flight = refOf(f);
+      if (!f.flightNumber || !f.scheduledDate) {
+        notes.push(t("cliWrite.fr24Edit.noFlightNumber", { flight }));
+        continue;
+      }
+      let rows = pages.get(f.flightNumber);
+      if (!rows) {
+        const read = await src.rows(f.flightNumber);
+        if ("blocked" in read) {
+          notes.push(t("cliWrite.fr24Edit.stopped", { count: flights.length - i }));
+          break;
+        }
+        pages.set(f.flightNumber, (rows = read));
+      }
+      const row = fr24RowOf(rows, f, ref);
+      if (!row) {
+        notes.push(t("cliWrite.fr24Edit.notOnPage", { flight, flightNumber: f.flightNumber, from: code(f.fromAirportId), to: code(f.toAirportId), date: f.scheduledDate }));
+        continue;
+      }
+      if (!landed(row)) {
+        notes.push(t("cliWrite.fr24Edit.notLanded", { flight, status: row.status }));
+        continue;
+      }
+      if (!row.registration) {
+        notes.push(t("cliWrite.fr24Edit.noAircraft", { flight }));
+        continue;
+      }
+      say(t("cliWrite.fr24Edit.found", { flight, aircraft: row.typeCode ? `${row.registration} (${row.typeCode})` : row.registration, status: row.status }));
+      const input: EditInput = row.typeCode ? { registration: row.registration, typeCode: row.typeCode } : { registration: row.registration };
+      const page = await src.aircraft(row.registration);
+      const model = "blocked" in page ? null : fr24Evidence(row.registration, page, ref, fr24Url(row.registration))?.model;
+      if (model) input.model = model;
+
+      let track: InboxChange | null = null;
+      const file = await src.track(row);
+      const read = "problem" in file ? { error: file.problem } : readTrackFile(file.name, file.text);
+      // Without a track, the aircraft is still the row's: on the flight's day, between its airports.
+      if ("error" in read) notes.push(t("cliWrite.fr24Edit.noTrack", { flight, problem: read.error }));
+      else {
+        const fit = fitTrackFile(read.points, f, ref);
+        if ("problem" in fit) {
+          notes.push(t("cliWrite.fr24Edit.notThisFlight", { flight, problem: fit.problem }));
+          continue;
+        }
+        const times = trackGroundTimes(fit.points);
+        if (times.takeoff) input.takeoff = times.takeoff;
+        if (times.landing) input.landing = times.landing;
+        track = trackChangeFor(f.id, { ...read, points: fit.points }, fit.coverage);
+      }
+
+      const edit = flightEdit(work, ref, work.get("flights", f.id)!, input);
+      if ("error" in edit) {
+        notes.push(`${flight}: ${edit.error}`);
+        continue;
+      }
+      notes.push(...edit.notes.map((n) => `${flight}: ${n}`));
+      if (!isEmptyChange(edit.change)) {
+        changes.push(edit.change);
+        applyChange(work, ref, edit.change, () => [], { history: false });
+      }
+      if (track) changes.push(track);
+      // The aircraft the edit gave the flight, on the copy: its facts name the flight, as the aircraft has no id in the log yet.
+      const report = await lookupAirframes(work, ref, { providers: sources, only: [row.registration], log: say });
+      for (const x of report.stored) changes.push({ op: "facts", flightId: f.id, facts: x.facts });
+    }
+  } finally {
+    ref.setUserOverrides(refOverridesOf(store));
+  }
+  return { changes, notes };
+}
+
+const DOWNLOAD_PROBLEM: Record<Fr24DownloadProblem | "tooBig", () => string> = {
+  noChrome: () => t("cliWrite.fr24Edit.download.noChrome"),
+  noMenu: () => t("cliWrite.fr24Edit.download.noMenu"),
+  noCsv: () => t("cliWrite.fr24Edit.download.noCsv"),
+  none: () => t("cliWrite.fr24Edit.download.none"),
+  tooBig: () => t("cliWrite.fr24Edit.download.tooBig"),
+};
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Flightradar24 through the user's Chrome: a pause before each flight number's page, each download into a new empty directory. */
+function chromeSource(tab: ChromeTab, opts: Fr24Options, say: (line: string) => void): Fr24FlightSource & { close(): Promise<void> } {
+  const pages = fr24Pages(opts);
+  let last = 0;
+  const downloads = privatePath("cache/fr24-downloads");
+  return {
+    async rows(flightNumber) {
+      const wait = last + opts.delayMs - Date.now();
+      if (wait > 0) await sleep(wait);
+      last = Date.now();
+      return readFr24Flights(tab, flightNumber);
+    },
+    async track(row) {
+      mkdirSync(downloads, { recursive: true });
+      const dir = mkdtempSync(join(downloads, "d-"));
+      try {
+        const got = await downloadFr24Track(tab, opts.port, row, dir);
+        if ("problem" in got) return { problem: DOWNLOAD_PROBLEM[got.problem]() };
+        if (statSync(got.path).size > MAX_FILE_BYTES) return { problem: DOWNLOAD_PROBLEM.tooBig() };
+        const text = readFileSync(got.path, "utf8");
+        // The name the site gave, as a plain file name.
+        const name = basename(got.name).replace(/[^A-Za-z0-9._-]/g, "_").replace(/^\.+/, "") || `${row.id}.csv`;
+        mkdirSync(FR24_TRACKS_DIR, { recursive: true });
+        const kept = join(FR24_TRACKS_DIR, `${row.date}_${name}`);
+        writeFileSync(kept, text, { mode: 0o600 });
+        say(t("cliWrite.fr24Edit.kept", { name, path: shownPath(kept) }));
+        return { name, text };
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    aircraft: (registration) => pages.read(registration, fr24Url(registration)),
+    close: () => pages.close(),
+  };
+}
+
+export async function fr24EditCommand(args: string[]) {
+  const json = args.includes("--json");
+  if (args.includes("--set") || args.includes("--clear")) return fail(json, t("cliWrite.fr24Edit.noSet"));
+  const c = parse(args, editHelp(), { switches: ["--fr24"], values: ["--chrome-port", "--fr24-delay"] });
+  if (!c.positional.length) return fail(c.json, t("cliWrite.change.edit.whichRecord"));
+  const port = Number(c.values.get("--chrome-port") ?? DEFAULT_CHROME_PORT);
+  const delayS = Number(c.values.get("--fr24-delay") ?? DEFAULT_FR24_DELAY_S);
+  const log = await openOrFail(c.json, c.log);
+  const flights = c.positional.map((text) => {
+    const found = findFlight(log.store, text);
+    return "row" in found ? found.row : notFound(c.json, found);
+  });
+  const tab = await ChromeTab.open(port);
+  if (!tab) return fail(c.json, t("cliWrite.providers.fr24.noChrome", { port }));
+  const say = (line: string) => {
+    if (!c.json) console.log(line);
+  };
+  const opts: Fr24Options = { port, delayMs: Math.max(5, delayS) * 1000, cacheDir: DEFAULT_CACHE, maxAgeDays: CACHE_DAYS };
+  const src = chromeSource(tab, opts, say);
+  let built: { changes: InboxChange[]; notes: string[] };
+  try {
+    built = await fr24FlightChanges(log.store, log.ref, flights, src, providers(log.ref, say, opts), say);
+  } finally {
+    await src.close();
+    await tab.close();
+  }
+  say("");
+  return writeChanges(log, "edit", built.changes, c, built.notes);
+}

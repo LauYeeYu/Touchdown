@@ -682,5 +682,20 @@
   "photoReview.nothingChosen": "Noch nichts zu importieren. Die Datei bleibt im Eingang.",
   "photoReview.importQuestion": "{count, plural, one {# Foto} other {# Fotos}} in dein Logbuch in {place} importieren{out, plural, =0 {} other { und die Dateien der # ausgelassenen entfernen}}?",
   "photoReview.imported": "<green>Importiert:</green> {count, plural, one {# Foto} other {# Fotos}} in dein Logbuch in {place}{out, plural, =0 {.} other {, und die Dateien der # ausgelassenen entfernt.}}",
-  "photoReview.stillWaiting": "{count, plural, one {# Foto wartet} other {# Fotos warten}} in {file} darauf, zugeordnet zu werden."
+  "photoReview.stillWaiting": "{count, plural, one {# Foto wartet} other {# Fotos warten}} in {file} darauf, zugeordnet zu werden.",
+  "fr24Edit.noSet": "--fr24 füllt Flüge allein aus Flightradar24 und nimmt kein --set oder --clear. Ändere deine eigenen Werte mit einem weiteren edit.",
+  "fr24Edit.noFlightNumber": "{flight}: keine Flugnummer und kein Datum, um den Flug bei Flightradar24 zu finden.",
+  "fr24Edit.stopped": "Flightradar24 hat eine Bot-Prüfung gezeigt. Bestehe sie in diesem Chrome-Fenster und starte dann erneut: {count, plural, one {# Flug wurde} other {# Flüge wurden}} nicht nachgeschlagen.",
+  "fr24Edit.notOnPage": "{flight}: Die Seite von {flightNumber} bei Flightradar24 hat keinen Flug von {from} nach {to} am {date}. Ihr Verlauf reicht vielleicht nicht so weit zurück.",
+  "fr24Edit.notLanded": "{flight}: Flightradar24 meldet „{status}“, daher wurde nichts übernommen.",
+  "fr24Edit.noAircraft": "{flight}: Flightradar24 sagt nicht, welches Flugzeug den Flug geflogen hat, daher wurde nichts übernommen.",
+  "fr24Edit.found": "{flight}: {aircraft}, {status}.",
+  "fr24Edit.kept": "  Flugweg {name} heruntergeladen, eine Kopie liegt in {path}.",
+  "fr24Edit.noTrack": "{flight}: kein Flugweg von Flightradar24 ({problem}). Start und Landung kommen aus ihm und bleiben daher, wie sie sind.",
+  "fr24Edit.notThisFlight": "{flight}: Der Flugweg von Flightradar24 passt nicht zu dem Flug ({problem}), daher wurde nichts übernommen.",
+  "fr24Edit.download.noChrome": "Chrome war nicht erreichbar",
+  "fr24Edit.download.noMenu": "die Seite bietet für diesen Tag keinen Download an",
+  "fr24Edit.download.noCsv": "das Download-Menü bietet keine CSV an",
+  "fr24Edit.download.none": "innerhalb von 30 Sekunden kam keine Datei",
+  "fr24Edit.download.tooBig": "die Datei ist größer als 50 MB"
 }

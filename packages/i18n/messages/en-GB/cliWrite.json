@@ -682,5 +682,20 @@
   "photoReview.nothingChosen": "Nothing to import yet. The file stays in the inbox.",
   "photoReview.importQuestion": "Import {count, plural, one {# photo} other {# photos}} into your log in {place}{out, plural, =0 {} other {, and remove the files of the # left out}}?",
   "photoReview.imported": "<green>Imported</green> {count, plural, one {# photo} other {# photos}} into your log in {place}{out, plural, =0 {.} other {, and removed the files of the # left out.}}",
-  "photoReview.stillWaiting": "{count, plural, one {# photo waits} other {# photos wait}} in {file} to be placed."
+  "photoReview.stillWaiting": "{count, plural, one {# photo waits} other {# photos wait}} in {file} to be placed.",
+  "fr24Edit.noSet": "--fr24 fills flights from Flightradar24 alone and takes no --set or --clear. Change your own values with another edit.",
+  "fr24Edit.noFlightNumber": "{flight}: no flight number and date to find it by on Flightradar24.",
+  "fr24Edit.stopped": "Flightradar24 showed a bot check. Pass it in that Chrome window, then run again: {count, plural, one {# flight was} other {# flights were}} not looked up.",
+  "fr24Edit.notOnPage": "{flight}: Flightradar24's page of {flightNumber} has no flight from {from} to {to} on {date}. Its history may not go back that far.",
+  "fr24Edit.notLanded": "{flight}: Flightradar24 says “{status}”, so nothing was taken.",
+  "fr24Edit.noAircraft": "{flight}: Flightradar24 does not say which aircraft flew it, so nothing was taken.",
+  "fr24Edit.found": "{flight}: {aircraft}, {status}.",
+  "fr24Edit.kept": "  Track {name} downloaded, a copy kept in {path}.",
+  "fr24Edit.noTrack": "{flight}: no track from Flightradar24 ({problem}). The takeoff and landing come from it, so they are left as they are.",
+  "fr24Edit.notThisFlight": "{flight}: the track Flightradar24 gave does not fit the flight ({problem}), so nothing was taken.",
+  "fr24Edit.download.noChrome": "Chrome could not be reached",
+  "fr24Edit.download.noMenu": "the page offers no download for that day",
+  "fr24Edit.download.noCsv": "the download menu offers no CSV",
+  "fr24Edit.download.none": "no file came within 30 seconds",
+  "fr24Edit.download.tooBig": "the file is over 50 MB"
 }
