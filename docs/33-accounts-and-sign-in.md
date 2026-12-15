@@ -66,7 +66,7 @@ Decided: hashed in the browser, so the server never sees a password and a proper
 
 Rules:
 - At least 10 characters; no other composition rules.
-- After 5 wrong passwords in a row for an account, each further try waits: 30 seconds, doubling up to 15 minutes. Kept on the account row.
+- After 5 wrong passwords in a row for an account, each further try waits: 30 seconds, doubling up to 15 minutes. Kept on the account row. Each try is counted, and the wait it would bring set, before the password is checked, so tries sent at the same moment cannot all pass before the first one sets the wait. A right password clears both.
 - The message is always "Wrong email or password", whether or not the address has an account.
 - Changing the email address or the password asks for the current password, because the salt includes the address.
 - **Forgotten password:** the owner makes a reset link for that person in People (single use, 24 hours). Someone who also signs in with Google can sign in that way and set a new password.
@@ -133,6 +133,22 @@ All under `/auth/` (built):
 | `GET /auth/people`, `POST /auth/invites`, `DELETE /auth/invites/<id>`, `DELETE /auth/people/<id>`, `POST /auth/people/<id>/reset`, `POST /auth/people/<id>/suspend`, `POST /auth/people/<id>/reinstate`, `POST` and `DELETE /auth/people/<id>/stamps/<stamp>` | Owner only. People lists each person's stamps. |
 
 Errors come as `{ "error": "…" }` in the request's language: the first of the `Accept-Language` header's languages that the interface has, else UK English (Q-I18N). The language the account chose in Settings is not used, so an error before signing in reads the same as one after.
+
+## Requests at the same moment
+
+Decided, built. Neither D1 nor the Node server holds a transaction across a request's waits (hashing, Google, the request's body), so every check that a change depends on is made in the statement that makes the change, not read first:
+
+| Requests | What happens |
+|---|---|
+| Wrong passwords sent at once | Each takes its own count (above). |
+| A reset link, an invitation or the command line's code sent twice | Taken once, in one conditional statement: the other gets "This link has been used" or a new code to ask for. |
+| Two password or address changes at once | One goes in whole, the address and the key made from it together. The other changes nothing and says the password was changed on another device, so neither ends the other browser's session. |
+| Two setups at once | One owner. |
+| A session, a link, a storage key or a Google sign-in made while the owner suspends or removes the account | Not made: each is made only for an account that is there and not suspended, checked in its statement. Suspending and removing also end Google sign-ins under way, and removing ends the sessions before Google is asked to revoke the key. |
+| A link's preview saved while the link is stopped | Not kept: saved only while its link is there. Stopping every link removes them and their previews together. |
+| Google refusing a key while the user connects again | Only the key Google refused is marked broken. Short-lived access is kept in memory by key, so a key saved again never gets the old one's. |
+| Two instances bringing the database up to a new version | A column the other added first is taken as there. |
+| A deploy that changes what a share link shows | The link's content cached by the Worker is kept under the deploy's id, so the new deploy works it out again. Photos' files are kept across deploys, as a file never changes under its name. |
 
 ## Server tables
 
