@@ -331,6 +331,7 @@
   "tracks.offTimes": "{flight}：找到的轨迹{hasCallsign, select, yes {（呼号{callsign}）} other {}}为UTC {from}至{to}，比日志中的起飞时间{when, select, after {晚} other {早}}{by}。请检查这个航班的时间。",
   "write.noStorage": "尚未选择存储空间。review会写入网页版同步的日志：请用./touchdown storage drive（或folder PATH）选择。在本地模式下，请在网页版的“导入”页面检查这些文件。",
   "write.olderSchema": "你的日志使用数据结构版本{version}，比这个Touchdown副本（{known}）旧。请先打开一次网页版，它会把日志升级，然后再运行review。",
+  "write.waitingForLock": "这台电脑上的另一个touchdown命令正在写入你的日志（进程{pid}），等它完成…",
   "agents.notFound": "找不到{agent}（没有`{command}`命令）。请先安装并登录。",
   "agents.tooOld": "{agent} {version}不支持{flags}，而锁定需要这些参数，所以Touchdown不会运行它。请更新{agent}。",
   "agents.codexFeatures": "无法列出Codex的功能，所以Touchdown无法关闭会执行操作的功能。Codex的输出：{said}",

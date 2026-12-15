@@ -331,6 +331,7 @@
   "tracks.offTimes": "{flight}: Der gefundene Flugweg{hasCallsign, select, yes {, geflogen als {callsign},} other {}} reicht von {from} bis {to} UTC, {by} {when, select, after {nach} other {vor}} der Startzeit in deinem Logbuch. Prüfe die Zeiten des Flugs.",
   "write.noStorage": "Kein Speicher gewählt. review schreibt in dein Logbuch dort, wo die Web-App es synchronisiert: Wähle ihn mit ./touchdown storage drive (oder folder PATH). Im Modus „Lokal“ prüfst du die Dateien auf der Seite „Import“ der Web-App.",
   "write.olderSchema": "Dein Logbuch nutzt Schemaversion {version}, älter als diese Kopie von Touchdown ({known}). Öffne einmal die Web-App, die das Logbuch aktualisiert, und starte dann review erneut.",
+  "write.waitingForLock": "Ein anderer touchdown-Befehl auf diesem Computer schreibt gerade dein Logbuch (Prozess {pid}). Warte, bis er fertig ist…",
   "agents.notFound": "{agent} wurde nicht gefunden (kein Befehl `{command}`). Installiere es und melde dich zuerst an.",
   "agents.tooOld": "{agent} {version} hat kein {flags}, das die Abschottung braucht, daher führt Touchdown es nicht aus. Aktualisiere {agent}.",
   "agents.codexFeatures": "Die Funktionen von Codex ließen sich nicht auflisten, daher kann Touchdown die handelnden nicht abschalten. Codex meldete: {said}",

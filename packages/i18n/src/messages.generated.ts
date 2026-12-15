@@ -1150,6 +1150,7 @@ export interface MessageArgs {
   "cliWrite.tracks.offTimes": { by: "text"; callsign: "text"; flight: "text"; from: "text"; hasCallsign: "choice"; to: "text"; when: "choice" };
   "cliWrite.write.noStorage": {};
   "cliWrite.write.olderSchema": { known: "text"; version: "text" };
+  "cliWrite.write.waitingForLock": { pid: "text" };
   "cliWrite.agents.notFound": { agent: "text"; command: "text" };
   "cliWrite.agents.tooOld": { agent: "text"; flags: "text"; version: "text" };
   "cliWrite.agents.codexFeatures": { said: "text" };

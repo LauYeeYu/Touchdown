@@ -331,6 +331,7 @@
   "tracks.offTimes": "{flight}: the track found{hasCallsign, select, yes {, flown as {callsign},} other {}} runs {from} to {to} UTC, {by} {when, select, after {after} other {before}} the takeoff time in your log; check the flight's times.",
   "write.noStorage": "No storage chosen. review writes to your log where the web app syncs it: choose it with ./touchdown storage drive (or folder PATH). In Local mode, review the files on the web app's Import page.",
   "write.olderSchema": "Your log uses schema version {version}, older than this copy of Touchdown ({known}). Open the web app once, which brings the log up to date, then review again.",
+  "write.waitingForLock": "Another touchdown command on this computer is writing your log (process {pid}). Waiting for it to finish…",
   "agents.notFound": "{agent} was not found (no `{command}` command). Install it and sign in first.",
   "agents.tooOld": "{agent} {version} has no {flags}, which the lockdown needs, so Touchdown will not run it. Update {agent}.",
   "agents.codexFeatures": "Could not list Codex's features, so Touchdown cannot turn off the ones that act. Codex said: {said}",

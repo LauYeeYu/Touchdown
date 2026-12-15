@@ -3,7 +3,7 @@
 // into memory, the import is applied with the same code, and the rows it changed are sent with the sync engine
 // (packages/storage), so a change made at the same time in the web app is merged row by row. The CLI keeps no copy
 // of the log: rows the storage has not shown back yet are kept, with their values, in data/private/cli-sync.json and
-// sent again by the next run.
+// sent again by the next run. One run at a time writes from this computer (writeLock.ts).
 
 import { t } from "@touchdown/i18n/cli";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,7 @@ import { refTables } from "./reftables.ts";
 import { privatePath } from "./paths.ts";
 import { cliDeviceId } from "./settings.ts";
 import { chosenStorage, type OpenedStorage } from "./storage.ts";
+import { holdWriteLock } from "./writeLock.ts";
 
 export const SYNC_FILE = privatePath("cli-sync.json");
 
@@ -81,6 +82,8 @@ export async function openForWriting(say: (line: string) => void = () => {}, sto
   const s = storage === undefined ? await chosenStorage() : storage;
   if (!s) throw new Error(t("cliWrite.write.noStorage"));
   if (s.schemaVersion < SCHEMA_VERSION) throw new Error(t("cliWrite.write.olderSchema", { version: s.schemaVersion, known: SCHEMA_VERSION }));
+  // Every run edits with this computer's device id: another run writing now finishes first, until this one exits.
+  await holdWriteLock((pid) => console.error(t("cliWrite.write.waitingForLock", { pid })));
   const store = new Store({ deviceId: cliDeviceId() });
   const engine = new SyncEngine(store, s.backend, new FileSyncState(keyOf(s), store));
   await engine.start();
