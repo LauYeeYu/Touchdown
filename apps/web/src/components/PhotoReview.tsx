@@ -191,6 +191,9 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
         batchId = r.batchId;
       }
       try {
+        // The photos' rows reach the storage before the file stops naming them, so that a look for unused photos'
+        // files on another device always finds them named by one or the other (data/unusedPhotos.ts).
+        if (rows.length) await app.sync?.run();
         await removePhotoFiles(app, leftOut.map((p) => p.file));
         // What is still to place waits in the inbox; a file with nothing left goes with its import.
         if (waiting) {
