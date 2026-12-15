@@ -70,7 +70,7 @@
   "data.includePrivate": "包含私密欄位（票號、訂位代號）",
   "data.includePhotos": "包含照片檔案（{count, plural, other {#張}}）",
   "data.unused.title": "未使用的照片檔案",
-  "data.unused.about": "不再被任何內容使用的照片檔案：日誌中沒有照片、沒有飛機或航班的照片、收件匣中也沒有檔案提到它們。最近{kept}天內從紀錄上取下的照片會保留檔案，復原時可以完整回來。最近{days}天內寫入的檔案也會保留。",
+  "data.unused.about": "日誌和收件匣都沒有用到的照片檔案。最近{days}天內加入的檔案，以及最近{kept}天內移除的照片，都會保留。",
   "data.unused.look": "尋找未使用的檔案",
   "data.unused.looking": "正在尋找…",
   "data.unused.none": "所有照片檔案都在使用中。",

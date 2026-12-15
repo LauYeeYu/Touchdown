@@ -70,7 +70,7 @@
   "data.includePrivate": "Include private fields (ticket number, booking reference)",
   "data.includePhotos": "Include the photo files ({count, plural, one {# photo} other {# photos}})",
   "data.unused.title": "Unused photo files",
-  "data.unused.about": "Photo files nothing uses any more: no photo in your log, no aircraft's or flight's photo and no file in the inbox names them. A photo taken off its records in the last {kept} days keeps its files, so undoing that brings it back whole, and so do files written in the last {days} days.",
+  "data.unused.about": "Photo files that nothing in your log or inbox uses. Files added in the last {days} days, and photos removed in the last {kept} days, are kept.",
   "data.unused.look": "Look for unused files",
   "data.unused.looking": "Looking…",
   "data.unused.none": "Every photo's files are in use.",

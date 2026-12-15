@@ -70,7 +70,7 @@
   "data.includePrivate": "Private Felder einschließen (Ticketnummer, Buchungscode)",
   "data.includePhotos": "Fotodateien einschließen ({count, plural, one {# Foto} other {# Fotos}})",
   "data.unused.title": "Ungenutzte Fotodateien",
-  "data.unused.about": "Fotodateien, die nichts mehr nutzt: Kein Foto in deinem Logbuch, kein Foto eines Flugzeugs oder Flugs und keine Datei im Eingang nennt sie. Ein Foto, das in den letzten {kept} Tagen von seinen Einträgen genommen wurde, behält seine Dateien, damit es beim Rückgängigmachen ganz zurückkommt, und Dateien aus den letzten {days} Tagen bleiben auch.",
+  "data.unused.about": "Fotodateien, die nichts in deinem Logbuch oder Eingang nutzt. Dateien aus den letzten {days} Tagen und Fotos, die in den letzten {kept} Tagen entfernt wurden, bleiben erhalten.",
   "data.unused.look": "Nach ungenutzten Dateien suchen",
   "data.unused.looking": "Wird gesucht…",
   "data.unused.none": "Alle Fotodateien werden genutzt.",

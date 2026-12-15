@@ -70,7 +70,7 @@
   "data.includePrivate": "包含私密字段（票号、订座编号）",
   "data.includePhotos": "包含照片文件（{count, plural, other {#张}}）",
   "data.unused.title": "未使用的照片文件",
-  "data.unused.about": "不再被任何内容使用的照片文件：日志中没有照片、没有飞机或航班的照片、收件箱中也没有文件提到它们。最近{kept}天内从记录上取下的照片会保留文件，撤销时可以完整恢复。最近{days}天内写入的文件也会保留。",
+  "data.unused.about": "日志和收件箱都没有用到的照片文件。最近{days}天内添加的文件，以及最近{kept}天内移除的照片，都会保留。",
   "data.unused.look": "查找未使用的文件",
   "data.unused.looking": "正在查找…",
   "data.unused.none": "所有照片文件都在使用中。",
