@@ -786,7 +786,12 @@ async function createAccount(
 ): Promise<string> {
   if (await s.db.first("SELECT id FROM accounts WHERE email = ?", [a.email])) throw new Fail(409, t("server.error.accountExists"));
   const id = newId();
-  const statements: { sql: string; params: (string | number | null)[] }[] = [{ sql: "INSERT INTO accounts (id, email, name, role, createdAt) VALUES (?, ?, ?, ?, ?)", params: [id, a.email, a.name, a.role, nowIso] }];
+  // The owner is made only while there is none, in the statement that makes it: two setups at once make one.
+  const statements: { sql: string; params: (string | number | null)[] }[] = [
+    a.role === "owner"
+      ? { sql: "INSERT INTO accounts (id, email, name, role, createdAt) SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE role = 'owner')", params: [id, a.email, a.name, a.role, nowIso] }
+      : { sql: "INSERT INTO accounts (id, email, name, role, createdAt) VALUES (?, ?, ?, ?, ?)", params: [id, a.email, a.name, a.role, nowIso] },
+  ];
   if (a.key) {
     const salt = newSalt();
     statements.push({ sql: "INSERT INTO password_credentials (accountId, salt, hash, updatedAt) VALUES (?, ?, ?, ?)", params: [id, salt, await passwordHash(salt, a.key), nowIso] });
@@ -795,7 +800,17 @@ async function createAccount(
   // Marking the invitation used in the same transaction, only while it is still open, makes it single-use even
   // when two people open it at once.
   if (inviteId) statements.push({ sql: "UPDATE invites SET usedAt = ?, usedBy = ? WHERE id = ? AND usedAt IS NULL", params: [nowIso, id, inviteId] });
-  await s.db.batch(statements);
+  try {
+    await s.db.batch(statements);
+  } catch (e) {
+    // The address, or the Google account, taken by an account made at the same moment.
+    if (uniqueViolation(e)) throw new Fail(409, t("server.error.accountExists"));
+    throw e;
+  }
+  if (a.role === "owner" && !(await s.db.first("SELECT id FROM accounts WHERE id = ?", [id]))) {
+    await removeAccount(s, id);
+    throw new Fail(404, t("server.error.notFound"));
+  }
   if (inviteId) {
     const used = await s.db.first<{ usedBy: string }>("SELECT usedBy FROM invites WHERE id = ?", [inviteId]);
     if (used?.usedBy !== id) {

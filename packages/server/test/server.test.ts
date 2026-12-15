@@ -858,4 +858,14 @@ describe("requests at the same moment", () => {
     expect((await signin(s, `new password ${i}`)).status).toBe(200);
   });
 
+  it("makes one owner from two setups sent at once", async () => {
+    const { s } = server();
+    const sent = await Promise.all(
+      ["one@example.org", "two@example.org"].map((email) => call(s, { cookie: null }, "POST", "/auth/setup", { setupToken: SETUP, name: "Owner", email, key: keyOf("owner password") })),
+    );
+    expect(sent.map((r) => r.status).sort()).toEqual([200, 404]);
+    expect(await s.db.all("SELECT id FROM accounts")).toHaveLength(1);
+    expect(await s.db.all("SELECT accountId FROM password_credentials")).toHaveLength(1);
+  });
+
 });
