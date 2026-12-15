@@ -665,7 +665,7 @@
   "photoCmd.unused.problems": "Nothing was looked at: some of your log's files could not be read, and they may name photos.\n{problems}",
   "photoCmd.unused.noRows": "Nothing was looked at: your log has no photos though its storage has photos' files, so its photos may not have been read. Try again.",
   "photoCmd.unused.none": "Every photo's files in {place} are in use.",
-  "photoCmd.unused.found": "{count, plural, one {# photo's files} other {# photos' files}} that nothing uses, {size}. No record, picture or file in the inbox names them, and they were written more than {days} days ago.",
+  "photoCmd.unused.found": "{count, plural, one {# photo's files} other {# photos' files}} that nothing in your log or inbox uses, {size}.",
   "photoCmd.unused.next": "./touchdown photos unused --remove removes them.",
   "photoCmd.unused.needsYes": "Removing needs --yes when you are not at a terminal.",
   "photoCmd.unused.ask": "Remove the files of {count, plural, one {# photo} other {# photos}} ({size}) from {place}? [y/N] ",

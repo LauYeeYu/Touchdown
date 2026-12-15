@@ -665,7 +665,7 @@
   "photoCmd.unused.problems": "没有检查任何文件：日志的部分文件无法读取，它们可能提到照片。\n{problems}",
   "photoCmd.unused.noRows": "没有检查任何文件：你的日志没有照片，但存储中有照片文件，日志的照片可能没有读到。请重试。",
   "photoCmd.unused.none": "{place}中的照片文件都在使用中。",
-  "photoCmd.unused.found": "{count}张照片的文件不再被使用，共{size}。没有记录、照片选择或收件箱中的文件提到它们，并且它们写入已超过{days}天。",
+  "photoCmd.unused.found": "{count}张照片的文件在日志和收件箱中都没有用到，共{size}。",
   "photoCmd.unused.next": "./touchdown photos unused --remove会删除它们。",
   "photoCmd.unused.needsYes": "不在终端中运行时，删除需要加上--yes。",
   "photoCmd.unused.ask": "从{place}删除{count}张照片的文件（{size}）吗？[y/N] ",

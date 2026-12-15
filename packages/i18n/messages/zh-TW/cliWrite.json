@@ -665,7 +665,7 @@
   "photoCmd.unused.problems": "沒有檢查任何檔案：日誌的部分檔案無法讀取，它們可能提到照片。\n{problems}",
   "photoCmd.unused.noRows": "沒有檢查任何檔案：你的日誌沒有照片，但儲存空間中有照片檔案，日誌的照片可能沒有讀到。請再試一次。",
   "photoCmd.unused.none": "{place}中的照片檔案都在使用中。",
-  "photoCmd.unused.found": "{count}張照片的檔案不再被使用，共{size}。沒有紀錄、照片選擇或收件匣中的檔案提到它們，而且它們寫入已超過{days}天。",
+  "photoCmd.unused.found": "{count}張照片的檔案在日誌和收件匣中都沒有用到，共{size}。",
   "photoCmd.unused.next": "./touchdown photos unused --remove會刪除它們。",
   "photoCmd.unused.needsYes": "不在終端機中執行時，刪除需要加上--yes。",
   "photoCmd.unused.ask": "要從{place}刪除{count}張照片的檔案（{size}）嗎？[y/N] ",

@@ -665,7 +665,7 @@
   "photoCmd.unused.problems": "Nichts wurde geprüft: Einige Dateien deines Logbuchs ließen sich nicht lesen und können Fotos nennen.\n{problems}",
   "photoCmd.unused.noRows": "Nichts wurde geprüft: Dein Logbuch hat keine Fotos, sein Speicher aber Dateien von Fotos, also wurden seine Fotos vielleicht nicht gelesen. Versuche es erneut.",
   "photoCmd.unused.none": "Alle Dateien von Fotos in {place} werden genutzt.",
-  "photoCmd.unused.found": "{count, plural, one {Die Dateien von # Foto} other {Die Dateien von # Fotos}} nutzt nichts, {size}. Kein Eintrag, kein Bild und keine Datei im Eingang nennt sie, und sie wurden vor mehr als {days} Tagen geschrieben.",
+  "photoCmd.unused.found": "{count, plural, one {Die Dateien von # Foto} other {Die Dateien von # Fotos}} nutzt nichts in deinem Logbuch oder Eingang, {size}.",
   "photoCmd.unused.next": "./touchdown photos unused --remove entfernt sie.",
   "photoCmd.unused.needsYes": "Zum Entfernen ohne Terminal braucht es --yes.",
   "photoCmd.unused.ask": "Die Dateien von {count, plural, one {# Foto} other {# Fotos}} ({size}) aus {place} entfernen? [y/N] ",

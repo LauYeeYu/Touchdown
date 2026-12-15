@@ -146,7 +146,7 @@ async function unusedPhotoFiles(args: string[]) {
     process.exit(EXIT.ok);
   }
   if (!c.json) {
-    console.log(t("cliWrite.photoCmd.unused.found", { count: found.unused.length, size: byteSize(total(found.unused)), days: UNUSED_AFTER_DAYS }));
+    console.log(t("cliWrite.photoCmd.unused.found", { count: found.unused.length, size: byteSize(total(found.unused)) }));
     for (const u of found.unused) console.log(dim(`  ${u.photo}  ${byteSize(u.bytes)}`));
   }
   if (!remove) {

@@ -1485,7 +1485,7 @@ export interface MessageArgs {
   "cliWrite.photoCmd.unused.problems": { problems: "text" };
   "cliWrite.photoCmd.unused.noRows": {};
   "cliWrite.photoCmd.unused.none": { place: "text" };
-  "cliWrite.photoCmd.unused.found": { count: "number"; days: "text"; size: "text" };
+  "cliWrite.photoCmd.unused.found": { count: "number"; size: "text" };
   "cliWrite.photoCmd.unused.next": {};
   "cliWrite.photoCmd.unused.needsYes": {};
   "cliWrite.photoCmd.unused.ask": { count: "number"; place: "text"; size: "text" };
