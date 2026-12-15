@@ -833,4 +833,16 @@ describe("requests at the same moment", () => {
     expect((await signin(s, "owner password")).status).toBe(429);
   });
 
+  it("sets one password from a reset link sent twice at once", async () => {
+    const { s, owner } = await withOwner();
+    const t = await invite(s, owner);
+    await call(s, { cookie: null }, "POST", "/auth/join", { invite: t, name: "Sam", email: "sam@example.org", key: keyOf("forgotten") });
+    const samId = ((await call(s, owner, "GET", "/auth/people")).json.people as { id: string; name: string }[]).find((p) => p.name === "Sam")!.id;
+    const rt = String((await call(s, owner, "POST", `/auth/people/${samId}/reset`)).json.link).split("/reset/")[1]!;
+    const sent = await Promise.all(["first", "second"].map((p) => call(s, { cookie: null }, "POST", "/auth/reset", { token: rt, key: keyOf(p) })));
+    expect(sent.map((r) => r.status).sort()).toEqual([200, 410]);
+    const won = sent[0]!.status === 200 ? "first" : "second";
+    expect((await call(s, { cookie: null }, "POST", "/auth/signin", { email: "sam@example.org", key: keyOf(won) })).status).toBe(200);
+  });
+
 });

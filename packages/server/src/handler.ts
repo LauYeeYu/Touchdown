@@ -437,9 +437,12 @@ async function auth(request: Request, s: Server, url: URL, now: number, site: st
     const inv = await openInvite(s, token(b.token), "reset", nowIso);
     const k = key(b.key);
     const salt = newSalt();
+    const hash = await passwordHash(salt, k);
+    // The link is taken in one statement, only while it is still open: of two pages sending it at once, one sets the
+    // password. A link withdrawn meanwhile (a new one made, the account suspended) sets nothing.
+    if (!(await s.db.run("UPDATE invites SET usedAt = ?, usedBy = ? WHERE id = ? AND usedAt IS NULL", [nowIso, inv.accountId, inv.id]))) throw new Fail(410, t("server.error.linkUsed"));
     await s.db.batch([
-      { sql: "INSERT OR REPLACE INTO password_credentials (accountId, salt, hash, updatedAt) VALUES (?, ?, ?, ?)", params: [inv.accountId, salt, await passwordHash(salt, k), nowIso] },
-      { sql: "UPDATE invites SET usedAt = ?, usedBy = ? WHERE id = ?", params: [nowIso, inv.accountId, inv.id] },
+      { sql: "INSERT OR REPLACE INTO password_credentials (accountId, salt, hash, updatedAt) VALUES (?, ?, ?, ?)", params: [inv.accountId, salt, hash, nowIso] },
       // A new password ends every session.
       { sql: "DELETE FROM sessions WHERE accountId = ?", params: [inv.accountId] },
     ]);
