@@ -11,6 +11,7 @@
 import { conflictMatters, rowKey, toUtcIso, ulidFrom, type Change, type Row, type Store, type TableName } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
 import { dataFields, mergeRow, sameValue, type FieldConflict } from "./merge.ts";
+import { SchemaTooNewError } from "./errors.ts";
 import type { Backend, Cursor, PullResult, PushItem, StoredRow } from "./types.ts";
 import { isBasedOn, isNewer, versionOf } from "./version.ts";
 
@@ -442,14 +443,18 @@ export class SyncEngine {
       });
     };
     let next = 0;
+    // A track written by a newer version of the app stops the round, as a newer table file does: the reads under way
+    // finish and are kept, and no more start.
+    let newer: SchemaTooNewError | null = null;
     const worker = async () => {
-      while (next < ids.length) {
+      while (next < ids.length && !newer) {
         const trackId = ids[next++]!;
         let points: StoredRow[] | null = null;
         try {
           points = await this.backend.readTrack(trackId);
         } catch (e) {
-          report.problems.push(t("storage.fileProblem", { file: `tracks/${trackId}.json`, problem: (e as Error).message }));
+          if (e instanceof SchemaTooNewError) newer ??= e;
+          else report.problems.push(t("storage.fileProblem", { file: `tracks/${trackId}.json`, problem: (e as Error).message }));
         }
         arrived.push({ trackId, points });
         soon();
@@ -459,6 +464,7 @@ export class SyncEngine {
     await merging;
     await merge();
     if (unsaved) await this.save();
+    if (newer) throw newer;
     // Tracks only here went missing from the storage (or were never sent): send them.
     for (const trackId of local.keys()) if (!there.has(trackId)) this.queuedTracks.add(trackId);
   }

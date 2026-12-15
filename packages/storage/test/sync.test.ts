@@ -571,6 +571,22 @@ describe("storage files", () => {
     expect(a.engine.waiting).toBeGreaterThan(0);
   });
 
+  it("stops syncing at a track written by a newer version of the app, and leaves it as it is", async () => {
+    const clock = testClock();
+    const folder = new MemoryFolder();
+    const a = await device(folder, "dev_a", clock.now);
+    const id = addTrack(a, 1);
+    await settle([a]);
+    const path = `tracks/${id}.json`;
+    const newer = JSON.parse(new TextDecoder().decode(folder.files.get(path)!.data));
+    const written = new TextEncoder().encode(JSON.stringify({ ...newer, schemaVersion: SCHEMA_VERSION + 1 }));
+    await folder.write(path, written);
+
+    const b = await device(folder, "dev_b", clock.now);
+    await expect(b.engine.sync()).rejects.toBeInstanceOf(SchemaTooNewError);
+    expect(folder.files.get(path)!.data).toEqual(written);
+  });
+
   it("refuses a log written by a newer version of the app", async () => {
     const folder = new MemoryFolder();
     await folder.write("manifest.json", new TextEncoder().encode(JSON.stringify({ schema: "touchdown", schemaVersion: SCHEMA_VERSION + 1, backend: "json_tables", tables: {}, lastWriter: "dev_x" })));
