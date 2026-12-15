@@ -11,6 +11,7 @@ import { fixKey, flightPhotoDay, photoCandidates, photoDay, photoMatches, regist
 export { photoTakenAt, readPhotoFacts, type PhotoFacts } from "./exif.ts";
 export * from "./inbox.ts";
 export * from "./names.ts";
+export * from "./unused.ts";
 
 export type PhotoOwner = "flights" | "sightings";
 export type Photo = Row<"photos">;

@@ -28,7 +28,7 @@ import {
   usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
-import { aircraftPicture, mergeAirframes, pickAirframe, pictureFor, removePhotoFrom, saveFlight, setPicture } from "../src/index.ts";
+import { aircraftPicture, mergeAirframes, photosNamedIn, pickAirframe, pictureFor, removePhotoFrom, saveFlight, setPicture, Store, unusedPhotos } from "../src/index.ts";
 import { applyChanges, firstPicks, fixKey, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
@@ -631,5 +631,45 @@ describe("the aircraft's photo", () => {
     const back = planChanges(store, ref, [{ ...forFlight, file: null }]).changes[0]!;
     expect(back.lines.map((l) => [l.before, l.after])).toEqual([["OLDER.jpg, 14 Mar 2025", "NEWER.jpg, 1 Jun 2026, the aircraft's photo"]]);
     expect(planChanges(store, ref, [{ ...choose, file: other }]).changes[0]!.status).toBe("missing");
+  });
+});
+
+describe("photos' files nothing uses", () => {
+  const DAY = 86_400_000;
+  const now = Date.parse("2026-06-30T12:00:00Z");
+  const name = (c: string) => c.repeat(32);
+  /** A photo's three files, written `days` ago, 1,000 bytes each. */
+  const filesOf = (photo: string, days: number | undefined) => photoFileNames(photo).map((n) => ({ name: n, size: 1000, ...(days !== undefined && { modified: now - days * DAY }) }));
+
+  it("finds a photo no record, picture or waiting file names, once its files are a week old", () => {
+    let at = now - 40 * DAY;
+    const store = new Store({ deviceId: "dev_a", now: () => at });
+    const s = store.insert("sightings", { registration: "G-ABCD", seenOn: "2026-05-01" });
+    const photo = (file: string) => store.insert("photos", { ownerTable: "sightings", ownerId: s.id, file });
+    photo(name("1"));
+    // Taken off its record 40 days ago, and 5 days ago.
+    store.remove("photos", photo(name("2")).id);
+    const recent = photo(name("3"));
+    at = now - 5 * DAY;
+    store.remove("photos", recent.id);
+    store.insert("airframes", { identityKey: "reg:G-ABCD", picture: name("4") });
+
+    const files = [
+      ...filesOf(name("1"), 30),
+      ...filesOf(name("2"), 30),
+      ...filesOf(name("3"), 30),
+      ...filesOf(name("4"), 30),
+      ...filesOf(name("5"), 30),
+      ...filesOf(name("6"), 30),
+      ...filesOf(name("7"), 2),
+      ...filesOf(name("8"), undefined),
+      { name: ".DS_Store", modified: now - 30 * DAY, size: 10 },
+    ];
+    // A photos file waiting in the inbox names the sixth.
+    const waiting = photosNamedIn([JSON.stringify({ photos: [{ file: name("6") }] })]);
+    expect(unusedPhotos(store, files, waiting, now)).toEqual([
+      { photo: name("2"), files: photoFileNames(name("2")).sort(), bytes: 3000 },
+      { photo: name("5"), files: photoFileNames(name("5")).sort(), bytes: 3000 },
+    ]);
   });
 });
