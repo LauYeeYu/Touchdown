@@ -149,8 +149,12 @@ export async function shareApi(request: Request, s: Server, url: URL, now: numbe
   }
 
   if (method === "DELETE" && path === "/api/shares") {
-    await s.db.run("DELETE FROM share_previews WHERE shareId IN (SELECT id FROM shares WHERE accountId = ?)", [accountId]);
-    const n = await s.db.run("DELETE FROM shares WHERE accountId = ?", [accountId]);
+    const n = (await s.db.first<{ n: number }>("SELECT COUNT(*) AS n FROM shares WHERE accountId = ?", [accountId]))?.n ?? 0;
+    // The links and their previews together, so no preview is left without its link.
+    await s.db.batch([
+      { sql: "DELETE FROM share_previews WHERE shareId IN (SELECT id FROM shares WHERE accountId = ?)", params: [accountId] },
+      { sql: "DELETE FROM shares WHERE accountId = ?", params: [accountId] },
+    ]);
     return json(200, { stopped: n });
   }
 
