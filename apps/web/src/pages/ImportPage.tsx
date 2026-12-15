@@ -338,6 +338,12 @@ export function ImportPage() {
     setPhotoRound((n) => n + 1);
   };
 
+  /** Discard a file from the inbox, and say what happened: it may have been saved again, or have gone, meanwhile. */
+  const discard = async (name: string) => {
+    const r = await discardSession(app, name);
+    toast(r === "discarded" ? t("import.discard.done") : r === "changed" ? t("import.discard.changed") : t("import.discard.gone"));
+  };
+
   /** The file from the inbox under review is not wanted: it is deleted, and nothing goes into the log. */
   const discardReviewed = (name: string) => {
     const w = waiting.find((x) => x.name === name);
@@ -347,7 +353,7 @@ export function ImportPage() {
     setOrigin(null);
     setChangeFile(null);
     setPhotoFile(null);
-    void discardSession(app, name).then(() => toast(t("import.discard.done")));
+    void discard(name);
   };
 
   if (photoFile?.photos) {
@@ -741,7 +747,7 @@ export function ImportPage() {
                     type="button"
                     className="btn btn--ghost btn--small"
                     onClick={() => {
-                      if (window.confirm(t("import.discard.confirm", { what: w.photos ? t("import.photos.waiting", { count: w.waiting }) : recordsText(w.flights, w.sightings, w.changing), count: w.waiting }))) void discardSession(app, w.name);
+                      if (window.confirm(t("import.discard.confirm", { what: w.photos ? t("import.photos.waiting", { count: w.waiting }) : recordsText(w.flights, w.sightings, w.changing), count: w.waiting }))) void discard(w.name);
                     }}
                   >
                     {t("import.waiting.discard")}

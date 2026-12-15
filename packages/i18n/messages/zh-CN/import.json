@@ -23,6 +23,8 @@
   "discard.confirm": "要舍弃这个文件吗？其中的{what}{count, plural, other {不会}}进入日志，文件会一并删除。",
   "discard.confirmReview": "要舍弃这个文件吗？其中的{what}{count, plural, other {不会}}进入日志，文件会从收件箱删除。",
   "discard.done": "已舍弃，文件已从收件箱删除。",
+  "discard.changed": "没有舍弃任何内容：你打开这个文件后，它又被保存过。请先查看一遍再舍弃。",
+  "discard.gone": "没有舍弃任何内容：这个文件已离开收件箱，它在另一台设备上或命令行中被导入或舍弃了。",
   "drop.reading": "正在读取…",
   "drop.choose": "选择文件",
   "drop.text": "my.flightradar24.com导出的CSV、自己记录航班或拍摄的表格（CSV或Excel .xlsx），或命令行存入收件箱的文件（.json）。先导入FR24导出文件，再导入航班表格，相同的航班会合并。",

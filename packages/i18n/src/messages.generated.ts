@@ -2124,6 +2124,8 @@ export interface MessageArgs {
   "import.discard.confirm": { count: "number"; what: "text" };
   "import.discard.confirmReview": { count: "number"; what: "text" };
   "import.discard.done": {};
+  "import.discard.changed": {};
+  "import.discard.gone": {};
   "import.drop.reading": {};
   "import.drop.choose": {};
   "import.drop.text": {};

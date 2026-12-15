@@ -210,14 +210,24 @@ export async function markImported(app: AppData, name: string, batchId: string):
 
 /**
  * The user does not want the file: it is deleted. A photos file's photos that are not in the log go too: their
- * files were uploaded for this file only.
+ * files were uploaded for this file only. The same file may be under review elsewhere (docs/21, "One file in two
+ * places"), so the log is synced and the file read again first, as before an import: a file saved again since it was
+ * read is left as it is ("changed"), and so are the files of photos another device has imported from it meanwhile.
  */
-export async function discardSession(app: AppData, name: string): Promise<void> {
+export async function discardSession(app: AppData, name: string): Promise<"discarded" | "changed" | "gone"> {
   const w = current.find((x) => x.name === name);
+  if (w?.where === "storage") {
+    const state = await beforeImport(app, name, w.data);
+    if (state !== "same") {
+      await refreshInbox(app);
+      return state;
+    }
+  }
   if (w?.photos) await removePhotoFiles(app, w.photos.open.map((p) => p.file));
   if (w?.where === "storage") await app.sync?.inbox()?.remove(name).catch(() => undefined);
   else if (w?.where === "dev") await post("discard", name);
   await refreshInbox(app);
+  return "discarded";
 }
 
 /**

@@ -23,6 +23,8 @@
   "discard.confirm": "Diese Datei verwerfen? {what} darin {count, plural, one {gelangt} other {gelangen}} nicht in dein Logbuch, und die Datei wird gelöscht.",
   "discard.confirmReview": "Diese Datei verwerfen? {what} darin {count, plural, one {gelangt} other {gelangen}} nicht in dein Logbuch, und die Datei wird aus dem Eingang gelöscht.",
   "discard.done": "Verworfen: Die Datei wurde aus dem Eingang gelöscht.",
+  "discard.changed": "Nichts wurde verworfen: Die Datei wurde gespeichert, nachdem du sie geöffnet hast. Sieh sie dir an, bevor du sie verwirfst.",
+  "discard.gone": "Nichts wurde verworfen: Die Datei hatte den Eingang schon verlassen, auf einem anderen Gerät oder in der Befehlszeile importiert oder verworfen.",
   "drop.reading": "Wird gelesen…",
   "drop.choose": "Datei wählen",
   "drop.text": "Ein CSV-Export von my.flightradar24.com, deine Flug- oder Spotting-Tabelle als CSV oder Excel (.xlsx) oder eine Datei, die die Befehlszeile für den Eingang gespeichert hat (.json). Importiere zuerst den FR24-Export, dann deine Flugliste: Passende Flüge werden zusammengeführt.",

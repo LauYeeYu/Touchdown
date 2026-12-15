@@ -23,6 +23,8 @@
   "discard.confirm": "Discard this file? The {what} in it {count, plural, one {does} other {do}} not reach your log, and the file is deleted.",
   "discard.confirmReview": "Discard this file? The {what} in it {count, plural, one {does} other {do}} not reach your log, and the file is deleted from the inbox.",
   "discard.done": "Discarded: the file is deleted from the inbox.",
+  "discard.changed": "Nothing was discarded: the file was saved again after you opened it. Look it over before you discard it.",
+  "discard.gone": "Nothing was discarded: the file had already left the inbox, imported or discarded on another device or on the command line.",
   "drop.reading": "Reading…",
   "drop.choose": "Choose a file",
   "drop.text": "A my.flightradar24.com CSV export, your flight log or spotting spreadsheet as CSV or Excel (.xlsx), or a file the command line saved for the inbox (.json). Import the FR24 export first, then the flight log: matching flights are merged.",
