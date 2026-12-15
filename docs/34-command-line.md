@@ -146,6 +146,7 @@ Decided, built. The inbox file has a version 3 (versions 1 and 2 are still read)
     { "op": "undo", "batchId": "01J…" },
     { "op": "family", "designator": "E75L", "familyId": "E170" },
     { "op": "settings", "set": { "codeDisplay": "icao" } },
+    { "op": "facts", "flightId": "01J…", "facts": { "provider": "fr24", "registration": "N1001X", "msn": "99001", … } },
     { "op": "track", "flightId": "01J…", "provider": "fr24_csv", "attribution": "Track data: …", "coverage": "complete", "distanceKm": 5541.2, "points": [[1741600000, 51.47, -0.46, 0, 12, 270], …] },
     { "op": "removeTrack", "flightId": "01J…" }
   ]
@@ -154,6 +155,7 @@ Decided, built. The inbox file has a version 3 (versions 1 and 2 are still read)
 
 - `set` and `clear` name stored fields; a sighting's edit may carry `tags`, its full list. An edit `touchdown check log` writes carries `agent` (`claude` or `codex`): the review labels it as the agent's suggestion, and imported, each field it sets is recorded with the agent as its source and the batch with the agent that checked it ([22](22-agent-verification.md), "Records in the log").
 - A `track` change carries the whole track, at most 2,000 points, each `[unix seconds, lat, lon, altitude ft, ground speed kt, heading]` (the last three may be null), and its distance along every point of the file. It replaces the flight's track; one the flight has already is done.
+- A `facts` change names its aircraft by `id`, or by `flightId`, a flight it flew: the aircraft that flight has when the change is applied. Changes apply in order, so an edit before it in the same file can give the flight the aircraft first. Without that edit, a flight with no aircraft leaves the facts out.
 - `rev` is the record's version the change was made against. If the record changed after that (in the web app, or by another import), the review says so and leaves the record alone unless the user takes the change; taken, it changes only the fields it names. A change whose values the log has already is done, and a file whose changes are all done leaves the inbox.
 - A private field travels in the file only when the user gave one ("Private fields", above).
 - A finding is named by its rule and fingerprint, so a change file about a finding that has gone away (fixed meanwhile) is reported as such, not applied to something else.

@@ -47,8 +47,12 @@ export type InboxChange =
   | { op: "settings"; set: LogSettings }
   | ({ op: "view" } & SavedView)
   | { op: "removeView"; id: string }
-  /** Facts a lookup found for an aircraft (`touchdown airframes`), checked against its records again when imported. */
-  | { op: "facts"; id: string; facts: AirframeFacts; overwriteImported?: boolean }
+  /**
+   * Facts a lookup found for an aircraft (`touchdown airframes`), checked against its records again when imported. The
+   * aircraft is named by its id, or by a flight it flew: the aircraft that flight has when the change is applied, so an
+   * edit before it in the same file can give the flight the aircraft first.
+   */
+  | ({ op: "facts"; facts: AirframeFacts; overwriteImported?: boolean } & ({ id: string; flightId?: never } | { flightId: string; id?: never }))
   | { op: "track"; flightId: string; provider: (typeof TRACK_PROVIDERS)[number]; attribution: string; coverage: "complete" | "partial"; distanceKm: number; points: TrackPointTuple[] }
   | { op: "removeTrack"; flightId: string }
   /** A photo in the log (by its `file`) put with another record too: another aircraft on it. */
@@ -91,6 +95,12 @@ function trackPointsProblem(points: unknown): string | null {
     previous = time as number;
   }
   return null;
+}
+
+/** The aircraft a facts change is for, in the log as it is now: the one it names, or its flight's; null when there is none. */
+export function factsAircraftId(store: Store, c: Extract<InboxChange, { op: "facts" }>): string | null {
+  if (c.id !== undefined) return store.get("airframes", c.id) ? c.id : null;
+  return store.get("flights", c.flightId)?.airframeId ?? null;
 }
 
 export type ChangeOp = InboxChange["op"];
@@ -263,7 +273,8 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
         if (keys(["id"]).length || !isId(c.id)) return bad(t("importer.changes.malformed"));
         break;
       case "facts": {
-        if (keys(["id", "facts", "overwriteImported"]).length || !isId(c.id) || (c.overwriteImported !== undefined && typeof c.overwriteImported !== "boolean")) return bad(t("importer.changes.malformed"));
+        const named = c.flightId === undefined ? isId(c.id) : c.id === undefined && isId(c.flightId);
+        if (keys(["id", "flightId", "facts", "overwriteImported"]).length || !named || (c.overwriteImported !== undefined && typeof c.overwriteImported !== "boolean")) return bad(t("importer.changes.malformed"));
         const problem = factsProblem(c.facts as Record<string, unknown> | null);
         if (problem) return bad(problem);
         break;
@@ -702,8 +713,9 @@ export function changeStatus(store: Store, ref: RefIndex, c: InboxChange, findin
     case "removeView":
       return store.get("saved_views", c.id) ? ok : done(t("importer.status.notSaved"));
     case "facts": {
-      if (!store.get("airframes", c.id)) return { status: "missing", note: t("importer.status.aircraftGone") };
-      const e = airframeFactsEffect(store, ref, c.id, c.facts, { overwriteImported: c.overwriteImported });
+      const id = factsAircraftId(store, c);
+      if (!id) return { status: "missing", note: c.id !== undefined ? t("importer.status.aircraftGone") : store.get("flights", c.flightId) ? t("importer.status.flightNoAircraft") : t("importer.status.flightGone") };
+      const e = airframeFactsEffect(store, ref, id, c.facts, { overwriteImported: c.overwriteImported });
       if (e.rejected) return { status: "missing", note: t("importer.status.factsMismatch", { reason: e.rejected }) };
       return e.applied.length || e.mergedInto ? ok : done(t("importer.status.factsSame"));
     }
@@ -811,7 +823,9 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
       removeView(store, c.id);
       return null;
     case "facts": {
-      const out = applyAirframeFacts(store, ref, c.id, c.facts, { overwriteImported: c.overwriteImported });
+      const id = factsAircraftId(store, c);
+      if (!id) return null;
+      const out = applyAirframeFacts(store, ref, id, c.facts, { overwriteImported: c.overwriteImported });
       return out.mergedInto ? t("importer.apply.merged") : null;
     }
     case "track":

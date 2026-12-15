@@ -2468,6 +2468,7 @@ export interface MessageArgs {
   "importer.status.factsMismatch": { reason: "text" };
   "importer.status.factsSame": {};
   "importer.status.flightGone": {};
+  "importer.status.flightNoAircraft": {};
   "importer.status.trackSame": {};
   "importer.status.noTrack": {};
   "importer.status.photoNotThere": {};

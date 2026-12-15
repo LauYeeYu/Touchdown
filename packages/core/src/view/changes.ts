@@ -8,7 +8,7 @@ import { flightDay, flightName } from "../derive.ts";
 import { refOverridesOf, tagsOf, viewFilters } from "../edit.ts";
 import { phasesOf } from "../phases.ts";
 import { withPrivate } from "../private.ts";
-import { applyChange, changeStatus, copyStore, currentFindings, type ChangeStatus, type InboxChange } from "../import/changes.ts";
+import { applyChange, changeStatus, copyStore, currentFindings, factsAircraftId, type ChangeStatus, type InboxChange } from "../import/changes.ts";
 import { airframeFactsEffect } from "../identity/facts.ts";
 import { aircraftPicture, photoRecords, photosOf, pictureFor, type Photo, type PictureOwner } from "../photos/index.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
@@ -340,6 +340,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
       let before: Record<string, unknown> | null = null;
       let mergedInto: string | null = null;
       let hexBefore: string | null = null;
+      let factsId: string | null = null;
       const trackOf = (flightId: string) => shown.all("tracks").find((t) => t.flightId === flightId) ?? null;
       let trackBefore: Track | null = null;
       let photoBefore = "";
@@ -379,10 +380,12 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
           before = rowOf("airframes", c.id);
           break;
         case "facts":
-          p.title = aircraftTitle(shown, ref, c.id);
-          before = rowOf("airframes", c.id);
+          // Named by a flight, the aircraft is the one the flight has now, after the changes before this one.
+          factsId = factsAircraftId(shown, c);
+          p.title = factsId ? aircraftTitle(shown, ref, factsId) : c.facts.registration;
+          before = factsId ? rowOf("airframes", factsId) : null;
           hexBefore = hexOf(shown, c.facts.registration);
-          if (active) mergedInto = airframeFactsEffect(shown, ref, c.id, c.facts, { overwriteImported: c.overwriteImported }).mergedInto;
+          if (active && factsId) mergedInto = airframeFactsEffect(shown, ref, factsId, c.facts, { overwriteImported: c.overwriteImported }).mergedInto;
           break;
         case "merge": {
           const moving = [...shown.all("flights"), ...shown.all("sightings")].filter((r) => r.airframeId === c.from).length;
@@ -461,7 +464,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         // Merged, the facts went on the other aircraft: shown on it.
         const hexAfter = hexOf(shown, c.facts.registration);
         const hexLine: PlannedLine[] = hexAfter !== hexBefore ? [{ field: "icaoHex", label: t("changes.field.icaoHex"), before: hexBefore ?? "", after: hexAfter ?? "", private: false }] : [];
-        p.lines = [...lines(AIRFRAME_SHOW, before, ctx(shown), rowOf("airframes", mergedInto ?? c.id), ctx(shown)), ...hexLine, { field: "provider", label: t("changes.field.source"), before: "", after: PROVIDER_LABEL[c.facts.provider] ?? c.facts.provider, private: false }];
+        p.lines = [...lines(AIRFRAME_SHOW, before, ctx(shown), rowOf("airframes", mergedInto ?? factsId!), ctx(shown)), ...hexLine, { field: "provider", label: t("changes.field.source"), before: "", after: PROVIDER_LABEL[c.facts.provider] ?? c.facts.provider, private: false }];
       }
       if (active && (c.op === "track" || c.op === "removeTrack")) p.lines = trackLines(trackBefore, trackOf(c.flightId), o);
       if (active && (c.op === "photoAdd" || c.op === "photoRemove")) {

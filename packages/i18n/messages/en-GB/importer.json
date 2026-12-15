@@ -169,6 +169,7 @@
   "status.factsMismatch": "These facts no longer fit your records: {reason}.",
   "status.factsSame": "The aircraft has these facts already, or your own values, which are kept.",
   "status.flightGone": "The flight is no longer in the log.",
+  "status.flightNoAircraft": "The flight has no aircraft in the log.",
   "status.trackSame": "The flight has this track already.",
   "status.noTrack": "The flight has no recorded track.",
   "status.photoNotThere": "The photo is not with this record.",

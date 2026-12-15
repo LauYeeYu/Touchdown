@@ -169,6 +169,7 @@
   "status.factsMismatch": "这些资料已与记录不符：{reason}。",
   "status.factsSame": "这架飞机已有这些资料，或者已有你自己填写的值，你的值会保留。",
   "status.flightGone": "这个航班已不在日志中。",
+  "status.flightNoAircraft": "这个航班在日志中没有对应的飞机。",
   "status.trackSame": "这个航班已有这条轨迹。",
   "status.noTrack": "这个航班没有轨迹。",
   "status.photoNotThere": "这张照片不在这条记录中。",

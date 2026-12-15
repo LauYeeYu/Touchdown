@@ -212,6 +212,35 @@ describe("looked-up facts as a change (touchdown airframes, docs/34)", () => {
     expect(store.all("sightings").find((s) => s.registration === "N1001X")!.airframeId).toBe(one);
   });
 
+  it("may name a flight, whose aircraft an edit before them in the same file gives it", async () => {
+    const { applyChanges, changeStatus, flightEdit, readChanges, saveFlight, undoImport } = await import("../src/index.ts");
+    const { planChanges } = await import("../src/view/index.ts");
+    const store = newStore();
+    // A flight with no registration yet: no aircraft for the facts to go on until the edit.
+    const flight = saveFlight(store, ref, { scheduledDate: "2024-03-01", flightNumber: "DL9001", airlineRaw: "DL", fromRaw: "BOS", toRaw: "JFK", typeCodeRaw: "A21N" }).row;
+    const edit = flightEdit(store, ref, flight, { registration: "N1001X" });
+    if ("error" in edit) throw new Error(edit.error);
+    const byFlight = { op: "facts" as const, flightId: flight.id, facts: facts() };
+    expect(readChanges([byFlight])).toEqual({ changes: [byFlight] });
+    expect(readChanges([{ ...byFlight, id: flight.id }])).toMatchObject({ error: expect.stringMatching(/malformed/) });
+    expect(changeStatus(store, ref, byFlight, () => [])).toMatchObject({ status: "missing", note: "The flight has no aircraft in the log." });
+
+    const plan = planChanges(store, ref, [edit.change, byFlight]);
+    expect(plan.changes.map((c) => c.status)).toEqual(["pending", "pending"]);
+    expect(plan.changes[1]!.title).toMatch(/N1001X/);
+    expect(plan.changes[1]!.lines.map((l) => [l.label, l.after])).toContainEqual(["Serial number", "99001"]);
+    // Without the edit, the facts have nowhere to go and are left out.
+    expect(planChanges(store, ref, [edit.change, byFlight], { take: (i) => i === 1 }).changes[1]!.status).toBe("missing");
+
+    const r = applyChanges(store, ref, [edit.change, byFlight], () => true, { fileName: "edit-1.json", now: Date.UTC(2026, 9, 1) });
+    expect(r).toMatchObject({ applied: 2, skipped: 0 });
+    const aircraft = store.get("flights", flight.id)!.airframeId!;
+    expect(store.get("airframes", aircraft)).toMatchObject({ msn: "99001", provisional: false });
+    undoImport(store, ref, r.batchId);
+    expect(store.get("flights", flight.id)).toMatchObject({ registration: null, airframeId: null });
+    expect(store.all("airframes").filter((a) => a.msn === "99001")).toEqual([]);
+  });
+
   it("are not applied when they no longer fit the records, or would change only the user's own values", async () => {
     const { changeStatus, updateAirframe } = await import("../src/index.ts");
     const store = setup(sighting("N1001X", "2015-03-01"));
