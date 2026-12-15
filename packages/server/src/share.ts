@@ -8,6 +8,7 @@ import type { TableName } from "@touchdown/core";
 import { t } from "@touchdown/i18n/server";
 import { googleAccess, GoogleError } from "./google.ts";
 import { b64url } from "./crypto.ts";
+import { uniqueViolation } from "./db.ts";
 import { body, checkOrigin, Fail, grantedStamps, json, siteOrigin, standardOn, storageKey, TERMS_VERSION, toUtcIso, type Server, type StorageRow } from "./handler.ts";
 
 /**
@@ -125,11 +126,25 @@ export async function shareApi(request: Request, s: Server, url: URL, now: numbe
       if (!(await logFolder(s, conn, token))) throw new Fail(409, t("server.share.noLog"));
     }
 
-    const existing = await s.db.first<ShareRow>("SELECT * FROM shares WHERE accountId = ? AND kind = ? AND subject = ?", [accountId, kind, subject]);
-    if (existing) return json(200, shareJson(s, url, existing));
+    const existing = () => s.db.first<ShareRow>("SELECT * FROM shares WHERE accountId = ? AND kind = ? AND subject = ?", [accountId, kind, subject]);
+    const before = await existing();
+    if (before) return json(200, shareJson(s, url, before));
     const photos = b.photos === false ? 0 : 1;
     const row: ShareRow = { id: newShareId(), accountId, kind, subject, anchor, createdAt: nowIso, timesOpened: 0, lastOpenedAt: null, photos };
-    await s.db.run("INSERT INTO shares (id, accountId, kind, subject, anchor, createdAt, timesOpened, lastOpenedAt, photos) VALUES (?, ?, ?, ?, ?, ?, 0, NULL, ?)", [row.id, accountId, kind, subject, anchor, nowIso, photos]);
+    let made: number;
+    try {
+      // Only for an account still there and not suspended: removing someone stops every link, one being made included.
+      made = await s.db.run(
+        "INSERT INTO shares (id, accountId, kind, subject, anchor, createdAt, timesOpened, lastOpenedAt, photos) SELECT ?, ?, ?, ?, ?, ?, 0, NULL, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND suspendedAt IS NULL)",
+        [row.id, accountId, kind, subject, anchor, nowIso, photos, accountId],
+      );
+    } catch (e) {
+      // The same link made at the same moment, by another tab: that one is the link.
+      const other = uniqueViolation(e) ? await existing() : null;
+      if (other) return json(200, shareJson(s, url, other));
+      throw e;
+    }
+    if (!made) throw new Fail(403, t("server.error.suspended"));
     return json(201, shareJson(s, url, row));
   }
 
