@@ -160,7 +160,7 @@ describe("a folder on this computer", () => {
     expect(await f.list("inbox")).toEqual([]);
     expect(await f.read("inbox/a.json")).toBeNull();
     const { version } = await f.write("inbox/a.json", new TextEncoder().encode("{}"));
-    expect(await f.list("inbox")).toEqual([{ name: "a.json", version }]);
+    expect(await f.list("inbox")).toEqual([{ name: "a.json", version, modified: expect.any(Number), size: 2 }]);
     expect(new TextDecoder().decode((await f.read("inbox/a.json"))!.data)).toBe("{}");
     await f.remove("inbox/a.json");
     expect(await f.list("inbox")).toEqual([]);

@@ -47,7 +47,7 @@ export interface DriveOptions {
 const API = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 const FOLDER = "application/vnd.google-apps.folder";
-const FIELDS = "id,name,mimeType,md5Checksum,version,createdTime";
+const FIELDS = "id,name,mimeType,md5Checksum,version,createdTime,modifiedTime,size";
 /** A file's size as it counts against the account's storage: the file and the earlier versions Drive keeps for good. */
 const SPACE_FIELDS = "id,name,mimeType,createdTime,size,quotaBytesUsed";
 /** Marks the Touchdown folder, so it is found wherever the user moves it and whatever they rename it to. */
@@ -70,6 +70,7 @@ interface DriveFile {
   md5Checksum?: string;
   version?: string;
   createdTime?: string;
+  modifiedTime?: string;
   size?: string;
   quotaBytesUsed?: string;
 }
@@ -188,7 +189,10 @@ export class GoogleDrive implements FileAdapter {
   }
 
   async list(dir: string): Promise<FileInfo[]> {
-    return (await this.scan(dir)).map((f) => ({ name: f.name, version: versionOf(f) }));
+    return (await this.scan(dir)).map((f) => {
+      const modified = Date.parse(f.modifiedTime ?? f.createdTime ?? "");
+      return { name: f.name, version: versionOf(f), ...(Number.isFinite(modified) && { modified }), ...(f.size !== undefined && { size: Number(f.size) }) };
+    });
   }
 
   async read(path: string) {

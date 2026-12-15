@@ -44,7 +44,7 @@ describe("Google Drive files", () => {
     expect(root.parents).toEqual(["root"]);
     expect(read(drive.current("tables/flights.json"))).toBe("one");
     expect(read(drive.current("attachments/imports/b1/My 'sheet'.xlsx"))).toBe("xlsx");
-    expect(await files.list("tables")).toEqual([{ name: "flights.json", version: first.version }]);
+    expect(await files.list("tables")).toEqual([{ name: "flights.json", version: first.version, modified: expect.any(Number), size: 3 }]);
 
     const second = await files.write("tables/flights.json", text("two"));
     expect(second.version).not.toBe(first.version);

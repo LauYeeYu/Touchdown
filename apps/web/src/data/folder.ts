@@ -104,7 +104,9 @@ export class LocalFolder implements FileAdapter {
     if (!dir) return [];
     const out: FileInfo[] = [];
     for await (const [name, handle] of (dir as Folder).entries()) {
-      if (handle.kind === "file") out.push({ name, version: LocalFolder.version(await (handle as FileSystemFileHandle).getFile()) });
+      if (handle.kind !== "file") continue;
+      const file = await (handle as FileSystemFileHandle).getFile();
+      out.push({ name, version: LocalFolder.version(file), modified: file.lastModified, size: file.size });
     }
     return out;
   }

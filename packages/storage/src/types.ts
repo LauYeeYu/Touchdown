@@ -14,6 +14,10 @@ export interface FileInfo {
   name: string;
   /** Changes whenever the content changes (Drive's file version, a local file's time and size). */
   version: string;
+  /** When the file was last written, in milliseconds since 1970, where the storage says. */
+  modified?: number;
+  /** Its size in bytes, where the storage says. */
+  size?: number;
 }
 
 /** The space the log takes in its storage (docs/12, "Space used"). */

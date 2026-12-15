@@ -4,7 +4,9 @@ import { StorageFull } from "./errors.ts";
 import type { FileAdapter, FileInfo, SpaceUsed } from "./types.ts";
 
 export class MemoryFolder implements FileAdapter {
-  readonly files = new Map<string, { data: Uint8Array; version: string }>();
+  readonly files = new Map<string, { data: Uint8Array; version: string; modified?: number }>();
+  /** The clock a write is dated by; tests set it. */
+  now: () => number = Date.now;
   private counter = 0;
   /** Awaited before every operation. Tests set it to interleave devices. */
   pause: () => Promise<void> = async () => {};
@@ -19,7 +21,7 @@ export class MemoryFolder implements FileAdapter {
     const out: FileInfo[] = [];
     for (const [path, f] of this.files) {
       const name = path.slice(prefix.length);
-      if (path.startsWith(prefix) && !name.includes("/")) out.push({ name, version: f.version });
+      if (path.startsWith(prefix) && !name.includes("/")) out.push({ name, version: f.version, size: f.data.length, ...(f.modified !== undefined && { modified: f.modified }) });
     }
     return out;
   }
@@ -34,7 +36,7 @@ export class MemoryFolder implements FileAdapter {
     await this.pause();
     if (this.full) throw new StorageFull();
     const version = `v${++this.counter}`;
-    this.files.set(path, { data: data.slice(), version });
+    this.files.set(path, { data: data.slice(), version, modified: this.now() });
     return { version };
   }
 

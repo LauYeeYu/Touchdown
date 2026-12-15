@@ -36,7 +36,10 @@ export class NodeFolder implements FileAdapter {
     try {
       return readdirSync(at, { withFileTypes: true })
         .filter((e) => e.isFile() && !e.name.startsWith("."))
-        .map((e) => ({ name: e.name, version: NodeFolder.version(join(at, e.name)) }));
+        .map((e) => {
+          const st = statSync(join(at, e.name));
+          return { name: e.name, version: `${Math.round(st.mtimeMs)}-${st.size}`, modified: st.mtimeMs, size: st.size };
+        });
     } catch (e) {
       if (missing(e)) return [];
       throw e;
