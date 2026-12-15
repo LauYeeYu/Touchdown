@@ -136,6 +136,7 @@
   "edit.landingNote": "The flight has no takeoff or scheduled departure, so the landing at {clock} is the first after the start of {date} at {airport}.",
   "edit.notTime": "{field} \"{value}\" could not be read as a time on {date}.",
   "edit.notTimeNoDate": "{field} \"{value}\" could not be read as a time on the flight's date.",
+  "edit.durationWithDateTime": "duration counts from a takeoff given as HH:MM, so it cannot go with a date-time. Give the landing instead.",
   "edit.scheduledNeeds": "The scheduled times need the flight's date and both airports.",
   "edit.arrivalNotTime": "arrivalScheduled \"{value}\" could not be read as a time after the departure at {departure}.",
   "edit.arrivalNoDeparture": "arrivalScheduled \"{value}\" could not be read as a time: give departureScheduled too.",

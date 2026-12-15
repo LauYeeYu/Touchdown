@@ -117,6 +117,20 @@ describe("building a change from the fields add takes", () => {
     expect(flightEdit(store, ref, bare, { landing: "half past one" })).toMatchObject({ error: expect.stringMatching(/landing "half past one" could not be read/) });
   });
 
+  it("reads a takeoff or landing given as a date-time at its airport, a takeoff after midnight included", () => {
+    const { ref, store, flight } = aLog();
+    // Delayed past midnight in London (on UTC): as a clock time it would be read on the flight's date, 14 March.
+    const r = flightEdit(store, ref, flight, { takeoff: "2025-03-15T00:30Z", landing: "2025-03-15T07:12Z" });
+    if ("error" in r) throw new Error(r.error);
+    expect(r.change.set).toEqual({ takeoffAt: "2025-03-15T00:30+00:00", landingAt: "2025-03-15T03:12-04:00" });
+    // A landing given as a clock time is the first after that takeoff, in New York (on daylight time, UTC-4).
+    const clock = flightEdit(store, ref, flight, { takeoff: "2025-03-15T00:30Z", landing: "03:10" });
+    if ("error" in clock) throw new Error(clock.error);
+    expect(clock.change.set).toEqual({ takeoffAt: "2025-03-15T00:30+00:00", landingAt: "2025-03-15T03:10-04:00" });
+    expect(clock.notes).toEqual([]);
+    expect(flightEdit(store, ref, flight, { takeoff: "2025-03-15T00:30Z", duration: "7:00" })).toMatchObject({ error: expect.stringMatching(/duration counts from a takeoff given as HH:MM/) });
+  });
+
   it("changes a sighting's phase, time, tags and airline, and an aircraft's facts", () => {
     const { ref, store, sighting } = aLog();
     const r = sightingEdit(store, ref, sighting, { phase: "Taking off", time: "09:15", tags: "night, backlit", airline: "" });

@@ -136,6 +136,7 @@
   "edit.landingNote": "Der Flug hat weder Start noch planmäßigen Abflug, daher ist die Landung um {clock} die erste nach Tagesbeginn am {date} in {airport}.",
   "edit.notTime": "{field} „{value}“ konnte nicht als Uhrzeit am {date} gelesen werden.",
   "edit.notTimeNoDate": "{field} „{value}“ konnte nicht als Uhrzeit am Datum des Flugs gelesen werden.",
+  "edit.durationWithDateTime": "duration zählt ab einem Start im Format HH:MM und passt daher nicht zu einer Datums- und Uhrzeitangabe. Gib stattdessen die Landung an.",
   "edit.scheduledNeeds": "Die planmäßigen Zeiten brauchen das Datum des Flugs und beide Flughäfen.",
   "edit.arrivalNotTime": "arrivalScheduled „{value}“ konnte nicht als Zeit nach dem Abflug um {departure} gelesen werden.",
   "edit.arrivalNoDeparture": "arrivalScheduled „{value}“ konnte nicht als Zeit gelesen werden: Gib auch departureScheduled an.",

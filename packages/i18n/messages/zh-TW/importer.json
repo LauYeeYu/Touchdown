@@ -136,6 +136,7 @@
   "edit.landingNote": "這個航班沒有起飛時間或表定出發時間，所以降落時間取{airport}當地\u2060{date}\u2060零時後的第一個{clock}。",
   "edit.notTime": "{field}「{value}」無法辨識為\u2060{date}\u2060的時間。",
   "edit.notTimeNoDate": "{field}「{value}」無法辨識為航班日期當天的時間。",
+  "edit.durationWithDateTime": "duration從以HH:MM給出的起飛時間算起，不能與完整日期時間同用。請改為提供降落時間。",
   "edit.scheduledNeeds": "表定時間需要航班日期和兩個機場。",
   "edit.arrivalNotTime": "arrivalScheduled「{value}」無法辨識為出發時間{departure}之後的時間。",
   "edit.arrivalNoDeparture": "arrivalScheduled「{value}」無法辨識為時間：請同時提供departureScheduled。",

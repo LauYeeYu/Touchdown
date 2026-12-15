@@ -2435,6 +2435,7 @@ export interface MessageArgs {
   "importer.edit.landingNote": { airport: "text"; clock: "text"; date: "text" };
   "importer.edit.notTime": { date: "text"; field: "text"; value: "text" };
   "importer.edit.notTimeNoDate": { field: "text"; value: "text" };
+  "importer.edit.durationWithDateTime": {};
   "importer.edit.scheduledNeeds": {};
   "importer.edit.arrivalNotTime": { departure: "text"; value: "text" };
   "importer.edit.arrivalNoDeparture": { value: "text" };

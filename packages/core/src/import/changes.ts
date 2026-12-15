@@ -6,7 +6,7 @@
 // same code as the web app's own changes (edit.ts), as one import batch that can be undone like any other.
 
 import { t } from "@touchdown/i18n";
-import { flightDay } from "../derive.ts";
+import { arrivalAirportId, flightDay } from "../derive.ts";
 import { acceptFinding, applyFix, deleteRecord, mergeAirframes, removeView, reopenFinding, saveFlight, saveSighting, saveView, setFamily, tagsOf, updateAirframe, updateSettings, viewFilters, type EditOptions, type SavedView } from "../edit.ts";
 import { DIMENSIONS } from "../stats/index.ts";
 import { resolveAirframes } from "../identity/resolve.ts";
@@ -18,7 +18,7 @@ import { RULES, type Finding } from "../rules/types.ts";
 import { AIRFRAME_STATUSES, CABIN_CLASSES, FLIGHT_REASONS, PHASES, SEAT_POSITIONS, TABLES, TRACK_PROVIDERS, type Flight, type Row, type Settings, type Sighting, type TableName } from "../schema/tables.ts";
 import { isValidDate, isValidDateTime } from "../schema/validate.ts";
 import { Store, type Change } from "../store.ts";
-import { instant, parseClock, parseDateTime, toUtcIso, zonedDateTime, zonedInstants } from "../time/index.ts";
+import { instant, parseClock, parseDateTime, toUtcIso, toZoned, zonedDateTime, zonedInstants } from "../time/index.ts";
 import { phaseOf, readMapped, type ColumnField } from "./mapping.ts";
 import { buildFlightTimes, firstClockAfter } from "./times.ts";
 import { phasesOf, setPhases } from "../phases.ts";
@@ -409,7 +409,11 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
     .map(([k]) => k as keyof typeof FLIGHT_STORED);
   const set: Record<string, string | number | boolean | null> = {};
   const notes: string[] = [];
-  const mapped = given.filter(([k]) => MAPPED.has(k));
+  // A takeoff or landing given as a date-time with its offset ("2026-12-14T19:29Z", read off a track) is that instant,
+  // kept at its airport's time: it needs no date, so one after midnight on the flight's date reads right.
+  const dated = new Set(["takeoff", "landing"].filter((k) => isValidDateTime(input[k]?.trim() ?? "")));
+  if (dated.size && input.duration) return { error: t("importer.edit.durationWithDateTime") };
+  const mapped = given.filter(([k]) => MAPPED.has(k) && !dated.has(k));
   if (mapped.length) {
     // Times are read on the flight's date at its airports, the new ones where they change.
     const code = (id: string | null, raw: string | null) => ref.airport(id)?.icao ?? ref.airport(id)?.iata ?? raw;
@@ -429,19 +433,26 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
       }
     // A landing given without a takeoff is the first such clock time at the arrival airport after the flight's takeoff,
     // else after its timetable departure, else from the start of its date (said in a note: it may be a day early).
-    const landingClock = input.landing?.trim() ?? "";
-    if (landingClock && !input.takeoff && !set.landingAt && parseClock(landingClock)) {
+    const landingClock = dated.has("landing") ? "" : (input.landing?.trim() ?? "");
+    const takeoffGiven = dated.has("takeoff") ? instant(input.takeoff!.trim()) : null;
+    if (landingClock && (!input.takeoff || takeoffGiven !== null) && !set.landingAt && parseClock(landingClock)) {
       const from = ref.airport(("fromAirportId" in set ? set.fromAirportId : f.fromAirportId) as string | null);
       const to = ref.airport(("toAirportId" in set ? set.toAirportId : f.toAirportId) as string | null);
       const date = (set.scheduledDate as string | undefined) ?? f.scheduledDate ?? flightDay(f);
-      const kept = !("scheduledDate" in set) ? (instant(f.takeoffAt) ?? instant(f.departureScheduledAt)) : null;
+      const kept = takeoffGiven ?? (!("scheduledDate" in set) ? (instant(f.takeoffAt) ?? instant(f.departureScheduledAt)) : null);
       const start = kept ?? (date && from?.tz ? (zonedInstants(date, "00:00", from.tz)[0] ?? null) : null);
       if (start !== null && to?.tz) {
         set.landingAt = firstClockAfter(start, landingClock, to.tz);
         if (set.landingAt && kept === null) notes.push(t("importer.edit.landingNote", { clock: landingClock, date: date ?? "", airport: from!.iata ?? from!.icao ?? "" }));
       }
     }
-    for (const k of ["boarding", "takeoff", "landing", "duration"]) if (input[k] && !set[FLIGHT_STORED[k as keyof typeof FLIGHT_STORED][0]!]) return { error: context.date ? t("importer.edit.notTime", { field: k, value: input[k], date: context.date }) : t("importer.edit.notTimeNoDate", { field: k, value: input[k] }) };
+    for (const k of ["boarding", "takeoff", "landing", "duration"]) if (input[k] && !dated.has(k) && !set[FLIGHT_STORED[k as keyof typeof FLIGHT_STORED][0]!]) return { error: context.date ? t("importer.edit.notTime", { field: k, value: input[k], date: context.date }) : t("importer.edit.notTimeNoDate", { field: k, value: input[k] }) };
+  }
+  for (const k of dated) {
+    const text = input[k]!.trim();
+    const airportId = (k === "takeoff" ? ("fromAirportId" in set ? set.fromAirportId : f.fromAirportId) : "toAirportId" in set ? set.toAirportId : arrivalAirportId(f)) as string | null;
+    const tz = ref.airport(airportId)?.tz;
+    set[k === "takeoff" ? "takeoffAt" : "landingAt"] = tz ? toZoned(instant(text)!, tz) : text;
   }
   // The timetable's departure and arrival: clock times on the flight's date at its airports (the new ones where they
   // change), read as takeoff and landing are; the arrival is the first such time after the departure.
