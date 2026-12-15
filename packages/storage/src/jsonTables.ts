@@ -19,17 +19,12 @@ import {
   type TableName,
 } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
+import { SchemaTooNewError } from "./errors.ts";
 import type { Backend, Cursor, FileAdapter, FileArea, OpenOptions, PullResult, PushItem, PushResult, StoredRow } from "./types.ts";
 import { isBasedOn, versionOf } from "./version.ts";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-export class SchemaTooNewError extends Error {
-  constructor(readonly stored: number) {
-    super(t("storage.schemaTooNew", { stored, supported: SCHEMA_VERSION }));
-  }
-}
 
 /** The log is at an older schema version and was left there, as `OpenOptions.upgrade` answered. */
 export class UpgradeHeld extends Error {
