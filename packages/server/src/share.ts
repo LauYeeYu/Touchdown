@@ -192,10 +192,15 @@ export async function shareApi(request: Request, s: Server, url: URL, now: numbe
       image = null;
     }
     if (!title || !fingerprint || !image || image.length > PREVIEW_BYTES || PNG.some((byte, i) => image![i] !== byte)) throw new Fail(400, t("server.share.badPreview"));
-    await s.db.run(
-      "INSERT INTO share_previews (shareId, title, description, image, fingerprint, updatedAt) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (shareId) DO UPDATE SET title = excluded.title, description = excluded.description, image = excluded.image, fingerprint = excluded.fingerprint, updatedAt = excluded.updatedAt",
-      [preview[1]!, title, description, b.image as string, fingerprint, nowIso],
+    // Kept only while its link is: a link stopped while the picture was on its way keeps no preview (PRIVACY.md,
+    // "Deleted with the link"). The link is looked for in the statement that saves it.
+    const saved = await s.db.run(
+      `INSERT INTO share_previews (shareId, title, description, image, fingerprint, updatedAt) SELECT ?, ?, ?, ?, ?, ?
+       WHERE EXISTS (SELECT 1 FROM shares WHERE id = ? AND accountId = ?)
+       ON CONFLICT (shareId) DO UPDATE SET title = excluded.title, description = excluded.description, image = excluded.image, fingerprint = excluded.fingerprint, updatedAt = excluded.updatedAt`,
+      [preview[1]!, title, description, b.image as string, fingerprint, nowIso, preview[1]!, accountId],
     );
+    if (!saved) throw new Fail(404, t("server.error.notFound"));
     return json(200, { ok: true });
   }
 

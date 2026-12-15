@@ -222,6 +222,29 @@ describe("making share links", () => {
     expect((await open(t.s, `/p/${id}/preview.png`)).status).toBe(404);
   });
 
+  it("keeps no preview for a link stopped while its picture was on its way", async () => {
+    const t = await site();
+    const made = await make(t, { kind: "flight", subject: t.shared.id });
+    const id = made.json.id as string;
+    // The owner stops the link just after the preview's request found it.
+    const first = t.s.db.first.bind(t.s.db);
+    let stopped = false;
+    t.s.db = {
+      ...t.s.db,
+      first: async <T,>(sql: string, params?: (string | number | null)[]) => {
+        const r = await first<T>(sql, params);
+        if (!stopped && sql.startsWith("SELECT id FROM shares WHERE id = ?")) {
+          stopped = true;
+          await t.s.db.run("DELETE FROM shares WHERE id = ?", [id]);
+        }
+        return r;
+      },
+    };
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    expect((await call(t.s, t.owner, "PUT", `/api/shares/${id}/preview`, { title: "XY401: London to New York", image: png, fingerprint: "0a1b2c3d" })).status).toBe(404);
+    expect(await t.s.db.first("SELECT shareId FROM share_previews")).toBeNull();
+  });
+
   it("stops a suspended owner's links, and opens them again when reinstated", async () => {
     const t = await site();
     const made = await make(t, { kind: "flight", subject: t.shared.id });
