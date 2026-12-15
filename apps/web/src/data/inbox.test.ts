@@ -20,9 +20,15 @@ const file = (sightings: string[], flights: string[] = []): InboxFile => ({
 function setUp() {
   const files = new Map<string, Uint8Array>();
   const kept = new Map<string, Uint8Array>();
+  /** Called after each read of a file, as another program may save it just then. */
+  let afterRead: (name: string) => void = () => {};
   const inbox: StorageInbox = {
     list: async () => [...files.keys()],
-    read: async (name) => files.get(name) ?? null,
+    read: async (name) => {
+      const data = files.get(name) ?? null;
+      afterRead(name);
+      return data;
+    },
     imported: async (name, batchId, data) => {
       kept.set(`imports/${batchId}/${name}`, data);
       files.delete(name);
@@ -39,7 +45,7 @@ function setUp() {
     if ("error" in r) throw new Error(r.error);
     return commitImport(store, ref, r.source, matchCandidates(store, r.source.candidates)).batchId;
   };
-  return { files, kept, app, put, importFile };
+  return { files, kept, app, put, importFile, setAfterRead: (f: (name: string) => void) => (afterRead = f) };
 }
 
 describe("the inbox in the user's storage", () => {
@@ -76,4 +82,20 @@ describe("the inbox in the user's storage", () => {
     expect(waitingNow()).toEqual([]);
     expect(files.size).toBe(0);
   });
+
+  it("leaves a file with nothing new that was saved again just as it was looked at", async () => {
+    const { files, app, put, importFile, setAfterRead } = setUp();
+    put("spot-2026-10-24-1000.json", file(["G-ABCD"]));
+    importFile("spot-2026-10-24-1000.json");
+    // `touchdown spot` saves the session again, with one more sighting, right after the page read it.
+    setAfterRead(() => {
+      setAfterRead(() => {});
+      put("spot-2026-10-24-1000.json", file(["G-ABCD", "G-ABCE"]));
+    });
+    await refreshInbox(app);
+    expect([...files.keys()]).toEqual(["spot-2026-10-24-1000.json"]);
+    await refreshInbox(app);
+    expect(waitingNow().map((w) => [w.name, w.sightings])).toEqual([["spot-2026-10-24-1000.json", 1]]);
+  });
+
 });

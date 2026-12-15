@@ -96,7 +96,7 @@ async function count(app: AppData): Promise<void> {
       const open = read.photos.filter((p) => !have.has(p.file));
       if (!open.length) {
         files.delete(name);
-        if (f.where === "storage") await app.sync?.inbox()?.remove(name).catch(() => undefined);
+        if (f.where === "storage") await removeIfSame(app, name, f.data);
         else await post("imported", name);
         continue;
       }
@@ -120,7 +120,7 @@ async function count(app: AppData): Promise<void> {
     }).length;
     if (!open.length && !changing) {
       files.delete(name);
-      if (f.where === "storage") await app.sync?.inbox()?.remove(name).catch(() => undefined);
+      if (f.where === "storage") await removeIfSame(app, name, f.data);
       else await post("imported", name);
       continue;
     }
@@ -152,6 +152,21 @@ export function refreshInbox(app: AppData): Promise<void> {
 
 const SYNC_WAIT_MS = 20_000;
 const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/**
+ * Remove a file from the storage's inbox that holds nothing new, unless it was saved again since it was read (a
+ * session from `touchdown spot` still saving): what was added waits, and the next look counts it.
+ */
+async function removeIfSame(app: AppData, name: string, data: Uint8Array | null): Promise<void> {
+  const inbox = app.sync?.inbox();
+  if (!inbox || !data) return;
+  try {
+    const now = await inbox.read(name);
+    if (now && sameBytes(now, data)) await inbox.remove(name);
+  } catch {
+    // Left for the next look.
+  }
+}
 
 /**
  * Before a file from the inbox is imported (docs/21, "One file in two places"): the log is synced, so what another
