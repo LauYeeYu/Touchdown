@@ -389,16 +389,31 @@ async function auth(request: Request, s: Server, url: URL, now: number, site: st
       await passwordHash(newSalt(), k); // about the same work as for an existing account
       throw wrong;
     }
-    if (row.lockedUntil && row.lockedUntil > nowIso) {
-      const s2 = Math.ceil((Date.parse(row.lockedUntil) - now) / 1000);
-      throw new Fail(429, s2 < 90 ? t("server.error.lockedSeconds", { seconds: s2 }) : t("server.error.lockedMinutes", { minutes: Math.ceil(s2 / 60) }), { "Retry-After": String(s2) });
-    }
-    if (!row.salt || !row.hash || !sameString(await passwordHash(row.salt, k), row.hash)) {
-      const failed = row.failedSignins + 1;
+    // Each try is counted, and the wait it would bring set, before the password is checked: tries made at the same moment
+    // each take their own count, so they cannot all pass before the first one sets the wait. A right password clears
+    // both (startSession).
+    let tries = { failedSignins: row.failedSignins, lockedUntil: row.lockedUntil };
+    for (let attempt = 0; ; attempt++) {
+      if (tries.lockedUntil && tries.lockedUntil > nowIso) {
+        const s2 = Math.ceil((Date.parse(tries.lockedUntil) - now) / 1000);
+        throw new Fail(429, s2 < 90 ? t("server.error.lockedSeconds", { seconds: s2 }) : t("server.error.lockedMinutes", { minutes: Math.ceil(s2 / 60) }), { "Retry-After": String(s2) });
+      }
+      const failed = tries.failedSignins + 1;
       const wait = failed >= FREE_TRIES ? Math.min(30_000 * 2 ** (failed - FREE_TRIES), 15 * 60_000) : 0;
-      await s.db.run("UPDATE accounts SET failedSignins = ?, lockedUntil = ? WHERE id = ?", [failed, wait ? toUtcIso(now + wait) : null, row.id]);
-      throw wrong;
+      const counted = await s.db.run("UPDATE accounts SET failedSignins = ?, lockedUntil = ? WHERE id = ? AND failedSignins = ? AND (lockedUntil IS NULL OR lockedUntil <= ?)", [
+        failed,
+        wait ? toUtcIso(now + wait) : null,
+        row.id,
+        tries.failedSignins,
+        nowIso,
+      ]);
+      if (counted) break;
+      // Another try took this count first: read the count again.
+      const again = await s.db.first<{ failedSignins: number; lockedUntil: string | null }>("SELECT failedSignins, lockedUntil FROM accounts WHERE id = ?", [row.id]);
+      if (!again || attempt >= 20) throw wrong;
+      tries = again;
     }
+    if (!row.salt || !row.hash || !sameString(await passwordHash(row.salt, k), row.hash)) throw wrong;
     return json(200, { ok: true }, { "Set-Cookie": await startSession(s, row.id, request, now) });
   }
 

@@ -821,3 +821,16 @@ describe("Standard mode's storage key", () => {
     expect(await db.first("SELECT photos FROM shares")).toEqual({ photos: 1 });
   });
 });
+
+describe("requests at the same moment", () => {
+  const signin = (s: Server, password: string) => call(s, { cookie: null }, "POST", "/auth/signin", { email: "owner@example.org", key: keyOf(password) });
+
+  it("counts every wrong password sent at once, so they cannot all pass before the wait starts", async () => {
+    const { s } = await withOwner();
+    const tries = await Promise.all(Array.from({ length: 10 }, () => signin(s, "wrong")));
+    expect(tries.filter((r) => r.status === 401)).toHaveLength(5);
+    expect(tries.filter((r) => r.status === 429)).toHaveLength(5);
+    expect((await signin(s, "owner password")).status).toBe(429);
+  });
+
+});
