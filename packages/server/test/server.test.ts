@@ -742,6 +742,21 @@ describe("Standard mode's storage key", () => {
     expect((await call(s, owner, "POST", "/api/storage/token")).status).toBe(404);
   });
 
+  it("keeps no key for an account suspended while its user was on Google's page", async () => {
+    const { s, owner, google } = await standardSite();
+    await call(s, owner, "POST", "/api/storage/terms", { version: 2 });
+    const begin = await call(s, owner, "GET", "/api/storage/connect?next=%2Fsettings");
+    const to = new URL(begin.res.headers.get("Location")!);
+    const state = to.searchParams.get("state")!;
+    google.claims = { iss: "https://accounts.google.com", aud: CLIENT, sub: "g-owner", email: "owner@gmail.example", email_verified: true, exp: Date.parse("2026-10-24T10:00:00Z") / 1000, nonce: to.searchParams.get("nonce") };
+    // Meanwhile the account is suspended (the owner's own, here, set in the database: the page refuses it).
+    await s.db.run("UPDATE accounts SET suspendedAt = ?", ["2026-10-24T09:30:00Z"]);
+    const back = await handle(new Request(`${SITE}/auth/google/callback?code=abc&state=${state}`, { headers: { Cookie: `${owner.cookie}; td_google=${state}` } }), s);
+    expect(new URL(back.headers.get("Location")!).search).toBe("?storage-error=failed");
+    expect(await s.db.first("SELECT id FROM storage_connections")).toBeNull();
+    expect(await s.db.first("SELECT sub FROM google_identities")).toBeNull();
+  });
+
   it("says Google did not answer when its token endpoint fails for another reason", async () => {
     const { s, owner, connect } = await standardSite();
     await call(s, owner, "POST", "/api/storage/terms", { version: 2 });

@@ -620,21 +620,33 @@ async function auth(request: Request, s: Server, url: URL, now: number, site: st
       // The user may untick Drive on Google's screen, and Google gives a lasting key only with consent.
       if (!scope.split(" ").includes(DRIVE_FILE)) return go(storageBack("no-drive"));
       if (!refreshToken) return go(storageBack("no-key"));
-      await saveStorageKey(s, login.linkAccountId, identity.email, scope, refreshToken, nowIso);
+      // An account removed or suspended while the user was on Google's page keeps no key.
+      if (!(await saveStorageKey(s, login.linkAccountId, identity.email, scope, refreshToken, nowIso))) return go(storageBack("failed"));
       // The Google account connected for Standard also signs in, unless the account has one already or another
-      // account uses this one.
-      const [mine, taken] = await Promise.all([
-        s.db.first("SELECT sub FROM google_identities WHERE accountId = ?", [login.linkAccountId]),
-        s.db.first("SELECT accountId FROM google_identities WHERE sub = ?", [identity.sub]),
-      ]);
-      if (!mine && !taken) await s.db.run("INSERT INTO google_identities (accountId, sub, email, linkedAt) VALUES (?, ?, ?, ?)", [login.linkAccountId, identity.sub, identity.email, nowIso]);
+      // account uses this one: one statement, so a sign-in linked at the same moment is not replaced.
+      await s.db.run(
+        `INSERT INTO google_identities (accountId, sub, email, linkedAt) SELECT ?, ?, ?, ?
+         WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND suspendedAt IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM google_identities WHERE accountId = ? OR sub = ?)`,
+        [login.linkAccountId, identity.sub, identity.email, nowIso, login.linkAccountId, login.linkAccountId, identity.sub],
+      );
       return go(withParam(safeNext(login.next), "storage", "connected"));
     }
     const owner = await s.db.first<{ accountId: string }>("SELECT accountId FROM google_identities WHERE sub = ?", [identity.sub]);
 
     if (login.linkAccountId) {
       if (owner && owner.accountId !== login.linkAccountId) return go("/settings?error=google-taken");
-      await s.db.run("INSERT OR REPLACE INTO google_identities (accountId, sub, email, linkedAt) VALUES (?, ?, ?, ?)", [login.linkAccountId, identity.sub, identity.email, nowIso]);
+      try {
+        // Only for an account still there, and never over another account's sign-in linked meanwhile.
+        await s.db.run(
+          `INSERT INTO google_identities (accountId, sub, email, linkedAt) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND suspendedAt IS NULL)
+           ON CONFLICT (accountId) DO UPDATE SET sub = excluded.sub, email = excluded.email, linkedAt = excluded.linkedAt`,
+          [login.linkAccountId, identity.sub, identity.email, nowIso, login.linkAccountId],
+        );
+      } catch (e) {
+        if (uniqueViolation(e)) return go("/settings?error=google-taken");
+        throw e;
+      }
       return go("/settings");
     }
 
@@ -921,19 +933,21 @@ export interface StorageRow {
   createdAt: string;
 }
 
-async function saveStorageKey(s: Server, accountId: string, externalAccount: string, scope: string, refreshToken: string, nowIso: string) {
+/** Save the account's key; false when the account is gone or suspended, which keeps none. */
+async function saveStorageKey(s: Server, accountId: string, externalAccount: string, scope: string, refreshToken: string, nowIso: string): Promise<boolean> {
   // One connection per account: connecting again replaces the key in the same row. The old key is not revoked,
   // because with Google that would also end the new one (it belongs to the same grant).
   const existing = await s.db.first<{ id: string; location: string | null }>("SELECT id, location FROM storage_connections WHERE accountId = ?", [accountId]);
   const id = existing?.id ?? newId();
   const sealed = await sealToken(s.config.tokenKey!, JSON.stringify({ refresh_token: refreshToken }), `${id}|${accountId}`);
-  await s.db.run(
+  const saved = await s.db.run(
     `INSERT OR REPLACE INTO storage_connections
       (id, accountId, backend, format, location, externalAccount, scope, tokenCiphertext, tokenIv, tokenKeyId, tokenFormat, status, statusAt, createdAt, lastUsedAt)
-     VALUES (?, ?, 'gdrive', 'json_tables', ?, ?, ?, ?, ?, '1', 1, 'ok', ?, ?, NULL)`,
+     SELECT ?, ?, 'gdrive', 'json_tables', ?, ?, ?, ?, ?, '1', 1, 'ok', ?, ?, NULL WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND suspendedAt IS NULL)`,
     // Connecting again keeps the log's folder, so the links work again at once.
-    [id, accountId, existing?.location ?? null, externalAccount, scope, sealed.ciphertext, sealed.iv, nowIso, nowIso],
+    [id, accountId, existing?.location ?? null, externalAccount, scope, sealed.ciphertext, sealed.iv, nowIso, nowIso, accountId],
   );
+  return saved > 0;
 }
 
 export async function storageKey(s: Server, row: StorageRow): Promise<string> {
