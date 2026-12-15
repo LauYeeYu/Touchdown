@@ -156,62 +156,53 @@ export function uniqueViolation(e: unknown): boolean {
   return /UNIQUE constraint failed/i.test(String((e as Error)?.message ?? e));
 }
 
+/**
+ * Add a column made by a newer version, once. Two instances starting at once may both find it missing: the one that
+ * loses finds it there after all, and goes on.
+ */
+async function addColumn(db: Database, table: string, column: string, definition: string) {
+  const has = async () => {
+    try {
+      await db.first(`SELECT ${column} FROM ${table} LIMIT 1`);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (await has()) return;
+  try {
+    await db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  } catch (e) {
+    if (!(await has())) throw e;
+  }
+}
+
 /** Changes to tables made by an older version, by the version that brings them. New tables need none. */
 const MIGRATIONS: { to: number; run: (db: Database) => Promise<void> }[] = [
   {
     // Google sign-ins under way say what they are for: signing in, or connecting storage for Standard mode.
     to: 2,
-    run: async (db) => {
-      try {
-        await db.first("SELECT purpose FROM google_logins LIMIT 1");
-      } catch {
-        await db.run("ALTER TABLE google_logins ADD COLUMN purpose TEXT");
-      }
-    },
+    run: (db) => addColumn(db, "google_logins", "purpose", "TEXT"),
   },
   {
     // Sessions say whether they are a browser's (NULL) or the command line's ('cli').
     to: 3,
-    run: async (db) => {
-      try {
-        await db.first("SELECT kind FROM sessions LIMIT 1");
-      } catch {
-        await db.run("ALTER TABLE sessions ADD COLUMN kind TEXT");
-      }
-    },
+    run: (db) => addColumn(db, "sessions", "kind", "TEXT"),
   },
   {
     // The interface's language the account chose, so a share link opens in it on any browser (docs/33). NULL: none.
     to: 5,
-    run: async (db) => {
-      try {
-        await db.first("SELECT language FROM accounts LIMIT 1");
-      } catch {
-        await db.run("ALTER TABLE accounts ADD COLUMN language TEXT");
-      }
-    },
+    run: (db) => addColumn(db, "accounts", "language", "TEXT"),
   },
   {
     // A suspended account cannot sign in, and its links stop, but everything of it is kept (docs/33). NULL: not.
     to: 6,
-    run: async (db) => {
-      try {
-        await db.first("SELECT suspendedAt FROM accounts LIMIT 1");
-      } catch {
-        await db.run("ALTER TABLE accounts ADD COLUMN suspendedAt TEXT");
-      }
-    },
+    run: (db) => addColumn(db, "accounts", "suspendedAt", "TEXT"),
   },
   {
     // A whole log's link shows the log's photos unless its owner turns them off (docs/25, "Share links"). 1: shown.
     to: 8,
-    run: async (db) => {
-      try {
-        await db.first("SELECT photos FROM shares LIMIT 1");
-      } catch {
-        await db.run("ALTER TABLE shares ADD COLUMN photos INTEGER NOT NULL DEFAULT 1");
-      }
-    },
+    run: (db) => addColumn(db, "shares", "photos", "INTEGER NOT NULL DEFAULT 1"),
   },
 ];
 

@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Locale } from "@touchdown/i18n";
 import { handle, previewFile, safeNext, type Server, type TypePreviews } from "../src/index.ts";
@@ -868,4 +871,17 @@ describe("requests at the same moment", () => {
     expect(await s.db.all("SELECT accountId FROM password_credentials")).toHaveLength(1);
   });
 
+  it("brings an older database up to date once when two instances start at the same moment", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "touchdown-server-"));
+    const path = join(dir, "server.sqlite");
+    await sqliteFile(path).batch([
+      { sql: "CREATE TABLE site (id TEXT PRIMARY KEY, createdAt TEXT NOT NULL, schemaVersion INTEGER NOT NULL)" },
+      { sql: "INSERT INTO site VALUES ('old-site', '2026-10-24T00:00:00Z', 5)" },
+      { sql: "CREATE TABLE accounts (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL, createdAt TEXT NOT NULL, lastSeenAt TEXT, failedSignins INTEGER NOT NULL DEFAULT 0, lockedUntil TEXT, language TEXT)" },
+    ]);
+    const instance = (): Server => ({ db: sqliteFile(path), config: { origins: [SITE] }, assets: { fetch: async () => new Response("") } });
+    const answers = await Promise.all([instance(), instance()].map((s) => call(s, { cookie: null }, "GET", "/auth/site")));
+    expect(answers.map((r) => r.status)).toEqual([200, 200]);
+    rmSync(dir, { recursive: true, force: true });
+  });
 });
