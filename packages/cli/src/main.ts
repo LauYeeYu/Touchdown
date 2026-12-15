@@ -64,18 +64,13 @@ import { deleteCommand, deleteHelp, editCommand, editHelp, familiesCommand, fami
 import { importsCommand, importsHelp, issuesCommand, issuesHelp } from "./issues.ts";
 import { stampsCommand, stampsHelp } from "./stamps.ts";
 import { flightCommand, flightHelp, flightsCommand, flightsHelp, sessionsCommand, sessionsHelp, sightingsCommand, sightingsHelp } from "./records.ts";
-import { privatePath, shownPath, userPath } from "./paths.ts";
+import { shownPath, userPath } from "./paths.ts";
 import { AGENT_NAME, chooseAgent, installedVersion, saveAgent, savedAgent, savedRules, savedSendNotes, savedSendPhotos, saveRules, saveSendNotes, saveSendPhotos } from "./settings.ts";
 import { bold, dim, red, tc } from "./term.ts";
 import { lookupAirframes, lookupAsChanges, type LookupReport } from "./airframes.ts";
 import { changeOptions, parse as parseChange, writeChanges } from "./change.ts";
 import { fail as failRead, openOrFail } from "./read.ts";
-import { PROVIDER_IDS, providers as allProviders } from "./providers/index.ts";
-
-const DEFAULT_CHROME_PORT = 9222;
-const DEFAULT_FR24_DELAY_S = 10;
-const DEFAULT_CACHE = privatePath("cache/airframes");
-const CACHE_DAYS = 90;
+import { CACHE_DAYS, DEFAULT_CACHE, DEFAULT_CHROME_PORT, DEFAULT_FR24_DELAY_S, PROVIDER_IDS, providers as allProviders } from "./providers/index.ts";
 
 const PRIVATE = new Set(PRIVATE_FIELDS.map((f) => f.split(".")[1]!));
 
