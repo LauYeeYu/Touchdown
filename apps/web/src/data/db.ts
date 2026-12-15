@@ -34,6 +34,15 @@ export interface OutboxRecord {
   stamp: string;
 }
 
+/** How long a page writes what it has before it closes the database for another tab's upgrade. */
+const CLOSE_WAIT_MS = 2000;
+let beforeClose: () => Promise<void> = async () => {};
+
+/** What the page writes before it closes the database for another tab (the app's edits not written yet). */
+export function writeBeforeClose(fn: () => Promise<void>): void {
+  beforeClose = fn;
+}
+
 class TouchdownDb extends Dexie {
   rows!: Table<StoredRow, [string, string]>;
   trackPoints!: Table<TrackPointsRecord, string>;
@@ -57,10 +66,15 @@ class TouchdownDb extends Dexie {
       });
     // Version 3 adds the edits other tabs hand to the tab that writes the copy.
     this.version(3).stores({ rows: "[table+id], table", trackPoints: "trackId", meta: "key", outbox: "key" });
-    // Another tab upgraded the database or deleted it (signing out): this page's copy is out of date.
+    // Another tab upgraded the database (a new version of the app) or deleted it (signing out): this page's copy is out
+    // of date. Edits made in the last moment, not written yet, are written first: the other tab waits until this one
+    // closes.
     this.on("versionchange", () => {
-      this.close();
-      location.reload();
+      const leave = () => {
+        this.close();
+        location.reload();
+      };
+      void Promise.race([beforeClose().catch(() => undefined), new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))]).then(leave);
       return false;
     });
   }

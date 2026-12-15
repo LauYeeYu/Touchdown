@@ -73,7 +73,7 @@ import {
 import { isBasedOn, isNewer, mergeRow, type QueuedRow, type StoredRow as SyncRow, type SyncState } from "@touchdown/storage";
 import type { GrantedStamp } from "@touchdown/core/share";
 import { CONNECTION, LAST_BACKUP, LAST_CHANGE, setMeta, type Connection } from "./connection.ts";
-import { db, type OutboxRecord } from "./db.ts";
+import { db, writeBeforeClose, type OutboxRecord } from "./db.ts";
 import { forgetGoogleToken } from "./google.ts";
 import { hasTables, savedSyncState, SYNC_CHECKED, SyncController, TabSync, type SyncHandle, type SyncInfo } from "./sync.ts";
 import type { SavedRow, TabMessage, Tabs } from "./tabs.ts";
@@ -223,6 +223,8 @@ export class AppData {
       tell(this.listeners);
     });
     tabs.listen((m) => this.hear(m));
+    // Another tab opening a newer version of the database closes this one: what is waiting is written first.
+    writeBeforeClose(() => this.flushNow());
     // A planned flight's time passing changes what the pages show and what the checks find, with nothing written.
     watchPlanned(store, ref, () => this.notify());
   }
