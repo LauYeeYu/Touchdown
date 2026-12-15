@@ -606,6 +606,69 @@ describe("storage files", () => {
   });
 });
 
+describe("edits made while a round runs", () => {
+  /** Run `edit` once, after the storage has written the file at `path`. */
+  function afterWrite(folder: MemoryFolder, path: string, edit: () => void) {
+    const write = folder.write.bind(folder);
+    let done = false;
+    folder.write = async (p: string, data: Uint8Array) => {
+      const r = await write(p, data);
+      if (p === path && !done) {
+        done = true;
+        edit();
+      }
+      return r;
+    };
+  }
+  const pointsOf = (d: Device, trackId: string) => d.store.all("track_points").filter((p) => p.trackId === trackId);
+  const keysOf = (d: Device, trackId: string) => pointsOf(d, trackId).map((p) => `${p.trackId}|${p.seq}`);
+  const storedPoints = (folder: MemoryFolder, trackId: string) => {
+    const f = folder.files.get(`tracks/${trackId}.json`);
+    return f ? (JSON.parse(new TextDecoder().decode(f.data)) as { rows: unknown[] }).rows.length : 0;
+  };
+
+  it("writes a track again when its points change while it is written, and keeps the change", async () => {
+    const clock = testClock();
+    const folder = new MemoryFolder();
+    const a = await device(folder, "dev_a", clock.now);
+    const id = addTrack(a, 1);
+    afterWrite(folder, `tracks/${id}.json`, () => {
+      a.store.putRaw("track_points", [{ trackId: id, seq: 2, t: 120, lat: 51.6, lon: -0.2, altitudeFt: 5000, groundSpeedKt: 220, headingDeg: 90 }] as never);
+    });
+    await a.engine.sync();
+    expect(a.engine.waiting).toBeGreaterThan(0);
+    const b = await device(folder, "dev_b", clock.now);
+    await settle([a, b]);
+    expect(pointsOf(a, id)).toHaveLength(3);
+    expect(storedPoints(folder, id)).toBe(3);
+    expect(pointsOf(b, id)).toHaveLength(3);
+  });
+
+  it("removes a track removed while another is written, and does not bring it back", async () => {
+    const clock = testClock();
+    const folder = new MemoryFolder();
+    const a = await device(folder, "dev_a", clock.now);
+    const first = addTrack(a, 1);
+    const second = addTrack(a, 2);
+    // Whichever track is written first, the other goes meanwhile.
+    const write = folder.write.bind(folder);
+    let gone: string | null = null;
+    folder.write = async (p: string, data: Uint8Array) => {
+      const r = await write(p, data);
+      if (!gone && p.startsWith("tracks/")) {
+        gone = p === `tracks/${first}.json` ? second : first;
+        a.store.purge("track_points", keysOf(a, gone));
+      }
+      return r;
+    };
+    await settle([a]);
+    expect(gone).not.toBeNull();
+    expect(pointsOf(a, gone!)).toHaveLength(0);
+    expect(folder.files.has(`tracks/${gone}.json`)).toBe(false);
+  });
+
+});
+
 describe("sync under races", () => {
   for (let seed = 1; seed <= 40; seed++) {
     it(`converges with no lost edit (seed ${seed})`, async () => {

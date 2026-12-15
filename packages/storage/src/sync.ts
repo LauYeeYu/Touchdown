@@ -108,6 +108,12 @@ interface Found {
 export class SyncEngine {
   private queue = new Map<string, QueuedRow>();
   private queuedTracks = new Set<string>();
+  /**
+   * How many times each queued track's points changed on this device, and on every track: a track changed again while
+   * it is written stays queued, and is written from its points as they are when its turn comes.
+   */
+  private trackEdits = new Map<string, number>();
+  private trackChanges = 0;
   private cursor: Cursor = {};
   private running: Promise<SyncReport> | null = null;
   private unsubscribe: (() => void) | null = null;
@@ -149,8 +155,14 @@ export class SyncEngine {
       const k = queueKey(q.table, q.key);
       if (!this.queue.has(k)) this.queue.set(k, { table: q.table, key: q.key, replaces: [...q.replaces], base: q.base ?? null });
     }
-    for (const t of tracks) this.queuedTracks.add(t);
+    for (const t of tracks) this.trackChanged(t);
     return this.save();
+  }
+
+  private trackChanged(trackId: string) {
+    this.queuedTracks.add(trackId);
+    this.trackEdits.set(trackId, (this.trackEdits.get(trackId) ?? 0) + 1);
+    this.trackChanges++;
   }
 
   private note(changes: Change[]) {
@@ -159,7 +171,7 @@ export class SyncEngine {
       // From the storage, or written by another tab of this browser, which queued its own edits.
       if (c.origin) continue;
       if (c.table === "track_points") {
-        this.queuedTracks.add(trackOf(c.id));
+        this.trackChanged(trackOf(c.id));
         noted = true;
         continue;
       }
@@ -231,11 +243,22 @@ export class SyncEngine {
     }
 
     await this.mergeTracks(pulled, report, opts.progress);
-    const points = this.queuedTracks.size ? this.pointsByTrack() : new Map<string, StoredRow[]>();
+    // Each track is written as its points are when its turn comes: a track changed while another was written is read
+    // again. One changed while it was itself written stays queued for the next round, as do tracks first changed now.
+    let points = new Map<string, StoredRow[]>();
+    let pointsAt = -1;
     for (const trackId of [...this.queuedTracks]) {
+      if (pointsAt !== this.trackChanges) {
+        points = this.pointsByTrack();
+        pointsAt = this.trackChanges;
+      }
+      const edits = this.trackEdits.get(trackId);
       const list = points.get(trackId) ?? [];
       await this.backend.writeTrack(trackId, list);
-      this.queuedTracks.delete(trackId);
+      if (this.trackEdits.get(trackId) === edits) {
+        this.queuedTracks.delete(trackId);
+        this.trackEdits.delete(trackId);
+      }
       report.sent += list.length;
     }
     await this.save();
