@@ -524,6 +524,23 @@ export function trackLegs(points: TrackPointInput[]): TrackPointInput[][] {
   return legs;
 }
 
+/**
+ * When a track's aircraft left the ground and came back to it, timed as Flightradar24 times a flight: the takeoff at the
+ * first point above 0 ft after one at 0 ft, the landing at the first point at 0 ft after the last above it, each to the
+ * minute it falls in, as a date-time in UTC ("2026-03-01T14:05Z"). Speed is not looked at: an aircraft touches down well
+ * above taxiing speed. An end the track does not show, because it starts or ends in the air, is null.
+ */
+export function trackGroundTimes(points: TrackPointInput[]): { takeoff: string | null; landing: string | null } {
+  const atZero = (p: TrackPointInput) => p.altitudeFt === 0;
+  const aloft = (p: TrackPointInput) => p.altitudeFt !== null && p.altitudeFt > 0;
+  const first = points.findIndex(aloft);
+  if (first < 0) return { takeoff: null, landing: null };
+  const last = points.findLastIndex(aloft);
+  const minute = (t: number) => `${toUtcIso(Math.floor(t / 60) * 60_000).slice(0, 16)}Z`;
+  const down = points.slice(last + 1).find(atZero);
+  return { takeoff: points.slice(0, first).some(atZero) ? minute(points[first]!.t) : null, landing: down ? minute(down.t) : null };
+}
+
 export type TrackFileFit = { coverage: "complete" | "partial"; startKm: number | null; endKm: number | null; points: TrackPointInput[]; legs: number | null } | { problem: string };
 
 /**

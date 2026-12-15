@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachTrack, expectedCallsign, fitTrack, fitTrackFile, matchTrackLegs, nNumberIcao, numericCallsign, parseTrackFileName, readTrackFile, removeTrack, trackFileName, trackFromReadsb, trackKml, type ReadsbTrace, type TrackPointInput } from "../src/index.ts";
+import { attachTrack, expectedCallsign, fitTrack, fitTrackFile, matchTrackLegs, nNumberIcao, numericCallsign, parseTrackFileName, readTrackFile, removeTrack, trackFileName, trackFromReadsb, trackGroundTimes, trackKml, type ReadsbTrace, type TrackPointInput } from "../src/index.ts";
 import { newStore, ref } from "./fixtures.ts";
 
 // A made-up flight from Boston to New York JFK and tracks drawn along it.
@@ -175,6 +175,19 @@ describe("a track file over more than the flight", () => {
     const odd = line().map((p, i) => (i === 60 ? { ...p, altitudeFt: 0, groundSpeedKt: 0 } : p)).filter((_, i) => i < 30 || i > 50);
     expect(fitTrackFile(odd, f, ref)).toMatchObject({ coverage: "complete", legs: null, points: odd });
     expect(matchTrackLegs(odd, [f], ref)).toMatchObject([{ coverage: "complete", points: odd }]);
+  });
+});
+
+describe("a flight's takeoff and landing out of its track", () => {
+  it("takes the first point off the ground and the first back on it, to the minute, and nothing for an end in the air", () => {
+    // On the ground at 0 ft, rolling fast before the first point above it, and still fast at the first point back on it.
+    const at = (clock: string, altitudeFt: number | null, groundSpeedKt: number) => ({ t: Date.parse(`2026-03-01T${clock}Z`) / 1000, lat: 42, lon: -71, altitudeFt, groundSpeedKt, headingDeg: 0 });
+    const points = [at("13:50:00", 0, 0), at("14:01:52", 0, 150), at("14:01:59", 225, 156), at("14:30:00", 30000, 450), at("15:09:51", 50, 136), at("15:10:02", 0, 92), at("15:12:00", 0, 10)];
+    expect(trackGroundTimes(points)).toEqual({ takeoff: "2026-03-01T14:01Z", landing: "2026-03-01T15:10Z" });
+    // Received only in the air: neither end is shown. A point without an altitude is neither.
+    expect(trackGroundTimes(points.slice(2, 5))).toEqual({ takeoff: null, landing: null });
+    expect(trackGroundTimes([at("14:00:00", null, 0), ...points.slice(2)])).toEqual({ takeoff: null, landing: "2026-03-01T15:10Z" });
+    expect(trackGroundTimes(points.slice(0, 2))).toEqual({ takeoff: null, landing: null });
   });
 });
 
