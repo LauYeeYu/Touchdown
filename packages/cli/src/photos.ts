@@ -407,7 +407,9 @@ export async function photosCommand(args: string[]): Promise<void> {
     async ({ p, i }) => {
       try {
         const c = await copies(p.f);
-        for (const [file, data] of c.files) if (!there.has(file)) await again(async () => storage.backend.writeFile("photos", file, await data()));
+        // A photo's files already in the storage are not sent again, except the small copy: written now, it tells
+        // `photos unused` the photo is on its way to the log, until this run's photos file names it (core unused.ts).
+        for (const [file, data] of c.files) if (!there.has(file) || file === photoFileName(p.f.name, "thumb")) await again(async () => storage.backend.writeFile("photos", file, await data()));
         sizes[i] = c;
       } catch (e) {
         // A full storage stops everything; anything else leaves this photo for the next run.
