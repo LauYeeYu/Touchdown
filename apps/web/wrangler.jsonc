@@ -26,6 +26,8 @@
     // `wrangler secret put`. Without the secret, Google sign-in is off.
     "GOOGLE_CLIENT_ID": "860644597040-p5m61042lk2pd763kdem1i0g77cuugvj.apps.googleusercontent.com"
   },
+  // Each deploy's id, so the share links' cached content is made again by the code of the new deploy (worker/index.ts).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // Accounts, sessions and invitations (docs/33): the D1 database "touchdown", made once in the dashboard.
   "d1_databases": [{ "binding": "DB", "database_name": "touchdown", "database_id": "77bbe0d9-4275-4a6d-aa5f-33884e81923f" }],
   // No request logs: page addresses show which aircraft a user looks at.
