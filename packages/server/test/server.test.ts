@@ -562,6 +562,13 @@ describe("the command line", () => {
     return { ...t, token: String(r.json.token) };
   }
 
+  it("gives one session for a code sent twice at once", async () => {
+    const t = await withOwner();
+    const approved = await call(t.s, t.owner, "POST", "/auth/cli/approve", { challenge: challengeOf(VERIFIER), system: "macOS" });
+    const sent = await Promise.all([exchange(t.s, approved.json.code), exchange(t.s, approved.json.code)]);
+    expect(sent.map((r) => r.status).sort()).toEqual([200, 400]);
+  });
+
   it("signs in with a one-time code and its PKCE verifier, and is listed with the browsers", async () => {
     const { s, owner, token, tick } = await signedInCli();
     expect((await asCli(s, token, "GET", "/auth/me")).json).toMatchObject({ email: "owner@example.org" });

@@ -770,9 +770,10 @@ async function cliToken(request: Request, s: Server, now: number): Promise<Respo
   if (!code || !verifier) throw new Fail(400, t("server.error.cliSigninUnread"));
   const codeHash = await hashToken(code);
   const row = await s.db.first<{ accountId: string; challenge: string; system: string; expiresAt: string }>("SELECT accountId, challenge, system, expiresAt FROM cli_logins WHERE codeHash = ?", [codeHash]);
-  await s.db.run("DELETE FROM cli_logins WHERE codeHash = ?", [codeHash]);
+  // Whoever deletes the code takes it: a code sent twice at once gives one session.
+  const taken = await s.db.run("DELETE FROM cli_logins WHERE codeHash = ?", [codeHash]);
   const nowIso = toUtcIso(now);
-  if (!row || row.expiresAt <= nowIso || !sameString(b64url(await sha256(verifier)), row.challenge)) throw new Fail(400, t("server.error.cliSigninExpired"));
+  if (!row || !taken || row.expiresAt <= nowIso || !sameString(b64url(await sha256(verifier)), row.challenge)) throw new Fail(400, t("server.error.cliSigninExpired"));
   const a = await s.db.first<{ name: string; email: string; suspendedAt: string | null }>("SELECT name, email, suspendedAt FROM accounts WHERE id = ?", [row.accountId]);
   if (!a) throw new Fail(400, t("server.error.accountGone"));
   if (a.suspendedAt) throw new Fail(403, t("server.error.suspended"));
