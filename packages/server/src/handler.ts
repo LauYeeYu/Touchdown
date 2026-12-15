@@ -725,6 +725,7 @@ async function auth(request: Request, s: Server, url: URL, now: number, site: st
         { sql: "UPDATE accounts SET suspendedAt = ? WHERE id = ?", params: [nowIso, id] },
         { sql: "DELETE FROM sessions WHERE accountId = ?", params: [id] },
         { sql: "DELETE FROM cli_logins WHERE accountId = ?", params: [id] },
+        { sql: "DELETE FROM google_logins WHERE linkAccountId = ?", params: [id] },
         { sql: "DELETE FROM invites WHERE purpose = 'reset' AND accountId = ? AND usedAt IS NULL", params: [id] },
       ]);
     }
@@ -750,6 +751,12 @@ async function auth(request: Request, s: Server, url: URL, now: number, site: st
     const me = owner();
     const id = personDelete[1]!;
     if (id === me.account.id) throw new Fail(400, t("server.error.ownerStays"));
+    // Their sessions and sign-ins under way end first, so nothing of theirs is made while Google revokes the key.
+    await s.db.batch([
+      { sql: "DELETE FROM sessions WHERE accountId = ?", params: [id] },
+      { sql: "DELETE FROM cli_logins WHERE accountId = ?", params: [id] },
+      { sql: "DELETE FROM google_logins WHERE linkAccountId = ?", params: [id] },
+    ]);
     await dropStorageKey(s, id);
     await removeAccount(s, id);
     return withRenewal(json(200, { ok: true }));
@@ -851,6 +858,7 @@ async function removeAccount(s: Server, id: string) {
   await s.db.batch([
     { sql: "DELETE FROM sessions WHERE accountId = ?", params: [id] },
     { sql: "DELETE FROM cli_logins WHERE accountId = ?", params: [id] },
+    { sql: "DELETE FROM google_logins WHERE linkAccountId = ?", params: [id] },
     { sql: "DELETE FROM password_credentials WHERE accountId = ?", params: [id] },
     { sql: "DELETE FROM google_identities WHERE accountId = ?", params: [id] },
     { sql: "DELETE FROM invites WHERE accountId = ?", params: [id] },
