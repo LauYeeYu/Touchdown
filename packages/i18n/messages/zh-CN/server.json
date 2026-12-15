@@ -18,6 +18,7 @@
   "error.lockedMinutes": "密码错误次数过多。请{minutes, plural, other {#分钟}}后重试。",
   "error.cliRequest": "无法读取命令行的请求。请重新运行 ./touchdown login。",
   "error.currentPassword": "当前密码不正确。",
+  "error.passwordChanged": "你的密码刚刚在另一台设备上改过了。请用新密码重新登录。",
   "error.emailTaken": "另一个账户已在使用这个邮箱地址。",
   "error.noGoogle": "本站未设置Google登录。",
   "error.passwordFirst": "请先设置密码，否则你将无法再登录。",

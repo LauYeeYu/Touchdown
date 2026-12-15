@@ -18,6 +18,7 @@
   "error.lockedMinutes": "密碼錯誤次數過多。請在{minutes, plural, other {#分鐘}}後再試一次。",
   "error.cliRequest": "無法讀取命令列的請求。請重新執行./touchdown login。",
   "error.currentPassword": "目前的密碼不正確。",
+  "error.passwordChanged": "你的密碼剛剛在另一台裝置上改過了。請用新密碼重新登入。",
   "error.emailTaken": "已有其他帳戶使用這個地址。",
   "error.noGoogle": "這個網站尚未設定Google登入。",
   "error.passwordFirst": "請先設定密碼，否則你將無法再登入。",

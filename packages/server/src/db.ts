@@ -151,6 +151,11 @@ const TABLES = [
   )`,
 ];
 
+/** A statement refused by a UNIQUE constraint (SQLite and D1 word it the same): a row made at the same moment. */
+export function uniqueViolation(e: unknown): boolean {
+  return /UNIQUE constraint failed/i.test(String((e as Error)?.message ?? e));
+}
+
 /** Changes to tables made by an older version, by the version that brings them. New tables need none. */
 const MIGRATIONS: { to: number; run: (db: Database) => Promise<void> }[] = [
   {

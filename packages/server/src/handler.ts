@@ -5,7 +5,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { localeOfHeader, t, useRequestLocale, type Locale } from "@touchdown/i18n/server";
 import { b64url, hashToken, newSalt, openToken, passwordHash, randomToken, sameString, sealToken, sha256, TOKEN_RE } from "./crypto.ts";
-import { siteId, type Database } from "./db.ts";
+import { siteId, uniqueViolation, type Database } from "./db.ts";
 import { isGrantedStampId, type GrantedStamp } from "@touchdown/core/share";
 import { clearGoogleCookie, DRIVE_FILE, GOOGLE_COOKIE, googleAccess, GoogleError, googleFinish, googlePurpose, googleRevoke, googleStart, type GoogleIdentity } from "./google.ts";
 import { withHeaders } from "./headers.ts";
@@ -537,17 +537,33 @@ async function auth(request: Request, s: Server, url: URL, now: number, site: st
     if (cred && !sameString(await passwordHash(cred.salt, key(b.key)), cred.hash)) throw new Fail(401, t("server.error.currentPassword"));
     const newKey = key(b.newKey);
     const salt = newSalt();
-    const statements = [
-      { sql: "INSERT OR REPLACE INTO password_credentials (accountId, salt, hash, updatedAt) VALUES (?, ?, ?, ?)", params: [me.account.id, salt, await passwordHash(salt, newKey), nowIso] },
-      { sql: "DELETE FROM sessions WHERE accountId = ? AND tokenHash <> ?", params: [me.account.id, me.tokenHash] },
-    ];
+    const hash = await passwordHash(salt, newKey);
+    // Every statement holds only while the password is still the one just checked: of two changes sent at once, one goes
+    // in whole (the address and the key made from it together) and the other changes nothing and is told, so neither
+    // ends the session of the browser that made the other.
+    const accountId = me.account.id;
+    const still = cred ? { sql: "EXISTS (SELECT 1 FROM password_credentials WHERE accountId = ? AND hash = ?)", params: [accountId, cred.hash] } : { sql: "NOT EXISTS (SELECT 1 FROM password_credentials WHERE accountId = ?)", params: [accountId] };
+    const statements: { sql: string; params: (string | number | null)[] }[] = [];
     if (path === "/auth/email") {
       const e = email(b.email);
       const taken = await s.db.first<{ id: string }>("SELECT id FROM accounts WHERE email = ?", [e]);
-      if (taken && taken.id !== me.account.id) throw new Fail(409, t("server.error.emailTaken"));
-      statements.unshift({ sql: "UPDATE accounts SET email = ? WHERE id = ?", params: [e, me.account.id] });
+      if (taken && taken.id !== accountId) throw new Fail(409, t("server.error.emailTaken"));
+      statements.push({ sql: `UPDATE accounts SET email = ? WHERE id = ? AND ${still.sql}`, params: [e, accountId, ...still.params] });
     }
-    await s.db.batch(statements);
+    statements.push(
+      cred
+        ? { sql: "UPDATE password_credentials SET salt = ?, hash = ?, updatedAt = ? WHERE accountId = ? AND hash = ?", params: [salt, hash, nowIso, accountId, cred.hash] }
+        : { sql: "INSERT INTO password_credentials (accountId, salt, hash, updatedAt) VALUES (?, ?, ?, ?) ON CONFLICT (accountId) DO NOTHING", params: [accountId, salt, hash, nowIso] },
+      { sql: "DELETE FROM sessions WHERE accountId = ? AND tokenHash <> ? AND EXISTS (SELECT 1 FROM password_credentials WHERE accountId = ? AND hash = ?)", params: [accountId, me.tokenHash, accountId, hash] },
+    );
+    try {
+      await s.db.batch(statements);
+    } catch (err) {
+      // The address taken by an account made at the same moment.
+      if (uniqueViolation(err)) throw new Fail(409, t("server.error.emailTaken"));
+      throw err;
+    }
+    if ((await s.db.first<{ hash: string }>("SELECT hash FROM password_credentials WHERE accountId = ?", [accountId]))?.hash !== hash) throw new Fail(409, t("server.error.passwordChanged"));
     return withRenewal(json(200, { ok: true }));
   }
 

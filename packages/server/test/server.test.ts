@@ -845,4 +845,17 @@ describe("requests at the same moment", () => {
     expect((await call(s, { cookie: null }, "POST", "/auth/signin", { email: "sam@example.org", key: keyOf(won) })).status).toBe(200);
   });
 
+  it("takes one of two password changes sent at once, and keeps that browser signed in", async () => {
+    const { s, owner } = await withOwner();
+    const other: Jar = { cookie: null };
+    await call(s, other, "POST", "/auth/signin", { email: "owner@example.org", key: keyOf("owner password") });
+    const changes = await Promise.all(
+      [owner, other].map((jar, i) => call(s, jar, "POST", "/auth/password", { key: keyOf("owner password"), newKey: keyOf(`new password ${i}`) })),
+    );
+    expect(changes.map((r) => r.status).sort()).toEqual([200, 409]);
+    const i = changes[0]!.status === 200 ? 0 : 1;
+    expect((await call(s, [owner, other][i]!, "GET", "/auth/me")).status).toBe(200);
+    expect((await signin(s, `new password ${i}`)).status).toBe(200);
+  });
+
 });

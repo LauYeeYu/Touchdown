@@ -18,6 +18,7 @@
   "error.lockedMinutes": "Zu viele falsche Passwörter. Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal.",
   "error.cliRequest": "Die Anfrage der Befehlszeile konnte nicht gelesen werden. Führe ./touchdown login erneut aus.",
   "error.currentPassword": "Das aktuelle Passwort stimmt nicht.",
+  "error.passwordChanged": "Dein Passwort wurde gerade auf einem anderen Gerät geändert. Melde dich mit dem neuen erneut an.",
   "error.emailTaken": "Ein anderes Konto verwendet diese Adresse.",
   "error.noGoogle": "Die Anmeldung mit Google ist auf dieser Website nicht eingerichtet.",
   "error.passwordFirst": "Leg zuerst ein Passwort fest, sonst könntest du dich nicht mehr anmelden.",

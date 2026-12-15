@@ -2763,6 +2763,7 @@ export interface MessageArgs {
   "server.error.lockedMinutes": { minutes: "number" };
   "server.error.cliRequest": {};
   "server.error.currentPassword": {};
+  "server.error.passwordChanged": {};
   "server.error.emailTaken": {};
   "server.error.noGoogle": {};
   "server.error.passwordFirst": {};

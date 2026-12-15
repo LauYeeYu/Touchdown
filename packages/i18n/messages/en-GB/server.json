@@ -18,6 +18,7 @@
   "error.lockedMinutes": "Too many wrong passwords. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
   "error.cliRequest": "The command line's request could not be read. Run ./touchdown login again.",
   "error.currentPassword": "The current password is not right.",
+  "error.passwordChanged": "Your password was changed on another device just now. Sign in again with the new one.",
   "error.emailTaken": "Another account uses this address.",
   "error.noGoogle": "Google sign-in is not set up on this site.",
   "error.passwordFirst": "Set a password first, or you could not sign in any more.",
