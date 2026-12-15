@@ -140,7 +140,12 @@ Built:
 - **Where.** `photos/` in the Touchdown directory, a file area beside `inbox`, `attachments` and `backups` ([12](12-storage-and-sync.md), "Backend interface"). Sync never lists it and never reads from it: only the rows sync, so a log with thousands of photos opens and syncs as fast as one without.
 - **Names.** A file's name holds a hash of the export's content, so a file never changes under its name and can be cached for good. An edited photo gets new files and new names.
 - **Order of writing.** The files go up before their rows. A row whose file is missing (removed by hand, a restored backup) shows a grey frame saying the photo was not found.
-- **Removing.** A photo removed from its record keeps its files (Proposed: removed after 30 days by the tab that makes the daily backups, [12](12-storage-and-sync.md), "Daily copies"). A photo left out in the review has its files removed at once.
+- **Removing.** A photo left out in the review has its files removed at once. A photo removed from its record keeps its files until the user removes the unused ones (Decided, built): Settings › Data › Unused photo files, or `touchdown photos unused --remove` ([34](34-command-line.md)), both with core's `unusedPhotos`. Other devices and the command line may be adding photos at the same moment, so a photo's files count as unused only when nothing could still come to name them:
+  - no photo row of the log names the photo, live or taken off its records in the last 30 days (so undoing that brings it back whole), and no aircraft or flight has it as its picture;
+  - no file waiting in the inbox names it, read as text, so a file of any kind or version keeps the photos it names;
+  - every one of its files was written more than 7 days ago, so an upload whose photos file or rows are still on their way is left. `touchdown photos` writes a photo's small copy again when the photo is already in the storage, so a photo put in a new photos file counts as new;
+  - the inbox is read before the log is synced, and an import sends the photos' rows before its photos file stops naming them, so a photo imported elsewhere meanwhile is named by one or the other;
+  - nothing is looked at when an inbox file or a table file cannot be read, or when the log holds no photo rows though the storage holds photos' files. Just before they are removed, the files are looked for again, and only those still unused go. Daily backups keep photo rows, not files, so a photo restored from an older backup whose files were removed shows as a grey frame.
 - **Space.** About 4.7 MB per photo with a full-size export, so 1,000 photos take about 4.7 GB. (Proposed: Settings › Data shows the photos' total.)
 
 ## Full storage
