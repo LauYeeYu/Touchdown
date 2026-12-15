@@ -406,20 +406,26 @@ interface DriveFile {
   createdTime?: string;
 }
 
-/** Short-lived access to the owner's Drive, kept in this instance's memory only, never stored. */
+/**
+ * Short-lived access to the owner's Drive, kept in this instance's memory only, never stored. Kept by key, not by
+ * connection: a key saved again (the user connected again after Google stopped the old one) is never answered with
+ * access from the old one.
+ */
 const tokens = new Map<string, { token: string; until: number }>();
 
 async function accessFor(s: Server, conn: StorageRow, now: number): Promise<string | "broken"> {
-  const kept = tokens.get(conn.id);
+  const k = `${conn.id}|${conn.tokenIv}`;
+  const kept = tokens.get(k);
   if (kept && kept.until > now) return kept.token;
   const access = await googleAccess(s.config.google!, await storageKey(s, conn), s.fetch ?? ((i, init) => fetch(i, init)));
   if (access === "broken") {
     await s.db.run("UPDATE storage_connections SET status = 'broken', statusAt = ? WHERE id = ?", [toUtcIso(now), conn.id]);
-    tokens.delete(conn.id);
+    tokens.delete(k);
     return "broken";
   }
   // A minute's margin, so a token is never used as it expires.
-  tokens.set(conn.id, { token: access.accessToken, until: now + (access.expiresIn - 60) * 1000 });
+  tokens.set(k, { token: access.accessToken, until: now + (access.expiresIn - 60) * 1000 });
+  if (tokens.size > 1000) tokens.delete(tokens.keys().next().value!);
   return access.accessToken;
 }
 
