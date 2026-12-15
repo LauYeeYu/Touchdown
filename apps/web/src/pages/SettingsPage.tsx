@@ -3,7 +3,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { backupZip, bytesReader, readBackupFrom, tableCsv, tableRows, todayIn, toUtcIso, writeBackup, writeXlsx, zipEntryData, type Settings, type XlsxCell, type ZipReader } from "@touchdown/core";
+import { backupZip, bytesReader, readBackupFrom, REMOVED_KEPT_DAYS, tableCsv, tableRows, todayIn, toUtcIso, UNUSED_AFTER_DAYS, writeBackup, writeXlsx, zipEntryData, type Settings, type UnusedPhoto, type XlsxCell, type ZipReader } from "@touchdown/core";
 import { byteSize, dateOnly, myFr24Flights, spacePartName, spaceParts } from "@touchdown/core/view";
 import { dateStyles, LOCALES, sentenceGap, t, type DateStyle, type MessageKey } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
@@ -21,6 +21,8 @@ import { toast } from "../components/overlay.tsx";
 import { Select } from "../components/Select.tsx";
 import { MyFr24Dialog } from "../components/MyFr24Dialog.tsx";
 import { CopiesDialog } from "../components/CopiesDialog.tsx";
+import { ConfirmDialog } from "../components/ConfirmDialog.tsx";
+import { findUnusedPhotos, removeUnusedPhotos, type UnusedLook } from "../data/unusedPhotos.ts";
 import type { StorageCopies } from "../data/sync.ts";
 import type { SpaceUsed } from "@touchdown/storage";
 import { AccountSection } from "../components/AccountSettings.tsx";
@@ -309,6 +311,69 @@ function WhereTheLogLives({ app }: { app: AppData }) {
         </>
       )}
     </>
+  );
+}
+
+const bytesOf = (list: UnusedPhoto[]) => list.reduce((n, u) => n + u.bytes, 0);
+
+/**
+ * Settings › Data: the photos' files nothing uses any more (docs/25, "Removing"), looked for when the user asks, and
+ * removed after a confirmation, as `touchdown photos unused` does.
+ */
+function UnusedPhotos({ app }: { app: AppData }) {
+  const [result, setResult] = useState<UnusedLook | null>(null);
+  const [looking, setLooking] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const found = result && "unused" in result ? result.unused : null;
+  const look = async () => {
+    setLooking(true);
+    setResult(await findUnusedPhotos(app).catch((): UnusedLook => ({ problem: "notSynced" })));
+    setLooking(false);
+  };
+  const remove = async (list: UnusedPhoto[]) => {
+    const r = await removeUnusedPhotos(app, list);
+    setAsking(false);
+    if ("problem" in r) return setResult(r);
+    setResult(null);
+    toast(t("settings.data.unused.removed", { count: r.unused.length, size: byteSize(bytesOf(r.unused)) }));
+  };
+  const said = !result
+    ? null
+    : "problem" in result
+      ? t(`settings.data.unused.${result.problem}`)
+      : result.unused.length
+        ? t("settings.data.unused.found", { count: result.unused.length, size: byteSize(bytesOf(result.unused)) })
+        : t("settings.data.unused.none");
+  return (
+    <li className="data-item">
+      <span className="account-item__text">{t("settings.data.unused.title")}</span>
+      <span className="data-item__state">{t("settings.data.unused.about", { kept: REMOVED_KEPT_DAYS, days: UNUSED_AFTER_DAYS })}</span>
+      <span className="data-item__state" role="status">
+        {said}
+      </span>
+      <div className="data-item__actions" aria-busy={looking}>
+        <button type="button" className="btn btn--quiet btn--small" disabled={looking} onClick={() => void look()}>
+          <Icon name={looking ? "loader-circle" : "search"} />
+          {looking ? t("settings.data.unused.looking") : t("settings.data.unused.look")}
+        </button>
+        {found && found.length > 0 && !looking && (
+          <button type="button" className="btn btn--quiet btn--small btn--danger" aria-haspopup="dialog" onClick={() => setAsking(true)}>
+            <Icon name="trash" />
+            {t("settings.data.unused.remove")}
+          </button>
+        )}
+      </div>
+      {asking && found && (
+        <ConfirmDialog
+          title={t("settings.data.unused.confirmTitle")}
+          text={t("settings.data.unused.confirm", { count: found.length, size: byteSize(bytesOf(found)), place: app.sync?.info.place ?? "" })}
+          action={t("settings.data.unused.remove")}
+          danger
+          onConfirm={() => remove(found)}
+          onClose={() => setAsking(false)}
+        />
+      )}
+    </li>
   );
 }
 
@@ -701,6 +766,7 @@ export function SettingsPage() {
             )}
           </div>
         </li>
+        {app.sync?.photos() && store.allWithDeleted("photos").length > 0 && <UnusedPhotos app={app} />}
         <li className="data-item">
           <span className="account-item__text">{t("settings.data.tables.title")}</span>
           <label className="check">

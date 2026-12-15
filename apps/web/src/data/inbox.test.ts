@@ -50,6 +50,7 @@ function setUp() {
   };
   const photos: StoragePhotos = {
     list: async () => [...photoFiles],
+    files: async () => [...photoFiles].map((name) => ({ name, version: "1" })),
     read: async () => null,
     write: async (name) => void photoFiles.add(name),
     remove: async (name) => void photoFiles.delete(name),

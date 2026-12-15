@@ -5,7 +5,7 @@
 
 import { FILE_TABLES, SCHEMA_VERSION, settleOlder, todayIn, ulid, type Store } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
-import { GoogleDrive, JsonTablesBackend, listDailyCopies, makeDailyCopy, SchemaTooNewError, SignInNeeded, StorageFull, SyncEngine, tablePath, type Backend, type FileAdapter, type QueuedRow, type SpaceUsed, type SyncState, type SyncStateStore } from "@touchdown/storage";
+import { GoogleDrive, JsonTablesBackend, listDailyCopies, makeDailyCopy, SchemaTooNewError, SignInNeeded, StorageFull, SyncEngine, tablePath, type Backend, type FileAdapter, type FileInfo, type QueuedRow, type SpaceUsed, type SyncState, type SyncStateStore } from "@touchdown/storage";
 import { placeName, type StorageKind, type SyncedConnection } from "./connection.ts";
 import { db } from "./db.ts";
 import { folderAllowed, LocalFolder } from "./folder.ts";
@@ -88,6 +88,8 @@ const copiesOf = (b: Backend): StorageCopies => ({ list: () => listDailyCopies(b
 export interface StoragePhotos {
   /** The names of the files in photos/: each photo's export and its two copies. */
   list(): Promise<string[]>;
+  /** The files in photos/, with when each was written and its size, where the storage says. */
+  files(): Promise<FileInfo[]>;
   read(name: string): Promise<Uint8Array | null>;
   write(name: string, data: Uint8Array): Promise<void>;
   remove(name: string): Promise<void>;
@@ -95,6 +97,7 @@ export interface StoragePhotos {
 
 const photosOf = (b: Backend): StoragePhotos => ({
   list: async () => (await b.listFiles("photos")).map((f) => f.name),
+  files: () => b.listFiles("photos"),
   read: (name) => b.readFile("photos", name),
   write: async (name, data) => void (await b.writeFile("photos", name, data)),
   remove: (name) => b.removeFile("photos", name),
