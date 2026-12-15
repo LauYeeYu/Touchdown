@@ -235,8 +235,9 @@ export class SyncEngine {
         const k = queueKey(item.table, rowKey(item.table, item.row));
         const q = this.queue.get(k);
         if (!q) continue;
-        // Found in the storage exactly as it is here: confirmed.
-        if (present.has(q.key)) this.queue.delete(k);
+        // Found in the storage exactly as sent, and not edited here since it was sent: confirmed.
+        const now = this.store.peek(item.table, q.key) as StoredRow | null;
+        if (present.has(q.key) && now && versionOf(now) === versionOf(item.row)) this.queue.delete(k);
         // Written rows wait for a later pull: another device may overwrite the file meanwhile.
       }
       await this.save();

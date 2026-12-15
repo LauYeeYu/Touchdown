@@ -667,6 +667,34 @@ describe("edits made while a round runs", () => {
     expect(folder.files.has(`tracks/${gone}.json`)).toBe(false);
   });
 
+  it("keeps a row edited while it is sent waiting until the storage has the edit", async () => {
+    const clock = testClock();
+    const folder = new MemoryFolder();
+    let a = await device(folder, "dev_a", clock.now);
+    const f = a.store.insert("flights", { flightNumber: "XY100" });
+    await a.engine.sync();
+    // The row is in the storage, still waiting here: a round that does not read the file again finds it there as sent.
+    a.state.state!.cursor[FLIGHTS] = folder.files.get(FLIGHTS)!.version;
+    a = await reopen(folder, a, clock.now);
+    const edited = a;
+    const read = folder.read.bind(folder);
+    let once = false;
+    folder.read = async (path: string) => {
+      const r = await read(path);
+      if (path === FLIGHTS && !once) {
+        once = true;
+        clock.tick();
+        edited.store.update("flights", f.id, { seat: "7A" });
+      }
+      return r;
+    };
+    await a.engine.sync();
+    expect(a.engine.waiting).toBe(1);
+    const b = await device(folder, "dev_b", clock.now);
+    await settle([a, b]);
+    expect(b.store.get("flights", f.id)?.seat).toBe("7A");
+  });
+
 });
 
 describe("sync under races", () => {
