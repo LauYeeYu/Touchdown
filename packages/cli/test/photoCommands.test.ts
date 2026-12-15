@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { addPhotos, readInbox, RefIndex, saveFlight, saveSighting, Store } from "@touchdown/core";
+import { addPhotos, photoFileNames, readInbox, RefIndex, saveFlight, saveSighting, Store } from "@touchdown/core";
 import { JsonTablesBackend, MemorySyncState, SyncEngine } from "@touchdown/storage";
 import { loadRefTables } from "@touchdown/refdata";
 import { NodeFolder } from "../src/folder.ts";
@@ -46,7 +46,7 @@ class Exit extends Error {
     super(`exit ${code}`);
   }
 }
-async function run(command: "list" | "picture", args: string[]) {
+async function run(command: "list" | "picture" | "unused", args: string[]) {
   const out: string[] = [];
   vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
   vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
@@ -92,5 +92,36 @@ describe("the photo an aircraft or a flight shows, from the command line", () =>
   it("refuses a photo of another aircraft", async () => {
     const r = await run("picture", ["OTHER.jpg", "N123AB"]);
     expect([r.code, r.text]).toEqual([2, expect.stringContaining("OTHER.jpg is not one of that aircraft's photos")]);
+  });
+});
+
+describe("photos' files nothing uses", () => {
+  it("lists the files no photo, picture or waiting file names once they are a week old, and removes them when asked", async () => {
+    const [unused, recent, waiting] = ["d", "e", "f"].map((c) => c.repeat(32)) as [string, string, string];
+    const photos = join(LOG, "photos");
+    mkdirSync(photos, { recursive: true });
+    const put = (photo: string, daysAgo: number) => {
+      for (const name of photoFileNames(photo)) {
+        writeFileSync(join(photos, name), "jpeg");
+        const at = (Date.now() - daysAgo * 86_400_000) / 1000;
+        utimesSync(join(photos, name), at, at);
+      }
+    };
+    put(older, 30);
+    put(unused, 30);
+    put(recent, 1);
+    put(waiting, 30);
+    await backend.writeFile("inbox", "photos-2026-06-02-090000.json", new TextEncoder().encode(JSON.stringify({ photos: [{ file: waiting }] })));
+
+    const listed = await run("unused", ["--json"]);
+    expect(listed.json()).toEqual({ unused: [{ photo: unused, files: photoFileNames(unused).sort(), bytes: 12 }], bytes: 12, removed: false });
+    expect(photoFileNames(unused).every((n) => existsSync(join(photos, n)))).toBe(true);
+
+    expect((await run("unused", ["--remove", "--json"])).code).not.toBe(0);
+    const removed = await run("unused", ["--remove", "--yes", "--json"]);
+    expect(removed.json()).toMatchObject({ removed: true, bytes: 12 });
+    expect(photoFileNames(unused).some((n) => existsSync(join(photos, n)))).toBe(false);
+    for (const kept of [older, recent, waiting]) expect(photoFileNames(kept).every((n) => existsSync(join(photos, n)))).toBe(true);
+    await backend.removeFile("inbox", "photos-2026-06-02-090000.json");
   });
 });

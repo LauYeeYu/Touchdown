@@ -479,6 +479,7 @@ export interface MessageArgs {
   "cli.help.photosChange": { after: "text"; options: "text" };
   "cli.help.photosShow": { options: "text" };
   "cli.help.photosTimes": { after: "text"; options: "text" };
+  "cli.help.photosUnused": { days: "text"; kept: "text" };
   "cli.count.photos": { count: "number" };
   "cliRead.help.usage": { synopsis: "text" };
   "cliRead.option.log": {};
@@ -1480,6 +1481,16 @@ export interface MessageArgs {
   "cliWrite.pictures.notHere": { photo: "text" };
   "cliWrite.pictures.inFile": { count: "number" };
   "cliWrite.photoCmd.timesRight": {};
+  "cliWrite.photoCmd.unused.inbox": { file: "text" };
+  "cliWrite.photoCmd.unused.problems": { problems: "text" };
+  "cliWrite.photoCmd.unused.noRows": {};
+  "cliWrite.photoCmd.unused.none": { place: "text" };
+  "cliWrite.photoCmd.unused.found": { count: "number"; days: "text"; size: "text" };
+  "cliWrite.photoCmd.unused.next": {};
+  "cliWrite.photoCmd.unused.needsYes": {};
+  "cliWrite.photoCmd.unused.ask": { count: "number"; place: "text"; size: "text" };
+  "cliWrite.photoCmd.unused.kept": {};
+  "cliWrite.photoCmd.unused.removed": { count: "number"; size: "text" };
   "cliWrite.photoReview.severalNamed": { photo: "text" };
   "cliWrite.photoReview.notInFile": { photo: "text" };
   "cliWrite.photoReview.chooseForm": {};

@@ -3,19 +3,24 @@
 // (`photos show`), a photo saved from the storage to look at (`photos save`), and the changes the viewer makes: another aircraft on a photo (`photos link`), a photo taken off a
 // record (`photos unlink`), a record's first photo (`photos first`) and the photo an aircraft or a flight shows (`photos
 // picture`, docs/25, "The aircraft's photo"), and the times a camera on another time zone gave (`photos times`). The
-// changes go to the inbox as one file, for a review, as the other changing commands' do.
+// changes go to the inbox as one file, for a review, as the other changing commands' do. `photos unused` lists, and
+// removes, the photos' files in the storage that nothing uses any more.
 
 import { series, t } from "@touchdown/i18n/cli";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
 import { join } from "node:path";
-import { aircraftPhotos, aircraftPicture, photoFileName, photoRecords, photosOf, photoTimeAtPlace, pictureChoices, pictureFor, readPhotoFacts, type InboxChange, type Photo, type PhotoOwner, type PhotoSize, type PictureOwner } from "@touchdown/core";
-import { dateTimeYearLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
+import { aircraftPhotos, aircraftPicture, photoFileName, photoRecords, photosNamedIn, photosOf, photoTimeAtPlace, pictureChoices, pictureFor, readPhotoFacts, RefIndex, REMOVED_KEPT_DAYS, UNUSED_AFTER_DAYS, unusedPhotos, type InboxChange, type Photo, type PhotoOwner, type PhotoSize, type PictureOwner, type UnusedPhoto } from "@touchdown/core";
+import { byteSize, dateTimeYearLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
 import { changeOptions, changesAfter, findRecord, parse, writeChanges } from "./change.ts";
+import { inboxPlace } from "./log.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
+import { refTables } from "./reftables.ts";
+import { chosenStorage, readLog, type OpenedStorage } from "./storage.ts";
 import { EXIT, fail, findAircraft, notFound, openOrFail, plain, printJson, readFrom, readOptions, table, type Found, type OpenedLog } from "./read.ts";
 import { bold, dim, green } from "./term.ts";
 
-export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "picture", "times"] as const;
+export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "picture", "times", "unused"] as const;
 export type PhotoCommand = (typeof PHOTO_COMMANDS)[number];
 
 const help = (command: PhotoCommand) =>
@@ -27,7 +32,9 @@ const help = (command: PhotoCommand) =>
         ? t("cli.help.photosShow", { options: readOptions(15) })
         : command === "times"
           ? t("cli.help.photosTimes", { options: changeOptions(15), after: changesAfter() })
-          : t("cli.help.photosChange", { options: changeOptions(15), after: changesAfter() });
+          : command === "unused"
+            ? t("cli.help.photosUnused", { days: UNUSED_AFTER_DAYS, kept: REMOVED_KEPT_DAYS })
+            : t("cli.help.photosChange", { options: changeOptions(15), after: changesAfter() });
 
 /** Where `photos save` puts photos unless told. */
 const SAVED_DIR = privatePath("saved-photos");
@@ -88,7 +95,85 @@ export async function photoCommand(command: PhotoCommand, args: string[]): Promi
   if (command === "show") return showPhoto(args);
   if (command === "times") return photoTimes(args);
   if (command === "picture") return choosePicture(args);
+  if (command === "unused") return unusedPhotoFiles(args);
   return changePhotos(command, args);
+}
+
+/**
+ * The photos whose files nothing uses, in the storage as it is now (core unusedPhotos). The inbox is read before the
+ * log, so a photo imported elsewhere meanwhile is named in one or the other. Nothing is found when a file of either
+ * could not be read, or when the log has no photos though the storage has their files: its photos may not have been
+ * read, and a file is removed for good.
+ */
+async function findUnused(storage: OpenedStorage): Promise<{ unused: UnusedPhoto[] } | { problem: string }> {
+  const place = inboxPlace(storage);
+  const texts: string[] = [];
+  for (const name of await place.list()) {
+    const data = await place.read(name).catch(() => null);
+    if (!data) return { problem: t("cliWrite.photoCmd.unused.inbox", { file: name }) };
+    texts.push(new TextDecoder().decode(data));
+  }
+  const log = await readLog(storage, new RefIndex(refTables()));
+  if (log.problems.length) return { problem: t("cliWrite.photoCmd.unused.problems", { problems: log.problems.join("\n") }) };
+  const files = await storage.backend.listFiles("photos");
+  if (files.length && !log.store.allWithDeleted("photos").length) return { problem: t("cliWrite.photoCmd.unused.noRows") };
+  return { unused: unusedPhotos(log.store, files, photosNamedIn(texts), Date.now()) };
+}
+
+/**
+ * `photos unused [--remove] [--yes]`: the photos' files in the storage that nothing uses any more (docs/25,
+ * "Removing"), and with --remove, removed, after a yes. Looked for again just before they are removed, as a photo may
+ * have come to be named meanwhile.
+ */
+async function unusedPhotoFiles(args: string[]) {
+  const c = parse(args, help("unused"), { switches: ["--remove", "--yes"] });
+  if (c.positional.length) return fail(c.json, help("unused"));
+  const remove = c.switches.has("--remove");
+  let storage: OpenedStorage | null;
+  try {
+    storage = await chosenStorage();
+  } catch (e) {
+    return fail(c.json, (e as Error).message);
+  }
+  if (!storage) return fail(c.json, t("cliWrite.photoCmd.noStorage"));
+  const found = await findUnused(storage).catch((e: Error) => ({ problem: e.message }));
+  if ("problem" in found) return fail(c.json, found.problem);
+  const total = (list: UnusedPhoto[]) => list.reduce((n, u) => n + u.bytes, 0);
+  const shape = (list: UnusedPhoto[]) => list.map((u) => ({ photo: u.photo, files: u.files, bytes: u.bytes }));
+  if (!found.unused.length) {
+    if (c.json) printJson({ unused: [], bytes: 0, removed: false });
+    else console.log(t("cliWrite.photoCmd.unused.none", { place: storage.name }));
+    process.exit(EXIT.ok);
+  }
+  if (!c.json) {
+    console.log(t("cliWrite.photoCmd.unused.found", { count: found.unused.length, size: byteSize(total(found.unused)), days: UNUSED_AFTER_DAYS }));
+    for (const u of found.unused) console.log(dim(`  ${u.photo}  ${byteSize(u.bytes)}`));
+  }
+  if (!remove) {
+    if (c.json) printJson({ unused: shape(found.unused), bytes: total(found.unused), removed: false });
+    else console.log(t("cliWrite.photoCmd.unused.next"));
+    process.exit(EXIT.ok);
+  }
+  let list = found.unused;
+  if (!c.switches.has("--yes")) {
+    if (c.json || !process.stdin.isTTY) return fail(c.json, t("cliWrite.photoCmd.unused.needsYes"));
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const a = (await rl.question(t("cliWrite.photoCmd.unused.ask", { count: list.length, size: byteSize(total(list)), place: storage.name }))).trim().toLowerCase();
+    rl.close();
+    if (a !== "y" && a !== "yes") {
+      console.log(t("cliWrite.photoCmd.unused.kept"));
+      process.exit(EXIT.ok);
+    }
+    // The answer may have taken a while: only what is still unused now goes.
+    const again = await findUnused(storage).catch((e: Error) => ({ problem: e.message }));
+    if ("problem" in again) return fail(c.json, again.problem);
+    const still = new Set(again.unused.map((u) => u.photo));
+    list = list.filter((u) => still.has(u.photo));
+  }
+  for (const u of list) for (const f of u.files) await storage.backend.removeFile("photos", f);
+  if (c.json) printJson({ unused: shape(list), bytes: total(list), removed: true });
+  else console.log(green(t("cliWrite.photoCmd.unused.removed", { count: list.length, size: byteSize(total(list)) })));
+  process.exit(EXIT.ok);
 }
 
 /**
