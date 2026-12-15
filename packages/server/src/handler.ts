@@ -321,18 +321,27 @@ async function suspended(s: Server, accountId: string): Promise<boolean> {
   return !!(await s.db.first<{ suspendedAt: string | null }>("SELECT suspendedAt FROM accounts WHERE id = ?", [accountId]))?.suspendedAt;
 }
 
-/** A new session for the account; returns the Set-Cookie value. A suspended account gets none. */
+/** A session is made only for an account that is there and not suspended, checked in the statement that makes it. */
+const SESSION_FOR_ACTIVE = "WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ? AND suspendedAt IS NULL)";
+
+/**
+ * A new session for the account; returns the Set-Cookie value. A suspended account gets none, also when it is
+ * suspended at this moment: a session made then would work again once the account is reinstated.
+ */
 async function startSession(s: Server, accountId: string, request: Request, now: number): Promise<string> {
-  if (await suspended(s, accountId)) throw new Fail(403, t("server.error.suspended"));
   const token = randomToken();
   const nowIso = toUtcIso(now);
-  await s.db.batch([
-    {
-      sql: "INSERT INTO sessions (tokenHash, accountId, createdAt, lastUsedAt, expiresAt, device) VALUES (?, ?, ?, ?, ?, ?)",
-      params: [await hashToken(token), accountId, nowIso, nowIso, toUtcIso(now + SESSION_DAYS * DAY), deviceLabel(request.headers.get("User-Agent"))],
-    },
-    { sql: "UPDATE accounts SET lastSeenAt = ?, failedSignins = 0, lockedUntil = NULL WHERE id = ?", params: [nowIso, accountId] },
+  const made = await s.db.run(`INSERT INTO sessions (tokenHash, accountId, createdAt, lastUsedAt, expiresAt, device) SELECT ?, ?, ?, ?, ?, ? ${SESSION_FOR_ACTIVE}`, [
+    await hashToken(token),
+    accountId,
+    nowIso,
+    nowIso,
+    toUtcIso(now + SESSION_DAYS * DAY),
+    deviceLabel(request.headers.get("User-Agent")),
+    accountId,
   ]);
+  if (!made) throw new Fail(403, t("server.error.suspended"));
+  await s.db.run("UPDATE accounts SET lastSeenAt = ?, failedSignins = 0, lockedUntil = NULL WHERE id = ?", [nowIso, accountId]);
   return sessionCookie(token, s, SESSION_DAYS * 86_400);
 }
 
@@ -768,13 +777,17 @@ async function cliToken(request: Request, s: Server, now: number): Promise<Respo
   if (!a) throw new Fail(400, t("server.error.accountGone"));
   if (a.suspendedAt) throw new Fail(403, t("server.error.suspended"));
   const session = randomToken();
-  await s.db.batch([
-    {
-      sql: "INSERT INTO sessions (tokenHash, accountId, createdAt, lastUsedAt, expiresAt, device, kind) VALUES (?, ?, ?, ?, ?, ?, 'cli')",
-      params: [await hashToken(session), row.accountId, nowIso, nowIso, CLI_FOREVER, t("server.device.cli", { system: row.system })],
-    },
-    { sql: "UPDATE accounts SET lastSeenAt = ? WHERE id = ?", params: [nowIso, row.accountId] },
+  const made = await s.db.run(`INSERT INTO sessions (tokenHash, accountId, createdAt, lastUsedAt, expiresAt, device, kind) SELECT ?, ?, ?, ?, ?, ?, 'cli' ${SESSION_FOR_ACTIVE}`, [
+    await hashToken(session),
+    row.accountId,
+    nowIso,
+    nowIso,
+    CLI_FOREVER,
+    t("server.device.cli", { system: row.system }),
+    row.accountId,
   ]);
+  if (!made) throw new Fail(403, t("server.error.suspended"));
+  await s.db.run("UPDATE accounts SET lastSeenAt = ? WHERE id = ?", [nowIso, row.accountId]);
   return json(200, { token: session, name: a.name, email: a.email });
 }
 
