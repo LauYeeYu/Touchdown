@@ -419,7 +419,8 @@ async function accessFor(s: Server, conn: StorageRow, now: number): Promise<stri
   if (kept && kept.until > now) return kept.token;
   const access = await googleAccess(s.config.google!, await storageKey(s, conn), s.fetch ?? ((i, init) => fetch(i, init)));
   if (access === "broken") {
-    await s.db.run("UPDATE storage_connections SET status = 'broken', statusAt = ? WHERE id = ?", [toUtcIso(now), conn.id]);
+    // Only the key Google refused: one saved since stays as it is.
+    await s.db.run("UPDATE storage_connections SET status = 'broken', statusAt = ? WHERE id = ? AND tokenIv = ?", [toUtcIso(now), conn.id, conn.tokenIv]);
     tokens.delete(k);
     return "broken";
   }

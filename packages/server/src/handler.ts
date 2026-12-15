@@ -1027,7 +1027,8 @@ async function storage(request: Request, s: Server, url: URL, now: number, sessi
       throw e;
     }
     if (access === "broken") {
-      await s.db.run("UPDATE storage_connections SET status = 'broken', statusAt = ? WHERE id = ?", [nowIso, row.id]);
+      // Only the key Google refused: one saved since (the user connected again meanwhile) stays as it is.
+      await s.db.run("UPDATE storage_connections SET status = 'broken', statusAt = ? WHERE id = ? AND tokenIv = ?", [nowIso, row.id, row.tokenIv]);
       throw new Fail(409, t("server.error.driveKeyBroken"));
     }
     await s.db.run("UPDATE storage_connections SET lastUsedAt = ? WHERE id = ?", [nowIso, row.id]);

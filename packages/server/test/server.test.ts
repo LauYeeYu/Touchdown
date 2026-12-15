@@ -757,6 +757,23 @@ describe("Standard mode's storage key", () => {
     expect(await s.db.first("SELECT sub FROM google_identities")).toBeNull();
   });
 
+  it("does not mark a key saved since as broken when Google refuses the one before it", async () => {
+    const { s, owner, google, connect } = await standardSite();
+    await call(s, owner, "POST", "/api/storage/terms", { version: 2 });
+    await connect();
+    const fetcher = s.fetch!;
+    s.fetch = async (input, init) => {
+      if (new URLSearchParams(String(init?.body)).get("grant_type") === "refresh_token") {
+        // The user connects again while Google is refusing the old key.
+        await s.db.run("UPDATE storage_connections SET tokenIv = ?", ["saved-again"]);
+        google.broken = true;
+      }
+      return fetcher(input, init);
+    };
+    expect((await call(s, owner, "POST", "/api/storage/token")).status).toBe(409);
+    expect((await s.db.first<{ status: string }>("SELECT status FROM storage_connections"))?.status).toBe("ok");
+  });
+
   it("says Google did not answer when its token endpoint fails for another reason", async () => {
     const { s, owner, connect } = await standardSite();
     await call(s, owner, "POST", "/api/storage/terms", { version: 2 });
