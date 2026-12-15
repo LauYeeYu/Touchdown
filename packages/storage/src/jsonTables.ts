@@ -206,7 +206,7 @@ export class JsonTablesBackend implements Backend {
         const parsed = parseTable(file.data, table);
         // An invalid file is never overwritten: it may hold edits made elsewhere (docs/12).
         if ("problems" in parsed) {
-          result.conflicts.push(...list.map((i) => rowKey(table, i.row)));
+          result.conflicts.push(...list.map((i) => `${table}|${rowKey(table, i.row)}`));
           continue;
         }
         for (const r of parsed.rows) rows.set(rowKey(table, r), r);
@@ -217,13 +217,13 @@ export class JsonTablesBackend implements Backend {
         const stored = rows.get(key);
         const mine = versionOf(item.row);
         if (stored && versionOf(stored) === mine) {
-          result.present.push(key);
+          result.present.push(`${table}|${key}`);
         } else if (!stored || isBasedOn(item.row, stored) || item.replaces.includes(versionOf(stored))) {
           rows.set(key, item.row);
           changed = true;
-          result.written.push(key);
+          result.written.push(`${table}|${key}`);
         } else {
-          result.conflicts.push(key);
+          result.conflicts.push(`${table}|${key}`);
         }
       }
       if (changed) await this.files.write(path, encoder.encode(stringifyTableFile(tableFile(table, [...rows.values()]))));

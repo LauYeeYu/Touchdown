@@ -695,6 +695,21 @@ describe("edits made while a round runs", () => {
     expect(b.store.get("flights", f.id)?.seat).toBe("7A");
   });
 
+  it("confirms a flight's private row by itself, not by the flight that has its id", async () => {
+    const clock = testClock();
+    const folder = new MemoryFolder();
+    let a = await device(folder, "dev_a", clock.now);
+    const f = a.store.insert("flights", { flightNumber: "XY100" });
+    a.store.insert("flight_private", { flightId: f.id, bookingRef: "ABC123" }, f.id);
+    await a.engine.sync();
+    for (const path of Object.keys(a.state.state!.cursor)) if (folder.files.has(path)) a.state.state!.cursor[path] = folder.files.get(path)!.version;
+    a = await reopen(folder, a, clock.now);
+    clock.tick();
+    a.store.update("flight_private", f.id, { bookingRef: "XYZ789" });
+    // The flight is found as sent, the private row is written: only the flight is confirmed.
+    await a.engine.sync();
+    expect(a.engine.waiting).toBe(1);
+  });
 });
 
 describe("sync under races", () => {

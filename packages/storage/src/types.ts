@@ -63,12 +63,15 @@ export interface PushItem {
   replaces: string[];
 }
 
+/**
+ * Rows by table and key, "<table>|<key>": one key can be in two tables (a flight's private row has the flight's id).
+ */
 export interface PushResult {
-  /** Keys of the rows written. */
+  /** The rows written. */
   written: string[];
-  /** Keys of the rows found in the storage already, exactly as sent. */
+  /** The rows found in the storage already, exactly as sent. */
   present: string[];
-  /** Keys not written because the stored row changed meanwhile: the next pull merges them. */
+  /** The rows not written because the stored row changed meanwhile: the next pull merges them. */
   conflicts: string[];
 }
 
