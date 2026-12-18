@@ -4,7 +4,7 @@
 import { arrivalAirportId, flightName, phasesOf, photoMissing, sightingsWithPhotos, usesPhotos, type Flight, type Sighting } from "@touchdown/core";
 import { airlineLabel, airportWithCode, CABIN_LABEL, dayLong, distance, extensionPercent, flightSearch, inPeriod, PHASE_LABEL, REASON_LABEL, routeExtension, searchMatcher, searchText, sessionsOf, sortedFlights, textCode, TRACK_SOURCE, type FlightView } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n/cli";
-import { aircraftLabel, airportJson, duration, findingJson, findingsOf, flightJson, openFindings, sightingJson, timeLabel, trackOf } from "./shape.ts";
+import { aircraftLabel, airportJson, duration, findingJson, findingsOf, flightJson, openFindings, sightingJson, statusMark, timeLabel, trackOf } from "./shape.ts";
 import { argsOrHelp, fail, fields, findAirport, findFlight, notFound, openOrFail, optionLines, periodOf, plain, printJson, privateFields, readFrom, readOptions, section, table, usage, type OpenedLog } from "./read.ts";
 import { bold, dim, red, yellow, tc } from "./term.ts";
 
@@ -116,11 +116,9 @@ export async function flightsCommand(args: string[]) {
   console.log(`${summary} ${dim(readFrom(log))}`);
   if (!shown.length) return;
   console.log("");
-  // A planned flight is marked after its route: still to come, or its time passed and not confirmed yet.
-  const mark = (v: FlightView) => (v.status === "upcoming" ? ` (${t("cliRead.flights.mark.planned")})` : v.status === "due" ? ` (${t("cliRead.flights.mark.toConfirm")})` : "");
   const rows = shown.map((v) => [
     v.day ?? "",
-    route(v) + mark(v),
+    route(v) + statusMark(v),
     flightName(v.f) ?? "",
     airlineLabel(v.f.airlineId, log.ref) || v.f.airlineRaw || "",
     [aircraftLabel(log, v.f.typeCode, null), v.f.registration].filter(Boolean).join(" · "),

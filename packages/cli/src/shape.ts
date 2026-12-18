@@ -3,6 +3,7 @@
 
 import { checkAll, flightDay, phasesOf, registrationOverlaps, type Finding, type Flight, type Sighting, type TableName } from "@touchdown/core";
 import { dateTimeLabel, durShort, modelLabel, routeExtension, typeName, type FlightView } from "@touchdown/core/view";
+import { t } from "@touchdown/i18n/cli";
 import { privateFields, type OpenedLog } from "./read.ts";
 
 export function airportJson(log: OpenedLog, id: string | null, raw: string | null) {
@@ -101,6 +102,9 @@ export function sightingJson(log: OpenedLog, s: Sighting) {
     notes: s.notes,
   };
 }
+
+/** " (planned)" after a planned flight's route while it is still to come, " (to confirm)" once its time has passed. */
+export const statusMark = (v: FlightView) => (v.status === "upcoming" ? ` (${t("cliRead.flights.mark.planned")})` : v.status === "due" ? ` (${t("cliRead.flights.mark.toConfirm")})` : "");
 
 export const duration = (min: number | null) => (min === null ? "" : durShort(min).replace(/ /g, " "));
 
