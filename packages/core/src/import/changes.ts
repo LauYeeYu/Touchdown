@@ -24,7 +24,7 @@ import { buildFlightTimes, firstClockAfter } from "./times.ts";
 import { phasesOf, setPhases } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { undoImport } from "./pipeline.ts";
-import { attachTrack, MAX_TRACK_POINTS, removeTrack, simplifyTrack, trackDistanceKm, type TrackFile, type TrackPointInput } from "../tracks.ts";
+import { attachTrack, MAX_TRACK_POINTS, removeTrack, storedTrackPoints, trackDistanceKm, type TrackFile, type TrackPointInput } from "../tracks.ts";
 import { addPhotoTo, makeFirstPhoto, photoRecords, photosOf, pictureChoices, removePhotoFrom, setPicture, type PictureOwner } from "../photos/index.ts";
 import { PHOTO_NAME_RE } from "../photos/names.ts";
 
@@ -75,9 +75,9 @@ export type TrackPointTuple = [number, number, number, number | null, number | n
 export const trackTuple = (p: TrackPointInput): TrackPointTuple => [p.t, p.lat, p.lon, p.altitudeFt, p.groundSpeedKt, p.headingDeg];
 export const tuplePoint = ([t, lat, lon, altitudeFt, groundSpeedKt, headingDeg]: TrackPointTuple): TrackPointInput => ({ t, lat, lon, altitudeFt, groundSpeedKt, headingDeg });
 
-/** The change that gives a flight a track read from a file: at most MAX_TRACK_POINTS points, the distance along all of them. */
+/** The change that gives a flight a track read from a file: its points as stored (storedTrackPoints), the distance along all of them. */
 export function trackChangeFor(flightId: string, file: TrackFile, coverage: "complete" | "partial"): Extract<InboxChange, { op: "track" }> {
-  return { op: "track", flightId, provider: file.provider, attribution: file.attribution, coverage, distanceKm: Math.round(trackDistanceKm(file.points) * 10) / 10, points: simplifyTrack(file.points).map(trackTuple) };
+  return { op: "track", flightId, provider: file.provider, attribution: file.attribution, coverage, distanceKm: Math.round(trackDistanceKm(file.points) * 10) / 10, points: storedTrackPoints(file.points).map(trackTuple) };
 }
 
 const optionalNumber = (v: unknown) => v === null || (typeof v === "number" && Number.isFinite(v));

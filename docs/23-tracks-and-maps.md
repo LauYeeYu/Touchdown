@@ -29,7 +29,7 @@ Decided: recorded tracks come from files the user adds, a Flightradar24 download
 3. **AeroAPI** (later, with the lookup service: automatic, last 10 days, only if the user set a key).
 4. Nothing found: keep the great circle. `touchdown tracks` remembers the flights it found none for, so it does not ask again every time ("Backfill").
 
-Every track is simplified (Visvalingam–Whyatt) to at most 2,000 points, keeping its first and last, and records its provider, so exports can show "Track data: adsb.lol (ODbL)".
+Every track is simplified (Visvalingam–Whyatt) to at most 2,000 points, keeping its first and last and every position on the ground (`storedTrackPoints`), and records its provider, so exports can show "Track data: adsb.lol (ODbL)". The taxiing is where positions lie closest, so a simplification by area alone would take it first. Up to half the points may be on the ground, and past that the least telling of them go first.
 
 ### Matching an adsb.lol trace to a flight
 

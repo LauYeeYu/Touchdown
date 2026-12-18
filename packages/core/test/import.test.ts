@@ -183,7 +183,7 @@ D-ABCD,45001,KBOS,DLH,Germany,Boeing,B757,B752,B757-2Q8,Parked,,`;
   });
 });
 
-import { attachTrack, copyStore, matchTrack, parseTrackCsv, simplifyTrack, normaliseFlight } from "../src/index.ts";
+import { attachTrack, copyStore, matchTrack, parseTrackCsv, simplifyTrack, normaliseFlight, storedTrackPoints } from "../src/index.ts";
 
 describe("one file in two places", () => {
   it("tells a review apart from the log once the same rows were imported while it was open", () => {
@@ -233,6 +233,30 @@ describe("recorded tracks", () => {
     expect(s).toHaveLength(2000);
     expect(s[0]).toBe(pts[0]);
     expect(s[s.length - 1]).toBe(pts[pts.length - 1]);
+  });
+
+  // A made-up long flight: a taxi of 300 positions a few metres apart with a turn every ten, then 4,000 in the air.
+  const taxi = Array.from({ length: 300 }, (_, i) => ({ t: i * 5, lat: 40.64 + (i % 20 < 10 ? i : 20 - i) * 0.00005, lon: -73.79 + i * 0.0001, altitudeFt: 0, groundSpeedKt: 15, headingDeg: 90 }));
+  const air = (n: number, from: number) => Array.from({ length: n }, (_, i) => ({ t: from + i * 10, lat: 41 + Math.sin(i / 50), lon: -73 + i * 0.01, altitudeFt: 35000, groundSpeedKt: 480, headingDeg: 60 }));
+
+  it("stores a long track with every position on the ground, its taxiing, simplified only in the air", () => {
+    const pts = [...taxi, ...air(4000, 2000)];
+    // By area alone, the taxi's small turns would go first.
+    expect(simplifyTrack(pts, 2000).filter((p) => p.altitudeFt === 0).length).toBeLessThan(100);
+    const s = storedTrackPoints(pts);
+    expect(s).toHaveLength(2000);
+    expect(s.filter((p) => p.altitudeFt === 0)).toEqual(taxi);
+    expect(s[s.length - 1]).toBe(pts[pts.length - 1]);
+  });
+
+  it("keeps up to half the points on the ground, and the most telling of them past that", () => {
+    const ground = Array.from({ length: 3000 }, (_, i) => ({ ...taxi[i % 300]!, t: i * 5 }));
+    const s = storedTrackPoints([...ground, ...air(1500, 20000)]);
+    expect(s).toHaveLength(2000);
+    expect(s.filter((p) => p.altitudeFt === 0)).toHaveLength(1000);
+    expect(s.filter((p) => p.altitudeFt !== 0)).toHaveLength(1000);
+    // A short track is kept as it is.
+    expect(storedTrackPoints(taxi)).toBe(taxi);
   });
 });
 

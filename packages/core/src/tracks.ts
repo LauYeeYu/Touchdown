@@ -223,13 +223,14 @@ export function trackDistanceKm(points: LatLon[]): number {
   return d;
 }
 
-/** Visvalingam–Whyatt simplification to at most `max` points, keeping the first and last. */
-export function simplifyTrack<T extends LatLon>(points: T[], max = MAX_TRACK_POINTS): T[] {
+/** Visvalingam–Whyatt simplification to at most `max` points, keeping the first and last, and every point `keep` holds. */
+export function simplifyTrack<T extends LatLon>(points: T[], max = MAX_TRACK_POINTS, keep?: (p: T) => boolean): T[] {
   if (points.length <= max) return points;
   const n = points.length;
   const prev = Array.from({ length: n }, (_, i) => i - 1);
   const next = Array.from({ length: n }, (_, i) => i + 1);
   const removed = new Uint8Array(n);
+  const kept = Uint8Array.from(points, (p, i) => (i === 0 || i === n - 1 || keep?.(p) ? 1 : 0));
   const area = (i: number) => {
     const a = points[prev[i]!]!;
     const b = points[i]!;
@@ -271,6 +272,7 @@ export function simplifyTrack<T extends LatLon>(points: T[], max = MAX_TRACK_POI
   };
   const current = new Float64Array(n);
   for (let i = 1; i < n - 1; i++) {
+    if (kept[i]) continue;
     current[i] = area(i);
     push([current[i]!, i]);
   }
@@ -285,12 +287,28 @@ export function simplifyTrack<T extends LatLon>(points: T[], max = MAX_TRACK_POI
     next[p] = q;
     prev[q] = p;
     for (const j of [p, q]) {
-      if (j <= 0 || j >= n - 1) continue;
+      if (kept[j]) continue;
       current[j] = Math.max(area(j), a);
       push([current[j]!, j]);
     }
   }
   return points.filter((_, i) => !removed[i]);
+}
+
+/** On the ground, as a track records it: at 0 ft, taxiing or on the runway. */
+const onTheGround = (p: TrackPointInput) => p.altitudeFt === 0;
+
+/**
+ * A track's points as stored: at most MAX_TRACK_POINTS, simplified (simplifyTrack) only in the air. The taxiing is where
+ * positions lie closest, so a simplification by area would take them first and lose the way the aircraft went on the
+ * ground. Up to half the points may be on the ground: past that, the least telling of them go first.
+ */
+export function storedTrackPoints(points: TrackPointInput[], max = MAX_TRACK_POINTS): TrackPointInput[] {
+  if (points.length <= max) return points;
+  const ground = points.filter(onTheGround).length;
+  const half = Math.floor(max / 2);
+  const fewer = ground > half ? simplifyTrack(points, points.length - ground + half, (p) => !onTheGround(p)) : points;
+  return simplifyTrack(fewer, max, onTheGround);
 }
 
 export interface TrackFileName {
@@ -597,7 +615,7 @@ export interface AttachOptions {
 export function attachTrack(store: Store, flightId: string, points: TrackPointInput[], opts: AttachOptions): string {
   return store.batch(() => {
     removeTrack(store, flightId);
-    const simple = simplifyTrack(points);
+    const simple = storedTrackPoints(points);
     const track = store.insert("tracks", {
       flightId,
       provider: opts.provider,
