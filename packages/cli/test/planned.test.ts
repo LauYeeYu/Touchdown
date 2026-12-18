@@ -11,17 +11,21 @@ const dir = mkdtempSync(join(tmpdir(), "touchdown-planned-"));
 process.env.TOUCHDOWN_PRIVATE_DIR = dir;
 const { flightCommand, flightsCommand } = await import("../src/records.ts");
 const { statsCommand } = await import("../src/stats.ts");
+const { airportCommand } = await import("../src/airport.ts");
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const LOG = join(dir, "log.zip");
 
-// Made-up flights: one flown, one planned years ahead, one planned and due long ago.
+// Made-up flights: one flown, two planned years ahead (one to an airport no other flight touches), one planned and due
+// long ago.
 beforeAll(() => {
   const ref = new RefIndex(loadRefTables());
   const store = new Store({ deviceId: "test" });
   saveFlight(store, ref, { scheduledDate: "2025-03-14", flightNumber: "BA9001", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "KJFK", registrationRaw: "G-ZZZA" });
   const ahead = saveFlight(store, ref, { scheduledDate: "2099-06-01", flightNumber: "BA9002", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "LFPG", departureScheduledAt: "2099-06-01T09:00+01:00" }).row;
   store.update("flights", ahead.id, { planned: true });
+  const later = saveFlight(store, ref, { scheduledDate: "2099-07-01", flightNumber: "BA9004", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "EDDF", departureScheduledAt: "2099-07-01T09:00+01:00" }).row;
+  store.update("flights", later.id, { planned: true });
   const due = saveFlight(store, ref, { scheduledDate: "2025-05-02", flightNumber: "BA9003", airlineRaw: "BA", fromRaw: "LFPG", toRaw: "EGLL" }).row;
   store.update("flights", due.id, { planned: true });
   writeFileSync(LOG, backupZip(store));
@@ -57,7 +61,7 @@ describe("planned flights from the command line", () => {
   it("lists them marked, and counts only those whose time has passed", async () => {
     const all = (await run(flightsCommand, "--json")).json();
     expect(all.count).toBe(2);
-    expect(all.flights.map((f: { flightNumber: string; status: string }) => `${f.flightNumber} ${f.status}`)).toEqual(["BA9002 upcoming", "BA9003 due", "BA9001 flown"]);
+    expect(all.flights.map((f: { flightNumber: string; status: string }) => `${f.flightNumber} ${f.status}`)).toEqual(["BA9004 upcoming", "BA9002 upcoming", "BA9003 due", "BA9001 flown"]);
     const text = (await run(flightsCommand)).text;
     expect(text).toMatch(/LHR → CDG \(planned\)/);
     expect(text).toMatch(/CDG → LHR \(to confirm\)/);
@@ -65,12 +69,28 @@ describe("planned flights from the command line", () => {
 
   it("lists only the planned ones, soonest first, with --planned", async () => {
     const planned = (await run(flightsCommand, "--planned", "--json")).json();
-    expect(planned.flights.map((f: { flightNumber: string }) => f.flightNumber)).toEqual(["BA9003", "BA9002"]);
+    expect(planned.flights.map((f: { flightNumber: string }) => f.flightNumber)).toEqual(["BA9003", "BA9002", "BA9004"]);
   });
 
   it("says which a flight is, and how to confirm one whose time has passed", async () => {
     expect((await run(flightCommand, "BA9002@2099-06-01")).text).toMatch(/Planned, still to come/);
     expect((await run(flightCommand, "BA9003@2025-05-02")).text).toMatch(/--clear planned/);
+  });
+
+  it("lists an airport's planned flights, marked, and counts only those whose time has passed", async () => {
+    // Only a planned flight goes there: the airport is in the log, with nothing counted yet.
+    const fra = (await run(airportCommand, "FRA", "--year", "all", "--json")).json();
+    expect(fra).toMatchObject({ departures: 0, landings: 0, transits: 0, mostFlownWith: null, firstDay: null });
+    expect(fra.flights.map((f: { flightNumber: string; status: string }) => `${f.flightNumber} ${f.status}`)).toEqual(["BA9004 upcoming"]);
+    const text = (await run(airportCommand, "FRA", "--year", "all")).text;
+    expect(text).toMatch(/You have one flight to or from Frankfurt Main planned\./);
+    expect(text).toMatch(/LHR → FRA \(planned\)/);
+    expect(text).toMatch(/Flights: 0, and 1 planned/);
+    // At an airport with flights of both kinds, the planned ones are listed and the others counted.
+    const lhr = (await run(airportCommand, "LHR", "--year", "all", "--json")).json();
+    expect(lhr).toMatchObject({ departures: 1, landings: 1, transits: 0 });
+    expect(lhr.flights).toHaveLength(4);
+    expect(lhr.mostFlownWith.flights).toBe(1);
   });
 
   it("leaves a planned flight still to come out of the figures", async () => {

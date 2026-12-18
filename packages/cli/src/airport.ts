@@ -4,7 +4,7 @@
 import { cityName, flightName, todayIn } from "@touchdown/core";
 import { airlineLabel, airportSummary, airportWithCode, countryName, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
 import { list, t } from "@touchdown/i18n/cli";
-import { aircraftLabel, airportJson, duration, flightJson } from "./shape.ts";
+import { aircraftLabel, airportJson, duration, flightJson, statusMark } from "./shape.ts";
 import { argsOrHelp, fail, findAirport, openOrFail, optionLines, periodOf, plain, printJson, readFrom, readOptions, section, table, usage, EXIT } from "./read.ts";
 import { bold, dim } from "./term.ts";
 
@@ -30,7 +30,7 @@ export async function airportCommand(args: string[]) {
   const year = periodOf(log.store, a.values.get("--year"), "default");
   if (typeof year !== "string") return fail(json, year.error);
   const s = airportSummary(log.store, log.ref, ap.id, year, log.codes);
-  if (!s.everFlown && !s.everSpotted) return fail(json, t("cliRead.airport.notInLog", { airport: shortAirport(ap.id, log.ref) }), EXIT.notFound);
+  if (!s.everFlight && !s.everSpotted) return fail(json, t("cliRead.airport.notInLog", { airport: shortAirport(ap.id, log.ref) }), EXIT.notFound);
   const dep = s.visits.departures.length;
   const land = s.visits.landings.length;
   const trans = s.visits.transits.length;
@@ -64,12 +64,15 @@ export async function airportCommand(args: string[]) {
   if (parts.length) sentences.push(t("cliRead.airport.visits", { period, year, visits: list(parts) }));
   if (s.sightings.length) sentences.push(t("cliRead.airport.photographed", { aircraft: s.spotted.length, days: s.days.size }));
   if (s.topOther) sentences.push(t("cliRead.airport.mostOften", { airport: plain(airportWithCode(s.topOther[0], log.ref, null, log.codes)), count: s.topOther[1] }));
+  // A planned flight still to come is listed, marked, but counted nowhere (docs/31, "Planned flights").
+  const planned = s.here.length - s.counted.length;
+  if (!sentences.length && planned) sentences.push(t("cliRead.airport.planned", { airport: name, count: planned }));
   console.log(sentences.length ? sentences.join(" ") : t("cliRead.airport.nothing", { airport: name, year }));
 
   if (s.here.length) {
-    const rows = [...s.here].reverse().map((v) => [v.day ?? "", `${v.fromCode} → ${v.toCode}`, flightName(v.f) ?? "", airlineLabel(v.f.airlineId, log.ref) || v.f.airlineRaw || "", [aircraftLabel(log, v.f.typeCode, null), v.f.registration].filter(Boolean).join(" · "), duration(v.min), s.transitIds.has(v.f.id) ? t("cliRead.airport.transit") : ""]);
+    const rows = [...s.here].reverse().map((v) => [v.day ?? "", `${v.fromCode} → ${v.toCode}${statusMark(v)}`, flightName(v.f) ?? "", airlineLabel(v.f.airlineId, log.ref) || v.f.airlineRaw || "", [aircraftLabel(log, v.f.typeCode, null), v.f.registration].filter(Boolean).join(" · "), duration(v.min), s.transitIds.has(v.f.id) ? t("cliRead.airport.transit") : ""]);
     const head = [{ head: t("cliRead.column.date") }, { head: t("cliRead.column.route") }, { head: t("cliRead.column.flight") }, { head: t("cliRead.column.airline") }, { head: t("cliRead.column.aircraft"), flex: true }, { head: t("cliRead.column.time"), align: "right" as const }, { head: "" }];
-    for (const line of section(t("cliRead.airport.flights", { count: s.here.length }), table(head, rows))) console.log(line);
+    for (const line of section(t("cliRead.airport.flights", { count: s.counted.length, planned }), table(head, rows))) console.log(line);
   }
   if (s.spotted.length) {
     const rows = s.spotted.map((x) => [x.registration, aircraftLabel(log, x.typeCode, null), x.operatorId ? airlineLabel(x.operatorId, log.ref) : (x.operatorRaw ?? ""), String(x.count), x.last ?? "", x.airframeId && s.flownOn.get(x.airframeId) ? t("cliRead.airport.flew", { count: s.flownOn.get(x.airframeId)! }) : ""]);

@@ -285,6 +285,7 @@ export interface MessageArgs {
   "airport.lead.nothing": { airport: "text"; year: "text" };
   "airport.lead.flown": { "<fig>": "tag"; airport: "text"; cap: "choice"; dep: "number"; land: "number"; owner: "text"; parts: "choice"; period: "choice"; trans: "number"; voice: "choice"; year: "text" };
   "airport.lead.spotted": { "<fig>": "tag"; aircraft: "number"; airport: "text"; days: "number"; owner: "text"; period: "choice"; there: "choice"; voice: "choice"; year: "text" };
+  "airport.lead.planned": { "<fig>": "tag"; airport: "text"; count: "number"; owner: "text"; voice: "choice" };
   "airport.showAll": {};
   "airport.departures": {};
   "airport.departures.detail": {};
@@ -657,8 +658,9 @@ export interface MessageArgs {
   "cliRead.airport.visits.changedThere": { count: "number" };
   "cliRead.airport.photographed": { aircraft: "number"; days: "number" };
   "cliRead.airport.mostOften": { airport: "text"; count: "number" };
+  "cliRead.airport.planned": { airport: "text"; count: "number" };
   "cliRead.airport.nothing": { airport: "text"; year: "choice" };
-  "cliRead.airport.flights": { count: "text" };
+  "cliRead.airport.flights": { count: "text"; planned: "number" };
   "cliRead.airport.spotted": { count: "text" };
   "cliRead.airport.transit": {};
   "cliRead.airport.flew": { count: "number" };

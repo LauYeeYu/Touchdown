@@ -49,7 +49,7 @@ export function AirportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, ref, version, year, id]);
 
-  const { here, visits, transitIds, sightings, spotted, days, flownOn, topOther, firstDay, review, trackMeta } = data;
+  const { here, counted, visits, transitIds, sightings, spotted, days, flownOn, topOther, firstDay, review, trackMeta } = data;
   const newestFirst = useMemo(() => [...here].reverse(), [here]);
   const flightPages = usePaging(newestFirst, FLIGHT_PAGE, `${id}|${year}`, "flightsPage");
   const aircraftPages = usePaging(spotted, AIRCRAFT_PAGE, `${id}|${year}`, "aircraftPage");
@@ -63,7 +63,7 @@ export function AirportPage() {
   const shared = app.readOnly;
   const voice = voiceOf(app);
   const who = voice.kind === "named" ? <Name name={voice.name} /> : null;
-  if (!ap || (!data.everFlown && !data.everSpotted)) {
+  if (!ap || (!data.everFlight && !data.everSpotted)) {
     return <NotFound what={ap ? t("airport.notFound", { airport: shortAirport(id, ref), where: shared ? "link" : "log" }) : t("airport.notFound.reference")} back={{ to: "/stats", label: t("airport.notFound.back") }} />;
   }
 
@@ -73,7 +73,9 @@ export function AirportPage() {
   const dep = visits.departures.length;
   const land = visits.landings.length;
   const trans = visits.transits.length;
+  // A planned flight still to come is listed and drawn, dashed, but counted nowhere (docs/31, "Planned flights").
   const nothing = !here.length && !sightings.length;
+  const planned = here.length - counted.length;
   const mapHead = (
     <>
       <span className="legend__keys">
@@ -153,6 +155,7 @@ export function AirportPage() {
               )}
               {sightings.length > 0 &&
                 tx("airport.lead.spotted", { period: flownText ? "all" : period, year, voice: voice.kind, owner: who, aircraft: spotted.length, there: flownText ? "yes" : "no", airport: name, days: days.size }, { fig })}
+              {!flownText && !sightings.length && planned > 0 && tx("airport.lead.planned", { voice: voice.kind, owner: who, count: planned, airport: name }, { fig })}
             </>
           )}
           </>,
@@ -166,9 +169,9 @@ export function AirportPage() {
         </p>
       )}
 
-      {!nothing && (
+      {(counted.length > 0 || sightings.length > 0) && (
         <dl className="facts">
-          {here.length > 0 && (
+          {counted.length > 0 && (
             <>
               <Fact label={t("airport.departures")} value={dep} detail={dep ? t("airport.departures.detail") : t("airport.none")} />
               <Fact label={t("airport.transits")} value={trans} detail={t("airport.transits.detail")} />
@@ -230,9 +233,12 @@ export function AirportPage() {
             <h2 className="section__title" id="airport-flights">
               {t("airport.flights")}
             </h2>
-            <span className="section__aside">
-              {t("common.count.flights", { count: here.length })} · {distance(here.reduce((s, v) => s + (v.km ?? 0), 0), unit)}
-            </span>
+            {/* Planned flights only have nothing to count yet. */}
+            {counted.length > 0 && (
+              <span className="section__aside">
+                {t("common.count.flights", { count: counted.length })} · {distance(counted.reduce((s, v) => s + (v.km ?? 0), 0), unit)}
+              </span>
+            )}
           </div>
           <div ref={flightPages.top} className="list-top" />
           <ul className="rows">
