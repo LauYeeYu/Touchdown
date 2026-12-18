@@ -159,25 +159,35 @@ export function flownAndPhotographed(store: Store, ref: RefIndex, year: string):
 export interface AircraftView {
   airframe: Airframe;
   registration: string | null;
+  /** The flights counted, never a planned one still to come. */
   flights: Flight[];
+  /** Its planned flights still to come, oldest first: its page lists them, nothing counts them (docs/31, "Planned flights"). */
+  planned: Flight[];
   sightings: Sighting[];
   operatorId: string | null;
   first: string | null;
   last: string | null;
 }
 
-/** Each aircraft with the user's records of it: the flights counted, never a planned one still to come. */
-export function aircraftViews(store: Store, ref: RefIndex): AircraftView[] {
+/**
+ * Each aircraft with the user's records of it: the flights counted, and apart from them its planned flights still to
+ * come.
+ */
+export function aircraftViews(store: Store, ref: RefIndex, now = Date.now()): AircraftView[] {
   const byId = new Map<string, AircraftView>();
-  for (const a of store.all("airframes")) byId.set(a.id, { airframe: a, registration: null, flights: [], sightings: [], operatorId: null, first: null, last: null });
+  for (const a of store.all("airframes")) byId.set(a.id, { airframe: a, registration: null, flights: [], planned: [], sightings: [], operatorId: null, first: null, last: null });
   const touch = (v: AircraftView, d: string | null) => {
     if (!d) return;
     if (!v.first || d < v.first) v.first = d;
     if (!v.last || d > v.last) v.last = d;
   };
-  for (const f of countedFlights(store, ref)) {
+  for (const f of store.all("flights")) {
     const v = f.airframeId ? byId.get(f.airframeId) : undefined;
     if (!v) continue;
+    if (flightStatus(f, ref, now) === "upcoming") {
+      v.planned.push(f);
+      continue;
+    }
     v.flights.push(f);
     touch(v, flightDay(f));
   }
@@ -188,6 +198,7 @@ export function aircraftViews(store: Store, ref: RefIndex): AircraftView[] {
     touch(v, s.seenOn);
   }
   for (const v of byId.values()) {
+    v.planned.sort((a, b) => (flightDay(a) ?? "").localeCompare(flightDay(b) ?? ""));
     // Latest registration and operator seen on the user's own records.
     const recs = [...v.flights.map((f) => ({ d: flightDay(f) ?? "", reg: f.registration, op: f.operatingAirlineId ?? f.airlineId })), ...v.sightings.map((s) => ({ d: s.seenOn ?? "", reg: s.registration, op: s.operatorId }))].sort((a, b) => a.d.localeCompare(b.d));
     const last = recs[recs.length - 1];

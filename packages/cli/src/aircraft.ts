@@ -1,7 +1,7 @@
 // `touchdown aircraft [REF]` (docs/34, "Reading"): the Aircraft page's list, or one aircraft's page: its facts,
 // registrations and every time the user flew on it or photographed it.
 
-import { flightDay, phasesOf } from "@touchdown/core";
+import { flightDay, flightStatus, phasesOf } from "@touchdown/core";
 import { aircraftViews, airlineLabel, airportWithCode, PHASE_LABEL, searchMatcher, searchText, STATUS_WORD, textCode, type AircraftView } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, findingJson, openFindings } from "./shape.ts";
@@ -108,10 +108,14 @@ function oneAircraft(log: OpenedLog, json: boolean, text: string) {
   const v = aircraftViews(log.store, log.ref).find((x) => x.airframe.id === found.row.id)!;
   const a = v.airframe;
   const regs = log.store.all("registration_periods").filter((p) => p.airframeId === a.id);
+  // Its records, then its planned flights still to come, which it lists but nothing counts (docs/31, "Planned flights").
   const events = [
-    ...v.flights.map((f) => ({ date: flightDay(f), kind: "flight" as const, id: f.id, f })),
-    ...v.sightings.map((s) => ({ date: s.seenOn, kind: "sighting" as const, id: s.id, s })),
-  ].sort((x, y) => (x.date ?? "9999").localeCompare(y.date ?? "9999"));
+    ...[
+      ...v.flights.map((f) => ({ date: flightDay(f), kind: "flight" as const, id: f.id, f, planned: false })),
+      ...v.sightings.map((s) => ({ date: s.seenOn, kind: "sighting" as const, id: s.id, s })),
+    ].sort((x, y) => (x.date ?? "9999").localeCompare(y.date ?? "9999")),
+    ...v.planned.map((f) => ({ date: flightDay(f), kind: "flight" as const, id: f.id, f, planned: true })),
+  ];
   const liveries = [...new Set([...v.flights, ...v.sightings].map((r) => r.specialLivery).filter((x): x is string => !!x))];
   const recordIds = new Set(events.map((e) => e.id));
   const findings = openFindings(log).filter((f) => f.records.some((r) => recordIds.has(r.id)));
@@ -132,7 +136,7 @@ function oneAircraft(log: OpenedLog, json: boolean, text: string) {
       },
       timeline: events.map((e) =>
         e.kind === "flight"
-          ? { kind: "flight", id: e.id, date: e.date, flightNumber: e.f.flightNumber, from: airportJson(log, e.f.fromAirportId, e.f.fromRaw), to: airportJson(log, e.f.toAirportId, e.f.toRaw), registration: e.f.registration }
+          ? { kind: "flight", id: e.id, date: e.date, status: flightStatus(e.f, log.ref), flightNumber: e.f.flightNumber, from: airportJson(log, e.f.fromAirportId, e.f.fromRaw), to: airportJson(log, e.f.toAirportId, e.f.toRaw), registration: e.f.registration }
           : { kind: "sighting", id: e.id, date: e.date, airport: airportJson(log, e.s.airportId, e.s.airportRaw), phases: phasesOf(log.store, e.s.id), registration: e.s.registration, specialLivery: e.s.specialLivery },
       ),
       findings: findings.map(findingJson),
@@ -159,6 +163,7 @@ function oneAircraft(log: OpenedLog, json: boolean, text: string) {
     const date = (e.date ?? t("cliRead.aircraft.timeline.noDate")).padEnd(10);
     if (e.kind === "flight") {
       const flight = [e.f.flightNumber, `${textCode(log.ref.airport(e.f.fromAirportId), e.f.fromRaw, log.codes)} → ${textCode(log.ref.airport(e.f.toAirportId), e.f.toRaw, log.codes)}`].filter(Boolean).join(" ");
+      if (e.planned) return `${date}  ${t("cliRead.aircraft.timeline.planned", { flight })}`;
       return `${date}  ${e.f.registration && e.f.registration !== reg ? t("cliRead.aircraft.timeline.flewAs", { flight, registration: e.f.registration }) : t("cliRead.aircraft.timeline.flew", { flight })}`;
     }
     const place = airportWithCode(e.s.airportId, log.ref, e.s.airportRaw, log.codes) || t("cliRead.aircraft.timeline.unknownPlace");
@@ -175,6 +180,6 @@ function oneAircraft(log: OpenedLog, json: boolean, text: string) {
         : t("cliRead.aircraft.timeline.spotted", { place });
     return plain(`${date}  ${spotted}`);
   });
-  for (const line of section(t("cliRead.aircraft.timeline.title", { count: events.length }), lines)) console.log(line);
+  for (const line of section(t("cliRead.aircraft.timeline.title", { count: events.length - v.planned.length, planned: v.planned.length }), lines)) console.log(line);
   if (findings.length) for (const line of section(t("cliRead.findings"), findings.map((x) => `${x.severity === "error" ? red("!") : yellow("?")} ${x.message}`))) console.log(line);
 }

@@ -12,19 +12,20 @@ process.env.TOUCHDOWN_PRIVATE_DIR = dir;
 const { flightCommand, flightsCommand } = await import("../src/records.ts");
 const { statsCommand } = await import("../src/stats.ts");
 const { airportCommand } = await import("../src/airport.ts");
+const { aircraftCommand } = await import("../src/aircraft.ts");
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const LOG = join(dir, "log.zip");
 
-// Made-up flights: one flown, two planned years ahead (one to an airport no other flight touches), one planned and due
-// long ago.
+// Made-up flights: one flown, two planned years ahead (one to an airport and on an aircraft no other flight has, the
+// other on the flown flight's aircraft), one planned and due long ago.
 beforeAll(() => {
   const ref = new RefIndex(loadRefTables());
   const store = new Store({ deviceId: "test" });
   saveFlight(store, ref, { scheduledDate: "2025-03-14", flightNumber: "BA9001", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "KJFK", registrationRaw: "G-ZZZA" });
-  const ahead = saveFlight(store, ref, { scheduledDate: "2099-06-01", flightNumber: "BA9002", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "LFPG", departureScheduledAt: "2099-06-01T09:00+01:00" }).row;
+  const ahead = saveFlight(store, ref, { scheduledDate: "2099-06-01", flightNumber: "BA9002", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "LFPG", registrationRaw: "G-ZZZA", departureScheduledAt: "2099-06-01T09:00+01:00" }).row;
   store.update("flights", ahead.id, { planned: true });
-  const later = saveFlight(store, ref, { scheduledDate: "2099-07-01", flightNumber: "BA9004", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "EDDF", departureScheduledAt: "2099-07-01T09:00+01:00" }).row;
+  const later = saveFlight(store, ref, { scheduledDate: "2099-07-01", flightNumber: "BA9004", airlineRaw: "BA", fromRaw: "EGLL", toRaw: "EDDF", registrationRaw: "G-ZZZP", departureScheduledAt: "2099-07-01T09:00+01:00" }).row;
   store.update("flights", later.id, { planned: true });
   const due = saveFlight(store, ref, { scheduledDate: "2025-05-02", flightNumber: "BA9003", airlineRaw: "BA", fromRaw: "LFPG", toRaw: "EGLL" }).row;
   store.update("flights", due.id, { planned: true });
@@ -91,6 +92,20 @@ describe("planned flights from the command line", () => {
     expect(lhr).toMatchObject({ departures: 1, landings: 1, transits: 0 });
     expect(lhr.flights).toHaveLength(4);
     expect(lhr.mostFlownWith.flights).toBe(1);
+  });
+
+  it("lists an aircraft's planned flights after its records, and counts only its records", async () => {
+    // Only a planned flight is on it: its page lists it, and the aircraft list, which counts, leaves it out.
+    const only = (await run(aircraftCommand, "G-ZZZP", "--json")).json();
+    expect(only.timeline.map((e: { flightNumber: string; status: string }) => `${e.flightNumber} ${e.status}`)).toEqual(["BA9004 upcoming"]);
+    const text = (await run(aircraftCommand, "G-ZZZP")).text;
+    expect(text).toMatch(/Timeline: 0 records, and 1 planned flight/);
+    expect(text).toMatch(/2099-07-01 {2}Planned: BA9004 LHR → FRA/);
+    const both = (await run(aircraftCommand, "G-ZZZA", "--json")).json();
+    expect(both.timeline.map((e: { flightNumber: string; status: string }) => `${e.flightNumber} ${e.status}`)).toEqual(["BA9001 flown", "BA9002 upcoming"]);
+    expect((await run(aircraftCommand, "G-ZZZA")).text).toMatch(/Timeline: 1 record, and 1 planned flight/);
+    const list = (await run(aircraftCommand, "--json")).json();
+    expect(list.aircraft.map((a: { registration: string; flights: number }) => `${a.registration} ${a.flights}`)).toEqual(["G-ZZZA 1"]);
   });
 
   it("leaves a planned flight still to come out of the figures", async () => {

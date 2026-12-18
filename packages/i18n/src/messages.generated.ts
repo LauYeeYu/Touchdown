@@ -131,11 +131,13 @@ export interface MessageArgs {
   "aircraft.detail.all": {};
   "aircraft.detail.typeUnknown": {};
   "aircraft.detail.lead": { comma: "choice"; first: "text"; flights: "number"; flownLivery: "text"; has: "choice"; hasReg: "choice"; owner: "text"; reg: "text"; sightings: "number"; spottedLivery: "text"; voice: "choice" };
+  "aircraft.detail.lead.planned": { count: "number"; hasReg: "choice"; owner: "text"; reg: "text"; voice: "choice" };
   "aircraft.detail.lead.livery": { count: "number"; form: "choice"; name: "text" };
   "aircraft.detail.lead.first": { date: "text"; dated: "choice"; flight: "text"; kind: "choice"; only: "choice"; place: "text" };
   "aircraft.detail.timeline": {};
   "aircraft.detail.noDate": {};
   "aircraft.detail.flew": { flight: "text"; from: "text"; to: "text" };
+  "aircraft.detail.planned": { flight: "text"; from: "text"; to: "text" };
   "aircraft.detail.as": { reg: "text" };
   "aircraft.detail.spottedAt": { known: "choice"; place: "text" };
   "aircraft.detail.checks": {};
@@ -637,10 +639,11 @@ export interface MessageArgs {
   "cliRead.aircraft.registrationNow": {};
   "cliRead.aircraft.identity.provisional": {};
   "cliRead.aircraft.identity.confirmed": {};
-  "cliRead.aircraft.timeline.title": { count: "number" };
+  "cliRead.aircraft.timeline.title": { count: "number"; planned: "number" };
   "cliRead.aircraft.timeline.noDate": {};
   "cliRead.aircraft.timeline.flew": { flight: "text" };
   "cliRead.aircraft.timeline.flewAs": { flight: "text"; registration: "text" };
+  "cliRead.aircraft.timeline.planned": { flight: "text" };
   "cliRead.aircraft.timeline.unknownPlace": {};
   "cliRead.aircraft.timeline.spotted": { place: "text" };
   "cliRead.aircraft.timeline.spottedPhases": { phases: "text"; place: "text" };

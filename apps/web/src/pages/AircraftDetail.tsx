@@ -39,7 +39,7 @@ const PROVIDER_NAME: Record<string, string> = {
 
 const STATUS_LABEL: Record<string, () => string> = { stored: () => t("aircraft.status.stored"), retired: () => t("aircraft.status.retired"), written_off: () => t("aircraft.status.written_off") };
 
-type Event = { date: string | null; kind: "flight"; f: Flight } | { date: string | null; kind: "sighting"; s: Sighting };
+type Event = { date: string | null; kind: "flight"; f: Flight; planned?: boolean } | { date: string | null; kind: "sighting"; s: Sighting };
 
 export function AircraftDetail() {
   const { id } = useParams({ from: "/aircraft/$id" });
@@ -77,6 +77,8 @@ export function AircraftDetail() {
     ...v.flights.map((f) => ({ date: flightDay(f), kind: "flight" as const, f })),
     ...v.sightings.map((s) => ({ date: s.seenOn, kind: "sighting" as const, s })),
   ].sort((x, y) => (x.date ?? "9999").localeCompare(y.date ?? "9999"));
+  // The timeline: those, then its planned flights still to come, which it lists but nothing counts (docs/31, "Planned flights").
+  const timeline: Event[] = [...events, ...v.planned.map((f) => ({ date: flightDay(f), kind: "flight" as const, f, planned: true }))];
   // Its special liveries in the order they were first recorded, each named once, capitalised where any record is.
   const liveries = liveryNames(events.map((e) => (e.kind === "flight" ? e.f.specialLivery : e.s.specialLivery)));
   const flightsIn = v.flights.filter((f) => f.specialLivery?.trim()).length;
@@ -91,7 +93,7 @@ export function AircraftDetail() {
   const flownClause = inLivery(flightsIn, v.flights.length);
   const spottedClause = flownClause ? "" : inLivery(sightingsIn.length, v.sightings.length);
   const flownForm = liveryForm(flightsIn, v.flights.length);
-  const findings = app.findings().filter((f) => f.records.some((r) => (r.table === "flights" && v.flights.some((x) => x.id === r.id)) || (r.table === "sightings" && v.sightings.some((x) => x.id === r.id))));
+  const findings = app.findings().filter((f) => f.records.some((r) => (r.table === "flights" && [...v.flights, ...v.planned].some((x) => x.id === r.id)) || (r.table === "sightings" && v.sightings.some((x) => x.id === r.id))));
   const typeText = a.model ? modelLabel(a.model, a.typeCode, ref, settings.modelNaming ?? "standard") : typeName(a.typeCode, ref);
   const first = events[0];
   const reg = v.registration ?? "";
@@ -139,7 +141,7 @@ export function AircraftDetail() {
     place: first?.kind === "sighting" && first.s.airportId ? airportWithCode(first.s.airportId, ref) : "",
     flight: first?.kind === "flight" ? (first.f.flightNumber ?? "") : "",
   });
-  const sentence = tx("aircraft.detail.lead", {
+  const sentence = !events.length && v.planned.length ? tx("aircraft.detail.lead.planned", { voice: voice.kind, owner: who, hasReg: reg ? "yes" : "no", reg, count: v.planned.length }) : tx("aircraft.detail.lead", {
     has: v.flights.length && v.sightings.length ? "both" : v.flights.length ? "flown" : v.sightings.length ? "spotted" : "nothing",
     voice: voice.kind,
     owner: who,
@@ -234,17 +236,18 @@ export function AircraftDetail() {
         <div>
           <div className="section__head">
             <h2 className="section__title">{t("aircraft.detail.timeline")}</h2>
-            <span className="section__aside">{t("common.count.records", { count: events.length })}</span>
+            {/* Planned flights only have nothing to count yet. */}
+            {events.length > 0 && <span className="section__aside">{t("common.count.records", { count: events.length })}</span>}
           </div>
           <ul className="timeline">
-            {events.map((e) =>
+            {timeline.map((e) =>
               e.kind === "flight" ? (
                 <li key={e.f.id} className={e.f.specialLivery?.trim() ? "is-livery" : undefined}>
                   <span className="dot dot--flown" />
                   <span className="timeline__date">{e.date ? dayMonthYear(e.date) : t("aircraft.detail.noDate")}</span>
                   <span className="timeline__what">
                     <Link to="/flights/$id" params={{ id: e.f.id }}>
-                      {t("aircraft.detail.flew", { flight: e.f.flightNumber ?? "", from: textCode(ref.airport(e.f.fromAirportId), e.f.fromRaw), to: textCode(ref.airport(e.f.toAirportId), e.f.toRaw) })}
+                      {t(e.planned ? "aircraft.detail.planned" : "aircraft.detail.flew", { flight: e.f.flightNumber ?? "", from: textCode(ref.airport(e.f.fromAirportId), e.f.fromRaw), to: textCode(ref.airport(e.f.toAirportId), e.f.toRaw) })}
                     </Link>
                     {e.f.registration && e.f.registration !== reg && <span className="muted"> {t("aircraft.detail.as", { reg: e.f.registration })}</span>}
                   </span>
