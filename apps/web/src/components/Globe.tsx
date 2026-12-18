@@ -14,7 +14,7 @@ import { AIRLINER_MARKER, gapTip, MARKER_DISC, nearest, sampleTip, trackGaps, ty
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
-import { PINCH, STEP, turnFor, wheelZoom } from "../lib/globeZoom.ts";
+import { mapAlpha, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
 
 /** While tracks load, a great circle waiting for its flight's track is drawn this much fainter, as on the flat maps. */
 const PENDING_ALPHA = 0.45;
@@ -126,10 +126,6 @@ function segmentDistance(px: number, py: number, ax: number, ay: number, bx: num
 /** How much wider a finger's target is than a mouse's, in pixels. */
 const FINGER = 10;
 
-/** A scale kept within the globe's zoom: from 0.3 of the stage's shorter side to 40 times the scale that fits it. */
-function within(st: { fitScale: number; width: number; height: number }, scale: number): number {
-  return Math.min(st.fitScale * 40, Math.max(Math.min(st.width, st.height) * 0.3, scale));
-}
 
 /**
  * A zoom under way towards the scale `to`, that keeps the place `at` at (x, y) in the stage: `v` its speed, in e-folds
@@ -156,6 +152,7 @@ interface View {
   fitScale: number;
   width: number;
   height: number;
+  deep: boolean;
   dirty: boolean;
   inertia: number;
   zoom: Zooming | null;
@@ -196,6 +193,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     fitRot: [0, 0] as [number, number],
     width: 0,
     height: 0,
+    deep: false,
     hover: null as Hover,
     dirty: true,
     colours: null as Colours | null,
@@ -207,6 +205,12 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
   const gapsFor = useRef<{ samples: TrackSample[]; gaps: TrackGap[] }>({ samples: [], gaps: [] });
   const one = flights.length === 1 ? flights[0]! : null;
   if (gapsFor.current.samples !== samples) gapsFor.current = { samples, gaps: one && samples.length > 1 ? trackGaps(samples, one.from, one.to, one.fromCode, one.toCode) : [] };
+  // A flight's recorded positions let the globe zoom on to its taxiing. Without them it comes back within the usual zoom.
+  if (state.current.deep !== samples.length > 1) {
+    state.current.deep = samples.length > 1;
+    state.current.scale = within(state.current, state.current.scale);
+    state.current.dirty = true;
+  }
   const loading = useContext(TrackLoading);
   const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, gaps: gapsFor.current.gaps, loading });
   data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, gaps: gapsFor.current.gaps, loading };
@@ -302,19 +306,25 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       ctx.strokeStyle = c.rule;
       ctx.stroke();
 
-      ctx.beginPath();
-      path(geoGraticule10());
-      ctx.lineWidth = 0.6;
-      ctx.strokeStyle = c.grid;
-      ctx.stroke();
+      // Zoomed in nearer than other globes go, the land and the grid fade out, and are left out once gone.
+      const fade = mapAlpha(zoom);
+      if (fade > 0) {
+        ctx.globalAlpha = fade;
+        ctx.beginPath();
+        path(geoGraticule10());
+        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = c.grid;
+        ctx.stroke();
 
-      ctx.beginPath();
-      for (const f of LAND.features) path(f);
-      ctx.fillStyle = c.land;
-      ctx.fill();
-      ctx.lineWidth = 0.6;
-      ctx.strokeStyle = c.landEdge;
-      ctx.stroke();
+        ctx.beginPath();
+        for (const f of LAND.features) path(f);
+        ctx.fillStyle = c.land;
+        ctx.fill();
+        ctx.lineWidth = 0.6;
+        ctx.strokeStyle = c.landEdge;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       // The great circle beside a flight's recorded track: clearer than the grid, fainter than the track's gaps, as on
       // its flat map.

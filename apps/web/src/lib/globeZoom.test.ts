@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { geoOrthographic } from "d3-geo";
-import { PINCH, STEP, turnFor, wheelZoom } from "./globeZoom.ts";
+import { mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "./globeZoom.ts";
 
 describe("turnFor", () => {
   const at = (rot: [number, number], p: [number, number]) => geoOrthographic().rotate([rot[0], rot[1], 0]).scale(1).translate([0, 0])(p)!;
@@ -76,5 +76,31 @@ describe("wheelZoom", () => {
     const z = wheelZoom({ deltaY: -25, deltaMode: 0, ctrlKey: false }, 800);
     expect(z.ease).toBe(true);
     expect(z.factor).toBeCloseTo(STEP ** 0.25, 9);
+  });
+});
+
+describe("within", () => {
+  const stage = { fitScale: 400, width: 1000, height: 500 };
+
+  it("stops a globe of routes at 40 times the scale that fits them", () => {
+    expect(within({ ...stage, deep: false }, 1e9)).toBe(400 * NEAREST);
+    expect(within({ ...stage, deep: false }, 1)).toBe(150);
+  });
+
+  it("lets a flight's globe zoom on to a metre a pixel", () => {
+    expect(within({ ...stage, deep: true }, 1e9)).toBe(METRE_A_PIXEL);
+    expect(within({ ...stage, deep: true }, 3e6)).toBe(3e6);
+    // A metre a pixel: a degree of latitude is about 111 km of ground.
+    expect((METRE_A_PIXEL * Math.PI) / 180 / 1000).toBeCloseTo(111.2, 1);
+  });
+});
+
+describe("mapAlpha", () => {
+  it("draws the land in full as far as other globes zoom, and fades it out over the next two steps", () => {
+    expect(mapAlpha(1)).toBe(1);
+    expect(mapAlpha(NEAREST)).toBe(1);
+    expect(mapAlpha(NEAREST * STEP)).toBeCloseTo(0.5, 9);
+    expect(mapAlpha(NEAREST * STEP * STEP)).toBe(0);
+    expect(mapAlpha(1e6)).toBe(0);
   });
 });
