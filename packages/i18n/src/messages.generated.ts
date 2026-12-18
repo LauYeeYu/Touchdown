@@ -1683,8 +1683,10 @@ export interface MessageArgs {
   "data.map.spot.open": { touch: "choice" };
   "data.track.span.minutes": { m: "text" };
   "data.track.span.hours": { h: "text"; m: "text" };
+  "data.track.span.seconds": { s: "text" };
   "data.track.sinceTakeoff": { span: "text" };
   "data.track.sinceFirst": { span: "text" };
+  "data.track.between": { span: "text" };
   "data.track.title": { day: "text"; time: "text" };
   "data.track.altitude": {};
   "data.track.verticalSpeed": {};

@@ -1,7 +1,9 @@
-// The aircraft's state at a recorded position of a flight's track, for the hover on the flight's map and globe
-// (docs/23, "Maps in the app"): the time, height, climb or descent, speed, track and position, as Flightradar24
-// shows them. Only recorded positions are described; pointing at a gap says what is missing there.
+// The aircraft's state at a point of a flight's track, for the hover on the flight's map and globe (docs/23, "Maps in
+// the app"): the time, height, climb or descent, speed, track and position, as Flightradar24 shows them. At a recorded
+// position, what was recorded; between two, an estimate along the line between them, which says so. Pointing at a
+// gap says what is missing there.
 
+import { geoInterpolate } from "d3-geo";
 import { haversineKm, type Store } from "@touchdown/core";
 import { rich, t } from "@touchdown/i18n";
 import { esc } from "../components/overlay.tsx";
@@ -105,17 +107,78 @@ const position = ([lon, lat]: LonLat) => t("data.track.latLon", { lat: Math.abs(
 /** A unit in a tooltip, set in the muted colour. */
 const muted = (parts: string[]) => `<span class="muted">${parts.join("")}</span>`;
 
+/** A point of a track: `f` of the way from recorded position `i` to the next, 0 at position `i` itself. */
+export interface TrackPoint {
+  i: number;
+  f: number;
+}
+
+/** Within this many pixels of a recorded position, pointing at the track is pointing at the position itself. */
+const SNAP_PX = 3;
+
 /**
- * The tooltip for a recorded position. Times are UTC with their date (the position is over no airport). `takeoff`
- * (Unix seconds) gives the time since takeoff; without it, the time since the first position.
+ * The point of the track nearest (x, y) within `radius`, from the positions on screen (`points`, null where hidden):
+ * on the line between two positions, or at a position. The line across a gap is not the track's: a gap says what is
+ * missing instead. Null when the track is not that near.
  */
-export function sampleTip(samples: TrackSample[], i: number, takeoff: number | null): string {
-  const p = samples[i]!;
+export function pointOnTrack(samples: TrackSample[], points: ([number, number] | null)[], x: number, y: number, radius: number): TrackPoint | null {
+  let best: TrackPoint | null = null;
+  let bd = radius;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    if (!a) continue;
+    const d = Math.hypot(a[0] - x, a[1] - y);
+    if (d < bd) [bd, best] = [d, { i, f: 0 }];
+    const b = points[i + 1];
+    if (!b || isGap(samples[i]!, samples[i + 1]!)) continue;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (!len) continue;
+    const along = Math.max(0, Math.min(len, ((x - a[0]) * dx + (y - a[1]) * dy) / len));
+    const off = Math.hypot(x - (a[0] + (dx * along) / len), y - (a[1] + (dy * along) / len));
+    if (off >= bd) continue;
+    bd = off;
+    best = along <= SNAP_PX ? { i, f: 0 } : along >= len - SNAP_PX ? { i: i + 1, f: 0 } : { i, f: along / len };
+  }
+  return best;
+}
+
+/** The aircraft's state at a point of the track: recorded at a position, estimated along the line between two. */
+export function sampleAt(samples: TrackSample[], p: TrackPoint): TrackSample {
+  const a = samples[p.i]!;
+  const b = samples[p.i + 1];
+  if (!p.f || !b) return a;
+  const lerp = (u: number | null, v: number | null) => (u === null || v === null ? null : Math.round(u + (v - u) * p.f));
+  const turn = a.headingDeg === null || b.headingDeg === null ? null : ((((b.headingDeg - a.headingDeg) % 360) + 540) % 360) - 180;
+  return {
+    at: geoInterpolate(a.at, b.at)(p.f) as LonLat,
+    t: Math.round(a.t + (b.t - a.t) * p.f),
+    altitudeFt: lerp(a.altitudeFt, b.altitudeFt),
+    groundSpeedKt: lerp(a.groundSpeedKt, b.groundSpeedKt),
+    headingDeg: turn === null ? null : (((a.headingDeg! + turn * p.f) % 360) + 360) % 360,
+  };
+}
+
+/** "40 s" under a minute, else as `span`. */
+const apart = (seconds: number) => (Math.abs(seconds) < 60 ? t("data.track.span.seconds", { s: Math.round(Math.abs(seconds)) }) : span(seconds));
+
+/**
+ * The tooltip for a point of the track. Times are UTC with their date (the position is over no airport). `takeoff`
+ * (Unix seconds) gives the time since takeoff; without it, the time since the first position. Between two recorded
+ * positions it is an estimate, and says how far apart they were recorded.
+ */
+export function sampleTip(samples: TrackSample[], at: TrackPoint, takeoff: number | null): string {
+  const { i } = at;
+  const p = sampleAt(samples, at);
+  const between = at.f > 0 && i + 1 < samples.length;
   const since = takeoff !== null && p.t >= takeoff ? t("data.track.sinceTakeoff", { span: span(p.t - takeoff) }) : t("data.track.sinceFirst", { span: span(p.t - samples[0]!.t) });
-  const v = verticalSpeed(samples, i);
+  const a = samples[i]!;
+  const b = samples[i + 1];
+  // Between two positions, the climb or descent from one to the other.
+  const v = between && a.altitudeFt !== null && b!.altitudeFt !== null && b!.t > a.t && b!.t - a.t <= 1200 ? ((b!.altitudeFt - a.altitudeFt) / (b!.t - a.t)) * 60 : between ? null : verticalSpeed(samples, i);
   const vs = v === null ? null : Math.abs(v) < 150 ? t("data.track.level") : rich<"data.track.vertical", string>("data.track.vertical", { direction: v > 0 ? "up" : "down", rate: Math.round(Math.abs(v) / 50) * 50 }, { muted }).join("");
-  const next = samples[i + 1];
-  const track = p.headingDeg ?? (next ? bearing(p.at, next.at) : i ? bearing(samples[i - 1]!.at, p.at) : null);
+  const track = p.headingDeg ?? (b ? bearing(a.at, b.at) : i ? bearing(samples[i - 1]!.at, a.at) : null);
   const rows: [string, string | null][] = [
     [t("data.track.altitude"), p.altitudeFt === null ? null : p.altitudeFt <= 0 ? t("data.track.onGround") : rich<"data.track.feet", string>("data.track.feet", { ft: p.altitudeFt }, { muted }).join("")],
     [t("data.track.verticalSpeed"), vs],
@@ -125,6 +188,7 @@ export function sampleTip(samples: TrackSample[], i: number, takeoff: number | n
   ];
   return (
     `<strong>${esc(t("data.track.title", { day: day(p.t), time: clock(p.t) }))}</strong><br><span class="muted">${since}</span>` +
+    (between ? `<br><span class="muted">${esc(t("data.track.between", { span: apart(b!.t - a.t) }))}</span>` : "") +
     `<dl class="tip-facts">${rows
       .filter(([, v]) => v !== null)
       .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
@@ -165,15 +229,3 @@ export const MARKER_DISC = 17;
 
 /** The usual airliner, for an aircraft whose type has no drawing (components/Silhouette.tsx, `trackMarker`). */
 export const AIRLINER_MARKER: TrackMarker = { path: AIRLINER_TOP, scale: MARKER_SIZE / 20, centre: [12, 12] };
-
-/** The nearest of `points` (screen positions, null where hidden) within `radius` of (x, y); -1 when none is. */
-export function nearest(points: ([number, number] | null)[], x: number, y: number, radius: number): number {
-  let best = -1;
-  let bd = radius;
-  points.forEach((q, i) => {
-    if (!q) return;
-    const d = Math.hypot(q[0] - x, q[1] - y);
-    if (d < bd) [bd, best] = [d, i];
-  });
-  return best;
-}

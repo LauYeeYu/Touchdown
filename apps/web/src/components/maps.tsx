@@ -10,7 +10,7 @@ import type { Feature, FeatureCollection, Geometry } from "geojson";
 import world from "world-atlas/countries-110m.json";
 import { t } from "@touchdown/i18n";
 import { esc, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
-import { AIRLINER_MARKER, gapTip, MARKER_DISC, nearest, sampleTip, trackGaps, type TrackGap, type TrackMarker, type TrackSample } from "../lib/trackStatus.ts";
+import { AIRLINER_MARKER, gapTip, MARKER_DISC, pointOnTrack, sampleAt, sampleTip, trackGaps, type TrackGap, type TrackMarker, type TrackSample } from "../lib/trackStatus.ts";
 import { TrackLoadingNote, useTracksLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 
@@ -845,9 +845,10 @@ export function FlightMap({ from, to, fromCode, toCode, line, gaps = [], lone = 
     [from.join(), to.join(), line.map((l) => l.length).join(), gaps.length, samples.length],
   );
 
-  // Pointing at the track: the nearest recorded position within 14px, else a gap within 8px, and for a finger twice as
-  // far. A finger that lands on the track follows it: the page does not scroll under it, and the aircraft and its state
-  // go with the finger, the nearest position within 64px, until it lifts. Anywhere else a finger scrolls the page.
+  // Pointing at the track: the nearest point of it within 14px, between recorded positions too, else a gap within 8px,
+  // and for a finger twice as far. A finger that lands on the track follows it: the page does not scroll under it, and
+  // the aircraft and its state go with the finger, the nearest point within 64px, until it lifts. Anywhere else a
+  // finger scrolls the page.
   useEffect(() => {
     const svg = ref.current!;
     let following: number | null = null;
@@ -866,8 +867,8 @@ export function FlightMap({ from, to, fromCode, toCode, line, gaps = [], lone = 
       const r = svg.getBoundingClientRect();
       const k = svg.viewBox.baseVal.width / r.width;
       const [x, y] = [(cx - r.left) * k, (cy - r.top) * k];
-      const i = nearest(h.points, x, y, radius * k);
-      if (i >= 0) return { kind: "sample" as const, i };
+      const p = pointOnTrack(track.current.samples, h.points, x, y, radius * k);
+      if (p) return { kind: "sample" as const, p };
       const g = h.gaps.find(({ screen }) => screen.some((a, n) => n > 0 && segmentDistance(x, y, screen[n - 1]!, a) < (radius * k * 8) / 14));
       return g ? { kind: "gap" as const, g } : null;
     };
@@ -881,11 +882,11 @@ export function FlightMap({ from, to, fromCode, toCode, line, gaps = [], lone = 
       const found = find(e.clientX, e.clientY, radius);
       if (found?.kind === "sample") {
         const { samples: pts, takeoff: off, marker: m } = track.current;
-        const q = h.points[found.i]!;
-        const angle = screenAngle(pts, found.i, (p) => h.proj(p) as [number, number] | null);
+        const q = h.proj(sampleAt(pts, found.p).at) ?? h.points[found.p.i]!;
+        const angle = screenAngle(pts, found.p.i, (p) => h.proj(p) as [number, number] | null);
         el(h.layer, "circle", { class: "track-hover__disc", cx: q[0], cy: q[1], r: MARKER_DISC });
         el(h.layer, "path", { class: "track-hover__plane", d: m.path, transform: `translate(${q[0]} ${q[1]}) rotate(${angle.toFixed(1)}) scale(${m.scale}) translate(${-m.centre[0]} ${-m.centre[1]})` });
-        showTip(sampleTip(pts, found.i, off), e.clientX, e.clientY, touch);
+        showTip(sampleTip(pts, found.p, off), e.clientX, e.clientY, touch);
         return;
       }
       if (found?.kind === "gap") {

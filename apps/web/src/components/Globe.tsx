@@ -10,7 +10,7 @@ import type { FeatureCollection } from "geojson";
 import world from "world-atlas/countries-110m.json";
 import { t } from "@touchdown/i18n";
 import { airportTip, ARRIVE_MS, routeSamplesOf, screenAngle, type MapFlight, type MapSpot } from "./maps.tsx";
-import { AIRLINER_MARKER, gapTip, MARKER_DISC, nearest, sampleTip, trackGaps, type TrackGap, type TrackMarker, type TrackSample } from "../lib/trackStatus.ts";
+import { AIRLINER_MARKER, gapTip, MARKER_DISC, pointOnTrack, sampleAt, sampleTip, trackGaps, type TrackGap, type TrackMarker, type TrackPoint, type TrackSample } from "../lib/trackStatus.ts";
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
@@ -53,7 +53,7 @@ type Hover =
   | { kind: "flight"; f: MapFlight }
   | { kind: "spot"; s: MapSpot }
   | { kind: "airport"; a: AirportMark }
-  | { kind: "sample"; i: number }
+  | { kind: "sample"; p: TrackPoint }
   | { kind: "gap"; g: TrackGap }
   | null;
 
@@ -440,10 +440,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         ctx.setLineDash([]);
       }
 
-      // Pointing at the track: at a recorded position, the aircraft from above, turned the way it was going, on a
-      // paper disc.
+      // Pointing at the track: where the aircraft was there, from above, turned the way it was going, on a paper disc.
       if (st.hover?.kind === "sample") {
-        const p = smp[st.hover.i];
+        const p = smp[st.hover.p.i] ? sampleAt(smp, st.hover.p) : null;
         const xy = p && geoDistance(p.at, centre) < Math.PI / 2 - 0.01 ? proj(p.at) : null;
         if (xy) {
           ctx.globalAlpha = 0.9;
@@ -454,7 +453,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           ctx.globalAlpha = 1;
           ctx.save();
           ctx.translate(xy[0], xy[1]);
-          ctx.rotate((screenAngle(smp, st.hover.i, (q) => proj(q) as [number, number] | null) * Math.PI) / 180);
+          ctx.rotate((screenAngle(smp, st.hover.p.i, (q) => proj(q) as [number, number] | null) * Math.PI) / 180);
           const m = data.current.marker;
           ctx.scale(m.scale, m.scale);
           ctx.translate(-m.centre[0], -m.centre[1]);
@@ -661,14 +660,14 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       centre: [-st.rot[0], -st.rot[1]] as LonLat,
     });
 
-    /** On a flight's track: the recorded position within `radius` pixels of (x, y), else a gap within 7/12 of that. */
+    /** On a flight's track: the point of it within `radius` pixels of (x, y) (trackStatus.ts), else a gap within 7/12 of that. */
     const trackAt = (x: number, y: number, radius: number) => {
       const { proj, centre } = view();
       const { samples: smp, gaps } = data.current;
       if (smp.length < 2) return null;
       const shown = (p: LonLat) => (geoDistance(p, centre) < Math.PI / 2 - 0.01 ? (proj(p) as [number, number] | null) : null);
-      const i = nearest(smp.map((s) => shown(s.at)), x, y, radius);
-      if (i >= 0) return { kind: "sample" as const, i };
+      const p = pointOnTrack(smp, smp.map((s) => shown(s.at)), x, y, radius);
+      if (p) return { kind: "sample" as const, p };
       for (const g of gaps) {
         const f = geoInterpolate(g.from, g.to);
         let prev: [number, number] | null = null;
@@ -727,7 +726,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       (a?.kind === "flight" && b?.kind === "flight" && a.f.id === b.f.id) ||
       (a?.kind === "spot" && b?.kind === "spot" && a.s.code === b.s.code) ||
       (a?.kind === "airport" && b?.kind === "airport" && a.a.id === b.a.id) ||
-      (a?.kind === "sample" && b?.kind === "sample" && a.i === b.i) ||
+      (a?.kind === "sample" && b?.kind === "sample" && a.p.i === b.p.i && a.p.f === b.p.f) ||
       (a?.kind === "gap" && b?.kind === "gap" && a.g === b.g);
 
     const setHover = (h: Hover, e?: PointerEvent) => {
@@ -740,7 +739,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         const touch = e.pointerType !== "mouse";
         const tip =
           h.kind === "sample"
-            ? sampleTip(data.current.samples, h.i, data.current.takeoff)
+            ? sampleTip(data.current.samples, h.p, data.current.takeoff)
             : h.kind === "gap"
               ? gapTip(h.g)
               : h.kind === "flight"
