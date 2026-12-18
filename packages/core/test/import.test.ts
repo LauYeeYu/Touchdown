@@ -46,6 +46,19 @@ describe("building date-times from clock times", () => {
     expect(buildFlightTimes({ scheduledDate: "2025-03-14", originTz: null, destTz: null, origin: "XFRM" }).issues).toEqual([]);
   });
 
+  it("reads the timetable's departure on the row's date and its arrival after it", () => {
+    // A made-up overnight flight: Seattle at 22:50, New York at 07:01 the next morning.
+    const t = buildFlightTimes({ scheduledDate: "2026-01-10", originTz: "America/Los_Angeles", destTz: "America/New_York", departureScheduled: "22:50", arrivalScheduled: "07:01" });
+    expect([t.departureScheduledAt, t.arrivalScheduledAt]).toEqual(["2026-01-10T22:50-08:00", "2026-01-11T07:01-05:00"]);
+    expect([t.takeoffAt, t.landingAt, t.issues]).toEqual([null, null, []]);
+    // Without a departure, the arrival comes after the takeoff.
+    const late = buildFlightTimes({ scheduledDate: "2026-01-10", originTz: "America/Los_Angeles", destTz: "America/New_York", takeoff: "23:20", arrivalScheduled: "07:01" });
+    expect(late.arrivalScheduledAt).toBe("2026-01-11T07:01-05:00");
+    // They wait for their airports as the other times do.
+    const lost = buildFlightTimes({ scheduledDate: "2026-01-10", originTz: null, destTz: "America/New_York", origin: "XFRM", dest: "JFK", takeoff: "22:58", departureScheduled: "22:50", arrivalScheduled: "07:01" });
+    expect(lost.issues.map((x) => x.message)).toEqual(["3 times are left out because Touchdown does not know XFRM. Add it as an airport, then read the file again."]);
+  });
+
   it("places the landing after takeoff when there is no duration", () => {
     const t = buildFlightTimes({ scheduledDate: "2025-03-14", originTz: "America/Los_Angeles", destTz: "America/New_York", takeoff: "22:00", landing: "06:10" });
     expect(t.landingAt).toBe("2025-03-15T06:10-04:00");

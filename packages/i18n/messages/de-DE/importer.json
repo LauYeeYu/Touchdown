@@ -20,6 +20,8 @@
   "field.boarding": "Boardingzeit",
   "field.takeoff": "Startzeit",
   "field.landing": "Landezeit",
+  "field.departureScheduled": "Planmäßiger Abflug",
+  "field.arrivalScheduled": "Planmäßige Ankunft",
   "field.duration": "Dauer",
   "field.distance": "Entfernung in km (geprüft, nicht gespeichert)",
   "field.ticketNumber": "Ticketnummer (privat)",

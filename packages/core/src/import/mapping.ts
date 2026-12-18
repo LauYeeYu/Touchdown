@@ -38,8 +38,10 @@ export const COLUMN_FIELDS = [
   "class",
   "gate",
   "boarding",
+  "departureScheduled",
   "takeoff",
   "landing",
+  "arrivalScheduled",
   "duration",
   "distance",
   "ticketNumber",
@@ -96,6 +98,8 @@ export const FIELD_DEFS: Record<ColumnField, FieldDef> = {
   boarding: def("boarding", { kinds: FLIGHTS, headers: ["boarding time", "boarding"] }),
   takeoff: def("takeoff", { kinds: FLIGHTS, headers: ["departure time", "takeoff", "takeoff time", "take off", "take off time", "dep time", "off time", "atd"] }),
   landing: def("landing", { kinds: FLIGHTS, headers: ["landing time", "landing", "arrival time", "arr time", "on time", "landed"] }),
+  departureScheduled: def("departureScheduled", { kinds: FLIGHTS, headers: ["scheduled departure", "scheduled departure time", "departure scheduled", "sched departure", "sched dep", "std"] }),
+  arrivalScheduled: def("arrivalScheduled", { kinds: FLIGHTS, headers: ["scheduled arrival", "scheduled arrival time", "arrival scheduled", "sched arrival", "sched arr", "sta"] }),
   duration: def("duration", { kinds: FLIGHTS, headers: ["duration", "flight time", "block time", "time in air", "air time"] }),
   distance: def("distance", { kinds: FLIGHTS, headers: ["distance", "distance km", "km"] }),
   ticketNumber: def("ticketNumber", { kinds: FLIGHTS, headers: ["etkt", "ticket", "ticket number", "e ticket", "eticket", "ticket no"], private: true }),
@@ -105,7 +109,7 @@ export const FIELD_DEFS: Record<ColumnField, FieldDef> = {
 };
 
 /** Fields that mark a file of flights rather than sightings. */
-const FLIGHT_MARKERS: ColumnField[] = ["flightNumber", "from", "to", "boarding", "takeoff", "landing", "seat", "class"];
+const FLIGHT_MARKERS: ColumnField[] = ["flightNumber", "from", "to", "boarding", "departureScheduled", "takeoff", "landing", "arrivalScheduled", "seat", "class"];
 
 const norm = (h: string) =>
   h
@@ -174,6 +178,8 @@ function fits(field: ColumnField, v: string, ref: RefIndex): boolean {
     case "boarding":
     case "takeoff":
     case "landing":
+    case "departureScheduled":
+    case "arrivalScheduled":
       return CLOCK.test(v.trim()) || /^0?\.\d+$/.test(v.trim());
     case "duration":
       return /^\d{1,3}:\d{2}(:\d{2})?$/.test(v.trim());
@@ -240,7 +246,7 @@ export function guessMapping(sheet: SheetData, ref: RefIndex): SheetMapping {
     const byValue = BY_VALUE.map((f) => ({ f, s: share(values, f, ref) })).sort((a, b) => b.s - a.s)[0]!;
     if (!h && !values.length) return { index, header, field: "ignore", confidence: "sure", samples, why: t("importer.guess.empty") };
     if (named) {
-      const testable = BY_VALUE.includes(named) || named === "from" || named === "to" || named === "boarding" || named === "landing" || named === "distance" || named === "firstFlight";
+      const testable = BY_VALUE.includes(named) || named === "from" || named === "to" || named === "boarding" || named === "landing" || named === "departureScheduled" || named === "arrivalScheduled" || named === "distance" || named === "firstFlight";
       if (!testable || !values.length) return { index, header, field: named, confidence: "sure", samples, why: t("importer.guess.header") };
       const s = share(values, named, ref);
       if (s >= 0.6) return { index, header, field: named, confidence: "sure", samples, why: t("importer.guess.headerAndValues") };
@@ -439,10 +445,12 @@ function flightRow(get: Get, raw: Record<string, string | null>, sourceRow: numb
       takeoff: clockText(get("takeoff")),
       landing: clockText(get("landing")),
       durationMin: parseDuration(get("duration") ?? ""),
+      departureScheduled: clockText(get("departureScheduled")),
+      arrivalScheduled: clockText(get("arrivalScheduled")),
       origin: values.fromRaw,
       dest: values.toRaw,
     });
-    values = { ...values, boardingAt: t.boardingAt, takeoffAt: t.takeoffAt, landingAt: t.landingAt };
+    values = { ...values, boardingAt: t.boardingAt, takeoffAt: t.takeoffAt, landingAt: t.landingAt, departureScheduledAt: t.departureScheduledAt, arrivalScheduledAt: t.arrivalScheduledAt };
     issues.push(...t.issues);
   }
   // The sheet's distance is compared, not stored (V-DISTANCE-DIFF).

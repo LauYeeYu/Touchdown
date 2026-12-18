@@ -20,6 +20,8 @@
   "field.boarding": "Boarding time",
   "field.takeoff": "Takeoff time",
   "field.landing": "Landing time",
+  "field.departureScheduled": "Scheduled departure",
+  "field.arrivalScheduled": "Scheduled arrival",
   "field.duration": "Duration",
   "field.distance": "Distance in km (checked, not stored)",
   "field.ticketNumber": "Ticket number (private)",

@@ -85,6 +85,17 @@ describe("reading rows with a mapping", () => {
     expect(f!.values).toMatchObject({ scheduledDate: "2025-03-14", flightNumber: "BA123", fromAirportId: "ap_egll", toAirportId: "ap_eddf", seat: "14A", takeoffAt: "2025-03-14T10:40+00:00" });
   });
 
+  it("reads the timetable's departure and arrival from their own columns", () => {
+    const { sheet, m } = guessOf(`Date,Flight,From,To,Scheduled departure,STA\n2025-03-14,BA123,LHR,FRA,10:40,13:30`);
+    expect(m.kind).toBe("flights");
+    expect(m.columns.slice(4).map((c) => [c.field, c.confidence])).toEqual([
+      ["departureScheduled", "sure"],
+      ["arrivalScheduled", "sure"],
+    ]);
+    const [f] = readMapped(sheet, fieldsOf(m), "flights.csv", ref).candidates;
+    expect(f!.values).toMatchObject({ departureScheduledAt: "2025-03-14T10:40+00:00", arrivalScheduledAt: "2025-03-14T13:30+01:00", takeoffAt: null });
+  });
+
   it("reads a clock time written as an Excel day fraction", () => {
     const { sheet } = guessOf(`Date,Flight,From,To,Off time,Landed,Duration\n2025-03-14,BA123,LHR,FRA,0.4444444,0.5625,01:50`);
     const [f] = readMapped(sheet, { kind: "flights", fields: ["date", "flightNumber", "from", "to", "takeoff", "landing", "duration"] }, "f.csv", ref).candidates;

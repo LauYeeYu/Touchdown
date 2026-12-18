@@ -2339,6 +2339,8 @@ export interface MessageArgs {
   "importer.field.boarding": {};
   "importer.field.takeoff": {};
   "importer.field.landing": {};
+  "importer.field.departureScheduled": {};
+  "importer.field.arrivalScheduled": {};
   "importer.field.duration": {};
   "importer.field.distance": {};
   "importer.field.ticketNumber": {};

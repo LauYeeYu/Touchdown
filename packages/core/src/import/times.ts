@@ -13,6 +13,9 @@ export interface ClockInputs {
   takeoff?: string | null;
   landing?: string | null;
   durationMin?: number | null;
+  /** The timetable's departure and arrival, clock times at each airport. */
+  departureScheduled?: string | null;
+  arrivalScheduled?: string | null;
   /** The airports as the row gives them, for saying which one a time waits for. */
   origin?: string | null;
   dest?: string | null;
@@ -22,6 +25,8 @@ export interface BuiltTimes {
   boardingAt: string | null;
   takeoffAt: string | null;
   landingAt: string | null;
+  departureScheduledAt: string | null;
+  arrivalScheduledAt: string | null;
   issues: ImportIssue[];
 }
 
@@ -60,16 +65,21 @@ export function firstClockAfter(afterMs: number, clock: string, tz: string): str
 
 export function buildFlightTimes(x: ClockInputs): BuiltTimes {
   const issues: ImportIssue[] = [];
-  const out: BuiltTimes = { boardingAt: null, takeoffAt: null, landingAt: null, issues };
-  const boardingClock = x.boarding && parseClock(x.boarding) ? x.boarding : null;
-  const takeoffClock = x.takeoff && parseClock(x.takeoff) ? x.takeoff : null;
-  const landingClock = x.landing && parseClock(x.landing) ? x.landing : null;
+  const out: BuiltTimes = { boardingAt: null, takeoffAt: null, landingAt: null, departureScheduledAt: null, arrivalScheduledAt: null, issues };
+  const clock = (v: string | null | undefined) => (v && parseClock(v) ? v : null);
+  const boardingClock = clock(x.boarding);
+  const takeoffClock = clock(x.takeoff);
+  const landingClock = clock(x.landing);
+  const departureClock = clock(x.departureScheduled);
+  const arrivalClock = clock(x.arrivalScheduled);
 
   // A clock time needs its airport's zone to be a time: without it the time is left out, and the review says so. A
-  // landing is worked out from the takeoff, so it waits for the departure airport too.
-  const lost = !x.originTz ? [boardingClock, takeoffClock, landingClock].filter(Boolean).length : !x.destTz && landingClock ? 1 : 0;
+  // landing or an arrival is worked out from the takeoff or the departure, so it waits for the departure airport too.
+  const atOrigin = [boardingClock, takeoffClock, landingClock, departureClock, arrivalClock].filter(Boolean).length;
+  const atDest = [landingClock, arrivalClock].filter(Boolean).length;
+  const lost = !x.originTz ? atOrigin : !x.destTz ? atDest : 0;
   if (lost) {
-    const sides = [!x.originTz && (boardingClock || takeoffClock || landingClock) ? "from" : null, !x.destTz && landingClock ? "to" : null].filter((s) => s !== null);
+    const sides = [!x.originTz && atOrigin ? "from" : null, !x.destTz && atDest ? "to" : null].filter((s) => s !== null);
     const codes = sides.map((s) => (s === "from" ? x.origin : x.dest)?.trim().toUpperCase() ?? "");
     const field = x.originTz ? "landingAt" : "takeoffAt";
     if (codes.every(Boolean)) issues.push({ ruleId: "V-AIRPORT-KNOWN", severity: "warning", field, message: t("importer.times.unknownAirport", { count: lost, codes: list([...new Set(codes)]), airports: new Set(codes).size }) });
@@ -124,6 +134,15 @@ export function buildFlightTimes(x: ClockInputs): BuiltTimes {
       out.landingAt = firstClockAfter(takeoffMs, landingClock, x.destTz);
     }
   }
+  // The timetable: the departure on the row's date, the arrival the first such clock time after it (else after the
+  // takeoff), as a landing is without a duration.
+  let departureMs: number | null = null;
+  if (departureClock && x.originTz) {
+    departureMs = zonedInstants(x.scheduledDate, departureClock, x.originTz)[0] ?? null;
+    if (departureMs !== null) out.departureScheduledAt = toZoned(departureMs, x.originTz);
+  }
+  const arrivalAfter = departureMs ?? takeoffMs;
+  if (arrivalClock && arrivalAfter !== null && x.destTz) out.arrivalScheduledAt = firstClockAfter(arrivalAfter, arrivalClock, x.destTz);
   if (boardingMs !== null && takeoffMs !== null && boardingMs > takeoffMs) {
     issues.push({ ruleId: "V-TIMES-ORDER", severity: "error", field: "boardingAt", message: t("importer.times.boarding", { boarding: boardingClock!, takeoff: takeoffClock! }) });
   }

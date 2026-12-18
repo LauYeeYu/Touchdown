@@ -20,6 +20,8 @@
   "field.boarding": "登機時間",
   "field.takeoff": "起飛時間",
   "field.landing": "降落時間",
+  "field.departureScheduled": "表定出發",
+  "field.arrivalScheduled": "表定抵達",
   "field.duration": "時長",
   "field.distance": "距離（公里，僅核對，不儲存）",
   "field.ticketNumber": "票號（私密）",
