@@ -14,6 +14,18 @@ export interface Airport {
   tz: string; // IANA time zone
 }
 
+/** A runway of a reference airport (OurAirports' runways.csv): its two ends, low and high, and its width. */
+export interface Runway {
+  airportId: string;
+  leIdent: string | null; // the low end's designator, "13R"
+  leLat: number;
+  leLon: number;
+  heIdent: string | null; // the high end's, "31L"
+  heLat: number;
+  heLon: number;
+  widthFt: number | null;
+}
+
 export type OperatorKind =
   | "airline"
   | "cargo"

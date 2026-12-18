@@ -21,6 +21,7 @@ Built by `packages/refdata` and shipped with the web app as versioned JSON. Rebu
 | Dataset | Source | Licence | Fields used | Notes |
 |---------|--------|---------|-------------|-------|
 | Airports | [OurAirports](https://ourairports.com/data/) `airports.csv` | Public domain | ident, type, name, lat/lon, elevation, iso_country, municipality, icao_code, iata_code | Two tables (below, "Airports"): `airports` (`large_airport`, `medium_airport`, and any airport with an IATA code) and `airfields` (the other open airfields, seaplane bases, heliports and balloon ports with an ICAO code). |
+| Runways | [OurAirports](https://ourairports.com/data/) `runways.csv` | Public domain | airport_ref, le_ident, he_ident, both ends' lat/lon, width_ft, closed | One table, `runways` (below, "Runways"), for a flight's globe zoomed in on an airport. |
 | Airport time zones | [airportsdata](https://github.com/mborsetti/airportsdata) | MIT | icao, iata, lid, tz | Joined to OurAirports by ICAO, then IATA, then the FAA identifier, within 100 km; else the country's zone where it has one. An airfield with neither takes the zone of the nearest airport in its country that has one, within 100 km, and is left out beyond. |
 | Airlines | [Wikidata](https://www.wikidata.org/) (P230 ICAO, P229 IATA, P576 dissolved) | CC0 | codes, name, country, dissolved date | Best open source for validity dates. |
 | Airlines (fill gaps) | [VRS standing-data](https://github.com/vradarserver/standing-data) airlines; [Mictronics](https://github.com/Mictronics/aircraft-database) operators.json | CC0; ODC-By | name, ICAO, IATA, callsign, country | |
@@ -43,6 +44,18 @@ Built. Private flights, lessons and pleasure flights use small airfields, which 
 An airfield's zone, where no source gives one, is the nearest airport's in its country (`MAX_NEAREST_ZONE_KM`): checked against airfields whose zone is known, it gives the right UTC offsets for 98% of them (99% within 25 km). A wrong one can be put right with an airport of the user's own under the same code, which comes first. Airfields have no names in other languages.
 
 An airport in neither table is added by the user (`airport_overrides`, [10](10-domain-model.md); [31](31-ui.md), "Airports of your own"): a code, a name, a place, a country, a position and a time zone. It comes before the reference data, with the same code too. Records saved before their airport was known (an import from before the airfields, or a code added later) are linked by a fix ([20](20-validation.md), V-AIRPORT-KNOWN).
+
+### Runways
+
+Built. A flight's globe, zoomed in on an airport, draws its runways under the track's taxiing ([23](23-tracks-and-maps.md), "Maps in the app"). `npm run build-runways -w @touchdown/refdata` (`scripts/runways.ts`, after `build-data`, since it reads the airports file that downloads and the tables it writes) writes `data/runways.json`:
+
+| Part | Rule |
+|---|---|
+| Rows | Each open runway of an airport or airfield in the tables, with both ends' positions: about 11,500 runways at 8,400 places, 1,123 of OurAirports' 1,174 large airports among them. About 7,700 open runways, mostly at small airfields, have no positions and are left out. |
+| Airport | OurAirports' `airport_ref`, matched to the airport the tables kept by its id and position, since several of its rows can share a code. |
+| Columns | `airportId`, each end's designator and position (`leIdent`, `leLat`, `leLon`, `heIdent`, `heLat`, `heLon`), `widthFt` (null when unknown). |
+| Left out | A runway whose middle lies over 10 km from its airport's position, as the longest runways are about 5.5 km: OurAirports places a handful far away (one 1,349 km). |
+| In the app | Loaded only when a flight's globe is first zoomed in on an airport (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. |
 
 ### Stamps' tables
 

@@ -14,7 +14,9 @@ import { AIRLINER_MARKER, gapTip, MARKER_DISC, nearest, sampleTip, trackGaps, ty
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
-import { mapAlpha, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
+import { mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
+import { loadRunways, type PlacedRunway } from "../lib/runways.ts";
+import { drawRunways, type GroundLabel } from "./globeAirports.ts";
 
 /** While tracks load, a great circle waiting for its flight's track is drawn this much fainter, as on the flat maps. */
 const PENDING_ALPHA = 0.45;
@@ -84,6 +86,7 @@ interface Colours {
   grid: string;
   rule: string;
   greatCircle: string;
+  runway: string;
   flown: string;
   spotted: string;
   ink: string;
@@ -95,7 +98,7 @@ interface Colours {
 function readColours(): Colours {
   const cs = getComputedStyle(document.documentElement);
   const v = (n: string) => cs.getPropertyValue(n).trim();
-  return { sphere: v("--globe-sphere") || v("--sphere"), land: v("--land"), landEdge: v("--land-edge"), grid: v("--grid"), rule: v("--rule-strong"), greatCircle: v("--great-circle"), flown: v("--flown"), spotted: v("--spotted"), ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"), paper: v("--paper") };
+  return { sphere: v("--globe-sphere") || v("--sphere"), land: v("--land"), landEdge: v("--land-edge"), grid: v("--grid"), rule: v("--rule-strong"), greatCircle: v("--great-circle"), runway: v("--runway"), flown: v("--flown"), spotted: v("--spotted"), ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"), paper: v("--paper") };
 }
 
 /** Points along a route, for hit testing and framing. */
@@ -203,6 +206,8 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
   });
   // The track's gaps are worked out again only when its positions change.
   const gapsFor = useRef<{ samples: TrackSample[]; gaps: TrackGap[] }>({ samples: [], gaps: [] });
+  // The runways, read the first time the globe is zoomed in on an airport (lib/runways.ts).
+  const runways = useRef<{ asked: boolean; all: PlacedRunway[] | null }>({ asked: false, all: null });
   const one = flights.length === 1 ? flights[0]! : null;
   if (gapsFor.current.samples !== samples) gapsFor.current = { samples, gaps: one && samples.length > 1 ? trackGaps(samples, one.from, one.to, one.fromCode, one.toCode) : [] };
   // A flight's recorded positions let the globe zoom on to its taxiing. Without them it comes back within the usual zoom.
@@ -323,6 +328,27 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         ctx.lineWidth = 0.6;
         ctx.strokeStyle = c.landEdge;
         ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // On a flight's globe, the runways fade in as the land fades out: each at its width, under the track
+      // (globeAirports.ts), their ends' designators placed with the airports' codes.
+      let groundLabels: GroundLabel[] = [];
+      if (st.deep && fade < 1) {
+        const rw = runways.current;
+        if (!rw.asked) {
+          rw.asked = true;
+          loadRunways().then(
+            (all) => {
+              rw.all = all;
+              st.dirty = true;
+            },
+            () => (rw.asked = false),
+          );
+        }
+        const view = Math.asin(Math.min(1, Math.hypot(st.width, st.height) / 2 / st.scale));
+        ctx.globalAlpha = 1 - fade;
+        groundLabels = drawRunways(ctx, proj, centre, view, st.scale / METRE_A_PIXEL, c.runway, rw.all ?? []);
         ctx.globalAlpha = 1;
       }
 
@@ -514,6 +540,25 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           break;
         }
       }
+      // The runways' designators, where no other word is, each just beyond its end.
+      ctx.globalAlpha = 1 - fade;
+      ctx.textAlign = "center";
+      for (const l of groundLabels) {
+        const w = ctx.measureText(l.text).width;
+        const d = 5 + Math.abs(l.ux) * (w / 2 + 2) + Math.abs(l.uy) * 7;
+        const x = l.x + l.ux * d;
+        const y = l.y + l.uy * d;
+        const box = [x - w / 2 - 2, y - 7, x + w / 2 + 2, y + 7];
+        if (box[0]! < 2 || box[2]! > st.width - 2 || box[1]! < 2 || box[3]! > st.height - 2) continue;
+        if (boxes.some((b) => box[0]! < b[2]! && box[2]! > b[0]! && box[1]! < b[3]! && box[3]! > b[1]!)) continue;
+        boxes.push(box);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = c.paper;
+        ctx.strokeText(l.text, x, y);
+        ctx.fillStyle = c.ink3;
+        ctx.fillText(l.text, x, y);
+      }
+      ctx.globalAlpha = 1;
     };
 
     const loop = () => {

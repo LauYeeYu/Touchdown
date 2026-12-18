@@ -3,6 +3,7 @@ import type { RefTableFile, RegistrationPrefix } from "../../core/src/ref/types.
 import { RefIndex } from "../../core/src/ref/index.ts";
 import { loadRefTables, refSources } from "../src/index.ts";
 import { loadAirfields } from "../src/airfields.ts";
+import { loadRunways } from "../src/runways.ts";
 import { familyOrder } from "../src/curated/type-order.ts";
 import { familyShapes, genericShape, ownBodies, shapeOf, typeShapes, undrawable } from "../src/curated/silhouettes.ts";
 import { typeRoles } from "../src/curated/type-roles.ts";
@@ -10,6 +11,7 @@ import { comparisonWidths, widthArticles } from "../src/curated/fuselage-widths.
 import { loadTypeSpecs, loadTypeWikidata, loadTypeWikipedia, typeWikidataSource, typeWikipediaSource } from "../src/typeinfo.ts";
 import airportsFile from "../data/airports.json" with { type: "json" };
 import airfieldsFile from "../data/airfields.json" with { type: "json" };
+import runwaysFile from "../data/runways.json" with { type: "json" };
 import operatorsFile from "../data/operators.json" with { type: "json" };
 import aircraftTypesFile from "../data/aircraft_types.json" with { type: "json" };
 import familiesFile from "../data/families.json" with { type: "json" };
@@ -28,6 +30,7 @@ const expectedColumns: [RefTableFile, string, string[]][] = [
   [familiesFile, "families", ["id", "name", "manufacturer"]],
   [modelPatternsFile, "model_patterns", ["designator", "pattern", "example"]],
   [registrationPrefixesFile, "registration_prefixes", ["prefix", "country", "pattern"]],
+  [runwaysFile as RefTableFile, "runways", ["airportId", "leIdent", "leLat", "leLon", "heIdent", "heLat", "heLon", "widthFt"]],
 ];
 
 describe("table files", () => {
@@ -418,6 +421,33 @@ describe("airfields", () => {
     expect(index.airportByCode("EGLM")).toBeNull();
     index.addReferenceAirports(await loadAirfields());
     expect(index.airportByCode("EGLM")).toMatchObject({ id: "ap_eglm", country: "GB", tz: "Europe/London" });
+  });
+});
+
+describe("runways", () => {
+  it("belong to an airport or an airfield, near its position", async () => {
+    const runways = await loadRunways();
+    expect(runways.length).toBeGreaterThan(10000);
+    const places = new Map([...ref.airports, ...(await loadAirfields())].map((a) => [a.id, a]));
+    const km = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+      const r = Math.PI / 180;
+      const h = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
+      return 6371 * 2 * Math.asin(Math.sqrt(h));
+    };
+    const far: string[] = [];
+    for (const r of runways) {
+      const a = places.get(r.airportId);
+      expect(a, r.airportId).toBeDefined();
+      // A runway's middle lies within the airport's grounds: the longest runways are about 5.5 km.
+      if (km(a!.lat, a!.lon, (r.leLat + r.heLat) / 2, (r.leLon + r.heLon) / 2) > 10) far.push(`${r.airportId} ${r.leIdent}/${r.heIdent}`);
+    }
+    expect(far).toEqual([]);
+  });
+
+  it("give each end its designator", async () => {
+    const jfk = (await loadRunways()).filter((r) => r.airportId === "ap_kjfk");
+    expect(jfk.map((r) => `${r.leIdent}/${r.heIdent}`).sort()).toEqual(["04L/22R", "04R/22L", "13L/31R", "13R/31L"]);
+    for (const r of jfk) expect(r.widthFt).toBeGreaterThanOrEqual(150);
   });
 });
 

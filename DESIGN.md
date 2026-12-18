@@ -34,6 +34,7 @@ colors:
   land: "#e6e0d1"
   land-edge: "#f6f3eb"
   great-circle: "#b0a99b"
+  runway: "#d3ccbc"
   sphere: "#f4f1e8"
   chart-grid: "#e9e4d8"
   shimmer: "#efeadf"
@@ -81,6 +82,7 @@ colors:
   land-dark: "#2a2823"
   land-edge-dark: "#171613"
   great-circle-dark: "#656157"
+  runway-dark: "#45423a"
   sphere-dark: "#1d1c19"
   chart-grid-dark: "#2c2a25"
   shimmer-dark: "#34312b"
@@ -506,7 +508,7 @@ Paper and ink with two data inks; neutrals are warm (hue around 85-95 in OKLCH) 
 - **Hairline** (`rule`): section rules, row dividers, the times strip.
 - **Strong Hairline** (`rule-strong`) and **Hover Hairline** (`rule-hover`): outlines of controls at rest (segmented control, chips, inputs) and of quiet buttons, which use the hover shade at rest.
 - **Ink** (`ink`), **Ink 2** (`ink-2`), **Ink 3** (`ink-3`): primary text; secondary text and inactive controls; labels, captions, credits, and axis text.
-- **Map neutrals** (`land`, `land-edge`, `sphere`, `chart-grid`, `great-circle`): land fill, coastline stroke in the paper colour, the globe disc on phone maps, chart gridlines and graticule, and the great circle beside a recorded track, a third of the way from `rule-strong` to `ink-3`: clearer than the graticule, fainter than the grey dots of a track's gaps.
+- **Map neutrals** (`land`, `land-edge`, `sphere`, `chart-grid`, `great-circle`, `runway`): land fill, coastline stroke in the paper colour, the globe disc on phone maps, chart gridlines and graticule, and the great circle beside a recorded track, a third of the way from `rule-strong` to `ink-3`: clearer than the graticule, fainter than the grey dots of a track's gaps. `runway` (the strong hairline's tones, #d3ccbc, dark #45423a) fills the runways on a flight's globe zoomed in on an airport, a plain strip under the gold track, its designators in `ink-3` at the chart label's size with a paper halo, as the airports' codes have.
 - **Globe neutrals** (`globe-stage`, `globe-sphere`, `globe-control`): the rounded stage behind the interactive globe (#ede8dd, dark #1d1c15), the globe's ocean disc (#fffdf8, dark #1d1c19), and the fill of the globe's buttons (#d6d1c6, dark #36352d). Both sit on the surfaces' palette (HCT hue 105, chroma 5): tone 84 on the light theme, five tones under land, eight under the stage and fifteen under the sea; tone 22 on the dark one (the highest surface), six tones over land and twelve over the stage and the sea. So the buttons read on all three without an edge.
 - **Tooltip surfaces** (`tip-bg`, `tip-ink`, `tip-edge`, `tip-muted`): on the light theme the tooltip is inverted, ink fill (#1f1d1a) with paper text (#faf8f1) and no edge. On the dark theme it is a raised dark surface (`tip-bg-dark` #3d3b33) with light ink text (`tip-ink-dark` #f1eee6), a 1px edge at 10% ink (`tip-edge-dark`) and muted lines in `tip-muted-dark` (#c8c2b5); a bright box on a dark page glares. A tooltip a finger's tap shows on a map or a globe, when it has a page to open, ends in a 14px chevron in `tip-muted`, and a tap on it opens the page.
 - **Select chevron** (`--select-chevron`): not a colour but a 12px data-URI image, a chevron drawn with a 1.6px stroke in the `ink-2` value of each theme. Selects and the Disclosure summary use it.
