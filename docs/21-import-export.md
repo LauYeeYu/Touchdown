@@ -170,7 +170,7 @@ The inbox file (`touchdown-inbox`, version 3; versions 1 and 2 are still read) h
 - what is still open, in words, and which fields the user left empty;
 - the airframe facts a lookup gave: serial number, maker, line number, first flight.
 
-Version 2 adds flights (from `touchdown add`, below): per flight, the values named as in the column mapping (`date`, `flightNumber`, `airline`, `from`, `to`, `registration`, `typeCode`, `model`, `livery`, `specialLivery`, `seat`, `class`, `gate`, `boarding`, `takeoff`, `landing`, `duration`, `firstFlight`, `notes`), where values came from, and what is open. A flight is read as a spreadsheet row with those columns would be, so clock times become date-times with the airport's UTC offset.
+Version 2 adds flights (from `touchdown add`, below): per flight, the values named as in the column mapping (`date`, `flightNumber`, `airline`, `from`, `to`, `registration`, `typeCode`, `model`, `livery`, `specialLivery`, `seat`, `class`, `gate`, `boarding`, `departureScheduled`, `takeoff`, `landing`, `arrivalScheduled`, `duration`, `firstFlight`, `notes`), where values came from, and what is open. A flight is read as a spreadsheet row with those columns would be, so clock times become date-times with the airport's UTC offset.
 
 Version 3 adds a flight's `ticketNumber` and `bookingRef`, only when the user gave them to `touchdown add` (never printed on the command line; [34](34-command-line.md), "Private fields"), and changes to records already in the log, from `touchdown edit` and the other changing commands ([34](34-command-line.md), "Change files").
 

@@ -160,7 +160,7 @@ function readValues(c: Candidate, ref: RefIndex): Record<string, string> {
   const out: Record<string, string> = { ...(recordFields(c, ref) as Record<string, string>) };
   if (c.table === "flights") {
     const v = c.values;
-    for (const [k, x] of [["boarding", v.boardingAt], ["takeoff", v.takeoffAt], ["landing", v.landingAt], ["seat", v.seat], ["cabinClass", v.cabinClass], ["bookingClass", v.bookingClass], ["gate", v.departureGate], ["notes", v.notes]] as const) if (x) out[k] = String(x);
+    for (const [k, x] of [["boarding", v.boardingAt], ["departureScheduled", v.departureScheduledAt], ["takeoff", v.takeoffAt], ["landing", v.landingAt], ["arrivalScheduled", v.arrivalScheduledAt], ["seat", v.seat], ["cabinClass", v.cabinClass], ["bookingClass", v.bookingClass], ["gate", v.departureGate], ["notes", v.notes]] as const) if (x) out[k] = String(x);
     // An airline written by name is linked when the record is written; the index has it by then.
     const a = ref.operator(v.airlineId) ?? ref.operatorByCode(v.airlineRaw);
     if (a) out.airlineName = a.name;

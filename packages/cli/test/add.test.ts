@@ -99,6 +99,25 @@ describe("checking what is added", () => {
     expect(report[2]!.read).toMatchObject({ from: "LHR", to: "JFK", takeoff: "2026-10-18T11:40+01:00", landing: "2026-10-18T14:35-04:00", airlineName: "British Airways" });
   });
 
+  it("reads the timetable's departure and arrival at their airports, the arrival after the departure", () => {
+    const r = ref();
+    const made = addFile({ flights: [{ date: "2026-10-18", flightNumber: "BA178", from: "KJFK", to: "EGLL", departureScheduled: "22:50", arrivalScheduled: "10:55", sources: { arrivalScheduled: "claude" } }] }, NOW);
+    if ("error" in made) throw new Error(made.error);
+    const report = checkRecords(made.file, null, r, TODAY);
+    if ("error" in report) throw new Error(report.error);
+    expect(report[0]!.problems.filter((p) => p.severity !== "info")).toEqual([]);
+    expect(report[0]!.read).toMatchObject({ departureScheduled: "2026-10-18T22:50-04:00", arrivalScheduled: "2026-10-19T10:55+01:00" });
+
+    // The web app's side: the file imported, with the times and where the arrival came from.
+    const read = readInbox(JSON.parse(JSON.stringify(made.file)), "add.json", r);
+    if ("error" in read) throw new Error(read.error);
+    const web = new Store({ deviceId: "web" });
+    commitImport(web, r, read.source, matchCandidates(web, read.source.candidates));
+    const [f] = web.all("flights");
+    expect(f).toMatchObject({ departureScheduledAt: "2026-10-18T22:50-04:00", arrivalScheduledAt: "2026-10-19T10:55+01:00", takeoffAt: null });
+    expect(web.all("field_provenance").filter((p) => p.ownerId === f!.id).map((p) => [p.field, p.source, p.detail])).toEqual([["arrivalScheduledAt", "agent", "claude"]]);
+  });
+
   it("finds overlapping flights with the log, which only a check over the whole log can", async () => {
     const files = await syncedLog((s) =>
       s.insert("flights", { scheduledDate: "2026-10-18", flightNumber: "DL1", fromRaw: "KJFK", toRaw: "KATL", fromAirportId: "ap_kjfk", toAirportId: "ap_katl", takeoffAt: "2026-10-18T12:00-04:00", landingAt: "2026-10-18T14:30-04:00", sourceKind: "manual" } as never),
