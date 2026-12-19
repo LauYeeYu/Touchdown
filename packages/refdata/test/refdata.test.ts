@@ -499,6 +499,12 @@ describe("airport maps", () => {
     const [lons, lats] = [ring.map((q) => q[0]), ring.map((q) => q[1])];
     expect(Math.min(...lons) < -73.78 && Math.max(...lons) > -73.78 && Math.min(...lats) < 40.64 && Math.max(...lats) > 40.64).toBe(true);
   });
+
+  it("leaves unnamed a terminal known by no name a traveller would read", () => {
+    const terminals = read(airportMapCell(47.45, -122.31)).filter((p) => p.airportId === "ap_ksea" && p.kind === "terminal");
+    expect(terminals.length).toBeGreaterThan(3);
+    expect(terminals.map((p) => p.ref)).not.toContain("IAF");
+  });
 });
 
 describe("operators", () => {
