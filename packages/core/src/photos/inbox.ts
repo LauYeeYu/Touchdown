@@ -3,6 +3,7 @@
 // needs the user's look. Reviewed on the Import page.
 
 import { arrivalAirportId } from "../derive.ts";
+import { factsProblem, type AirframeFacts } from "../identity/facts.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
@@ -60,6 +61,12 @@ export interface NewSighting {
   operator: string | null;
   typeCode: string | null;
   model: string | null;
+  /**
+   * What the airframe lookups know of its aircraft (a serial number, a transponder address), as `touchdown airframes`
+   * gives them, stored on the aircraft with the import when they fit its records. None in a file written before; a
+   * reader that knows none leaves them.
+   */
+  facts?: AirframeFacts[];
 }
 
 /**
@@ -133,6 +140,8 @@ const PREVIEW_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,6000}$/;
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/;
 const ID_RE = /^[0-9A-Za-z_-]{1,64}$/;
 const MAX_OTHERS = 12;
+/** One answer from each airframe lookup source, at most. */
+const MAX_FACTS = 4;
 
 const isMatch = (m: unknown): boolean => {
   const v = m as PhotoMatch | null;
@@ -148,7 +157,8 @@ const isProposal = (n: NewSighting | null | undefined): boolean =>
     n.registration.length <= 20 &&
     typeof n.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(n.date) &&
-    [n.airport, n.operator, n.typeCode, n.model].every((x) => isText(x, 80)));
+    [n.airport, n.operator, n.typeCode, n.model].every((x) => isText(x, 80)) &&
+    (n.facts === undefined || (Array.isArray(n.facts) && n.facts.length <= MAX_FACTS && n.facts.every((f) => !factsProblem(f as unknown as Record<string, unknown>)))));
 
 /** Checks a photos file. The error is for the developer: the file is written by Touchdown. */
 export function readPhotosFile(json: unknown): PhotosFile | { error: string } {

@@ -9,6 +9,7 @@ import { createInterface } from "node:readline/promises";
 import sharp from "sharp";
 import {
   chooseValues,
+  copyStore,
   matchAircraft,
   matchReading,
   photoFileNames,
@@ -31,6 +32,8 @@ import {
   readPhotoFacts,
   readPhotosFile,
   RefIndex,
+  refOverridesOf,
+  saveSighting,
   type AlsoOnPhoto,
   type InboxPhoto,
   type OtherAircraft,
@@ -42,7 +45,9 @@ import {
 } from "@touchdown/core";
 import { StorageFull } from "@touchdown/storage";
 import { findAgent, runAgentOnPhotos, type Agent, type AgentImage } from "./agents.ts";
+import { lookupAirframes } from "./airframes.ts";
 import { registrationLookups } from "./lookups.ts";
+import { CACHE_DAYS, DEFAULT_CACHE, DEFAULT_CHROME_PORT, DEFAULT_FR24_DELAY_S, providers as factProviders } from "./providers/index.ts";
 import { freeName, inboxPlace, loadLog, stamp, type InboxPlace } from "./log.ts";
 import { privatePath, ROOT, shownPath, userPath } from "./paths.ts";
 import { agentForRun, AGENT_NAME, savedSendPhotos, savedStorage, saveSendPhotos, type AgentChoice } from "./settings.ts";
@@ -105,10 +110,13 @@ interface Options {
   model?: string;
   /** `--picture PHOTO`, given again for more: made its aircraft's photo (docs/25, "The aircraft's photo"). */
   pictures: string[];
+  /** `--fr24`: a new sighting's lookups read Flightradar24 too, through the Chrome on `chromePort`. */
+  fr24: boolean;
+  chromePort: number;
 }
 
 function options(args: string[]): Options {
-  const o: Options = { dirs: [], to: [], dryRun: false, yes: false, pictures: [] };
+  const o: Options = { dirs: [], to: [], dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT };
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--help" || a === "-h") {
@@ -121,6 +129,8 @@ function options(args: string[]): Options {
       if (v !== "claude" && v !== "codex" && v !== "none") fail(t("cliWrite.photos.agentFlag"));
       o.checker = v;
     } else if (a === "--model") o.model = args[++i];
+    else if (a === "--fr24") o.fr24 = true;
+    else if (a === "--chrome-port") o.chromePort = Number(args[++i]) || DEFAULT_CHROME_PORT;
     else if (a === "--to") {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.photos.toFlag"));
@@ -333,7 +343,9 @@ export async function photosCommand(args: string[]): Promise<void> {
   }
 
   // A registration read in full that no record of that day has: a new sighting is offered for it in the review,
-  // filled from the lookups as `touchdown spot` fills one (the log, OpenSky's snapshot, adsbdb).
+  // filled from the lookups as `touchdown spot` fills one (the log, OpenSky's snapshot, adsbdb, Flightradar24 with
+  // --fr24), with its aircraft's serial number and transponder address as `touchdown airframes` finds them, so the one
+  // review imports them all.
   const unknown = placed.filter((p) => !p.match && p.reading?.registration && p.reading.how === "read" && photoDay(p.f.takenAt));
   const unknownOthers = placed.flatMap((p) => {
     const day = photoDay(p.f.takenAt);
@@ -341,7 +353,11 @@ export async function photosCommand(args: string[]): Promise<void> {
     return day ? p.also.filter((a) => !a.match && a.registration && read.has(registrationMatchForm(a.registration))).map((a) => ({ a, takenAt: p.f.takenAt })) : [];
   });
   if (unknown.length || unknownOthers.length) {
-    const lookups = registrationLookups(ref, log, { adsbdb: true, fr24: false, chromePort: 9222, offline: false }, { progress: (l) => console.log(dim(`  ${l}`)), problem: () => undefined });
+    const say = (l: string) => console.log(dim(`  ${l}`));
+    const lookups = registrationLookups(ref, log, { adsbdb: true, fr24: o.fr24, chromePort: o.chromePort, offline: false }, { progress: say, problem: () => undefined });
+    const sources = factProviders(ref, say, o.fr24 ? { port: o.chromePort, delayMs: DEFAULT_FR24_DELAY_S * 1000, cacheDir: DEFAULT_CACHE, maxAgeDays: CACHE_DAYS, refresh: false, offline: false } : null);
+    // The facts are looked up on a copy of the log holding the new sightings, as for the log's own aircraft.
+    const work = copyStore(log);
     const made = new Map<string, NewSighting>();
     // At the airport the user was at when the photo was taken (core photoAirport), for the first photo of it that day.
     const propose = async (registration: string, takenAt: string | null): Promise<NewSighting> => {
@@ -356,6 +372,9 @@ export async function photosCommand(args: string[]): Promise<void> {
         // A model the lookups know without its type code: the code, when only one type has that model.
         const types = !v.typeCode && v.model ? ref.typesForModel(v.model) : [];
         n = { registration: v.registration ?? typed.registration, date: day, airport: v.airport ?? airport, operator: v.operator ?? null, typeCode: v.typeCode ?? (types.length === 1 ? types[0]! : null), model: v.model ?? null };
+        saveSighting(work, ref, { seenOn: n.date, registrationRaw: n.registration, airportRaw: n.airport, operatorRaw: n.operator, typeCodeRaw: n.typeCode, modelRaw: n.model });
+        const report = await lookupAirframes(work, ref, { providers: sources, only: [n.registration], log: say });
+        if (report.stored.length) n.facts = report.stored.map((x) => x.facts);
         made.set(k, n);
       }
       return n;
@@ -365,6 +384,7 @@ export async function photosCommand(args: string[]): Promise<void> {
       for (const { a, takenAt } of unknownOthers) a.proposal = await propose(a.registration!, takenAt);
     } finally {
       await lookups.close();
+      ref.setUserOverrides(refOverridesOf(log));
     }
     console.log(dim(t("cliWrite.photos.proposed", { count: made.size })));
   }

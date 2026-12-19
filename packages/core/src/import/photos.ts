@@ -2,6 +2,7 @@
 // correct or to make, as one import batch that can be undone.
 
 import { saveSighting } from "../edit.ts";
+import { applyAirframeFacts } from "../identity/facts.ts";
 import { addPhotos, photoRecords, photoTimeAtPlace, setPicture, type NewPhoto, type Photo, type PhotoForFix, type PhotoForNew } from "../photos/index.ts";
 import { proposalKey, type NewSighting, type PhotoFix, type PhotoPicture } from "../photos/inbox.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
@@ -10,11 +11,21 @@ import type { Change, Store } from "../store.ts";
 import { toUtcIso } from "../time/index.ts";
 import { applyChange, sightingEdit, type EditInput } from "./changes.ts";
 
+/** The facts the lookups gave for a new sighting's aircraft, stored on the aircraft the sighting has, when they fit its records. */
+function storeFacts(store: Store, ref: RefIndex, sightingId: string, n: NewSighting): void {
+  for (const facts of n.facts ?? []) {
+    // Read again for each: facts with a serial number the log has already merge the aircraft into that one.
+    const airframeId = store.get("sightings", sightingId)?.airframeId;
+    if (airframeId) applyAirframeFacts(store, ref, airframeId, facts);
+  }
+}
+
 /**
  * Add photos from a reviewed photos file as one import batch (docs/25, "The review"), which the Import page lists and can
  * undo. The sightings whose registration the review chose to correct are corrected first, as `touchdown edit` would
  * correct them, then the sightings it chose to make for aircraft no record of that day has are made, once each (one
- * standing in for a sighting just corrected is that sighting). Each photo's time is given at its record's airport
+ * standing in for a sighting just corrected is that sighting), and the facts the lookups gave for each one's aircraft
+ * (its serial number, its transponder address) are stored on it, as a `facts` change would store them. Each photo's time is given at its record's airport
  * when the camera kept another zone (`photoTimeAtPlace`). Every row the import touches gets a history row with
  * its version before, none for a row it creates, so undoing it puts each back, a corrected registration included. A
  * photo of several aircraft comes once for each record; the batch counts photos, not rows. A photo the log has already,
@@ -62,6 +73,7 @@ export function importPhotos(
         const built = sightingEdit(store, ref, s, input);
         if ("error" in built) continue;
         applyChange(store, ref, built.change, () => [], { now, history: false });
+        storeFacts(store, ref, s.id, f.proposal);
         fixed.set(p.fix, s.id);
         made.set(proposalKey(f.proposal), s.id);
         corrected++;
@@ -78,6 +90,7 @@ export function importPhotos(
         let id = made.get(p.newSighting);
         if (!id) {
           id = saveSighting(store, ref, { seenOn: n.date, registrationRaw: n.registration, airportRaw: n.airport, operatorRaw: n.operator, typeCodeRaw: n.typeCode, modelRaw: n.model }).row.id;
+          storeFacts(store, ref, id, n);
           made.set(p.newSighting, id);
           sightings++;
         }

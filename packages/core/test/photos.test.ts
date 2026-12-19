@@ -208,6 +208,23 @@ describe("photos in the log", () => {
     expect(store.all("photos")).toHaveLength(0);
   });
 
+  it("stores the facts the lookups gave for a new sighting's aircraft on it, and undoes them with it", () => {
+    const store = newStore();
+    const facts = { provider: "testsite", url: null, fetchedAt: "2026-03-14T20:00Z", registration: "N555ZZ", manufacturer: "Boeing", msn: "99555", lineNumber: null, typeText: "Boeing 737-800", typeCode: "B738", firstFlightDate: "2015-04-02", deliveryDate: null, status: null, registrations: [], icaoHex: "A1B2C3" };
+    const newSightings = { n1: { registration: "N555ZZ", date: "2026-03-14", airport: "BOS", operator: null, typeCode: "B738", model: null, facts: [facts] } };
+    const { batchId } = importPhotos(store, ref, [{ newSighting: "n1", file: "a".repeat(32) }], { fileName: "photos-1.json", read: 1, newSightings });
+    const airframe = store.get("airframes", store.all("sightings")[0]!.airframeId!);
+    expect(airframe).toMatchObject({ msn: "99555", firstFlightDate: "2015-04-02" });
+    expect(store.all("registration_periods").find((p) => p.registration === "N555ZZ")?.icaoHex).toBe("a1b2c3");
+    // Facts that do not fit the aircraft's records are not stored: a first flight after the day it was seen.
+    const later = newStore();
+    importPhotos(later, ref, [{ newSighting: "n1", file: "b".repeat(32) }], { fileName: "photos-2.json", read: 1, newSightings: { n1: { ...newSightings.n1, facts: [{ ...facts, firstFlightDate: "2027-01-01" }] } } });
+    expect(later.get("airframes", later.all("sightings")[0]!.airframeId!)?.msn).toBeNull();
+    undoImport(store, ref, batchId);
+    expect(store.all("sightings")).toHaveLength(0);
+    expect(store.all("airframes").some((a) => a.msn === "99555")).toBe(false);
+  });
+
   it("leaves out a photo the log has already, imported on another device, and makes no sighting for it", () => {
     const store = newStore();
     const s = sighting(store);
@@ -291,6 +308,14 @@ describe("a photos file", () => {
     expect(readPhotosFile(file([{ ...photo, extra: 1 }]))).toMatchObject({ error: expect.stringContaining("extra") });
     expect(readPhotosFile(file([]))).toMatchObject({ error: "no photos" });
     expect(readPhotosFile({ ...file([photo]), schema: "touchdown-inbox" })).toMatchObject({ error: "not a photos file" });
+  });
+
+  it("reads a new sighting's facts, and refuses facts it cannot store", () => {
+    const facts = { provider: "testsite", url: null, fetchedAt: "2026-03-14T20:00Z", registration: "N555ZZ", manufacturer: "Boeing", msn: "99555", lineNumber: null, typeText: null, typeCode: "B738", firstFlightDate: null, deliveryDate: null, status: null, registrations: [], icaoHex: "a1b2c3" };
+    const proposal = { registration: "N555ZZ", date: "2026-03-14", airport: "KBOS", operator: null, typeCode: "B738", model: null, facts: [facts] };
+    expect("error" in readPhotosFile(file([{ ...photo, proposal }]))).toBe(false);
+    expect(readPhotosFile(file([{ ...photo, proposal: { ...proposal, facts: [{ ...facts, icaoHex: "not hex" }] } }]))).toMatchObject({ error: expect.stringContaining("proposal") });
+    expect(readPhotosFile(file([{ ...photo, proposal: { ...proposal, facts: facts } }]))).toMatchObject({ error: expect.stringContaining("proposal") });
   });
 
   it("reads the photos chosen as their aircraft's pictures, and refuses one that names no photo", () => {
