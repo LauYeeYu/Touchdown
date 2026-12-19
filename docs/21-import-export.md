@@ -225,6 +225,8 @@ The CLI reads the log and writes only to the inbox; the one exception is `touchd
 | A records file saved again (a session still saving) | The review imports what it showed, as before. The records added wait in the file. |
 | Discard pressed for a file under review elsewhere | The same check first: a file saved again since it was read, or gone, is left as it is and the page says so, so the photos another device imported from it keep their files. |
 
+The sync takes a few seconds. Meanwhile the review stays in sight, faded, and takes no clicks, and the Import button shows the loader and "Importing into your log…".
+
 The inbox also drops a file whose records are all in the log by itself. It reads the file again first, and leaves one saved again since it was looked at.
 
 The photos import also leaves out any photo the log has already, before it makes a sighting for it (core `importPhotos`). Two imports pressed within the same few seconds on two devices can still both go in, because the storage offers no lock. Sync keeps both, and the Import page's list of imports can undo one.

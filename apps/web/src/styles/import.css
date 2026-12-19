@@ -219,6 +219,17 @@
   gap: 8px;
 }
 
+/* An import under way, which first syncs the log for a few seconds: what it imports stays in sight, faded, and takes
+   no clicks until the page changes, so the loader in the button is what the page is waiting on. */
+.page:has(> .commit-bar) > :not(.commit-bar) {
+  transition: opacity 220ms var(--ease);
+}
+
+.page:has(> .commit-bar[aria-busy="true"]) > :not(.commit-bar) {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 .agent-panel + .chips {
   margin-top: 16px;
 }

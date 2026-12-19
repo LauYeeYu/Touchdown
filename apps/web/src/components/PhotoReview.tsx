@@ -321,7 +321,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
           <span>{notice}</span>
         </p>
       )}
-      <div className="commit-bar">
+      <div className="commit-bar" aria-busy={busy}>
         <p role="status">
           {busy ? t("import.importing") : t("import.photos.commit", { count: placed.length, out: leftOut.length, waiting })}
           <small>{t("import.photos.kept")}</small>
