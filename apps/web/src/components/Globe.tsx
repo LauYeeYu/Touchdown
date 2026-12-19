@@ -495,7 +495,12 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         }
       }
       for (const s of sp) if (!airports.has(s.code)) airports.set(s.code, { at: s.at, n: 0 });
-      const boxes: number[][] = [];
+      // What lies over the globe in its stage (the credit, the hint, the buttons): no label goes under it.
+      const at = cv.getBoundingClientRect();
+      const boxes: number[][] = [...(el.closest(".globe-stage")?.querySelectorAll(".globe-credit, .globe-hint, .globe-controls, .globe-expand") ?? [])]
+        .map((o) => o.getBoundingClientRect())
+        .filter((r) => r.width && r.height)
+        .map((r) => [r.left - at.left, r.top - at.top, r.right - at.left, r.bottom - at.top]);
       const labels: { code: string; x: number; y: number; n: number }[] = [];
       for (const [code, a] of airports) {
         if (geoDistance(a.at, centre) > Math.PI / 2 - 0.02) continue;
