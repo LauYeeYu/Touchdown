@@ -18,6 +18,7 @@ import {
   registrationMatchForm,
   type NewSighting,
   PHOTO_SIZES,
+  photoAirport,
   photoCandidates,
   photoDay,
   photoFileName,
@@ -337,16 +338,18 @@ export async function photosCommand(args: string[]): Promise<void> {
   const unknownOthers = placed.flatMap((p) => {
     const day = photoDay(p.f.takenAt);
     const read = new Set((p.reading?.others ?? []).filter((o) => o.how === "read" && o.registration).map((o) => registrationMatchForm(o.registration!)));
-    return day ? p.also.filter((a) => !a.match && a.registration && read.has(registrationMatchForm(a.registration))).map((a) => ({ a, day })) : [];
+    return day ? p.also.filter((a) => !a.match && a.registration && read.has(registrationMatchForm(a.registration))).map((a) => ({ a, takenAt: p.f.takenAt })) : [];
   });
   if (unknown.length || unknownOthers.length) {
     const lookups = registrationLookups(ref, log, { adsbdb: true, fr24: false, chromePort: 9222, offline: false }, { progress: (l) => console.log(dim(`  ${l}`)), problem: () => undefined });
     const made = new Map<string, NewSighting>();
-    const propose = async (registration: string, day: string): Promise<NewSighting> => {
+    // At the airport the user was at when the photo was taken (core photoAirport), for the first photo of it that day.
+    const propose = async (registration: string, takenAt: string | null): Promise<NewSighting> => {
+      const day = photoDay(takenAt)!;
       const k = `${registrationMatchForm(registration)}|${day}`;
       let n = made.get(k);
       if (!n) {
-        const airport = airportCodeOf(log, ref, photoCandidates(log, day));
+        const airport = airportCode(ref, photoAirport(log, takenAt));
         const typed = { registration, date: day, ...(airport ? { airport } : {}) };
         const evidence = await lookups.lookUp(typed.registration, day).catch(() => []);
         const v = chooseValues(typed, evidence, ref, day).values;
@@ -358,8 +361,8 @@ export async function photosCommand(args: string[]): Promise<void> {
       return n;
     };
     try {
-      for (const p of unknown) p.proposal = await propose(p.reading!.registration!, photoDay(p.f.takenAt)!);
-      for (const { a, day } of unknownOthers) a.proposal = await propose(a.registration!, day);
+      for (const p of unknown) p.proposal = await propose(p.reading!.registration!, p.f.takenAt);
+      for (const { a, takenAt } of unknownOthers) a.proposal = await propose(a.registration!, takenAt);
     } finally {
       await lookups.close();
     }
@@ -566,7 +569,7 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
   const payload = (closeUp: boolean, photos: Found[]) =>
     JSON.stringify({
       day,
-      airport: airportOf(log, ref, candidates),
+      airport: airportName(ref, photoAirport(log, batch[0]!.takenAt)),
       candidates: candidates.map((c) => describe(log, ref, c)),
       photos: photos.map((f) => ({ n: batch.indexOf(f) + 1, takenAt: f.takenAt })),
       ...(closeUp ? { closeUp: true } : {}),
@@ -636,29 +639,17 @@ function describe(log: Store, ref: RefIndex, c: PhotoCandidate) {
   return { registration: c.registration, airline: ref.operator(operatorId)?.name ?? null, type: s?.typeCode ?? f?.typeCode ?? null, flown: c.table === "flights" };
 }
 
-/** The code of the airport most of the day's sightings were at, for a new sighting: its ICAO code, else its IATA. */
-function airportCodeOf(log: Store, ref: RefIndex, candidates: PhotoCandidate[]): string | null {
-  const counts = new Map<string, number>();
-  for (const c of candidates) {
-    const a = c.table === "sightings" ? log.get("sightings", c.id)?.airportId : null;
-    if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
-  }
-  const ap = ref.airport([...counts].sort((a, b) => b[1] - a[1])[0]?.[0]);
+/** An airport's ICAO code, else its IATA, for a new sighting. */
+const airportCode = (ref: RefIndex, id: string | null): string | null => {
+  const ap = ref.airport(id);
   return ap ? (ap.icao ?? ap.iata ?? null) : null;
-}
+};
 
-/** The airport most of the day's sightings were at. */
-function airportOf(log: Store, ref: RefIndex, candidates: PhotoCandidate[]): string | null {
-  const counts = new Map<string, number>();
-  for (const c of candidates) {
-    if (c.table !== "sightings") continue;
-    const a = log.get("sightings", c.id)?.airportId;
-    if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
-  }
-  const id = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+/** An airport's code and name, for the agent: "EGLL London Heathrow Airport". */
+const airportName = (ref: RefIndex, id: string | null): string | null => {
   const ap = ref.airport(id);
   return ap ? [ap.icao ?? ap.iata, ap.name].filter(Boolean).join(" ") : null;
-}
+};
 
 /** The copy the agent sees: the whole photo, upright, with no metadata. */
 async function agentCopy(path: string): Promise<Uint8Array> {

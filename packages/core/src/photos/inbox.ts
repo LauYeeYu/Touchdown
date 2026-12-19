@@ -2,6 +2,7 @@
 // agent's reading matched (its subject's, and those of the other aircraft whose whole body is on it), and whether each match
 // needs the user's look. Reviewed on the Import page.
 
+import { arrivalAirportId } from "../derive.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
@@ -213,6 +214,36 @@ export function photoCandidates(store: Store, day: string): PhotoCandidate[] {
   for (const s of store.all("sightings")) if (s.seenOn === day) out.push({ table: "sightings", id: s.id, registration: s.registration ?? null });
   for (const f of store.all("flights")) if (flightPhotoDay(f) === day && f.registration) out.push({ table: "flights", id: f.id, registration: f.registration });
   return out;
+}
+
+/**
+ * The airport a photo was taken at, for a sighting made from it (docs/25, "Matching"): where the flights of its day put
+ * the user at its time, at a flight's departure until it took off and at its arrival once it landed (between two
+ * flights that do not meet, the nearer one's), as from a window at the gate. A photo taken while one was in the air,
+ * without its time, or of a day without a flight with both its times gets the airport most of that day's sightings
+ * were at. Each flight's takeoff and landing, else its scheduled departure and arrival. The airport's id, or null.
+ */
+export function photoAirport(store: Store, takenAt: string | null): string | null {
+  const day = photoDay(takenAt);
+  if (!day) return null;
+  const at = Date.parse(takenAt!);
+  const legs = store
+    .all("flights")
+    .map((f) => ({ from: f.fromAirportId, to: arrivalAirportId(f), off: f.takeoffAt ?? f.departureScheduledAt, on: f.landingAt ?? f.arrivalScheduledAt, day: flightPhotoDay(f) }))
+    // A flight of that day, or one that landed on it.
+    .filter((l): l is typeof l & { off: string; on: string } => !!l.off && !!l.on && (l.day === day || l.on.slice(0, 10) === day))
+    .map((l) => ({ ...l, up: Date.parse(l.off), down: Date.parse(l.on) }))
+    .filter((l) => Number.isFinite(l.up) && Number.isFinite(l.down))
+    .sort((a, b) => a.up - b.up);
+  if (legs.length && Number.isFinite(at)) {
+    const next = legs.findIndex((l) => at < l.up);
+    const last = next === -1 ? legs.at(-1)! : next > 0 ? legs[next - 1]! : null;
+    if (!last) return legs[0]!.from;
+    if (at >= last.down) return next === -1 || at - last.down <= legs[next]!.up - at ? last.to : legs[next]!.from;
+  }
+  const counts = new Map<string, number>();
+  for (const s of store.all("sightings")) if (s.seenOn === day && s.airportId) counts.set(s.airportId, (counts.get(s.airportId) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
 /**

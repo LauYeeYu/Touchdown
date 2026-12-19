@@ -29,7 +29,7 @@ import {
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 import { aircraftPicture, mergeAirframes, photosNamedIn, pickAirframe, pictureFor, removePhotoFrom, saveFlight, setPicture, Store, unusedPhotos } from "../src/index.ts";
-import { applyChanges, firstPicks, fixKey, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
+import { applyChanges, firstPicks, fixKey, photoAirport, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
@@ -352,6 +352,36 @@ describe("the review's choices", () => {
     expect(firstPicks({ ...base, match: null, sure: false, proposal: n })).toEqual(["new:N555ZZ|2026-03-14"]);
     expect(firstPicks({ ...base, match: null, sure: false })).toEqual([]);
     expect(photoSure({ ...base, match: s1, sure: true })).toBe(true);
+  });
+});
+
+describe("the airport a photo was taken at", () => {
+  const ref = new RefIndex(refTables);
+  const id = (code: string) => ref.airportByCode(code)!.id;
+
+  it("puts the user where the day's flights put them: at a departure until takeoff, at an arrival once landed", () => {
+    const store = newStore();
+    saveFlight(store, ref, { scheduledDate: "2026-03-14", flightNumber: "XY101", fromRaw: "BOS", toRaw: "JFK", takeoffAt: "2026-03-14T08:00-04:00", landingAt: "2026-03-14T09:10-04:00" });
+    // Its timetable times only, and leaving from another airport than the first landed at.
+    saveFlight(store, ref, { scheduledDate: "2026-03-14", flightNumber: "XY202", fromRaw: "ATL", toRaw: "SEA", departureScheduledAt: "2026-03-14T13:00-04:00", arrivalScheduledAt: "2026-03-14T15:30-07:00" });
+    saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "LHR" });
+    expect(photoAirport(store, "2026-03-14T07:00:00-04:00")).toBe(id("BOS"));
+    expect(photoAirport(store, "2026-03-14T09:30:00-04:00")).toBe(id("JFK"));
+    // Between two flights that do not meet: the nearer one's.
+    expect(photoAirport(store, "2026-03-14T12:30:00-04:00")).toBe(id("ATL"));
+    expect(photoAirport(store, "2026-03-14T16:00:00-07:00")).toBe(id("SEA"));
+    // In the air: the day's sightings say.
+    expect(photoAirport(store, "2026-03-14T08:30:00-04:00")).toBe(id("LHR"));
+    expect(photoAirport(store, null)).toBeNull();
+  });
+
+  it("counts a flight that landed on the photo's day, and else takes the airport most of the day's sightings were at", () => {
+    const store = newStore();
+    saveFlight(store, ref, { scheduledDate: "2026-03-15", flightNumber: "XY303", fromRaw: "SEA", toRaw: "BOS", takeoffAt: "2026-03-15T23:00-07:00", landingAt: "2026-03-16T07:20-04:00" });
+    expect(photoAirport(store, "2026-03-16T08:00:00-04:00")).toBe(id("BOS"));
+    for (const code of ["FRA", "LHR", "FRA"]) saveSighting(store, ref, { seenOn: "2026-03-20", registrationRaw: "D-ABCD", airportRaw: code });
+    expect(photoAirport(store, "2026-03-20T10:00:00+01:00")).toBe(id("FRA"));
+    expect(photoAirport(store, "2026-03-21T10:00:00+01:00")).toBeNull();
   });
 });
 

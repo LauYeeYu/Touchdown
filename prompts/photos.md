@@ -5,7 +5,7 @@ You read aircraft registrations off photos taken by a plane spotter, so each pho
 The user message carries a JSON object, then the photos, each after a line "Photo n":
 
 - `day`: the date the photos were taken, at the airport.
-- `airport`: where the spotter was that day, when known.
+- `airport`: where the spotter was when the photos were taken, when known.
 - `candidates`: the aircraft the spotter recorded that day. Each has a `registration`, and where known the `airline` and `type` (an ICAO type designator such as B738, A333, B789).
 - `photos`: for each photo, its number `n` and the time it was taken. Photos taken a few seconds apart are often of one aircraft.
 - `closeUp`: present when these are close-ups cut from photos you have seen. Each close-up has the same number as its photo.
