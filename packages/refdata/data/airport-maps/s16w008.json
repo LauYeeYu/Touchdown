@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fhsh","area",null,"|}l`Bxmna@AmCJ{B^qCZ_A?e@EQ@m@tBBvK_@@iBdJGGaEqHFm@WM_BeF]uFsAs@mF]YmA`@yBhAwD[[DwACyCOgNz@w@Z]BUE]SW?iA_@m@NU~@iAn@eA|@YJsB_AsEk@{A?oBv@gA_AaB[sBPiDKo@b@Md@g@VsBj@mDpCe@vBAvARh@BvANd@b@\\TrAlBfAdCAxAFpA|@tBp@bASzAD@nA[lBRf@ZJn@Cz@cAHeAS{@}@eCJcBtB?bBJt@i@fC?`AOlBX~BLfC`B|@`DzEv@rBuAt@w@|ALn@rAjDBfA`@JvDbA?n@TBbAbCc@~AHbAp@f@yB",null],
+["ap_fhsh","apron",null,"ntl`Bx`na@tBAFhBqA@@pA_@@?GgCB?Js@?G_EtDE",null],
+["ap_fhsh","terminal","St Helena Airport terminal","vpl`Bxhna@fCEAcAgCB@dA",null],
+["ap_fhsh","taxiway",null,"bmm`B~tma@f@PN@XIJU?SISYIi@@eB|@",null],
+["ap_fhsh","taxiway",null,"brl`B~vma@NY\\Q",null],
+["ap_fhsh","taxiway",null,"fej`Bjwma@w@UMBORA^HRNN`@@TCzAw@v@O",null],
+["ap_fhsh","taxiway",null,"hrl`Bz`na@GN]ZCpAg@FKECI",null],
+["ap_fhsh","taxiway",null,"hrl`Bz`na@ZN~BGLBBH@v@c@FIEEOASDM",null],
+["ap_fhsh","taxiway",null,"zrl`Bfana@XLd@BLNBZAd@KHQBWESMEc@",null],
+["ap_fhsh","taxiway","A","tpl`Btuma@^PLVDzH",null]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fttc","area",null,"{zosAmud~BcArY{CtQv@Bd@zC\\CzBlGnCc@FLfBw@Vl@jCkAJPfFsDGkAj@RiAkH[?cAuG_@B_@aDy@@OuJa@AGqESET_IGAj@_Hv@Fr@aHjBn@|ChBNsQzABBoB`B@n@k\\@iDH?DIMYPMVg@zDcDh@o@hC_UF]Vq@@WLIHy@U}JMeNgg@y@cAhn@_BlNeJQOpKdABGvCbHP@gCjA@qAp{@eA?LqHi@C@OmFIKpGg@~@kCAO|J`MVHc@P{Hz@D",null],
+["ap_fttc","apron",null,"ctosAolc~B@yAx@@B{@tA@CnBmB?c@`@",null],
+["ap_fttc","apron",null,"emosAcnh~B?~@lC@D{B{AAC~@s@C",null],
+["ap_fttc","apron",null,"i~osA_kd~BiFODuA{DKHyFtDJVyIdFH]nT",null],
+["ap_fttc","apron",null,"{dosA}_g~BPA\\[FsAgAA@iAfA@DyBlBF@Gb@??h@dABA\\cA?AVNVj@DCx@e@AOFKRG~D_EE?yA",null],
+["ap_fttc","terminal",null,"e|nsAecg~BByA|@BExA{@C",null],
+["ap_fttc","taxiway",null,"anosA}_g~Bk@SSe@",null],
+["ap_fttc","taxiway",null,"c`psAyvd~BQWHuE",null],
+["ap_fttc","taxiway",null,"eposAi~f~Bb@i@^IpLPPOHyD",null],
+["ap_fttc","taxiway",null,"gsosAcvd~BuN[MMJcG",null],
+["ap_fttc","taxiway",null,"k}osAutf~BSQFeI",null],
+["ap_fttc","taxiway",null,"m~osAwvd~BKLELChBEJQDkIO",null],
+["ap_fttc","taxiway",null,"sposAitf~ByOOMCIGAUFeI",null],
+["ap_fttc","taxiway",null,"{cosAm_g~Bj@YFSJaDNO^?LFHN",null],
+["ap_fttg","area",null,"wmqiA{v}aCm@oHxeByNv@zIaj@lEn@|GoN~@i@wHwk@xE",null],
+["ap_fttg","apron",null,"cwoiAy`~aCRhEaF^YeEfFc@",null],
+["ap_fttg","terminal",null,"i|oiAoy}aCPbB`EUMgBeEX",null],
+["ap_fttg","taxiway",null,"gxoiAs`~aCKwB",null],
+["ap_hssg","area",null,"kohqAwaphCqKuJtDkEasAglAzd@}i@xpE``Eyd@|i@{rAelAuDnE_RqPzFuGwFcFZ_@uAsAuG|H",null],
+["ap_hssg","apron",null,"sdhqAonphCbGgHxCpCxJlImGrHiOkN",null],
+["ap_hssg","terminal","مطار الجنينة","_chqAifphCfAsAvCjCgArAwCkC",null],
+["ap_hssg","taxiway",null,"_ggqAewphCgHpI",null],
+["ap_hssg","taxiway",null,"qngqA_~phCcHxI",null],
+["ap_hsza","area",null,"m{`nAszynC@EbVkMxg@xVlFgKtFkKxRdJiNfYdUrMkA~Ym|@sc@_i@aZ",null],
+["ap_hsza","apron",null,"sl_nAonynCdBgDhFdC_BvDwBeAwBoA",null],
+["ap_hsza","taxiway",null,"{h_nA_lynC_@t@",null]
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_csu2","area",null,"_}lgId~u`NrNvVzq@qoBiMuRes@nkB",null],
+["ap_csu2","apron",null,"oilgIbxu`NtBmGdAvAuBjGeAuA",null],
+["ap_csu2","terminal",null,"idlgI~xu`N[c@Vu@Zd@Wr@",null],
+["ap_csu2","taxiway",null,"mllgItnu`NnCxD",null],
+["ap_cyad","area",null,"ki~eIdzcpMoDesDnI[\\~\\~DObBlGVhVaHVrBbuBkI\\",null],
+["ap_cyad","apron",null,"cb~eIb{_pMCkLfCEDlLiCB",null],
+["ap_cyad","taxiway",null,"ah~eIdu_pMzDM",null],
+["ap_cygl","area",null,"k}ifItyjyMfYlQ|Iyg@eC{AxA{IfC~A|\\}qBfGk@jHe`@cTeOwCw@uBSoAHqB^}BzAgBzAeCrDgCdE}Pn[i@zAk@`Ci@pCo@rGIfCJhHNtDvB`ZZdGBfGSrDgDfSoQpLbEn^",null],
+["ap_cygl","apron",null,"iphfIvpeyM_Kpn@kEqC~Jqn@jEpC",null],
+["ap_cygl","terminal",null,"a{hfIxteyMd@X]xBe@W\\{B",null],
+["ap_cygl","taxiway",null,"_xhfIlqeyMzA~@B^",null],
+["ap_cygl","taxiway",null,"_}hfIdrfyMJCFK",null],
+["ap_cygl","taxiway",null,"e{hfIvwfyM_Am@EK@S",null],
+["ap_cygl","taxiway",null,"o_ifI~}fyMfEyW",null],
+["ap_cygl","taxiway",null,"sthfIpifyM]]Sa@]wAQwBHeB",null],
+["ap_cygl","taxiway",null,"unhfI~mfyMh@A^q@",null],
+["ap_cygl","taxiway",null,"y}hfI~kfyM_@jCFRr@f@D\\",null],
+["ap_cygl","taxiway",null,"}xhfInffyMIM?[jDeTNm@",null],
+["ap_cygl","taxiway",null,"}xhfInffyMMAIP",null],
+["ap_cygl","taxiway","A","kshfIpneyMXo@fJ_Op@w@`@I^D`@VXh@D`@@t@UhC",null],
+["ap_cygl","taxiway","B","ymhfI`rfyMBeASq@sIyF",null],
+["ap_cync","area",null,"yopbIpif`NaN{mChI_BT|EhHuA|@lQyF|OzIffBgI~A",null],
+["ap_cync","apron",null,"wrpbIpfb`NpA[V|DsAZU}D",null],
+["ap_cync","taxiway",null,"krpbIxib`NqD|@",null],
+["ap_czem","area",null,"irx}Hvig~MHoFhCPXoGByBhH\\GdEzAPGlEhw@bGKjJq~@yG{AcAsCQcA{A",null],
+["ap_czem","apron",null,"ikx}Hpdg~MByA}@MFaEvDNInE_@CCzAwAM",null],
+["ap_czem","taxiway",null,"ijx}Hteg~MK~@_@^_@N",null],
+["ap_czem","taxiway",null,"}ix}Hx_g~MIzEJn@LVf@Z",null]
+  ]
+}

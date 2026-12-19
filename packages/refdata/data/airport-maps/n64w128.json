@@ -1,0 +1,28 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cyvl","area",null,"qebxKpdz`WUkNt\\sHMoGeCd@EeWnDkBRY[wIdBBHdEk@TOjBNTjQkE^zAkDr@H~Gf@tAx@F\\lCo@BQz@qA`@OsBFaDEuDyJlAEn@uAXr@vYbc@kM~CY`@dN_i@dL}^nK",null],
+["ap_cyvl","apron",null,"ygaxKjby`Wb@GWuLsD`@B~LbDc@",null],
+["ap_cyvl","taxiway",null,"ufaxKhqy`Wc@}M",null],
+["ap_cyvq","area",null,"i|kmKt`ydWsRcW_s@bmF~F~HvS{uAfHjKr`@otC",null],
+["ap_cyvq","apron",null,"}wlmKlw{dWqC{DvEs\\pCzDwEr\\",null],
+["ap_cyvq","terminal","Norman Wells Airport","mtlmK`j{dWPVJKJ_@BBVgBc@_@a@vC",null],
+["ap_cyvq","taxiway",null,"kemmKv{|dWfC~C",null],
+["ap_cyvq","taxiway","A","yylmKvlzdWv@~@x@hF",null],
+["ap_cyvq","taxiway","C","k`mmKzj{dWjCnC",null],
+["ap_cyvq","taxiway","C","khmmKfi}dWhKev@",null],
+["ap_czfn","area",null,"{kdkKjwo}VGquBdFae@jCgRzAi]_SgOwM~BnGl|E`K_B",null],
+["ap_czfn","taxiway",null,"gvdkK~_k}VhIgA",null]
+  ]
+}

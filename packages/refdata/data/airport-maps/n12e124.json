@@ -1,0 +1,48 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_rplz","area",null,"wljnAun~sVq@@?KuAMuWsDUfDgEs@`@_DaT_DGMiBYKS{@?gOsBl@_C`SvCPe@jAPLGf@VjAXRVN@RMfNhBfj@~HBBALaC~@EG[LFPuANc@CeAQ",null],
+["ap_rplz","apron",null,"ioknAws~sVNiBpCVQjBoCY",null],
+["ap_rpuv","area",null,"glzqA_~`uVEH~BfFL@tCpGUNhEpKf@MDOZFfAg@Xj@PFVdAnADoAqEsB_F[L_P}]QEg@kAj@QsRob@|Cz@JyDsAwFs@{AgAaDG~AE@MpAKAo@oAVMMUFEs@{ASJQk@aAiB_Ah@aCmA_AO_AlGre@rdA",null],
+["ap_rpuv","apron",null,"qg{qA{}buVmCmGvBmArCrG}BfA",null],
+["ap_rpuv","taxiway",null,"_h{qAa_cuVdAg@AOi@kAy@gBICQ@w@^",null],
+["ap_rpuv","taxiway",null,"gi{qA{|buVYr@CT@T",null],
+["ap_rpuv","taxiway",null,"ki{qAobcuVBMJKRALFl@C",null],
+["ap_rpuv","taxiway",null,"oe{qAoqbuVhEuB",null],
+["ap_rpuv","taxiway",null,"wk{qAy|buVn@L^Oj@mA?Q_BmDGCU?cAd@a@n@",null],
+["ap_rpuv","taxiway",null,"yg{qAcccuVS?KJU?",null],
+["ap_rpuv","taxiway",null,"}j{qA{ecuVfB?",null],
+["ap_rpvc","area",null,"ghvhA_adwVJGV?PGf@GsB{CXUm@{AhRaEzLaC@h@_@hHlBrBd@Dnw@}LDV|\\iFOiAZEl@`E]FIc@wS`Di@M}Fz@DRa_@|FXhC_g@rHKUiEj@B`@iI~@AEu@FAK]DcAwG@e@",null],
+["ap_rpvc","apron",null,"aevhAebdwV[sBxHmAZpByHnA",null],
+["ap_rpvc","apron",null,"c}uhAshdwVy@NG_@x@OF^",null],
+["ap_rpvc","apron",null,"{tuhAghdwVc@_DtEs@b@`DuEp@",null],
+["ap_rpvc","terminal",null,"eavhAcgdwVZGIi@[FHh@",null],
+["ap_rpvc","terminal",null,"i`vhA_hdwVESREBTQB",null],
+["ap_rpvc","terminal",null,"}|uhAcidwVJC@JKBAK",null],
+["ap_rpvc","taxiway",null,"a`vhAi}cwV[EISpAaEUwA",null],
+["ap_rpvc","taxiway",null,"qeuhAycdwV{GeF",null],
+["ap_rpvc","taxiway",null,"u~uhAeddwVLMlAQ?OIMKc@yAP",null],
+["ap_rpvc","taxiway",null,"wavhA{cdwVGGDUMq@",null],
+["ap_rpvc","taxiway",null,"}~uhAucdwVEMQEgBT",null],
+["ap_rpvf","area",null,"wlikA_jvwVc@e@KLQO`@c@wBwBiD_DcAoAGURe@UQ@m@HW\\WDHOPHHLKbPpOXXGHZXFGF@l@x@vBxBIPf@d@BFFDHKD@fAfAt@NNNJIRRSVLJMPnKhKbBvBpEtD|AzAHb@d@XjD|CxCxCc@|BoPcPMKQLy@u@KQ[QuAkAABIGBEq@m@CBIKBEiBgBsOgOOEWZ_A`DoDuBAIPScAcA[ZOQ@Sd@g@w@y@AIxAoC",null],
+["ap_rpvf","apron",null,"wgikAgcvwVPRqAtAkDqDtAkBx@fAlAlAL\\",null],
+["ap_rpvf","terminal","Catarman Airport Terminal","{kikAc`vwV\\]g@g@]\\f@f@",null],
+["ap_rpvf","taxiway",null,"gbikAycvwV_EA",null],
+["ap_rpvf","taxiway",null,"ghikA{cvwVoBoBWD]b@",null],
+["ap_rpvf","taxiway",null,"mmikAafvwV?NrBjBJC^a@DO",null],
+["ap_rpvf","taxiway",null,"okikAwivwVh@Mn@?",null],
+["ap_rpvf","taxiway",null,"wkikAkgvwVFkAE}@FOCY",null],
+["ap_rpvf","taxiway",null,"{fikA{cvwVb@U^w@",null]
+  ]
+}

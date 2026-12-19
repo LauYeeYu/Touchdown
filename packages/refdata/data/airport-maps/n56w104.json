@@ -1,0 +1,28 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cybt","area",null,"imj`Jb}pkRnBqFle@f~@zAcEf@bB~AwDvAlDpAzDkB|AlCnFbDxHaDzKov@kzA",null],
+["ap_cybt","apron",null,"ywh`JteskRv@sBkH{Nw@pBjH|N",null],
+["ap_cybt","terminal",null,"i{h`JdxrkR]q@BEEKNa@`@dAQ^",null],
+["ap_cykc","area",null,"kblbJ~`zwR}jAs{Ah@}En{@biAzAqJtPtPkD~Ra@U",null],
+["ap_cykc","apron",null,"}hlbJhsywRfB}IqAaByBx@{@jE~CxD",null],
+["ap_czwh","area",null,"yfvdJfnjjRjDwOehAiuA{DjQjKnMmGjYjOjR~G_[jk@ls@",null],
+["ap_czwl","area",null,"uauaJ`ivtR_@eOvZkCpDyChf@kEb@zVwgAzF",null],
+["ap_czwl","apron","I","ozsaJtvutRqAPO}E|BQA|B[v@@f@",null],
+["ap_czwl","terminal","Pronto Airways","i~saJjqutR?[D?@ZG?",null],
+["ap_czwl","terminal","Transwest Air","g~saJprutRL@@c@OA?b@",null],
+["ap_czwl","taxiway",null,"y{saJ~vutRFzA",null],
+["ap_czwl","gate",null,"w}saJzqutR",null]
+  ]
+}

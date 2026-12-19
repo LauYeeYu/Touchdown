@@ -1,0 +1,49 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_usuu","area",null,"cvtqImuinKnCwMHC|@}DlJ`IdJlINMLg@zCxB?lAxG`GdA^dEf@jLVNPLjB`@|@bH`LH?V`@XVlCbApOjHXHXCtAiBrCmC`@?hSzEbF~A~E|BpKjEXoAxG~CfAhAnEvL_ApApD~J\\g@j@|AIP`BxEoDxGg@lBsCzAKPlExIU`@xDhKGFBHOTvDtJa@tBX\\qBrLOCyAvGam@qFwWkPoSgUaC~A_CkCBaHEOkU_f@GLaBcDsIkWyPkL_IeIqRwAyDfDI@cBiLxIqT",null],
+["ap_usuu","apron",null,"_roqIu|enK`DwK_ByBoDsLuCjEOHm@IyCqCgApEGbAtHdIRh@BV|ElF",null],
+["ap_usuu","apron",null,"aipqI_tgnKTcBl@ROtBs@e@",null],
+["ap_usuu","apron",null,"qgpqIehgnK`DaLzG|LWZoBjHuHcJ",null],
+["ap_usuu","terminal","Аэропорт Курган","kpoqIqofnK\\e@So@FIY_AGHaAaD]f@X~@EF|@zCDIVt@",null],
+["ap_usuu","taxiway",null,"_qoqI_bfnKDc@?c@Kk@OU",null],
+["ap_usuu","taxiway",null,"avoqIugfnKXc@h@@",null],
+["ap_usuu","taxiway",null,"czoqIghfnKMg@Bu@",null],
+["ap_usuu","taxiway",null,"gxoqIiffnKOq@Bk@",null],
+["ap_usuu","taxiway",null,"gyoqI_qfnKM_@A]Nu@hAuARBRT",null],
+["ap_usuu","taxiway",null,"g{oqI_pfnKXe@\\@",null],
+["ap_usuu","taxiway",null,"itoqIisfnKVr@Dr@eC|K",null],
+["ap_usuu","taxiway",null,"iwoqIetfnKGOSM[F",null],
+["ap_usuu","taxiway",null,"k|oqIwrfnKONOj@",null],
+["ap_usuu","taxiway",null,"mapqImrfnKGf@Jj@fHtHNd@?x@",null],
+["ap_usuu","taxiway",null,"muoqImdfnKc@?SPKV",null],
+["ap_usuu","taxiway",null,"ogpqImsgnKNJnBN",null],
+["ap_usuu","taxiway",null,"oroqIu}enKF_AKq@OU",null],
+["ap_usuu","taxiway",null,"oroqIu}enK`B}GEqAUi@",null],
+["ap_usuu","taxiway",null,"qroqI{lfnKe@?]^",null],
+["ap_usuu","taxiway",null,"qtoqIelfnKAy@k@cB",null],
+["ap_usuu","taxiway",null,"swoqIklfnKPa@b@CT`@Dh@CX",null],
+["ap_usuu","taxiway",null,"u_pqIupfnKIn@Jb@",null],
+["ap_usuu","taxiway",null,"uwoqIgofnK[EYd@",null],
+["ap_usuu","taxiway",null,"u}oqI{sfnKW@Sd@",null],
+["ap_usuu","taxiway",null,"w`pqIktfnKPc@ZApArAx@F~CbD",null],
+["ap_usuu","taxiway",null,"{{oqIcjfnKMi@@q@",null],
+["ap_usuu","taxiway",null,"}}oqIglfnKIa@Fq@",null],
+["ap_usuu","taxiway","РД1","qwoqIccfnKeFzSOVUJi@C",null],
+["ap_usuu","taxiway","РД3","e{oqIsxenK`@[jEmAPMTi@",null],
+["ap_usuu","taxiway","РД4","g~oqI_}fnKiRaA",null],
+["ap_usuu","taxiway","РД5","gtpqI_pgnK|JFjBaB",null],
+["ap_usuu","taxiway","РД6","c`pqI_xfnK`AqD",null]
+  ]
+}

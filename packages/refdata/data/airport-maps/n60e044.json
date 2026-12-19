@@ -1,0 +1,41 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ulkk","area",null,"enxtJsg}{G_CmGnEwL}CcLfBkI@oDOmDbBwDyDuNK_DDiBFOGg@tM_Y}BaKdEuJ`@{AdF|ItD~KpEU`A`CdQec@hE|KnDuJ`Fd@bDvHLjHe^hr@?`@Nl@gV~g@sMhWoBtAmAlAcDxB",null],
+["ap_ulkk","apron",null,"gdxtJ_d_|GpPe_@W_AfI{QxBlGwCvHKfAQn@kAbBg@QqQv_@Kp@[a@w@uC",null],
+["ap_ulkk","terminal",null,"_mwtJwt`|Gq@wBCHGQDIGSP_@d@vAJUDNGLPz@S`@",null],
+["ap_ulkk","taxiway",null,"_{wtJio~{GmF_O?cAFe@jSge@",null],
+["ap_ulkk","taxiway",null,"amwtJeg`|G@k@Pm@",null],
+["ap_ulkk","taxiway",null,"ejwtJ{l`|GU@q@xA",null],
+["ap_ulkk","taxiway",null,"odwtJsw_|G_@HYQeB}E_DwJ?c@Vo@",null],
+["ap_ulkk","taxiway",null,"ofwtJex_|GHt@EhA",null],
+["ap_ulkk","taxiway",null,"{jwtJab`|GGu@FkBTgAP[?g@cAyCKDs@|A",null],
+["ap_ulks","area",null,"u~jsJor{|Gz@c}@eAwSrA}Eja@}HvlCifGnIrS{FtYwW~l@xTlv@{{@rqBlE|OwCnIjCnL{DxHmD{LaBlDsAcEmBrpB_TxIe^q}@c^|RqRiQ",null],
+["ap_ulks","apron",null,"iuhsJ_p~|GlA|D`Uag@U}@FuClAsC|BPnDwHlCaHZ{Igh@niA",null],
+["ap_ulks","taxiway",null,"_|hsJue~|GoH{R",null],
+["ap_ulks","taxiway",null,"algsJoz`}Gdg@sgAmH_U",null],
+["ap_ulks","taxiway",null,"etfsJueb}GoHyT",null],
+["ap_ulks","taxiway",null,"iuhsJ_p~|Gfh@oiA",null],
+["ap_ulks","taxiway",null,"yejsJk{}|GbD{IKkAaAs@",null],
+["ap_ulks","taxiway",null,"yuisJ_|}|G`HzUvOq_@tEiI",null],
+["ap_ulks","taxiway",null,"yuisJ_|}|Gg@qAwMdBaHaBeGcD",null],
+["ap_ulwu","area",null,"{j~qJu~gyGkAPkHqFsj@mt@s]{c@sCaHqOwRMX@V[nAa@{@d@sBiNkPrCgOcVoZ[h@[xAaD}DbB}IdDlESlANvAfU~YhC{Mv`@|g@x_@bf@|AiAnGfD\\l@`@lERlAzDP`Gr@jDhBEXFDdMdGC`BJJGfEB|ADt@RpA@Zp@tHFCPrCPpAhChDgGz\\",null],
+["ap_ulwu","apron",null,"y|~qJmziyGsAsBv@cJ|HjDq@fIoF[",null],
+["ap_ulwu","taxiway",null,"uy~qJe_jyGhAn@",null],
+["ap_ulwu","taxiway",null,"wy~qJodjyGRf@Jv@?ZGZUP",null],
+["ap_ulwu","taxiway",null,"{b_rJ_niyGXTf@Bn@m@L]fCcNFKTC",null],
+["ap_ulwu","taxiway",null,"{z~qJ{}iyGEwCD_@T]bBz@J\\Lt@?`@Od@SB",null],
+["ap_ulwu","taxiway",null,"{~~qJqoiyGEpABp@Fl@^fA",null]
+  ]
+}

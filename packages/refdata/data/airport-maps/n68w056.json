@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_bgaa","area",null,"wembLh{faIbHgEb@qCIcB\\sG?g@^SIwBXOMaESe@m@\\qJaxBkIxF~@nSd@`O\\fFBhCGjBu@pCe@|@Kn@GnA_BvJ@n@`@bDr@hCtCjQHbA@nEJdAH~Cf@pBj@bHTbAl@|@XvAP`BAxE",null],
+["ap_bgaa","apron",null,"{{lbLtefaIk@XSg@O?m@ZEcALMNi@@s@G_BJm@dAg@PXRlGKn@",null],
+["ap_bgaa","terminal","Mittarfik - Lufthavn","yzlbL`|eaIJ~BSND|A^SIwBXOGiBe@V",null],
+["ap_bgaa","taxiway",null,"mambL~efaIUd@Gb@",null],
+["ap_bgaa","taxiway",null,"mambL~efaI[[Mk@",null],
+["ap_bgaa","taxiway",null,"mambL~efaItBoA^c@LRDp@",14],
+["ap_bgaa","taxiway",null,"}~lbLddfaILu@RmDOWKJEl@Bb@HL",null],
+["ap_bguq","area",null,"csvnL|fv`Ic@kMoBuFc@a@SiIdCyMzEw[bBaPq@wAj@iGp@tApLwjArCrFoHnt@fFdLHqA?rBOdC[jCY`Aa@z@a@@cEwHyDr]j@xHwApHWhC_@n@cB~LJpBlA|@{CnU[dA",null],
+["ap_bguq","terminal",null,"_~unL|fs`INwAR`@RcC`@v@S`BUc@SnB[k@",null],
+["ap_bguq","taxiway",null,"mdvnLtsr`ItEnJ",null]
+  ]
+}

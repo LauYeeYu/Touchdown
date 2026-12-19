@@ -1,0 +1,30 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_padk","area",null,"qgs{Hrkgu`@aBDiAqA{@_C}EgGc@wBoDeTkB}PwFcJoL}MuBeFMsBDwCVsEyDyYqFoN{B]oCwA}A_Cw@gDyDsMgGqDWol@d@aAZQ~GtBjQjGpE~EvIfPjGtQdAjBhL`B~@p@zDzEtDpDle@zLlK|E`p@~q@xEhHdAvDp@bFl@zKq@rGw@vAwDp@}GnGySjF_t@~LmMdC",null],
+["ap_padk","apron",null,"_ps{Hptcu`@\\NQfB_@ORgB",null],
+["ap_padk","apron",null,"e|r{Htwcu`@i@rE{CsAOy@mEgB`@kDbKdEAF",null],
+["ap_padk","apron",null,"ijs{Hzddu`@Ho@d@y@Nc@@g@Ke@vAl@]XM`@LlBGt@gBq@",null],
+["ap_padk","apron",null,"ksr{Hvucu`@vDHInPFb@P`@sJsD`@KT[rBcL",null],
+["ap_padk","apron",null,"mps{Hj`du`@Ho@l@kA?_@KYvAl@UJKZL|AGr@gBq@",null],
+["ap_padk","apron",null,"mvq{H`|cu`@Bv@NA?Pd@EAQLCAw@hCU\\zPkIw@[mMzBS",null],
+["ap_padk","apron",null,"qcs{Hzfdu`@Jo@h@eAB]K]vAl@UFMTN`BGt@iBq@",null],
+["ap_padk","apron",null,"u{r{Htddu`@dBr@[HKRNpAGx@gBo@Hm@j@gAC_@OW",null],
+["ap_padk","terminal","Captain Pat Kelly Air Terminal","mvq{H`|cu`@Bv@NA?Pd@EAQLCAw@cAJ",null],
+["ap_padk","taxiway",null,"u_s{Hladu`@Sg@Ci@",null],
+["ap_padk","taxiway",null,"ujt{Hrscu`@UTMZE^?~@",null],
+["ap_padk","taxiway",null,"yis{Hb|cu`@^gCh@w@VMVFrDjBTd@?XWpBQ^YN",null],
+["ap_padk","taxiway","A","ioq{Hvkdu`@kJi@kMlAc@Cs^sOsL{EuAa@qPSa@Ik@g@",null]
+  ]
+}

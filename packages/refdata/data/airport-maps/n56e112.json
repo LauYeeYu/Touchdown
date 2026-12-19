@@ -1,0 +1,28 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uert","area",null,"gc}iJis~mTxzA{fA}B_Ukl@fc@cDu@iAqJoIxFtBfSmb@l\\jArJxCv@",null],
+["ap_uert","apron",null,"}`|iJk_`nTvKgIWmCcFrCq@SwCbBl@pF",null],
+["ap_uert","terminal",null,"ed|iJqs`nTr@e@Fh@IFBR_@VCUIDGg@",null],
+["ap_uikb","area",null,"ylc`JupcxTvE_DcCmQCwBOaETcASgAx@sAoBwI~@aByEeQcAbA{@cDIJEOUTSg@Y^e@cBGDa@q@[{ADS}CsKkDkJkB|B_[_dAo`@{tAwGdJlGdT|BhOlR~l@xBhMfFnO`CpMjCzIhErQ|@hEfD|GbBxJbClFtDzJQbDHzAM~Dd@j@Fp@n@c@fH`YdCb@a@aCLYa@wAxA_BXt@xAzF",null],
+["ap_uikb","terminal","Бодайбинский аэропорт","}kc`J}tdxTdAuAOg@cAzAL`@",null],
+["ap_uikb","taxiway",null,"aed`JqpfxTj@_ADS?o@",null],
+["ap_uikb","taxiway",null,"gad`JegfxTl@aADQCk@cCgIKIQD_@j@",null],
+["ap_uikb","taxiway",null,"mbd`JgjfxTj@}@Fy@",null],
+["ap_uikb","taxiway",null,"wcd`JwmfxTj@aABQ?g@",null],
+["ap_uikb","taxiway",null,"yed`JetfxToCjE",null],
+["ap_uikm","area",null,"uxzbJqsapTk@mC{@qBoFzH}AiEoPpUu@xAgA|AiChDqBcBMVkBqFaArAgApB@Ty@lAq@a@M]s@bBElAoAlByB|GAbDaAdD_BpDJZE~B{CbFoFhGiBhByBrDMBGViHfQkHp]OhDx@b@F_@CGRwAlEvBdFkGaAcEfKiOxLgPzM}R|SoXrE}GjEeHzBsEzFiMdAwCjCeG",null],
+["ap_uikm","taxiway",null,"ye|bJa}_pTqBkHwBgGCg@Fe@t@kAV?XVJ^KpAk@x@I^Dt@",null]
+  ]
+}

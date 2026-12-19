@@ -1,0 +1,28 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ysnf","area",null,"zqgpDox_`_@i@_BJe@bOaZpA}Fn@}@FaA]qA]q@k@[i@Mk@FcAz@qBhEMDW^gCZoAzCWRaGjLMtAf@HqAfBWQ{AXsG_D[]sHgM[AwEdEgAWKNMAQSeCm@cBW}AnC~@nAUTLP[ZBDGDx@fACBZf@MJP^u@r@nFtAdGtD~C`A`B[|Ag@hAfB|CjAJzAAbAuBdDeAbAWUeB|BuA?_GzMdDxBaPl\\LNKZGf@aAfBpHfGz`@k|@jEfEz@S~DfG~BrBvLvQ\\VETb@d@RC`@h@rBsCeHwJ}Rgg@",null],
+["ap_ysnf","apron",null,"~dfpDin``_@]NO`@mAtAcCkDPKIO`A_A|@r@vBjA",null],
+["ap_ysnf","terminal","Norfolk Island International Airport","~}epDel``_@DGGIGDCMLOOUMLIM[ZBDGDx@fACBRZ`@a@EIBKEGI@@IGKIFAC",null],
+["ap_ysnf","taxiway",null,"`kfpDgh``_@`@gAz@k@N_@",null],
+["ap_ysnf","taxiway",null,"befpD_o``_@[BYVsBd@",null],
+["ap_ysnf","taxiway",null,"d_fpDeo``_@OGGQ?QLQdBj@tNrB",null],
+["ap_ysnf","taxiway",null,"dsfpDyk``_@TENS@]K]",null],
+["ap_ysnf","taxiway",null,"j~gpDc`a`_@NmBFGV?FHDXKV[N",null],
+["ap_ysnf","taxiway",null,"nffpDi{}__@{@|@SFKNALJ\\PDJCHGBQ@i@",null],
+["ap_ysnf","taxiway",null,"vqfpDcl``_@hCZd@b@",null],
+["ap_ysnf","gate","Gate 1","t}epD_n``_@",null],
+["ap_ysnf","gate","Gate 2","z}epDum``_@",null]
+  ]
+}

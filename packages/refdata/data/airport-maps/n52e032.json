@@ -1,0 +1,30 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uubp","area",null,"mxtcIc|roELxCbBWWaHeBVDhAsZrEQ}DqPjCaBmb@KQqEh@_@gIaDd@UFL~AmD^cCh@qDVwC^sShDRjEoB\\@VoB^LnCk@FAW_AN@`@UF?FqBZBz@mIrAzAh]iWdEGuAi@HBp@uEx@Hb@eIlAs@eBcIbEsJzAKN_@|A}GdAOjD{]tFA}BgBFEFFjGDHdBGCuA|]qFX`A@~BFNdI|@TxAbLaBpv@gMh@bMbBSQ{E~AUUqFdj@eJb@Lv@x@PDtUwDNM|AaCdMqBi@qNrZaF",null],
+["ap_uubp","apron","1","ydxcIkwroEm@mOUD@FI@?Ga@FEcAUDH`BCNI@Ko@QD@Pc@H?SOBDv@qBZh@xM~GgA",null],
+["ap_uubp","apron","2","azwcIczroEOuD|Dq@NtD}Dp@",null],
+["ap_uubp","terminal","Брянск","ghxcIigsoEGgB~@OFfBUD@FI@?Ga@F",null],
+["ap_uubp","taxiway",null,"czwcI}zroEjn@wJ",null],
+["ap_uubp","taxiway",null,"elxcI_uroEB_@Zg@hBY",null],
+["ap_uubp","taxiway","A","emxcIs~qoEd@[RWNg@J{@?e@u@mO",null],
+["ap_uubp","taxiway","A","ggxcIc`roEi@K[[Yw@Gm@",null],
+["ap_uubp","taxiway","B","{gxcIaxroEhAElJuA",null],
+["ap_uubs","area",null,"sacmIqtrbEwDb@cBqPM_EEkIo@mPiN[wAi@yJgTsD}J_@wIyEw]~CaBvBgCWa@r@mBo@eAPe@lAa@HyARKKm@lAuA@s@v@c@e@gC`C}Bj@A`@c@jAxHzDcETcDPkFaB{D`SkMdAFZS?eAl@_@FXbCoBfBhJDx@Tp@vBlAnEtIz@zC|CrObHjd@oCaAp@pGeGxRyB~J?lBiExYwDbH_@xAiAbJ]p@[~OOf@",null],
+["ap_uubs","apron",null,"_ycmIilvbEgA~BeEd@mCfAu@mGEgBM}Af@I|CsF^nA~FrK",null],
+["ap_uubs","taxiway",null,"omcmIo~wbEpL}J",null],
+["ap_uubs","taxiway",null,"yicmIusubEoW_e@",null],
+["ap_uubs","taxiway",null,"ylcmI{pwbE}MtKoCzFaArAcCnE",null]
+  ]
+}

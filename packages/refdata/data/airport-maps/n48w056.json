@@ -1,0 +1,42 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cyqx","area",null,"wpxiHvjdlI~Eu_@TyCEiKhEgRtCoTBy@M{Z`@_Mh@kC~EuR\\uBbAiN|Hm\\`DoHbGqYf@oBr@kAlBo@f@HnGlCt@`Ab@jALvA@~@cCrRIfA@dAJr@lBbErc@dCtErBhBjCnEtPr@p@tF`ApvArYtQnDkQ|i@{@dA}DtLsAdDqAnCeBtBcBvAuBvA}TzLaCjBsB`CgBtCwe@f~@{BzD{N{k@kWoLoFkW`EgEqD{TqFrCOtD}ApDcBtFc@xEAdAHbBA`AO~CaFsBq@`Fg@rCkQxp@e^kNC_@e@}AYmC",null],
+["ap_cyqx","apron",null,"giviHt|alIFO|@m@u@gDw@f@TfAQLb@fB",null],
+["ap_cyqx","apron",null,"ksuiHr~blInDeCmFgUiChB`AbEe@ZjDbO",null],
+["ap_cyqx","apron",null,"soviHn}~kIvCuBI]~JiH{@iDhDaC`BxHqB|JgHfFkA_FmEfDi@}B",null],
+["ap_cyqx","apron",null,"wawiH`yblIyAi@G\\iAe@Mz@}@[hAgId@PZyBYIQ@rEa^u@_Dh@w@Fc@tJa@v@H?jAg@hCzB~IiClRo@WD[kBq@BMsAi@VkBWK\\sCMEcA|HIEk@nE`@NOlAQGs@bFME]nC",null],
+["ap_cyqx","terminal","Gander Aviation","gdviHls~kIcA}DjCiBFRTQz@hDaDzB",null],
+["ap_cyqx","terminal","Irving Aviation Services","i_wiHxpblIXLR_BYMS~A",null],
+["ap_cyqx","terminal","Terminal","cxviHtjblI]M^yC[MBMsAi@VkBWK\\sCMEcA|HIEMbACAYlC`@NBM~B~@BKZJLiA",null],
+["ap_cyqx","terminal","Woodward Aviation","qdwiHpyblI~@^Hk@_Aa@Il@",null],
+["ap_cyqx","taxiway",null,"k}uiHz}alI?b@GPqCpB",null],
+["ap_cyqx","taxiway",null,"o_riHbv`lIn@vBTXj@PJMJkAMe@",null],
+["ap_cyqx","taxiway",null,"owviHdt}kINg@`@y@F_@CaAUa@a@O[PIVAZ`@jDAj@",null],
+["ap_cyqx","taxiway",null,"q`viHltalIyEhD",null],
+["ap_cyqx","taxiway",null,"ugwiHhhblI`A_@",null],
+["ap_cyqx","taxiway","A","qrviH`calIn\\}UxAm@p@Cj@Dn_ArQj@Bz@UrFyFJWPiAVyD",null],
+["ap_cyqx","taxiway","B","kcxiHjbdlIBrATl@XXxAj@LApFcEx@gANe@TwAhIso@Ja@p@gA",null],
+["ap_cyqx","taxiway","C","}xuiHbkblI_Oqn@",null],
+["ap_cyqx","taxiway","D","quwiHnablIzLxE",null],
+["ap_cyqx","taxiway","E","anwiHb~`lIxLxE",null],
+["ap_cyqx","taxiway","F","eetiHzv`lIpAaS",null],
+["ap_cyqx","taxiway","G","wiviHhn_lIfDyJZaF",null],
+["ap_cyqx","taxilane",null,"g`wiH|dalIdAh@hAA",null],
+["ap_cyqx","taxilane",null,"g`wiH|dalIf@nAD\\@fA",null],
+["ap_cyqx","taxilane",null,"kwviHzealIz@EVMdAeA",null],
+["ap_cyqx","taxilane",null,"qrviH`calI[h@Wz@EbAFp@",null],
+["ap_cyqx","taxilane",null,"sewiHhgblIZc@J]~De[^{@r@_@jCIp@V\\f@bBhHH`ACd@aB~M",null]
+  ]
+}

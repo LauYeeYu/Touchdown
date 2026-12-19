@@ -1,0 +1,22 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ylhi","area",null,"pnn_E_q{i]b@PnAiBfPoh@bCbAr@|@lA}BvCaJu@o@}HeDc@C_@NWZiVrz@j@?rA^",null],
+["ap_ylhi","apron",null,"lgo_E}`}i]w@]k@vAPr@ZNt@}B",null],
+["ap_ylhi","terminal","Lord Howe Island Airport","lgo_Ei||i]D@BMFBDMHBLa@QIAHICQv@",null],
+["ap_ylhi","taxiway",null,"vao_E}`}i]O[?[",null],
+["ap_ylhi","taxiway",null,"vao_E}`}i]a@FOV",null],
+["ap_ylhi","taxiway",null,"vao_E}`}i]tAj@",null]
+  ]
+}

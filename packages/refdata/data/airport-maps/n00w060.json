@@ -1,0 +1,34 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_smam","area",null,"}`tTnfx~Id@D`Eeb@e@GaEfb@",null],
+["ap_smci","area",null,"akqS~p`}ItB@Qct@c@sMaCD`AnbA",null],
+["ap_smdu","area",null,"glkNnbxvIi_@}Jt@oBnWfHj@sB|B~@o@xAtBv@k@fB",null],
+["ap_smsi","area",null,"cwjK|uquI{Jk{@zC_@zJl{@{C\\",null],
+["ap_smsm","area",null,"qvjMzysyIfAKyF}g@y@LjFzg@",null],
+["ap_syah","area",null,"{|aNtnaiJsb@i]tD}Drh@|a@jAb@vAtAaE`FwIqH",null],
+["ap_syan","area",null,"aqeWv_ygJ{FxEfN|PvCj@^jB~SzV`A[lBvDZxApAl@l@KzAChBcBgFwGmj@cq@",null],
+["ap_sykr","area",null,"ut~Ux~fiJsl@}eAjHkE|k@`dAcB`AqDdE",null],
+["ap_sylp","area",null,"gyrMryxiJzHsy@bBP{Hry@cBQ",null],
+["ap_sylt","area",null,"e~pS|c~kJtJeERQ@e@aEwHmGqI{AaCyf@i~@_DiGcJtCbr@drAl@Yh@~@eAl@~@jBXMlEnI",null],
+["ap_sylt","taxiway",null,"atpSr|}kJSZs@Tk@Ia@Wc@u@_BG",null],
+["ap_sylt","taxiway",null,"ehrSfq{kJhc@ly@~HvN",null],
+["ap_sylt","taxiway",null,"mypSns}kJRN",null],
+["ap_sylt","taxiway",null,"yxpS~s}kJv@v@t@fAVl@Rp@BZEVSZ",null],
+["ap_sylt","taxiway",null,"{cqStk}kJtGfEv@p@",null],
+["ap_sylt","taxiway",null,"{ypSl{}kJfD_A",null],
+["ap_symp","area",null,"_fhQr|~jJ?m@QqA}ZwxAO[wAqAwDkBCuA_@_Aw@YwACaBZsAj@s@v@]pApAjE?hB`MJbAT`@RZj@bWftA|A|DrBiC",null],
+["ap_symp","taxiway",null,"ebiQte|jJwD{BuBy@YCe@LGXLVn@N|AFfBR",null]
+  ]
+}

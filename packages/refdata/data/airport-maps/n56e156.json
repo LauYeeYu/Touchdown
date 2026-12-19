@@ -1,0 +1,22 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uhpl","area",null,"kasgJckxn]jE{Ap@mBbAyE~Gsw@nBaEn@y@x@iEOk@oBcA`@kFbCdC\\oDtAz@t@iDYiAeA_BZwDnA_UEMe@OEMPaBCQy@_@tIecAAy@g@uC{FoCyAzAaKdnAwATkA~Mw@]QzAUB]|Cz@r@r@fE?j@Ev@RJEj@LDuMd}AbB|D",null],
+["ap_uhpl","apron",null,"asrgJqz{n]gAi@XuDWM\\iE~At@w@`K",null],
+["ap_uhpl","apron",null,"}prgJug|n]_@QJoA^PKnA",null],
+["ap_uhpl","terminal","Аэропорт пгт Палана","gwrgJo`|n]\\NAHHBCVKQARWKBk@",null],
+["ap_uhpl","taxiway",null,"mqrgJ}g|n]Ed@",null],
+["ap_uhpl","taxiway","Stop-Over_Airport","crrgJw`|n]~C|A",null]
+  ]
+}

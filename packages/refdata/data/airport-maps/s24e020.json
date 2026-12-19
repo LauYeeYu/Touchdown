@@ -1,0 +1,46 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fbdv","area",null,"tec_CoikoCB{A{Du@oO}AmK{ASW_Hg@QPuCe@uTgCmEYc@fABj@lD`@vAv@z@\\vA@@c@|CV`p@rHhAXnHP",null],
+["ap_fbdv","apron",null,"zca_CuwkoCOnA_Dc@JkAbD^",null],
+["ap_fbgs","area",null,"nrrcCotmgCLUEW[QgPe_AWSy@D[^dLbq@Kl@Fn@YRd@fC~@f@l@jDGd@F^lCc@",null],
+["ap_fbgs","apron",null,"`krcC}|mgC]sBb@Ob@|Bi@D",null],
+["ap_fbgs","taxiway",null,"hkrcCy`ngCp@a@",null],
+["ap_fbgs","taxiway",null,"hlrcCi}mgCx@B",null],
+["ap_fbgz","area",null,"z}lcCmuccC|FoA~Ag@fAyTyFuDqIzKo_AmcAgElEzK`M`}@`aA^F",null],
+["ap_fbgz","apron",null,"~vlcCsbdcClApAtBqCqAkAqBjC",null],
+["ap_fbgz","taxiway",null,"bxlcCcbdcCAR",null],
+["ap_fbgz","taxiway",null,"pwlcC_bdcCPC~AsB",null],
+["ap_fbgz","taxilane",null,"pxlcCubdcCL?XV",null],
+["ap_fbgz","taxilane",null,"tzlcCccdcCWWK?",null],
+["ap_fbgz","taxilane",null,"|ylcC{cdcCCI",null],
+["ap_fbgz","taxilane",null,"~xlcCubdcCCK",null],
+["ap_fbhk","area",null,"bslqCklxcC[r@yEsBZo@}a@qPlA_Exb@tQtZ`M}@nDgUeJ",null],
+["ap_fbhk","apron",null,"jplqCglxcCuAm@t@oBrAl@s@nB",null],
+["ap_fbhk","taxiway",null,"vplqCarxcCQh@",null],
+["ap_fbkg","area",null,"bsooCumgjCp^n]fBeCyUkUxR{VgXiVuQtW}SkSuBlC~^z\\eCdDpCxCjCkD",null],
+["ap_fbkg","apron",null,"xpooC{mgjCy@hA{@w@z@iAx@v@",null],
+["ap_fbkg","taxiway",null,"`rooCoqgjCLALD",null],
+["ap_fbkg","taxiway",null,"zoooCyngjCdAuACY",null],
+["ap_fbmm","area",null,"td~zBcu{pCrAc@yTox@qAb@rPrm@u@Vh@~Ar@MzApF",null],
+["ap_fbmu","area",null,"n{zfC{}gyBdGmHHqBfBKlFsGnbAl_A}Q|UwbAk`A",null],
+["ap_fbmu","apron",null,"t`}fCgufyBkEyDvAgBXK~DpDeBzB",null],
+["ap_fbmu","taxiway",null,"`h{fCihhyBN|@w@CQKGa@JUTGJ@RN",null],
+["ap_fbmu","taxiway",null,"zx|fCgwfyBnAyA",null],
+["ap_fbod","area",null,"rg_bCauadCup@cFiXeB@Qk^oCNoBzeAxH`V~A?K~K]hAiBL@rBrHKjAcFk@",null],
+["ap_fbod","apron",null,"ni_bC}tadCH_Bp@Yf@JK~BwAQ",null],
+["ap_fbod","taxiway",null,"la_bC_xadCfGd@",null],
+["ap_fbod","taxiway",null,"~i_bCstadC@W",null]
+  ]
+}

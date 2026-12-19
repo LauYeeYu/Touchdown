@@ -1,0 +1,34 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cjv7","area",null,"s_t`Ibel{OezAt^e@uSpGiBWgEzEkAXhEl{@uVrL_BTpCnDw@p@vHsDnBTfD",null],
+["ap_ckb6","area",null,"gqsgIz}uaPR}Bv@aF`A{DqD_EWgClAqJaAUv@oCqCkAsBvHsC_E{AxJ`@X}DlTaA`A}Lxz@wJ|a@~I~E|UkqA|DeDlB^pA_HdAD",null],
+["ap_ckb6","apron",null,"ixsgI~iuaP|CdCkBhJ}CeCjBiJ",null],
+["ap_ckb6","terminal","Angling Lake/Wapekeka Airport Terminal","mtsgIxquaPb@^VqAe@]UnA",null],
+["ap_ckb6","taxiway",null,"e_tgIvpuaP|BnB~@a@bA_B",null],
+["ap_ckl3","area",null,"umxaInv}_P{D_V_JjEf@`DeaAlm@vD`S~`@cNve@qJhBg[",null],
+["ap_ckl3","taxiway",null,"a_zaInk~_PxA`J",null],
+["ap_cne3","area",null,"{zjhIpvsjPge@wjC~LcJhe@vjCaMbJ",null],
+["ap_cnm5","area",null,"emqbInnocPdi@sdDcMoHoP~oAoGaI_ShoA|PzV",null],
+["ap_cnm5","apron",null,"mmqbIhhmcPdBmKnInFeBlKoIoF",null],
+["ap_cnm5","taxiway",null,"ubqbIrfmcPiFkD",null],
+["ap_cyaq","area",null,"mjueIn{~{OsU_Jo@bXbMdNnz@xr@vIs\\g{@or@",null],
+["ap_cyaq","taxiway",null,"owueI|m_|OjA_H{IuK",null],
+["ap_cytl","area",null,"ommgIjsscPuHeMcPnb@{^bcA`EhMxv@_bBeBwC",null],
+["ap_czrj","area",null,"{tcbItcjlPcJeIfA{Gu]{VsNuGxD_Q`c@jQ`OjQne@z[iFfLoIwHqQwG}BhE]|A",null],
+["ap_czrj","apron",null,"a|cbI~silPtAuEnGhEuArFoGgF",null],
+["ap_czrj","terminal","Round Lake Weagamow Airport","cwcbI|yilPDYPJEZQM",null],
+["ap_czrj","taxiway",null,"{pcbIrsilPf@_C_C{Aa@`CxBxA",null]
+  ]
+}

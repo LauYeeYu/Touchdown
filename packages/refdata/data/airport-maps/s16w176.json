@@ -1,0 +1,43 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_nfto","area",null,"zm`~Afn}n`@EnDYtHaDLs@`HO|\\oB?c@eHLsbAfCME|UhGI",null],
+["ap_nfto","terminal","Kuini Lavinia Airport","fk`~A`p}n`@?ZW??YVA",null],
+["ap_nftp","area",null,"fpn`Bj}wc`@a@_AlDoGrb@gq@fE_GnE}Gr@h@q@dFcAjF}K|TmB|CwAfBuUjV{GhG",null],
+["ap_nftp","apron",null,"lqo`Bfwvc`@XPh@_Aj@`@l@cAyCkBa@l@jAhAm@bA",null],
+["ap_nftp","terminal","Mata'aho Airport","fto`Blvvc`@UOGLRNHM",null],
+["ap_nsau","area",null,"xslqAj~r|_@IsDxBEn@|ZrEKBrDiEDHdD_CDw@}_@",null],
+["ap_nsau","apron",null,"fylqA`xs|_@bAA?gAeA@@fA",null],
+["ap_nsau","terminal","Asau Airport Terminal","r{lqAbws|_@Ce@\\CBf@]@",null],
+["ap_nsau","taxiway",null,"|vlqAbws|_@pBA",null],
+["ap_nsfa","area",null,"folsA|owx_@fBZJ|@GN@HjDm@DbDeBF?p@h@??`@N?BxBu@?Ir@P??fIDAGDBfBsAAAf@X??bAEZeDAw@hl@|EIBpBGTcA@CrBwCDWnQtGBExCjD??vAnA@?lF{IJmB|AFdb@GlLI|DYhHaA~JgCAwACwAcAcCgCaAcBIaa@jE{k@?s@QABeGF?@gA[wRRuCQao@GG?MDEGsI@gOKa@WWw@?UWCa@LYf@WPo@Fc@Tk@Lk@w@}_@tFcBvA??`ZtDJV~PTxA",null],
+["ap_nsfa","apron",null,"bnlsAjezx_@^?@}@a@??Lo@?KO?\\z@@?^",null],
+["ap_nsfa","apron",null,"pflsA~_{x_@@zDNg@JKv@Ol@AdChBf@@?Z`B@DcJcBAAzAYGcA?IZ?ZhAA?VMFiECWGWSMc@",null],
+["ap_nsfa","apron",null,"tqlsA~lxx_@E{KP?AYbAC@EN?AwAi@?YuAaEJDnIOzC?~@hCAFr@DBX?",null],
+["ap_nsfa","apron",null,"~plsAp_zx_@GCu@L?Np@l@t@JZABu@MY?OW??HD??j@K??J]??s@",null],
+["ap_nsfa","terminal","Samoa Regional Terminal","tslsAjd{x_@@mA|@??lA_A?",null],
+["ap_nsfa","terminal","VIP Lounge","vqlsA|kxx_@?_Ab@A@XH??RK??Rc@?",null],
+["ap_nsfa","taxiway",null,"`elsA|b{x_@dI?RGBQ?WKOaBA[EOKKQC[JyB^aZ",null],
+["ap_nsfa","taxiway",null,"`llsA|_zx_@oFF",null],
+["ap_nsfa","taxiway",null,"`llsA|_zx_@x@an@Di@`@oBAaD[?g@KaAA",null],
+["ap_nsfa","taxiway",null,"bdlsAnqxx_@vHB",null],
+["ap_nsfa","taxiway",null,"hdlsAzbyx_@zGC",null],
+["ap_nsfa","taxiway",null,"lnlsAbdzx_@oAA",null],
+["ap_nsfa","taxiway",null,"~clsAvfxx_@fDChAERMLq@GoKA[IYWU]GoEB",null],
+["ap_nsma","area",null,"||zrAhxkz_@Kki@bEy@FlCSfBDnB\\zGhAtAAbD`IF?VwFAAhBkC@YtJqAVgBM",null],
+["ap_nsma","apron",null,"vd{rAjgkz_@i@@?p@h@??s@",null],
+["ap_nsma","terminal","Maota Aiport Terminal","nd{rAtkkz_@?W_@??[b@??SX??VH??TI??X]?",null],
+["ap_nsma","taxiway",null,"lc{rAtgkz_@gB@",null]
+  ]
+}

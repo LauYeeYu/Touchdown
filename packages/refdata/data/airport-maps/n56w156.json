@@ -1,0 +1,41 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_4k5","area",null,"wat`Jxjsa\\`Bd@bBs]hCv@IfCpATKhCvBh@n@qN}CaAt@}OmDiA|EwaAb@q@Bu@SgCM]mBMsKr`C",null],
+["ap_4k5","apron",null,"cus`J~wra\\jBb@j@uMwD}@_@hIlAXMjC",null],
+["ap_4k5","taxiway",null,"cvs`Jjmra\\l@cO",null],
+["ap_4k5","taxiway",null,"}|s`Jfkra\\`JjB",null],
+["ap_olh","area",null,"_df|Irhof\\_CdGhEnIlAaDtAPb@eAhAXzAsDcV{f@{AYaIuOd@gCAaA_AqBiACwAgCsArDxOp[BxC^zBbDdHClAnB|DjAF`AvB",null],
+["ap_olh","apron",null,"maf|I|yof\\vBqFiD{GwBpFhDzG",null],
+["ap_olh","taxiway",null,"_~e|Ifiof\\_CfG",null],
+["ap_ori","area",null,"mph`Jhh}c\\_HgsAvB[`F`bAzAa@~@tM}CtCw@G",null],
+["ap_pabm","area",null,"qgiiJ`mur\\gB{A\\oQxDu{AW}As@wA{Dm@Y}@d@}C`D]x@mAVgL|DK}@jY{Ark@{Anh@o@p_@",null],
+["ap_pail","area",null,"otwkJn`op\\a@_CQqDBwA`AaH`@kHVsI`_@~HbQfDz@uLvANNeDz@eAfETbARxC_y@jCuF`ENcAbeBt@jDFbJpQzBk@rQeQgC@j^|FXOjUQxHOxB_@lBQn@oAdCgAz@_AJ{AE{@Qy@e@i@s@mAaD]qBeEaa@m@sEmBoHwBuEmAcBaBeB{AgA_Q{D_FuAyAcA{OaN_@oA",null],
+["ap_pail","apron",null,"m_ukJxoqp\\FgMhCLIbMgCI",null],
+["ap_pail","apron",null,"}nvkJ`pnp\\RuFb]jHKxB}Bc@MvDyHeBk@uAyMgC",null],
+["ap_pail","terminal","Iliamna Airport Building","_|ukJtmnp\\j@JPUBe@y@UGdA",null],
+["ap_pail","taxiway",null,"y_vkJffop\\\\sINs@ZU~UbF",null],
+["ap_pail","taxiway",null,"{gukJjaqp\\tGX",null],
+["ap_pakh","area",null,"}dozIvybl\\uDyEkEqDo@aCy@qAwCkGgAKs@yAXcAu@wEKgIc@uAy@o@[w@{AsBs@_De@m@_@Gg@VqBkCc@}@MmAWw@]GY]eBoFdDeYh@Qb@o@f@yFXoIvATj@]EuEdApAv@pD|@rB~A`@bA`G`CZzDbOvBrC`@nCrArDNlB~FnJdE|IpAb@@~Ag@PGtA|AlKHlD_@pCDfEmKhV",null],
+["ap_pakh","taxiway",null,"afpzInm_l\\oBjB~@`G",null],
+["ap_pakh","taxiway",null,"mepzIto_l\\q@mD",15],
+["ap_pakh","taxiway",null,"ykozIzhbl\\YwA",null],
+["ap_paky","area",null,"i|i~Ijxtm\\a@mCmDX}HtR{Lvi@MrItE|F`WklA",null],
+["ap_paky","apron",null,"wlj~Iljum\\j@v@z@iDg@s@_AdD",null],
+["ap_paky","taxiway",null,"mjj~Ipium\\|ApB",null],
+["ap_palb","area",null,"e|c~Ijczj\\cJwa@sEfFwAcHpAyBkAaCOkCv@s@uKih@|BqOla@vcBsErF",null],
+["ap_palb","apron",null,"mkd~I~cyj\\sA_E|A}BpAxE{AbB",null],
+["ap_palb","taxiway",null,"yfd~Itxxj\\eBjC",null]
+  ]
+}

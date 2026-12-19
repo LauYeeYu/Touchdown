@@ -1,0 +1,45 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_hcmh","area",null,"}_~x@sw}kGeT}]mIwNcUe_@og@uz@yYaf@ci@}|@_SzLzAbFkDzA]tEo@pLdD`Ip@?h@bAxBdDxC|B`CzAp@h@jG`Nh@Rx@`A~DtJpBdF~CzG~@Jr@xCGzDNvAe@rC@rGFjBk@fKIjElALl@?bQgAlEtMPGtChKbDxI~FpLbN_Bz^zl@xd@bCxE}S",null],
+["ap_hcmh","apron",null,"gcay@oc`lGwCsFqBhAxCpFnBgA",null],
+["ap_hcmh","apron",null,"yqay@a~`lGkHqLeCzA[e@m@b@~HvMzD_C",null],
+["ap_hcmh","terminal","Hargeisa International Airport مطار هرجيسا","y~ay@ycalGLRHEfBxCYTM]QNSYEBS_@EBQY@KEBYe@XOOWRM",null],
+["ap_hcmh","taxiway",null,"_uay@{`alGyC_F",null],
+["ap_hcmh","taxiway",null,"cy`y@{o`lGsKjG",null],
+["ap_hcmh","taxiway",null,"yyay@{galGEa@P]tIaE",null],
+["ap_hcmh","taxiway",null,"{hay@cgalGsH~E]DQC_@Y",null],
+["ap_hcmi","area",null,"cpn~@m{kqGMDiR~PhkEfzEfO}MytA}{A_VwXtL{KsR_TaMfLm^s`@f@wIpDWCwBeA?F{A[]cMsI?q@s@u@{@EqMoGiDcCwBaCQJYi@y@d@",null],
+["ap_hcmi","apron",null,"cwk~@yrhqGjMqLkPyQkMvLjPrQ",null],
+["ap_hcmi","apron",null,"wxm~@g`kqG~A}A{CaD}A|AxC`D",null],
+["ap_hcmi","apron",null,"ytm~@y{jqG`DuCt@FxEbFAl@gD|CgGaH",null],
+["ap_hcmi","terminal",null,"kdm~@wyjqG^@?bA_@??eA",null],
+["ap_hcmi","taxiway",null,"edm~@}tiqGqBm@mAKy@Sa@_@I_@Da@TYVGt@F",null],
+["ap_hcmi","taxiway",null,"kmm~@_ujqGF`@CX",null],
+["ap_hcmi","taxiway",null,"kmm~@_ujqGPJ^@",null],
+["ap_hcmi","taxiway",null,"mel~@}vhqGa@Jo@G",null],
+["ap_hcmi","taxiway",null,"mrm~@szjqG`DrD",null],
+["ap_hcmi","taxiway",null,"mrm~@szjqGgSqT",null],
+["ap_hcmi","taxiway",null,"qel~@gthqGKq@Nc@nHuG",null],
+["ap_hcmi","taxiway",null,"ugi~@qoeqGn@b@`@JjDh@b@VNd@ATUd@QHi@Bi@[",null],
+["ap_hcmi","taxiway",null,"u{k~@smiqGyErESp@B\\HVnBxBXNZBp@I",null],
+["ap_hcmi","taxiway",null,"ykm~@qtjqGfBeBBOAQEMqDmD",null],
+["ap_hcmi","taxiway",null,"{lm~@i~iqGmIcJnJcJ",null],
+["ap_hcmi","taxiway",null,"}{k~@s_iqGKl@Bb@`@n@~AdBZDn@AtF}ELi@Ac@e@w@yA_B]Ke@Ai@T",null],
+["ap_hcmi","taxiway",null,"}{k~@s_iqGxEoERc@Dc@I]}BiC{@Kg@J",null],
+["ap_hcmv","area",null,"wlby@mt_uGmA_AhByDeHsGs@a@CQwXuVy_@i^o_A{{@{[pj@vy@`j@lUvObf@h`@p@p@jAhCxAfJDr@Gb@yAlFFZFHnBDD`@LLtBOdB[hBm@|As@|AaAtAqAz@kApKoT",null],
+["ap_hcmv","apron",null,"{kcy@iy~tGQeBnAoBtCtBu@jC}Ck@",null],
+["ap_hcmv","taxiway",null,"kgcy@}}~tGhKcS",null]
+  ]
+}

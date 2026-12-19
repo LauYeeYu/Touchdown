@@ -1,0 +1,19 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_enja","area",null,"ul`pLr_vs@^}Bn@d@ze@hcBnd@l{ACnAm@jBW\\QBJl@Eb@Wj@cAqCk@fA_Psj@qBuB_A_DRsGuWg|@iO_k@}GaYAiE",null],
+["ap_enja","taxiway",null,"_{~oLpvzs@dAsC",null],
+["ap_enja","taxiway",null,"cw~oLnwzs@m@qCUyA|AwE",null]
+  ]
+}

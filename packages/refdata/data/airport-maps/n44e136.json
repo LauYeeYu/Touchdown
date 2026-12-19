@@ -1,0 +1,23 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uhtg","area",null,"{jxvGuoggYqBgD}Bqb@[wLlH|@~AvYfAtXkBJ}AE",null],
+["ap_uhtg","taxiway",null,"_kxvG{hhgY_@r@}@d@a@H",null],
+["ap_uhtg","taxiway",null,"_oxvGwehgYfA_E`@_D",null],
+["ap_uhwp","area",null,"wbqpGmlx~Xp}@yqCtM~LOl@@~Bk]dlAj@^Ut@`@^BNmBdGmA_AeUfu@gSmM",null],
+["ap_uhwp","apron",null,"{wopGm{y~X_As@Q]v@aC^?`Ap@i@tB]j@",null],
+["ap_uhwp","terminal","Пластун-Авиа","ktopGm|y~XDKECDQDBHYVPUt@WO",null],
+["ap_uhwp","taxiway",null,"yyopGo_z~XyEqC",null]
+  ]
+}

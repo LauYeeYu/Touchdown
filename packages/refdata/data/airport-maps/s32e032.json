@@ -1,0 +1,41 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fahl","area",null,"h_`jDwl~cEuU}A[jDcED_DRZaHy]kDoKqA|@gU~CGta@~Ltg@zJu@`D_B|COJ",null],
+["ap_fahl","apron",null,"`}~iDan~cEhD`@VeCuDa@KdC",null],
+["ap_fahl","taxiway",null,"ra_jDmq~cE^sD",null],
+["ap_farb","area",null,"pvmnDggzbEaE`IgDcCa@x@eJsGUaBka@qYLQKs@{B{Ac@|@QMGNIEAh@aBoABEOBWf@GE[n@M@SMGNTRI\\TPSb@cAPKAsF{DC{@t@yAM_AeBoArG}L~^tWHAFN|h@l_@",null],
+["ap_farb","apron",null,"biknDwo{bEfD`CfAiBVCoByAkBHOL[l@",null],
+["ap_farb","apron",null,"lfknDwj{bERc@_@Y^u@pA_@x@f@Bh@`BlAENBNKRD^Mn@EHMIDG[SRa@c@Y[p@]G{BaB",null],
+["ap_farb","apron",null,"lnknD{e{bEOKLo@E_@JSAUPY\\@J`@Sd@IECDBNGN?JWh@",null],
+["ap_farb","apron",null,"twknDgk{bE[n@}AiAELIEb@gAdBxA",null],
+["ap_farb","terminal","Richards Bay Airport Terminal","xuknDug{bEaBoABEOBWf@_@UDKEGZo@FAHLJUFFKVl@KtAdAGNIEAh@",null],
+["ap_farb","taxiway",null,"`rknDkt{bEw@BOFoBzD",null],
+["ap_farb","taxiway",null,"boknD}r{bEAXHZvDhCTBTGd@q@",null],
+["ap_farb","taxiway",null,"bqknD{o{bEMCMFaAnB",null],
+["ap_farb","taxiway",null,"btknDwm{bEh@fAd@^HCHQGkA",null],
+["ap_farb","taxiway",null,"fnknDoq{bEk@HeA@_@h@",null],
+["ap_farb","taxiway",null,"fpknDwo{bE@QGM",null],
+["ap_farb","taxiway",null,"joknDgq{bEQMQD",null],
+["ap_farb","taxiway",null,"jrknDkn{bE@KEI",null],
+["ap_farb","taxiway",null,"jrknDkn{bEsB`EaAq@",null],
+["ap_farb","taxiway",null,"pkmnD}gzbEJXA^i@hAQJUBi@QiE{C]]Om@_@mDM]]_@",null],
+["ap_farb","taxiway",null,"twknDsn{bE@a@SY",null],
+["ap_farb","taxiway",null,"twknDsn{bETK^F",null],
+["ap_farb","taxiway",null,"|pknDel{bED?",null],
+["ap_farb","taxiway",null,"|pknDel{bEq@g@AU",null],
+["ap_farb","taxiway",null,"~pknD_l{bEAE",null],
+["ap_farb","taxiway",null,"~rknDqn{bESD",null]
+  ]
+}

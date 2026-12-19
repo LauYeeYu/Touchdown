@@ -1,0 +1,30 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_aykv","area",null,"bqwNyjow[}x@~pAEtBeHzKfNvId\\oh@t@e@pAqB^Xv@mAFK[UpAwBFqAlI_NfLmQvBaAlCkEsCcBQB_LeH",null],
+["ap_aykv","apron",null,"rxvNcimw[d@w@LcApAiB^Sp@eA~@l@_FvHw@e@",null],
+["ap_aykv","terminal","Kavieng Airport terminal","x~vNokmw[v@mATPw@lAUQ",null],
+["ap_aykv","taxiway",null,"lzvNaimw[b@m@FS?w@",null],
+["ap_aykv","taxiway",null,"rvvNkpmw[YEc@N",null],
+["ap_aykv","taxiway",null,"r|vNilmw[_EaCKU@i@",null],
+["ap_aykv","taxiway",null,"tqwNgynw[NqARKL?JFDL?HKNc@P",null],
+["ap_aykv","taxiway",null,"tzvNsmmw[d@Gv@cANERL?LcA~A",null],
+["ap_aykv","taxiway",null,"x~uNcqlw[IhAEJKFYCKYHQ^K",null],
+["ap_ayse","area",null,"`kfOkht~[|Aj@x@iE|AeDtA}BxCeU~Ky_@EGY{Gb@sECMQIi@MYZc@lB]`@sAbGm@hAgCPg@rJj@vBgNfu@",null],
+["ap_ayse","apron",null,"jyfOmcv~[tAPLg@KEV_BuAKYfC",null],
+["ap_ayse","terminal",null,"j{fOwgv~[V?@GWEAL",null],
+["ap_ayse","terminal",null,"tzfO{gv~[PBDWSCCV",null],
+["ap_ayse","taxiway",null,"h|fOmcv~[bAR",null]
+  ]
+}

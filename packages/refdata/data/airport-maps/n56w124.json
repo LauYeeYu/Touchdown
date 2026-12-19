@@ -1,0 +1,30 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cynh","area",null,"q{~tIffqgVwB{a@{Ad@mSueCwCnAvSzgC{EnCpC`WlErA|EeA",null],
+["ap_cynh","apron",null,"wc_uIdupgVoAh@fAbLWJw@BCNBNP`@lAl@|CkA]cEkAd@{@cJ",null],
+["ap_cynh","taxiway",null,"{`_uItzpgVTvC",null],
+["ap_cyxj","area",null,"auhvIppa`VvAAtZqp@`~@?lLaW@qvCaFwKanAAcZyo@uJ`ThHxOAnr@K?@hKnM?AjPeB?@jeAa@@?L{Yfo@Af\\gIfQtMhYfTcX",null],
+["ap_cyxj","apron",null,"sjhvIj~|_V?`TiD??qEMAAkEPA?oAq@??gAZ@EaGVW?k@_@A?eBd@??ZjA??uAd@AJQAuZo@??aCmA@A}CjA??y@t@?AgFj@?dAvBVfB?~B|@pB?f\\wBtEe@vF",null],
+["ap_cyxj","apron",null,"{khvI|t~_VWm@oC@?uIlCAXm@?pL",null],
+["ap_cyxj","terminal","YXJ","gnhvIzd|_VJ??t@F??`@\\?@eBJ??aDM??e@U??HWDCdE",null],
+["ap_cyxj","taxiway","A","ikhvIls}_VCl{@Br@H`@j@hA",null],
+["ap_cyxj","taxiway","B","gkhvIbd{_VAkPDYr@sA",null],
+["ap_cyye","area",null,"eucfJnddkVcCpP|Cfm@h^tsBnL`R`Ktb@jIzIxMaPqg@wpBjBq`AvC}eAs]uSyRzh@",null],
+["ap_cyye","apron",null,"}bcfJh|ekVtC{Hv@iOqBo@VkDlBr@tAgVgMk^~BoExI`WzBt@uCji@`@dGaAfRqGS@kA",null],
+["ap_cyye","terminal","Fort Nelson Regional Airport Terminal","y_cfJ|qekVJmBHBJcBNDKhBHBIpAICAXYM",null],
+["ap_cyye","taxiway","A","_ccfJj}ekVyCK]JeB`C",null],
+["ap_cyye","taxiway","B","mlbfJt~ckVqG_B",null]
+  ]
+}

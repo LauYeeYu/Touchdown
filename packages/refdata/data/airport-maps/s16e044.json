@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_bsv","area",null,"brt~Aorg~GjCnAyRrYcSrXYP_Cm@lSwZeJcHdCaCtInGfOmT",null],
+["ap_bsv","terminal","Terminal 01","|{s~A_{f~GNQOMMPLL",null],
+["ap_fmcv","area",null,"pb`iAercnGb@sV_LWaA^qF}InV?rAcc@vAyBnBcGfAHGfMVn@k@zOt@n@zBb@n@dBZxCCz@PvAFjIuIDuA`\\o@jA_EyF",null],
+["ap_fmcv","apron",null,"xp`iAgsdnGLcEtADMbEuAE",null],
+["ap_fmcv","taxiway",null,"xp`iAssdnGgFU",null],
+["ap_fmcv","taxiway",null,"~i`iAsydnGdFT",null],
+["ap_fmcz","area",null,"pjdmAarksGtDZxFL^XVIdH]d@Fp@M~b@iTH@lC|FMLQE{XnNHhAAT_AxCKnB@TLb@?b@Pj@?Z[XQBOLkCbDoBxAaCf@k@f@aCXyDD_@IkAIiAYkAD}@RwCJWDq@^aCn@mCOm@BUFgTrKW@[^GAg@v@g@a@uA]|@wAGwBzCiFXq@TJhAcBn@\\\\c@uAmA`@a@JRJGHRZOQWJEC_@NE@G_G{LmAmBE{@l@AlAMhDs@pDo@P@KdAn@RNe@t@RNd@VLrBJhAGr@BbD_ABcC`B?rAH",null],
+["ap_fmcz","apron",null,"b`dmA}|jsG_AoBhFkC`ApBGL}Az@e@D_Bx@",null],
+["ap_fmcz","apron",null,"hndmAmmksGhCmA`ERuG|Cu@cB",null],
+["ap_fmcz","apron",null,"rmdmAwnksGRd@b@UWk@ULBDMF",null],
+["ap_fmcz","apron",null,"tpcmAy|jsGeBoD|ImEdBpDoIfEMB",null],
+["ap_fmcz","apron",null,"xodmAgjksGaD|Aw@aB`@UQYd@UNXZO[q@`Ae@pAvC",null],
+["ap_fmcz","taxiway",null,"hbfmA{|ksGd@GtB?DSC_@IMUKQAYFQPGZ",null],
+["ap_fmcz","taxiway",null,"~kcmAqijsGQGW@YPIR?VHTPNVD|@mBZ]",null],
+["ap_fmcz","taxiway","A","nycmAsqjsG^]NYDg@Ce@qCcG",null],
+["ap_fmcz","taxiway","A","xzcmAivjsGXZb@P`@Bt@M",null],
+["ap_fmcz","taxiway","B","hjdmAq{jsGQD[A]U",null],
+["ap_fmcz","taxiway","B","jedmAu`ksGx@a@",null],
+["ap_fmcz","taxiway","B","jgdmAyyjsGR]@a@uA{CcD`B",18],
+["ap_fmcz","taxiway","C","fmdmAeiksGbDxG",21],
+["ap_fmcz","taxiway","D","drdmAclksG~C|G",21],
+["ap_fmnm","area",null,"h~s~A}}|yGfQiS_BsBWm@sA{Ay^hc@wQbTwk@lr@pEhEl]ab@fEqEnBdBbF|Ej@G|A|A|@oCn@s@l@Mn@c@b@DTE`Au@@q@|AkBHW@qAOu@MiB{D_DgE|E_C{Bt[q`@",null],
+["ap_fmnm","apron",null,"pps~Aix{yGwBoBwDpEcAbAHREd@gBtBpAjA`AiALHtHaJ",null],
+["ap_fmnm","terminal",null,"pks~Aun{yGJOZXd@c@ACFILLPUBBJMECRUy@w@EFCCEFBBKJCAGNCCEDBBGHCCEDB@OJBBOHAJk@p@PPV[",null],
+["ap_fmnm","taxiway",null,"`es~Ait{yGTDvA@x@p@",null],
+["ap_fmnm","taxiway",null,"dfs~Ais{yGHh@GT}AnBCJDLh@`@",null],
+["ap_fmnm","taxiway",null,"lxr~Aqz{yGz@Y`ACp@T|I`I",null],
+["ap_fmnm","taxiway",null,"vds~Aoo{yG@Pl@h@",null],
+["ap_fmnm","taxiway",null,"vfs~Aat{yGb@QpCaDLGl@Jn@l@",null],
+["ap_fmnm","taxiway",null,"vis~Auv{yGZILBdA`A",null],
+["ap_fmnm","taxiway",null,"|}r~Ayz{yGUk@Es@JoA",null]
+  ]
+}

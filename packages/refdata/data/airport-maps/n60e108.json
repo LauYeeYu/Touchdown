@@ -1,0 +1,18 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uike","area",null,"_y}tJktgrS}p@guDgH}^cFxFrYzmBoClHsImUqBdGbIz[f@|E^|KXpCfDbF`@LzDrMfAeCrDxJtCzCpNvTzCmH",null],
+["ap_uike","terminal","аэропорт Ербогачён","uv~tJiohrS^}@Qi@MZM_@Q`@^hA",null]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_htdo","area",null,"|`td@wohyEE|Jc@vDQh@f@Te@~@kAfISn@a@l@rBxAJjOG~QkAAApLc@??XT??~EiB@AzAS?ErFD??NLV?xB~CG`@f@Ed^d@f@jDfAv@cAf@uCHiZJ?f@kq@f@@FkD@sZBkHFMEYi@mAp@y@c@y@Z[g@wBGqB|@c@WcBBGVGBKMQMoEFoGh@s@qCcJyBDCxJSV?|D_ADDtDVH[hC[Z",null],
+["ap_htdo","apron",null,"l}sd@mxeyEAd@T@Cj@|AHD{AqBGAD",null],
+["ap_htdo","apron",null,"n`td@iceyERgMGI}BACrCD?KvBP@Q`EzBB",null],
+["ap_htdo","terminal",null,"h|sd@_ieyER@KdCWANeC",null],
+["ap_htdo","taxiway",null,"h`td@{qeyEDj@a@tJ",null],
+["ap_htdo","taxiway",null,"jbtd@upeyELEP?NP",null],
+["ap_htdo","taxiway",null,"n`td@cpeyE@KNMhACPO",null],
+["ap_htdo","taxiway",null,"t`td@cxeyEKfE",null],
+["ap_htdo","taxiway",null,"tftd@u{hyEs@cA?[DK^KP?",null],
+["ap_htdo","taxiway",null,"vbtd@gheyERFFL",null],
+["ap_htdo","taxiway",null,"v}sd@mzeyEbCT",null],
+["ap_htdo","taxiway",null,"x_td@{heyEb@L",null],
+["ap_htdo","taxiway",null,"|`td@mheyE[FKP",null],
+["ap_htdo","taxiway","A","d`td@{leyEFSdBcDJ]",null],
+["ap_htdo","taxiway","B","tctd@}heyEORgAC",null],
+["ap_htdo","taxiway","N","t`td@cxeyEd@s@",null],
+["ap_htdo","taxiway","N","zatd@wyeyEhAJ",null],
+["ap_htir","area",null,"bewm@y`fyE`AkH|kA~PdBgCbBf@hByCz@Rd@m@~@TFLpIp@Q~A`BR]nBbEhA~JbD`@Pd@d@RXHdAJjCI~BEJqEiAoB_@aOoBoAe@qF}@azAyS",null],
+["ap_htir","apron",null,"~fzm@ateyEzAJd@kDkAQu@pD",null],
+["ap_htir","terminal",null,"|fzm@yzeyE@SF@@E`@JCPi@E",null],
+["ap_htir","taxiway",null,"bezm@koeyElAqHm@KuGdG",null],
+["ap_httb","area",null,"zs}]swkgEvC_BhBv@pCrLqd@nw@dRzKr\\si@xAnIpI{AoE{Y|z@uqAqFkEmDzCkCCmKjPaHpAaBjCmErIyRvH}FkZqI@jBdYf@r@c@Rm@h@{Gv@xApN",null],
+["ap_httb","taxiway",null,"`v}]g_lgEZvAT?HK?UKO",null],
+["ap_httb","taxiway",null,"`}}]ealgERrADDLC?K",null],
+["ap_httb","taxiway",null,"h{}]u`lgETrANBDICG",null],
+["ap_httb","taxiway",null,"pc~]{clgE[[YCcCf@_DbAaCd@Nh@jHoA",null],
+["ap_httb","taxiway",null,"rj~]_ckgEPm@Bm@Ei@",null],
+["ap_httb","taxiway",null,"ty~]mxkgE?]IQ]U",null],
+["ap_httb","taxiway",null,"xj~]khkgETTTFX?TIb@g@",null],
+["ap_httb","taxiway",null,"xx}]_`lgEXtAR@LKA[OK",null],
+["ap_httb","taxiway",null,"za~]{dlgETQFa@",null]
+  ]
+}

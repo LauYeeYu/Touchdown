@@ -1,0 +1,39 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_sbts","area",null,"kfqLnmotInEyAkO_oB{Kt@fHz|@_@lBeD|@|Mnm@vCS",null],
+["ap_sbts","apron",null,"_uqLxentIWkC~AOTjC}AN",null],
+["ap_sbts","taxiway",null,"erqL`cntInBO",null],
+["ap_sbts","taxiway",null,"itqLxdntIVKj@k@",null],
+["ap_sbts","taxiway",null,"mtqLllltISi@g@i@IO@SLQTCJF",null],
+["ap_sbts","taxiway",null,"shqLr{ntIVf@b@RNVARMNWDSI",null],
+["ap_sbts","taxiway",null,"unqLpbntI\\BXLXd@",null],
+["ap_sbts","taxiway",null,"wlqLx_ntIAVM`@QN[L",null],
+["ap_sbts","taxiway",null,"{tqL`bntIZ?f@ZPB",null],
+["ap_smpa","area",null,"mzkSj}lqI~BsAm\\yf@Li@fAq@oAgBaBjAuNkTyBVxn@xaA",null],
+["ap_smpt","area",null,"q`kTh}`oIdBqAmAsFwBkIPa@EQOSUk@iAuBoAh@wBj@{AyC]l@hAvDxB^j@`B?dDxAnAb@pBJhAnAdC@Vx@F",null],
+["ap_smvg","area",null,"ie_KlbktItc@}ZvArBuc@|ZwAsB",null],
+["ap_sooa","area",null,"}mhUfpzhIzBy@wY}e@nD_CmAiCi@s@@o@}Ao@OJq@k@qAEe@o@QJo@e@Mb@o@KmCoEwBnA~ElI~a@~p@",null],
+["ap_sooa","apron",null,"eciUv_yhIm@gAgAv@T^ETGFeBbALPdEcC",null],
+["ap_sooa","taxiway",null,"giiUlcyhIS?OG",null],
+["ap_sooa","taxiway",null,"miiUpdyhIAQFQtBuA\\kA",null],
+["ap_sooa","taxiway",null,"yeiU`ayhIt@a@@OIQ",null],
+["ap_sooc","area",null,"kvjRlym~H`DKYcXQiDKgEpBh@j@_@m@}B}By@OaDCyCGm@?{EyBJ]vFvAps@",null],
+["ap_soos","area",null,"{z_UbwvcILa@Qo@[S_ACkB[gGwAmTyFy@_AwAg@sA]}@u@yHyAiAu@{EkCs@y@sDi@]nBs@?WDi@Vh@pABPo@vATd@V?h@QhA|@tB`@dD|@`GpAvL`Crc@xJd@DV]\\EZW",null],
+["ap_soos","terminal","Aérogare de Saül","{bbU|xucICJJBDOM?",null],
+["ap_soos","taxiway",null,"cbbU|{ucIAy@De@TCNF",null],
+["ap_soos","taxiway",null,"u_bU`avcIy@]QOG]DwA",null],
+["ap_soos","taxiway",null,"y`bU`yucIBd@GLe@f@",null]
+  ]
+}

@@ -22,6 +22,7 @@ Built by `packages/refdata` and shipped with the web app as versioned JSON. Rebu
 |---------|--------|---------|-------------|-------|
 | Airports | [OurAirports](https://ourairports.com/data/) `airports.csv` | Public domain | ident, type, name, lat/lon, elevation, iso_country, municipality, icao_code, iata_code | Two tables (below, "Airports"): `airports` (`large_airport`, `medium_airport`, and any airport with an IATA code) and `airfields` (the other open airfields, seaplane bases, heliports and balloon ports with an ICAO code). |
 | Runways | [OurAirports](https://ourairports.com/data/) `runways.csv` | Public domain | airport_ref, le_ident, he_ident, both ends' lat/lon, width_ft, closed | One table, `runways` (below, "Runways"), for a flight's globe zoomed in on an airport. |
+| Airport maps | [OpenStreetMap](https://www.openstreetmap.org/) through the Overpass API | ODbL | aeroway=aerodrome (icao, iata), apron, terminal (ref, short_name, loc_name, name), taxiway and taxilane (ref, width), gate (ref) | Files by cells of 4° (below, "Airport maps"), for a flight's globe zoomed in on an airport. Credited on the globe while shown and in the footer. |
 | Airport time zones | [airportsdata](https://github.com/mborsetti/airportsdata) | MIT | icao, iata, lid, tz | Joined to OurAirports by ICAO, then IATA, then the FAA identifier, within 100 km; else the country's zone where it has one. An airfield with neither takes the zone of the nearest airport in its country that has one, within 100 km, and is left out beyond. |
 | Airlines | [Wikidata](https://www.wikidata.org/) (P230 ICAO, P229 IATA, P576 dissolved) | CC0 | codes, name, country, dissolved date | Best open source for validity dates. |
 | Airlines (fill gaps) | [VRS standing-data](https://github.com/vradarserver/standing-data) airlines; [Mictronics](https://github.com/Mictronics/aircraft-database) operators.json | CC0; ODC-By | name, ICAO, IATA, callsign, country | |
@@ -47,7 +48,7 @@ An airport in neither table is added by the user (`airport_overrides`, [10](10-d
 
 ### Runways
 
-Built. A flight's globe, zoomed in on an airport, draws its runways under the track's taxiing ([23](23-tracks-and-maps.md), "Maps in the app"). `npm run build-runways -w @touchdown/refdata` (`scripts/runways.ts`, after `build-data`, since it reads the airports file that downloads and the tables it writes) writes `data/runways.json`:
+Built. A flight's globe, zoomed in on an airport, draws its runways under the track's taxiing, with its map (below, "Airport maps") ([23](23-tracks-and-maps.md), "Maps in the app"). `npm run build-runways -w @touchdown/refdata` (`scripts/runways.ts`, after `build-data`, since it reads the airports file that downloads and the tables it writes) writes `data/runways.json`:
 
 | Part | Rule |
 |---|---|
@@ -56,6 +57,20 @@ Built. A flight's globe, zoomed in on an airport, draws its runways under the tr
 | Columns | `airportId`, each end's designator and position (`leIdent`, `leLat`, `leLon`, `heIdent`, `heLat`, `heLon`), `widthFt` (null when unknown). |
 | Left out | A runway whose middle lies over 10 km from its airport's position, as the longest runways are about 5.5 km: OurAirports places a handful far away (one 1,349 km). |
 | In the app | Loaded only when a flight's globe is first zoomed in on an airport (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. |
+
+### Airport maps
+
+Built. Zoomed in on an airport, a flight's globe draws its grounds, aprons, terminals, taxiways and gates under the track ([23](23-tracks-and-maps.md), "Maps in the app"), so the runways read as their airports', and the taxiing as the way it went. `npm run build-airport-maps -w @touchdown/refdata` (`scripts/airport-maps.ts`, after `build-data`) asks a public Overpass API server for OpenStreetMap's (ODbL) and writes `data/airport-maps/<cell>.json` (`airport_maps`):
+
+| Part | Rule |
+|---|---|
+| Asking | The world in bands of 5° of longitude, one request at a time, each with the usual limits (5 minutes, 512 MB) that a busy server can still make room for. A band too large for them (the server runs out of time or memory, or its gateway gives up waiting, 502 or 504, twice in a row) is asked in halves of latitude, and those in halves again. A busy server's request is made of the next of four public servers, and after a round of all four the build waits ten minutes more each time, about two hours in all before it gives up. Answers are kept in `packages/refdata/.cache/`, so a build that stops goes on where it was. |
+| Rows | About 11,400 airports and airfields with their grounds, 7,600 terminals, 31,800 aprons, 243,000 stretches of taxiway and 18,600 of taxilane, and 21,300 gates. |
+| Grounds | The `aeroway=aerodrome` area whose ICAO code, else IATA code, is a table's airport's or airfield's, its position inside it or within 2 km of its box; of several, the nearest. A multipolygon's split ways are joined into rings. |
+| Parts | Aprons, terminals, taxiways, taxilanes and gates, each given to the airport whose grounds hold its middle point (the smallest, where grounds lie inside others). Those at no table's airport are left out. |
+| Columns | `airportId`, `kind` (`area`, `apron`, `terminal`, `taxiway`, `taxilane`, `gate`), `ref` (a terminal's shortest name, a taxiway's or a gate's ref), `shape` (Google's encoded polylines at 1e-5°, one a ring or a line, joined by spaces), `widthM` (a taxiway's, where given). |
+| Simplified | Douglas–Peucker within 2 m, two pixels at the globe's nearest. |
+| Files | One a cell of 4° by 4° of the airports' positions (`airportMapCell` in `src/airportMaps.ts`), 1,219 files and 21 MB in all, the largest 340 KB, so the globe reads only the cells it shows (`apps/web/src/lib/airportMaps.ts`), each once a session. The share page reads them the same way. Cells of 2° made three times as many files, and each is built twice (the app's and the share page's) with a source map, which the Worker's limit on files has to hold. |
 
 ### Stamps' tables
 

@@ -1,0 +1,18 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ulmx","area",null,"wbazKc`gaFaDrOyIua@b@oAb@b@|@yCb@{@Vj@jb@ywArDxKcSvu@{CtYk@|Ms@dDk@Ry@m@",null],
+["ap_ulmx","terminal",null,"qbazKyagaFG]\\y@F\\]x@",null]
+  ]
+}

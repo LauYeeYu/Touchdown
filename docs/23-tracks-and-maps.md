@@ -97,7 +97,17 @@ Where it shows: a flight's page (the times strip's last cell, with how much furt
 - Desktop overview maps: Equal Earth, full width, cropped to the latitudes the period covers and 12° more, no further than 58°S and 82°N (Antarctica and the Arctic Ocean stay out). A route that goes past those (Santiago to Sydney reaches 62°S) moves that edge to 6° beyond it, so no route is cut. The central meridian is chosen so the map's edge falls in the widest band of longitudes with no flights or spots, so routes such as trans-Pacific ones are never cut.
 - Phone overview maps: a disc centred on the period's routes (an orthographic globe when they fit on one hemisphere, an azimuthal equal-area disc otherwise), cropped to the routes, so the map stays about as tall as it is wide instead of a thin world strip.
 - Flight maps: an orthographic globe centred on the route.
-- The interactive globe (Statistics, and the Map / Globe switch on flight and airport pages, [31](31-ui.md)): a canvas orthographic globe that can be turned and zoomed. A one-flight globe draws the whole recorded track, its taxiing included, and zooms in to a metre a pixel to show it ([31](31-ui.md), "Globe"). Zoomed in on an airport, it draws the runways under the track ([13](13-reference-data.md), "Runways"): each at its width in the `runway` map neutral, with its ends' designators ("04L", "22R") beyond them once it is 60px long on screen, placed where no airport's code or other designator is. They fade in as the land fades out. Overview globes draw tracks cut to 400 points.
+- The interactive globe (Statistics, and the Map / Globe switch on flight and airport pages, [31](31-ui.md)): a canvas orthographic globe that can be turned and zoomed. A one-flight globe draws the whole recorded track, its taxiing included, and zooms in to a metre a pixel to show it ([31](31-ui.md), "Globe"). Zoomed in on an airport, it draws the airports in view under the track, fading in as the land fades out (`components/globeAirports.ts`, the map neutrals in [DESIGN.md](../DESIGN.md)):
+
+  | Part | Drawn | Source |
+  |---|---|---|
+  | Grounds | Filled in the land's tone, their boundary a hairline | OpenStreetMap's aerodrome area ([13](13-reference-data.md), "Airport maps") |
+  | Aprons and taxiways | In the pavement's tone, a taxiway at its width (OpenStreetMap's, else 23 m, ICAO's for the largest airliners) | OpenStreetMap |
+  | Runways | Stronger, at their width | OurAirports ([13](13-reference-data.md), "Runways") |
+  | Terminals | Between the two | OpenStreetMap |
+  | Words | Each other airport's code at its position (the flight's own have their dot), terminals' names in their middle ("T5", and "T4" for a bare number), runways' designators beyond each end once a runway is 60px long, taxiways' letters on a stretch 80px long, and gates' numbers once a pixel is at most 2 m, best first, each left out where it would cover another | |
+
+  While OpenStreetMap's data shows, the globe credits it in its bottom corner ("Airports © OpenStreetMap contributors", ODbL), as the footer's credits do. Overview globes draw tracks cut to 400 points.
 - Labels are placed so they never overlap each other, a marker, the frame edge, or what lies over a globe (its credit, hint and buttons); a label that does not fit is dropped and stays available on hover.
 
 - Drawn with d3-geo on Natural Earth land (world-atlas) as SVG, no map tiles.

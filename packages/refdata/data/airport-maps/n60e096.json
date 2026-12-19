@@ -1,0 +1,18 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_unib","area",null,"ktlwJ{u~jQ^qYyXm}CeIoZyJ}CeDzH?~Cz@xJxBzOpCpXjAq@r^txCvFyB",null],
+["ap_unib","apron",null,"e`nwJ{bdkQaCwTjA}@bCpTmAbA",null]
+  ]
+}

@@ -310,6 +310,10 @@ export function FlightDetail() {
         samples={samples}
         takeoff={takeoff}
         marker={marker}
+        airportMark={(id) => {
+          const a = ref.airport(id);
+          return a ? { code: primaryCode(a), at: [a.lon, a.lat] } : null;
+        }}
         head={mapHead}
         label={t("flights.detail.map.globe", routeWhat)}
         onAirportClick={reachable("/airports/$id", undefined) ? (airport) => navigate({ to: "/airports/$id", params: { id: airport } }) : undefined}

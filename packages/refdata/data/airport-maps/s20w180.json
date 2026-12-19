@@ -1,0 +1,29 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_nfci","area",null,"npikBfvrea@KhDgy@wCq@q@?sB~@aBnAIJ^AnAjv@nC",null],
+["ap_nfci","terminal",null,"fwgkBzorea@R@DMYA?L",null],
+["ap_nfkb","area",null,"zvihBt`ofa@MkBy@C}KpE{KtFyL~GQb@h@r@jDoAlFqCr@t@fAw@tAwBpCkB`Co@`C]hB_CvDy@",null],
+["ap_nfnh","area",null,"zxdeBdlrga@fA`@p@EDMCMNOT\\ZLh@a@n@K`BIpEDGUxB?FRt@IdJQhAxAt@D`AGhHQtAu@fMERk@n@i@He@Ma@UQqBU}M@uWh@sD?gBGmE]]QiAj@q@d@[NGAcAf@}@xAEX",null],
+["ap_nfnh","taxiway",null,"jjfeBxjrga@EmB",null],
+["ap_nfnh","taxiway",null,"v`feBfkrga@YoB",null],
+["ap_nfnk","area",null,"`x`nBnslba@pu@in@lD~E_ItGq@}@mk@re@_CaD",null],
+["ap_nfnk","apron",null,"xibnB`rkba@n@o@k@o@o@n@j@n@",null],
+["ap_nfnk","terminal",null,"nkbnBxqkba@OVQSRULP",null],
+["ap_nfnm","area",null,"dnzdBje|ha@zEwKvXel@aDqBmClHuEtKqNfZgBy@]n@k@bBA`@VNQd@\\PHVYfAbC~A",null],
+["ap_nfnm","apron",null,"zlzdB~`|ha@}@e@?Mb@{@`Ab@g@jA",null],
+["ap_nfnm","terminal","Matei Airport","njzdBd_|ha@WML]RLABBBKT",null],
+["ap_nfnm","taxiway",null,"rmzdBz`|ha@G?e@UKMCIRe@HATJIbA",null]
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_flcf","area",null,"dapgAsbweEdAJj@yE|@FLkAw@SpGyo@_AIqB~OgCnU}AxQ",null],
+["ap_fwka","area",null,"hyu{@eoymEjVmTld@_b@`EmDn@eAfAqAnFgF{B_CsTxM}@kBgG~Ev@z@kAlAf@p@KVz@j@q[~XgHzHoHvIvAxC",null],
+["ap_fwka","apron",null,"tjw{@mf{mEvAsAq@s@wApAp@t@",null],
+["ap_fwka","taxiway",null,"bnw{@oe{mEX@",null],
+["ap_fwka","taxiway",null,"jkw{@}g{mEN?fAlA@JEN",null],
+["ap_fwka","taxiway",null,"zkw{@}g{mE?M",null],
+["ap_fwuu","area",null,"dw{dAgnrnE}AkBm@]o@Oc@C_ADsJdBGYy@PYCWk@eIlA}Ar@Vp@e@N^pAsPxDiKlC_Y|GgPlEyAl@QVtA~DdEgAr@Fj_AoUld@kL`@i@",null],
+["ap_fwuu","apron",null,"l|zdAkjrnEMk@~Cu@Lj@_Dt@",null],
+["ap_fwuu","terminal","Mzuzu Airport Terminal","v}zdAemrnEd@KEOe@LDL",null],
+["ap_fwuu","terminal","VIP Terminal","p_{dA{mrnE`@KCQc@JDP",null],
+["ap_fwuu","taxiway",null,"fe{dAsjrnETi@AKS[k@K_GrAUVw@pB",null],
+["ap_fwuu","taxiway",null,"t{zdAkgrnEOA]U",null],
+["ap_htch","area",null,"hefs@{abkEROOSjAeAs@y@}ArAqDmEmCzAri@rp@lCaB_b@og@",null],
+["ap_htgw","area",null,"`umu@wa~iEya@E?qdE@OfGcOvAwI\\wDvBkHlSG\\t`BcA@A`AhCOt@tGdA?t@vAFvB?zKeHACnWdB?AtG{AAe@`oA",null],
+["ap_htgw","apron",null,"zomu@ysajElC??{ImC?CnBBjF",null],
+["ap_htgw","terminal","TAA Terminal","|tmu@wyajE?{@\\??IP??`@Q??NF??NI??PR??`@S??Me@??SH??M",null],
+["ap_htgw","taxiway",null,"xdmu@_sdjEG]u@}@EUHSXEPDLT",null],
+["ap_htgw","taxiway",null,"zdmu@sa_jERb@h@p@DLEb@EFOFI?OIMa@",null],
+["ap_htgw","taxiway",null,"zdmu@{yajEzIE",null],
+["ap_htnj","area",null,"phcx@ovhsE_Y|v@oAe@{AdECFnAf@eVxp@fFlBfs@goBiFmB",null],
+["ap_htso","area",null,"|je`A}|dxEuAqAkARDh@D?@N_@Vk@_@@EyAUg@Ac@`@KIkF`Gu@q@mAlAdG`Gek@xl@O\\nFbFbfB{iBwBwBeCmBQBKNDJoNvNaA_AgCvCz@`AoTdU",null],
+["ap_htso","apron",null,"r}d`AgodxEqC{CpD{DzCvC{D~D",null],
+["ap_htso","apron",null,"z_f`AguexEp@r@~AaBs@q@}A~A",null],
+["ap_htso","apron","Old Apron","bee`AyvdxErBsBi@c@QRUWcAl@c@r@\\^f@X",null],
+["ap_htso","terminal",null,"dde`AwzdxEROMOSNLN",null],
+["ap_htso","taxiway",null,"`df`AivexElBjB",null],
+["ap_htso","taxiway",null,"jde`AsndxEwEwE",null],
+["ap_htso","taxiway",null,"zbe`AyudxEp@o@",null]
+  ]
+}

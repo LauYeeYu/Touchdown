@@ -1,0 +1,46 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ensb","area",null,"ser|Mep`}AfRhYfPw{IbDczBtFupEiCi`@?gM}A_CuAn@q@tCqDr\\gBdYo@`Xi@CiAbQyBdc@MK]|PfBvCEnBq@u@]xNFHItCLPk@lUGG[hMJLIbCWTdCpeAKlNoB~@oFnaE}Avp@}Axl@}CrrAp@rO",null],
+["ap_ensb","apron",null,"urq|Mgqo}AtEkuBJq@`ChDc@dRLvDp@|AKtEe@s@]VU`BMbFBvBL~ALl@d@n@QxHwBnOi@lT\\`BVjCPhH[PImEKgBOw@GT]tOgCuDHgC",null],
+["ap_ensb","terminal",null,"kpq|Mm{p}Ai@y@i@fUj@x@f@gU",null],
+["ap_ensb","terminal",null,"uqq|Mg}p}Ah@x@ZmN{@uA]nNRX",null],
+["ap_ensb","taxiway",null,"mhq|Mmiq}ATW",null],
+["ap_ensb","taxiway",null,"o_r|Mela}Ak@tCEx@AdBPxB^?FQHkAGiPGvE",null],
+["ap_ensb","taxiway",null,"q|p|M_}t}A^{FFkBKiCWo@Yt@I~BDnAVjC@nC",null],
+["ap_ensb","taxiway","A","miq|Maqn}A\\g@VuC",null],
+["ap_ensb","taxiway","A","miq|Maqn}A_@wA[aDGeDKmN",null],
+["ap_ensb","taxiway","A","qhq|M_hn}ACgDWyB",null],
+["ap_ensb","taxiway","B","adq|Mmxp}AAsCIkCQsBYqA",null],
+["ap_ensb","taxiway","B","yeq|Msgq}AZ@Zm@V}APaC",null],
+["ap_ensb","taxiway","B","yeq|Msgq}AoAkB",null],
+["ap_ensb","taxiway","C","mdq|Moar}A\\@Ve@l@aE",null],
+["ap_ensb","taxiway","C","sbq|Mcrq}AAwCIsCSoBYoA",null],
+["ap_ensb","taxiway","C","{fq|Mwdr}AlAfB",null],
+["ap_ensb","taxilane",null,"_jq|Mwhr}A_@@UpA]|M@pAFhARtAjBrC",null],
+["ap_ensb","taxilane",null,"_kq|Mqvq}ADjDVzB",null],
+["ap_ensb","taxilane",null,"ajq|Mimq}AWPgAvCQnAMpB",null],
+["ap_ensb","taxilane",null,"elq|Myiq}ATsB",null],
+["ap_ensb","taxilane",null,"emq|Moup}ALkAlAai@LcBNm@",null],
+["ap_ensb","taxilane",null,"iqq|Mioo}A\\fATWHaAN}GLaARU\\nAPpBJ~F",null],
+["ap_ensb","taxilane",null,"mmq|Mwmq}ADrBT`@",null],
+["ap_ensb","taxilane",null,"moq|Mcpp}AJqC`Ae@pCqR",null],
+["ap_ensb","taxilane",null,"ooq|Mi~o}AOmB@qC",null],
+["ap_ensb","taxilane",null,"qiq|Mihr}ASMKTk@dDOnB_Arb@BdCRhA",null],
+["ap_ensb","taxilane",null,"qiq|Mihr}AtApB",null],
+["ap_ensb","taxilane",null,"smq|Mm{o}AuAkBQz@IbE",null],
+["ap_ensb","taxilane",null,"whq|Megr}AST",null],
+["ap_ensb","taxilane",null,"yoq|Mgip}AF}B",null]
+  ]
+}

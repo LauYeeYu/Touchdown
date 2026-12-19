@@ -1,0 +1,39 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_scip","area",null,"bkxdDza|zSVmDZgBJqAAuAFmAZ}A~CwKzA}HLaAr@gBbAXt@iCxLc^nLyZYU`AmFl@sBjDkG~@cD`BmHTmAGiBuIeEoDjJsF~OeDjFcc@f`AUZuLx\\eDtJoA~DcC`H?^\\pDHL`Bl@]dAsAd@cBnDqAtBf@XsEhSrHzDpHjDfCaIlByHu@EM[sD_BlIiV`@Y?g@NA?q@`DDXoADHv@g@Vi@fC@",null],
+["ap_scip","apron",null,"vixdDtfzzSTq@k@WUp@j@V",null],
+["ap_scip","apron","CIV","lowdDl_|zSdD|AnDuJmDcBgDzJ",null],
+["ap_scip","apron","MIL","jaxdDz`|zS~DgLdB~@iEzLgB{@JW",null],
+["ap_scip","terminal","Aeropuerto Internacional Mataveri","dkwdDha|zS^gA`@RCHB@X[BBQ^D@CFHDTm@HBSl@d@R@EPFOb@SKEN_Bo@CFQI",null],
+["ap_scip","terminal","Aeropuerto Mataveri","vowdDha|zSJYLFKXMG",null],
+["ap_scip","taxiway",null,"`gxdDjt{zS\\THl@mC`Ic@TO@[M",null],
+["ap_scip","taxiway",null,"b}wdDdy{zSf@?ROV_@",null],
+["ap_scip","taxiway",null,"ddxdDtr{zSi@A_@J",null],
+["ap_scip","taxiway",null,"dvwdDf_|zSHJnClA",null],
+["ap_scip","taxiway",null,"dvwdDf_|zSUe@a@a@",null],
+["ap_scip","taxiway",null,"h~wdDb_|zSOSGa@?_@F]@e@COSS",null],
+["ap_scip","taxiway",null,"jaxdDz`|zSuCqA",null],
+["ap_scip","taxiway",null,"lbxdDvq{zSrCrA",null],
+["ap_scip","taxiway",null,"lcxdDno{zSEN@j@HXPN",null],
+["ap_scip","taxiway",null,"lywdDda|zSVb@?n@",null],
+["ap_scip","taxiway",null,"lywdDda|zS\\BREt@w@^IR@",null],
+["ap_scip","taxiway",null,"rlwdDna}zS_BdAy@r@CXTl@TNXO",null],
+["ap_scip","taxiway",null,"vyydDxxwzS@}@CqCF]\\IN@RND\\A`@",null],
+["ap_scip","taxiway",null,"zywdDhw{zSc@DIF}@lCKN[J{AMEDG`@FZPPND",null],
+["ap_scip","taxiway",null,"zywdDhw{zSoAm@_@@KFk@~AFNVN`@A",null],
+["ap_scip","taxiway",null,"zywdDhw{zSvCvA",null],
+["ap_scip","taxiway",null,"|wxdDtbzzSHcCj@iBP?LHLRBRG`@k@j@",null]
+  ]
+}

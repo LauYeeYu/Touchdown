@@ -1,0 +1,40 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uaat","area",null,"oqgrGypv}MoJnTySl^}m@?ieEqjB`]ciCds@vXzm@zOpnA|pAzcAdcA",null],
+["ap_uaat","apron",null,"wkirGivw}MhMhHlE`DkA`F{N}HcJ`M}BeFfH}JSm@oG}Dj@_C~GtD`AW",null],
+["ap_uaat","apron",null,"{hnrGw|y}MxEfCHu@IuAdAyEiDqBuBnI",null],
+["ap_uaat","terminal","Аэропорт Талды-Курган","sgirGqvw}M{A_AOn@zA~@No@",null],
+["ap_uaat","taxiway",null,"avnrGwox}M|PeELU",null],
+["ap_uaat","taxiway",null,"a~mrGsey}MsD~M",null],
+["ap_uaat","taxiway",null,"kxmrGivy}M|Hu[nKiE\\YfG{IVg@",null],
+["ap_uaat","taxiway",null,"mnmrG_sz}MkKuNyLwDkJNgHqH]_N",null],
+["ap_uaat","taxiway",null,"q`jrGecw}M|@aD",null],
+["ap_uaat","taxiway",null,"shnrGmh{}Mw@uO",null],
+["ap_uaat","taxiway",null,"smhrGk}v}Mcn@q^",null],
+["ap_uaat","taxiway",null,"ucnrGsvx}Mx|BtvAlDaO",null],
+["ap_uaat","taxiway",null,"uljrGskw}MhHuYDq@Oo@uDeC",null],
+["ap_uaat","taxiway",null,"yymrGury}MgGyD_CoA",null],
+["ap_uaat","taxiway",null,"yzmrGub{}MzDiL",null],
+["ap_uaat","taxiway",null,"}ymrGyox}MqErQcKd@mFwE_A_LkJ}H",null],
+["ap_uaat","taxiway",null,"}zirGi_w}Me}@oj@yl@c^mPkK",null],
+["ap_uaat","taxiway",null,"}zirGi_w}MpK_Nl@}B",null],
+["ap_uaat","taxiway","1","m`jrG_ov}MnDiO",null],
+["ap_uaat","taxiway","12","afnrG_{y}MmCpK",null],
+["ap_uaat","taxiway","2","cljrGekw}MiDpO",null],
+["ap_uaat","taxiway","3","cykrGyjx}M}DjO",null],
+["ap_uaat","taxiway","4","}fmrG}iy}MoDfO",null],
+["ap_uaat","taxiway","5","kxmrGivy}Mm@rBgC`L",null]
+  ]
+}

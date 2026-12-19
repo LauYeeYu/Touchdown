@@ -1,0 +1,37 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cyfh","area",null,"}tuyHdcswOsG{uCpPaAwCphAnDpfAuHxF",null],
+["ap_cyfh","apron",null,"yzuyHnunwOdCY\\lLjDu@FsAvAHk@bOsBIc@uE}@NnAva@^nUxA`v@gBPmBkq@aDwoA",null],
+["ap_cyfh","taxiway",null,"asuyHbeowORDXRd@t@",null],
+["ap_cyfh","taxiway",null,"iuuyHpeowOQAa@WUm@Im@",null],
+["ap_cyfh","taxiway",null,"owuyHriowO@a@Rs@LU`@U",null],
+["ap_cyfh","taxiway",null,"uwuyH~eowO|Fm@",null],
+["ap_cyhn","area",null,"ixgkHn{gdOsBlCSj@G\\r]tsAzLp]vElObChB~BhD^r@|ABBeQCqGYoDm@_Bk@yBu@wCOqAFw@`@mAfCqC?cB[QU[Wu@NcCaA}CMw@c@_@_D\\k@Mc@Ws@yAmC{CaCgEKu@eH_Pm@aBk@yCmCcK_BcHgFiSM@SLiBrBYFgBhA",null],
+["ap_cyhn","apron",null,"mcfkHxujdO_BxAsBeH`BwApBbH",null],
+["ap_cyhn","taxiway",null,"oifkHxpjdOkFlE",null],
+["ap_cykp","area",null,"gnhzHd|jkO~JoBkAwW^kOuAaUuGwTcGax@}GnBxP~lC",null],
+["ap_cymg","area",null,"g{pjHfkbkOpL{T{s@myA}OhWfw@~vA",null],
+["ap_cymg","apron",null,"gbrjHvh_kOfDrFgArBgDsFfAsB",null],
+["ap_cymg","taxiway",null,"_brjH~o_kOyCzF",null],
+["ap_cyqn","area",null,"aehqHt|epOiFoqBeE^nDlrAcGEc@nPfPvK",null],
+["ap_cyqn","apron",null,"gqhqHrpepOp@GBl@dBOg@gQwCXb@vO",null],
+["ap_cyqn","terminal","Nakina Airport","onhqHptepOEsAtAODtAuAL",null],
+["ap_cyqn","taxiway",null,"}ghqHlnepOqCT",null],
+["ap_cysp","area",null,"_fshHzg`nOvnA{|@fBjHkg@`^hBnKmOtToT|U_Gub@",null],
+["ap_cysp","apron",null,"whrhH|h`nO|CgCeAsFiD~BpAzF",null],
+["ap_cysp","taxiway",null,"ugrhHj_`nO`JoG",null],
+["ap_cysp","taxiway",null,"{irhHdx_nOdAdFuMzIiA{E",null]
+  ]
+}

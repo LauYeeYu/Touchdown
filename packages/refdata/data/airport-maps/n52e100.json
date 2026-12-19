@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uiib","area",null,"wpyaIulewRq_@qmA`IiZuNgf@asAp}Aa~@viAkEyLnDwEqDwL{_@~i@uNxCyc@dp@tA|FUvZgGhLmGpVUzH`Hf^bA~@dE}Ct@gCnPmSfQpUwBbTsFjRc@fE`L|W|x@m~@`Ojg@jVwZ~Wt~@|BzDfRhx@rLcKnH`w@`r@oHaP}|@kIgS~EwKl@_v@bEeKoD}LcChG}@qCiBuAuHfL_MlUwEtKgAgEqEzHu|@ywB~LeGjFjHbYic@mFkBgBiGjJoOhCoMdTeX~]|Q|Yy^lM_Q",null],
+["ap_uiib","apron",null,"yk}aIkbcwRnA|D|@gAV@iBiF?b@{@lA",null],
+["ap_uiib","apron",null,"yu_bI}z`wRyAqExNqR|AbF}N~Q",null],
+["ap_uiib","apron",null,"{m_bIea`wR_B_FAj@u@x@EVnAvDlAuA",null],
+["ap_uiib","apron",null,"{y_bIk{`wRhApDuMzOcAsDnMyO",null],
+["ap_uiib","apron",null,"}u|aIondwRgAjA~@zCnQwT}@}CiOlR",null],
+["ap_uiib","taxiway",null,"_r}aIsycwR}GuS{@y@m@I",null],
+["ap_uiib","taxiway",null,"_z_bIo~`wRE]@a@Jk@",null],
+["ap_uiib","taxiway",null,"ce|aIcmewR]b@m@QgHiTQQ_@ImAV",null],
+["ap_uiib","taxiway",null,"cn`bIoi`wR|w@wbAxa@}h@",null],
+["ap_uiib","taxiway",null,"cy~aIin_wR}QaPaI{T{BgHsUor@sEyNkRvVvO|e@",null],
+["ap_uiib","taxiway",null,"c|_bIa_awRPIRB\\V",null],
+["ap_uiib","taxiway",null,"en`bIwx_wR`Wo[bJaMpGiJvc@wk@jOoR`QsUJ]@wA}@wC]Se@D",null],
+["ap_uiib","taxiway",null,"gq~aIqcbwRcBwFY]WC",null],
+["ap_uiib","taxiway",null,"gw`bIyacwRfDgR|AiK",null],
+["ap_uiib","taxiway",null,"im}aI{ncwRoBaG",null],
+["ap_uiib","taxiway",null,"i||aIgqdwRk@@SImGkRa@o@YSm@O_@B",null],
+["ap_uiib","taxiway",null,"kt~aIikbwRGq@Be@",null],
+["ap_uiib","taxiway",null,"of|aIkjewRC|J_NpRqAgAeAgE",null],
+["ap_uiib","taxiway",null,"sjabIajbwRwVzB",null],
+["ap_uiib","taxiway",null,"wf}aI{dewR[aBCu@D{@",null],
+["ap_uiib","taxiway",null,"wp|aI{afwRC}@FcB",null],
+["ap_uiib","taxiway",null,"wp}aI_ycwRzPkTPkA?W",null],
+["ap_uiib","taxiway",null,"wy_bI{aawRc@A]U",null],
+["ap_uiib","taxiway",null,"w||aI}mdwR?aALg@|@cApQoUHQ?cA",null],
+["ap_uiib","taxiway",null,"yg|aI{iewRh@OLFv^fUtEjDr@LrY{]Bk@Om@eTep@kDmL{CcI]SaAK",null],
+["ap_uiib","taxiway",null,"yp}aI}vcwRAa@B_@I@]U?d@Kf@PE^L",null],
+["ap_uiib","taxiway",null,"y{_bIsbawRBZAb@Kp@",null],
+["ap_uiib","taxiway",null,"{w`bIqeawRQxB@~@fIfUtChJ",null],
+["ap_uiib","taxiway",null,"}xzaI}`gwRek@xr@QhAFb@",null],
+["ap_uiib","taxiway",null,"}z}aIindwRKo@Cs@N_B",null]
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uhmf","area",null,"g~c|Jwwpu\\sB~NiJ{JoWiLeCEeKlj@yDaH`CkTeOwP`BcMwCmEt@sGsIiLeBq@uD_EoC_Fs\\cg@bCiQxeBxiBlSxU",null],
+["ap_uhmf","apron",null,"qcf|Jkkqu\\nN`Of@sDiAkAb@gD{C_DzBkPqEwEuAdKy@y@oB|N",null],
+["ap_uhmf","terminal","Аэропорт Омсукчан","a_f|J_~pu\\e@s@EBh@sDEEi@pDSSGh@PRAJBD@Kl@p@Hi@",null],
+["ap_uhmf","taxiway",null,"a|e|Jywqu\\OpBCfBDfBL`BVzAXbAbAlB",null],
+["ap_uhmf","taxiway",null,"yve|Jq`qu\\oGeHpFu_@",null],
+["ap_uhms","area",null,"ira_K{oha\\SeEhmB}o@jAtXi^zL^vRwGbBwK`EFfAwJrGuY`Lm@sJoSdDuCgUt@kDzAgB",null],
+["ap_uhms","taxiway",null,"mb`_K_aha\\mAsY",null],
+["ap_uhms","taxiway",null,"w_`_K_iha\\iHbCRnEfHaCQqE",null]
+  ]
+}

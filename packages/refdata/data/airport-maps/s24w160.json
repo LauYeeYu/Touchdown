@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ncmg","area",null,"rmsdClgxb]|FeEISrKqHzE}CJO?]e@w@e_@|VgNbKWXAPj@bCxA|@pAaBjDmDG]PUNL^e@MMPW\\DhB_CrBcB",null],
+["ap_ncmk","area",null,"nj{yBd_l_]lPmk@`@gAbDsBh@s@^kAJi@QqGLy@~Lwb@qCaAqAzEu^xoA}B|Gs@rDdCp@",null],
+["ap_ncmk","terminal","Terminal","zb|yBhhj_]@EJBOXSIENKEFUHBDKND",null],
+["ap_ncrg","area",null,"ril`Cfhmn]?r@MB{@k@kF?w@S[UY_@M_@oAwIKqABi@r@cD?o@EYa@qA|Aw@@mgAuCH[aCTE?yAQ?CG?o@oAC{@R[{A`@KHb@LE@i@BAAu@i@A?aBT??yAV??YW??MX??[o@?BsCK??yDNSBOt@??k@bBcAM[lDyBfC@d@Uv@J?DvDA?`nC",null],
+["ap_ncrg","apron",null,"jyk`Clmin]AqBEWSU]Ii@??T_AAAoBJ?DLt@??Tx@Bp@\\T`@Jl@C|BBXHZ^^f@L`AA\\EZQBO@nDCO[Qa@EoA@WH_@`@Kb@A^iD@AeI~B@",null],
+["ap_ncrg","terminal","Rarotonga International Terminal","nrk`C`uin]hA@?a@J??k@K??}@J?As@W?A}@^??UE?AOE?C[K??C{@??`An@??ZY??LV??XW??xAU??`B",null],
+["ap_ncrg","taxiway",null,"`al`Cjrin]\\ITUJY?u@",null],
+["ap_ncrg","taxiway",null,"`cl`Chuin]Gs@QUe@SoD@",null],
+["ap_ncrg","gate","1","duk`Ctoin]",null],
+["ap_ncrg","gate","2","fuk`C|rin]",null]
+  ]
+}

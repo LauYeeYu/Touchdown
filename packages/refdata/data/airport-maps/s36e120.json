@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_yesp","area",null,"bkrlEeorfVuH~@kIdDoa@hUiBrAfHbeAcLbh@xBhLbOhFbR}z@ps@iP{\\wuA",null],
+["ap_yesp","apron",null,"`vqlE_yqfViAc@lAoFjAb@oAnF",null],
+["ap_yesp","terminal","Esperance Airport Terminal","juqlE}`rfVIl@KEI`@JDGTKEAHECCJSGf@yB^N",null],
+["ap_yesp","taxiway",null,"`_rlEiwqfVAm@Ya@",null],
+["ap_yesp","taxiway",null,"f`rlE_{qfV[^e@D",null],
+["ap_yesp","taxiway",null,"jyqlEa|qfVeBv@eA|@",null],
+["ap_yesp","taxiway",null,"nwqlE}~qfVQAMPc@R",null],
+["ap_yesp","taxiway",null,"xvqlEu{qfVMAKIMe@",null],
+["ap_yesp","taxiway",null,"zxqlEi|qfVWAoAl@OM?UIU",null],
+["ap_yesp","taxiway",null,"zxqlEi|qfVWYi@}BSFAX",null],
+["ap_yesp","taxiway",null,"~sqlEkxqfVmAp@i@Bq@K_Cw@",null],
+["ap_yesp","taxiway","A","d~qlEyyqfViDoA",null],
+["ap_yesp","taxiway","B","vcqlE}hqfVjA{D",null],
+["ap_ymyu","area",null,"~sgmEoemgVyx@bdArj@vh@|Vx[x@kBqJigC",null],
+["ap_ymyu","taxiway",null,"dyfmE{bkgV~ChD",null],
+["ap_ymyu","taxiway",null,"hqfmEgyjgVdAfAd@Tf@NlKq@",null],
+["ap_ymyu","taxiway",null,"jdgmE_kkgVp@Gt@Pb@nA",null],
+["ap_ymyu","taxiway",null,"vdgmEydkgVa@g@",null],
+["ap_ymyu","taxiway",null,"xagmEmmkgVpAlAp@|@",null],
+["ap_ymyu","taxiway",null,"|egmEaikgVTn@",null],
+["ap_ymyu","taxiway",null,"|egmEaikgVb@Mp@CTBRNLf@ClBFrA",null],
+["ap_ymyu","taxiway",null,"|egmEaikgV{@hAO\\UbACbAd@lF",null],
+["ap_ynrv","area",null,"~hhmEgqu|Uhe@ljA?|CaN|Isd@eiAqV|W}KeQlF_xArIAnTzi@l^e`@bMnRga@~b@",null],
+["ap_ynrv","apron",null,"bigmEg~u|UeAr@qAcDx@g@r@HVALXQ\\AVBZRb@",null],
+["ap_ynrv","terminal","Ravensthorpe Airport","fegmEs~u|UIFDJSLEKMHIU^[FRJG@D",null],
+["ap_ynrv","taxiway",null,"rqgmEwhv|UoHzE",15],
+["ap_ynrv","gate",null,"pfgmE{~u|U",null],
+["ap_ynrv","gate",null,"regmE{`v|U",null],
+["ap_ynsm","area",null,"vvqcEwbdfVlFzEjH`@YpIcbBkJZoIfjArGNsHvERGvB",null],
+["ap_ynsm","apron",null,"lpqcEacdfVxDNDmByDMEjB",null],
+["ap_ynsm","taxiway",null,"jsqcEuwcfVTyJ",null]
+  ]
+}

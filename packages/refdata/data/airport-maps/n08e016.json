@@ -1,0 +1,32 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_akm","area",null,"uwmaA{t}wBGs@m@Fe@b@?bAOlAMNU?cEqCoDuByFwCwFiDqEeCg@dA~B|A`j@f\\fHnEt@yAcTcNv@eCNKJU",null],
+["ap_ftta","area",null,"uqwv@yiboBXJNCRS|IkNi@e@aQiLuSyM_@Mm@ISK_NwVo@gAc@YMUa@qAyCgFqBkE_A}Ae@aAy@oA{AsCiAwCeLpGoLjH{Ah@sD|BITDtALvEL`BjAtBv@r@rJzGpFdDvQvLbEbCz@~B|JvGfKlEXG~BgANBnH`FhLfH",null],
+["ap_ftta","apron",null,"i`zv@m`eoBnF_DbAlBkFdDgAsB",null],
+["ap_ftta","apron",null,"u{yv@uceoB}BkFnCsAjC~E}C~A",null],
+["ap_ftta","terminal","Terminal de l'Aéroport de Sarh مبنى مطار ساره","asyv@{feoBv@c@p@pA[PGIYNk@eA",null],
+["ap_ftta","taxiway",null,"y~yv@_~doBiJdG",null],
+["ap_fttd","area",null,"gcrs@_gbaBgHwIwd@aF{Fs@uaBedAwBqH{c@wXIAwXbd@~c@`YvNNvrD~|BfBYzMkT^{@eRkZc@Q?UmAkBsGsH",null],
+["ap_fttd","apron",null,"}nrs@umaaB`ByCNMZBdAn@~ByDkIaF{BvDhBjAT|@G`@s@pAy@z@c@Lm@BzDxBM]C]BUL[",null],
+["ap_fttd","terminal",null,"egrs@yyaaBJQiAu@KPhAt@",null],
+["ap_fttd","taxiway",null,"amrs@qraaBT}@DmApAyB",null],
+["ap_fttd","taxiway",null,"gmrs@o}aaBoAtBEZDZHHx@n@JTJl@Iv@",null],
+["ap_fttd","taxiway",null,"murs@elaaBf@Pl@C`@OPQ`HyK",null],
+["ap_fttd","taxiway",null,"sprs@yhaaBUa@EU?g@J_@",null],
+["ap_fttd","taxiway",null,"ylrs@{raaBh@c@`@IHE`BmC",null],
+["ap_ftth","area",null,"kvjx@sfqbB`TjWd@c@s\\ia@e@b@bFbGEXqBbBdBrANoCDITERF",null],
+["ap_ftth","taxiway",null,"}vjx@mhqbBiCbCnA`ABqC",null]
+  ]
+}

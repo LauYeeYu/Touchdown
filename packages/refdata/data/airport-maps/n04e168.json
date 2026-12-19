@@ -1,0 +1,29 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_mh-ndk","area",null,"g_ka@a`ca_@yCe^tBOQqBcBHqCyYiANjHp|@hAI",null],
+["ap_mh-uit","area",null,"}a`c@_qjj_@g\\uT}\\mVKBHtAfTtOd@~@[rB|@l@|C{@b\\jTV@\\_@",null],
+["ap_pkmj","area",null,"krcj@{ult_@BJSBBVe@[e@r@b@\\EHJHGJZPBVIB@HYF|BvNLR~ClBRZbJhl@AbAHp@_@D{@hBKz@@j@H@@JGFD`@nASFb@mAP\\pBVf@^^zBpAp@dAzMp{@jGaA_Hwd@m`@mfCiGbAhAtHi@x@h@hD",null],
+["ap_pkmj","apron",null,"mlcj@}qlt_@}Dj@BNg@HlAjHNC^`ClEq@iB}L",null],
+["ap_pkmj","terminal",null,"g_cj@gcjt_@[DSuAZGRvA",null],
+["ap_pkmj","terminal","Amata Kabua International Airport Terminal","cucj@{slt_@d@s@d@ZCWRCH^SDABHDEHKG?JRJ@FMBDFWd@[QFKKIDIc@]",null],
+["ap_pkmj","taxiway",null,"cmcj@{glt_@sAzA",null],
+["ap_pkmj","taxiway",null,"cmcj@{glt_@w@QQMS[e@oC@]VYnBYf@JVTJP",null],
+["ap_pkmj","taxiway",null,"khcj@eflt_@K[UW[Mc@A",null],
+["ap_pkmj","taxiway",null,"mkcj@ihlt_@u@L",null],
+["ap_pkmj","taxiway",null,"o~bj@udjt_@zDk@",null],
+["ap_pkmj","taxiway",null,"uicj@sklt_@@^G^Y^WH",null],
+["ap_pkmj","taxiway",null,"y}bj@u_jt_@jEo@",null]
+  ]
+}

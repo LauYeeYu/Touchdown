@@ -1,0 +1,40 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ngab","area",null,"m{}I{_e_`@d@Sn@N\\LAb@wQ~c@Zf@[v@WXc@H{FhNwApA_DnBt_@}~@",null],
+["ap_ngab","terminal","Abaiang Airport","ak~Iuwc_`@HQLFIPMG",null],
+["ap_ngab","taxiway",null,"sm~Iaxc_`@t@V",null],
+["ap_ngkt","area",null,"cni@ypsa`@pCz@oOlp@RxA\\j@o@`@SCc@L}DfNsC_AdWceA",null],
+["ap_ngkt","apron",null,"y}i@syqa`@Nm@ZHOl@[I",null],
+["ap_ngkt","terminal",null,"q{i@ayqa`@DOLDELMC",null],
+["ap_ngkt","taxiway",null,"_~i@ozqa`@jA\\",null],
+["ap_ngmk","area",null,"g|pKg|q``@iF|m@PdBmBr@a@a@CaEdH_n@j@a@XlB",null],
+["ap_ngmk","terminal","Marakei Airport","_dqKcjp``@BYT@CZUC",null],
+["ap_ngmk","taxiway",null,"geqKkop``@DxANz@",null],
+["ap_ngta","area",null,"ebmGazw_`@gAhPS|AOzC_@nCEFGd@BRp@p@NFjDJJGd@eG~Cyf@JYv@c@tCY?Ke@{@h@_@CEVQBD^WCEn@c@EG\\Wa@cAkAa@sAqAS[M_@Em@hB}YSwAp@}Ib@sAfAqPCa@Mk@sCpCmChDSnAOtBT`CKn@Wf@K^M`DaD~g@_EWO~AbBT|AJ}A`V",null],
+["ap_ngta","apron",null,"eqlGoqx_`@FU?_@Sk@aA{@cAYOh@BFYxDMP^~@tCmBNW",null],
+["ap_ngta","terminal",null,"atlGwnx_`@\\UEEn@c@DFVSFHNKLP_@RHPuA~@_@i@",null],
+["ap_ngta","taxiway",null,"_vlGsvx_`@^N`AbARZA^kBvA}@\\wAEUNIP",null],
+["ap_ngta","taxiway",null,"azlGunx_`@YQE[",null],
+["ap_ngta","taxiway",null,"gzlGuvx_`@PWLEV?",null],
+["ap_ngta","taxiway",null,"wulGkox_`@FMTkCJU?U",null],
+["ap_ngta","taxiway",null,"}ylGeyx_`@BRPRfBh@",null],
+["ap_ngtb","area",null,"wt~Aiy_d`@aDp]QbDiExg@_AbANhCFrF`D^xJurAKmEy@mAo@^",null],
+["ap_ngtb","apron",null,"a`_B{f}c`@PkCgAIQjCfAH",null],
+["ap_ngtb","taxiway",null,"ua_Bqi}c`@zAL",null],
+["ap_nguk","area",null,"yoc@}dwb`@pBqLrLiw@jDu@mJzn@^xA_@~Am@[kDlSiCu@",null],
+["ap_nguk","taxiway",null,"sec@_zwb`@[Ag@R[h@",null],
+["ap_nguk","taxiway",null,"sec@_zwb`@c@kACaB",null]
+  ]
+}

@@ -16,7 +16,8 @@ import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
 import { mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
 import { loadRunways, type PlacedRunway } from "../lib/runways.ts";
-import { drawRunways, type GroundLabel } from "./globeAirports.ts";
+import { airportPartsNear } from "../lib/airportMaps.ts";
+import { drawAirports, type GroundLabel } from "./globeAirports.ts";
 
 /** While tracks load, a great circle waiting for its flight's track is drawn this much fainter, as on the flat maps. */
 const PENDING_ALPHA = 0.45;
@@ -47,6 +48,10 @@ interface Props {
   takeoff?: number | null;
   /** The aircraft drawn at a recorded position: its type from above, else the usual airliner. */
   marker?: TrackMarker;
+  /** An airport's code and position, for the airports a flight's globe shows zoomed in besides its own. */
+  airportMark?: (airportId: string) => { code: string; at: LonLat } | null;
+  /** Told when the globe starts or stops drawing OpenStreetMap's airport maps, whose credit must then show. */
+  onAirportMaps?: (shown: boolean) => void;
 }
 
 type Hover =
@@ -86,6 +91,10 @@ interface Colours {
   grid: string;
   rule: string;
   greatCircle: string;
+  airportGround: string;
+  airportEdge: string;
+  pavement: string;
+  terminal: string;
   runway: string;
   flown: string;
   spotted: string;
@@ -98,7 +107,7 @@ interface Colours {
 function readColours(): Colours {
   const cs = getComputedStyle(document.documentElement);
   const v = (n: string) => cs.getPropertyValue(n).trim();
-  return { sphere: v("--globe-sphere") || v("--sphere"), land: v("--land"), landEdge: v("--land-edge"), grid: v("--grid"), rule: v("--rule-strong"), greatCircle: v("--great-circle"), runway: v("--runway"), flown: v("--flown"), spotted: v("--spotted"), ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"), paper: v("--paper") };
+  return { sphere: v("--globe-sphere") || v("--sphere"), land: v("--land"), landEdge: v("--land-edge"), grid: v("--grid"), rule: v("--rule-strong"), greatCircle: v("--great-circle"), airportGround: v("--airport-ground"), airportEdge: v("--airport-edge"), pavement: v("--pavement"), terminal: v("--terminal"), runway: v("--runway"), flown: v("--flown"), spotted: v("--spotted"), ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"), paper: v("--paper") };
 }
 
 /** Points along a route, for hit testing and framing. */
@@ -186,7 +195,7 @@ function zoomAbout(st: View, factor: number, x = st.width / 2, y = st.height / 2
   }
 }
 
-export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER }, handle) {
+export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps }, handle) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({
@@ -197,6 +206,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     width: 0,
     height: 0,
     deep: false,
+    osm: false,
     hover: null as Hover,
     dirty: true,
     colours: null as Colours | null,
@@ -217,8 +227,8 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     state.current.dirty = true;
   }
   const loading = useContext(TrackLoading);
-  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, gaps: gapsFor.current.gaps, loading });
-  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, gaps: gapsFor.current.gaps, loading };
+  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading });
+  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading };
 
   const fit = () => {
     const st = state.current;
@@ -331,9 +341,10 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         ctx.globalAlpha = 1;
       }
 
-      // On a flight's globe, the runways fade in as the land fades out: each at its width, under the track
-      // (globeAirports.ts), their ends' designators placed with the airports' codes.
+      // On a flight's globe, the airports fade in as the land fades out: each one's grounds, aprons, taxiways, runways
+      // and terminals at their size, under the track (globeAirports.ts), their words placed with the airports' codes.
       let groundLabels: GroundLabel[] = [];
+      let osm = false;
       if (st.deep && fade < 1) {
         const rw = runways.current;
         if (!rw.asked) {
@@ -347,9 +358,17 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           );
         }
         const view = Math.asin(Math.min(1, Math.hypot(st.width, st.height) / 2 / st.scale));
+        const parts = airportPartsNear(centre, view, () => (st.dirty = true));
+        osm = parts.length > 0;
+        const ground = { ground: c.airportGround, edge: c.airportEdge, pavement: c.pavement, terminal: c.terminal, runway: c.runway };
+        const named = new Set([...fl.flatMap((f) => [f.fromId, f.toId]), ...sp.map((x) => x.airportId)]);
         ctx.globalAlpha = 1 - fade;
-        groundLabels = drawRunways(ctx, proj, centre, view, st.scale / METRE_A_PIXEL, c.runway, rw.all ?? []);
+        groundLabels = drawAirports(ctx, proj, centre, view, st.scale / METRE_A_PIXEL, ground, rw.all ?? [], parts, (id) => data.current.airportMark?.(id) ?? null, named);
         ctx.globalAlpha = 1;
+      }
+      if (osm !== st.osm) {
+        st.osm = osm;
+        data.current.onAirportMaps?.(osm);
       }
 
       // The great circle beside a flight's recorded track: clearer than the grid, fainter than the track's gaps, as on
@@ -544,12 +563,13 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           break;
         }
       }
-      // The runways' designators, where no other word is, each just beyond its end.
+      // The airports' words, best first, where no other word is: a runway's designator just beyond its end.
       ctx.globalAlpha = 1 - fade;
       ctx.textAlign = "center";
       for (const l of groundLabels) {
         const w = ctx.measureText(l.text).width;
-        const d = 5 + Math.abs(l.ux) * (w / 2 + 2) + Math.abs(l.uy) * 7;
+        if (l.fit !== undefined && w > l.fit) continue;
+        const d = l.ux || l.uy ? 5 + Math.abs(l.ux) * (w / 2 + 2) + Math.abs(l.uy) * 7 : 0;
         const x = l.x + l.ux * d;
         const y = l.y + l.uy * d;
         const box = [x - w / 2 - 2, y - 7, x + w / 2 + 2, y + 7];
@@ -559,7 +579,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         ctx.lineWidth = 3;
         ctx.strokeStyle = c.paper;
         ctx.strokeText(l.text, x, y);
-        ctx.fillStyle = c.ink3;
+        ctx.fillStyle = l.ink === "ink2" ? c.ink2 : c.ink3;
         ctx.fillText(l.text, x, y);
       }
       ctx.globalAlpha = 1;

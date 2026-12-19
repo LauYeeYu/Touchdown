@@ -1,0 +1,22 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cypc","area",null,"{aifLz_htV`MfI}Ehp@ahAgkAx@_Mh|@x}@xAc_@",null],
+["ap_cypc","apron",null,"{zhfLl`itVyDyDj@oJzDvDm@pJ",null],
+["ap_cypc","terminal","Nora Aliqatchialuk Ruben Airport","e}hfLrshtVBY]]Ep@NPBWJJ",null],
+["ap_cypc","taxiway",null,"w|hfLtzhtV{AhU",null],
+["ap_cysy","area",null,"}{kvLjol{VUyUaCz@LbMeCf@aCgjCeEfAbGb`GpDiAgBylBhGmA",null],
+["ap_cysy","apron",null,"e_lvLjnl{VdAWSmPcAVPlP",null]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_zmah","area",null,"{fjyGimkrRp~@ewAb`AgtAbKtUqu@jhAiu@|cAyGtOaAhA_AfBuBxCi@cA^e@gBuCqApBgHeM",null],
+["ap_zmbh","area",null,"mhyxGq}seRzHh]s[`QbFtRfmD_nBeEiSqhClvAsNqh@s@e@{D{AmAs@uBjLbBpAPh@tExD",null],
+["ap_zmbh","apron",null,"}fyxGemteRwAeAeBrGvAbAFUdBs@c@{BZkA",null],
+["ap_zmbh","terminal","нисэх буудал","eoyxGcjteRRmAZNSjABBIf@c@QLg@",null],
+["ap_zmbh","taxiway",null,"cjyxGuiteRd@Z`AtB",null],
+["ap_zmbh","taxiway",null,"gzxxGwzreR\\T",null],
+["ap_zmbh","taxiway",null,"qzxxGiyreRHm@sKki@",null],
+["ap_zmbh","taxiway",null,"{fyxGceteRm@y@cAZOCGIE_@T}@PG",null],
+["ap_zmbh","taxiway",null,"{fyxGceteRw@iFMIQJUz@DX",null],
+["ap_zmhh","area",null,"mrj_H}zrrRaDhIw|@}NYhSzyBt^?oSwR_DsPmImMmDLsA{BkA",null],
+["ap_zmhh","apron",null,"mvj_HggrrRdC}IIGXkAx@h@[hAEGkBjHFn@iAU",null],
+["ap_zmhh","terminal",null,"wpj_HovrrRDYXFCX[G",null]
+  ]
+}

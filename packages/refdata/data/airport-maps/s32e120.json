@@ -1,0 +1,52 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ykbl","area",null,"xbi}DaxceVJkLxCYHt@vAK`fAaWo@mDlEqA[_CB{@vCKNfApAvFjNyChAy@Ek@`IsDx@|F}CpDihB|b@wAl@Lt@wF~BKw@",null],
+["ap_ykbl","apron",null,"dvk}Da`eeVrCOi@aDkCp@`@~B",null],
+["ap_ykbl","taxiway",null,"h{k}Dy{deV_@sC",null],
+["ap_yltn","area",null,"rzsmDk`ejVhClAbFvE~@?tFyBgj@emCaM|DbXroA}y@vZjBlJzDo@|VbHfG|@pIZ~PR",null],
+["ap_yltn","apron",null,"nvsmD_uejV{@wDpAc@`@fBNFxC_AHZwC|@IRD\\oA^",null],
+["ap_yltn","terminal","Laverton Airport","`xsmDysejVVIFXYDEU",null],
+["ap_yltn","taxiway",null,"twsmDqlfjVjAe@",null],
+["ap_yltn","taxiway",null,"v~smDkzejVRWHk@",null],
+["ap_yltn","taxiway",null,"v~smDkzejVeErAKHMl@O?IK?UOq@",null],
+["ap_yltn","taxiway",null,"z`tmD}xejV]g@e@E",null],
+["ap_ymmi","area",null,"bscnDi|~fVtmBnwAxDkH_LqIpAaCqByA{@o@mAfCk{A{hAyDlH",null],
+["ap_ymmi","apron",null,"~wfnDox|fVFM~@Ub@{@@MwAeAo@lABtATN",null],
+["ap_ymmi","taxiway",null,"bvfnDiv|fVER@\\Zf@",null],
+["ap_ymmi","taxiway",null,"bvfnDiv|fVc@Tc@G",null],
+["ap_ymmi","taxiway",null,"bvfnDiv|fVn@mA",null],
+["ap_ymzi","area",null,"vgetDartaVkHcQeXhSm@cBxWsSaPs_@H_@u@wBnAUzQpb@pEaD|@fBwElDvExKHI|BdHsAGi@OQO",null],
+["ap_ynov","area",null,"htiaEqs}nV|CiBoCuHbIyEzEhMnCA^`AcA|CxZzy@zWzr@jAfDyE`DSk@eBbAwDiK_BEYq@~@cDqQsd@aUun@uB_Dw@iCq@qD}D|B[c@gBuE",null],
+["ap_ynov","apron",null,"xxiaEqm}nVsAeDnAw@n@GfAm@Tl@ULEJLrB{BvA",null],
+["ap_ynov","taxiway",null,"hajaE_v}nVa@Y_@A_D~Ay@H",null],
+["ap_ynov","taxiway",null,"l|iaEev}nV|Aw@h@tAk@UWFm@\\Um@",null],
+["ap_ynov","taxiway",null,"v{iaEwt}nVGh@Hj@",null],
+["ap_ypkg","area",null,"xe{zDaohdV_DmOsTwH~Asa@jHyBhQDnAxCAbC{EB?v@|EVv@AA_GaAoBf^PlPku@bA?@yEfEmRrA`@@VT@DM~UtHgQlw@xA@?nm@cP_AwEnSdNxKiGfYoKEu@p@uB}DwJtc@oU_I?wL`F}TuMG@kEfA_F",null],
+["ap_ypkg","apron",null,"h}{zD}qidV}DtQdBj@b@m@zAf@rAiGeBk@xAwGoBm@",null],
+["ap_ypkg","apron",null,"ng{zDufjdV?aAeA@?|Bo@?A{BQ?JeEv@@?jAV??kApABb@RTZb@`BBb@Ib@[X_BH",null],
+["ap_ypkg","apron",null,"ryzzD}tidV]nAYNn@pBrBcALg@NMNCLFl@??_BFg@aBeAo@zAs@@_BwEeCnAfA~ChB_AZz@",null],
+["ap_ypkg","terminal",null,"nw{zDcdidVICERUGFUICDQGA~@cEJDBIl@RMf@ICIXHBERICCJHBQv@ICUbA",null],
+["ap_ypkg","taxiway",null,"`b{zDyuidVt@sR",null],
+["ap_ypkg","taxiway",null,"lb{zDyzidV`{@pEd@A\\WR[J]BaB",null],
+["ap_ypkg","taxiway",null,"lc{zDsfjdVsACWJOVIhCKt@_AtAc@nACZf@jC",null],
+["ap_ypkg","taxiway",null,"pd{zDyuidVuCD",null],
+["ap_ypkg","taxiway",null,"pn|zDeaidVwNwEEUtCqMNcE",null],
+["ap_ypkg","taxiway",null,"xu{zDuxidV{@v@oAIo@aA",null],
+["ap_ysrd","area",null,"pqqpD_pnjVzaAvdCsJtGeAkDoAb@oBiA}DqLcIiDcDqHhA{Isj@_uAlNqI",null],
+["ap_ysrd","terminal","Sunrise Dam Airport","rorpDu`kjVUa@TMXr@IDGMGB",null],
+["ap_ysrd","taxiway",null,"lzrpDeikjVsFbD",null],
+["ap_ywda","area",null,"lyzlDczciVc@kCm@kAskAveAq@xCdBmAplAkaA",null]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ycdu","area",null,"nuacEyp_oXaQq^dGusAzPl@XcLtz@pCOdLpL\\AneAoRDJd[wPDDvIyk@Q",null],
+["ap_ycdu","apron",null,"dpacE}a`oXi@gA~@s@h@hA_Ap@",null],
+["ap_ycdu","apron",null,"|jacEur`oXyAdAiB{DRU@UQa@`Ak@dAbCVQ]y@fAs@pAxCgAt@]w@WP`@`A",null],
+["ap_ycdu","taxiway",null,"hgacEus`oXtByA",null],
+["ap_ycdu","taxiway",null,"lkacEay`oXMpA",null],
+["ap_ycdu","taxiway",null,"tfacEuv`oXdBpC",null],
+["ap_ycdu","taxiway",null,"tracEse`oXoAbA",null],
+["ap_ycdu","taxiway",null,"~lacEcv`oX_AK",null],
+["ap_ycdu","taxiway","A","ziacEcr`oX|KhQVRfC|@XD`@GZW",null],
+["ap_ycdu","taxiway","B","jyacEiwboXmHv\\gHza@",null],
+["ap_ycmm","area",null,"pm`pEg`i{XfPjACn@qAIEjEf@JTd@oDv`AbCPvAcIEm@|G{iBR{BHyD}Ul`@dCfCcCxESRo@CQFMROZa@`BDN",null],
+["ap_ycmm","apron",null,"lz`pEkji{Xv@yATCh@HQhEeBuB",null],
+["ap_ycmm","taxiway",null,"ty`pEeji{X`GfG",null],
+["ap_ycof","area",null,"hpbrEgmbzX_NfBkApA[zAvO|PNpo@TbAj@~NL|@~@Zt@Sp@k@^}@b@kEJyEAqi@`MhLvB}DcHeG^yc@{Qd@",null],
+["ap_ycof","apron",null,"robrEu`bzXt@??mEu@@?jE",null],
+["ap_ykby","area",null,"zpkgEaurrXkDgDzu@mmAqNkVjD{Cdk@naAaDdD}MqV}FlJkJiJek@t~@",null],
+["ap_ykby","apron",null,"|hmgEkotrXy@rAr@r@x@uAs@q@",null],
+["ap_ykby","taxiway",null,"`cmgEgcurXtBkD",null],
+["ap_ykby","taxiway",null,"l{lgEoxtrXpKbK",null],
+["ap_ykby","taxiway",null,"pqmgEixtrXwFhFIlAo@dA",null],
+["ap_yplc","area",null,"`ffrEajh|Xou@kMyIeBrTknA`D}UxXvI_ElYjRfGnTwKnHbTgMvGUp@aAnFDTr[dI}BjLiAlByAlAcBVsVkGqFvX",null],
+["ap_yplc","apron",null,"~qerEehi|Xp@vBqGfDUGWNTr@qBfAg@{AtC}ARQXy@VaBZBVXv@e@R}@p@QBZ",null],
+["ap_yplc","terminal","General Aviation Terminal","nnerE{_i|XHVSLFPSJEKMFKWPQGODADNHEGOBCFNPI",null],
+["ap_yplc","terminal","Port Lincoln Airport","doerEi`i|X`@UCGh@YFV`@UZbAmB`A_@oA",null],
+["ap_yplc","taxiway",null,"rqerEqfi|X~LyG",null],
+["ap_yplc","taxiway",null,"|eerEq}h|XvBgA\\Yf@aAdFg[",null],
+["ap_yplc","taxiway",null,"|kerEaci|Xj@NtC}Aa@{AvBoM",null],
+["ap_ywud","area",null,"b}thE_yvyXbIxLRB\\\\zCnEcGdFoMhK`K~q@`@|@lBvMqH~AgBcM?SLs@Tq@_Jcn@sr@~j@gCeFvt@wl@sD_WnO_QlBlC",null],
+["ap_ywud","apron",null,"r}thEsmvyXJIEUDU^e@aAyA@Wn@q@_@k@mBnBpBzD",null],
+["ap_ywud","terminal",null,"n}thEssvyXIOr@w@JNu@v@",null],
+["ap_ywud","taxiway",null,"beuhEeavyXYw@yHqOzAwA",null]
+  ]
+}

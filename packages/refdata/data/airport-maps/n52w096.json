@@ -1,0 +1,49 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ckq3","area",null,"gzk_IbwnvPfr@{iBhQjTau@hhBoNyR",null],
+["ap_ckq3","taxiway",null,"sdk_It{mvPjE~F",null],
+["ap_cpv8","area",null,"gxmbI`puuPrpAq}CaJuNu`@taAaEmFqGfRxDbF_f@`cA|IpS",null],
+["ap_cpv8","apron",null,"iwlbItrruPfB{EaCgDmBrFh@p@FQtAnB",null],
+["ap_cpv8","terminal",null,"a|lbIdkruPXw@X`@Yv@Ya@",null],
+["ap_cpv8","taxiway",null,"cqlbIjrruPuB_D",null],
+["ap_cyhp","area",null,"egb}Hpei~Pno@cnAxKxSoo@`nAyKwS",null],
+["ap_cyhp","apron",null,"yva}Hnci~PtBkExBzDuBhEyByD",null],
+["ap_cyhp","taxiway",null,"ava}Hzzh~PhAhB",null],
+["ap_cyoh","area",null,"a|hnIrhndQlj@b{AzBqDjBdFgAfBe@qAq@fA`E|KuCvE_BkAsASkGwP~@yAgg@ktAdDmF",null],
+["ap_cyoh","apron","I","_pgnIrzqdQ|@kAwGmTeArA_AxAjGvPrAR",null],
+["ap_cyoh","terminal",null,"{rgnIdxqdQWgARUXfAUT",null],
+["ap_cyoh","taxiway","A","eognI~mqdQ}@tA",null],
+["ap_cyoh","taxiway","B","qmgnIlqqdQChBe@n@",null],
+["ap_cyoh","taxiway","C","oqgnIfiqdQ`CcE\\t@",null],
+["ap_cyvz","area",null,"}kl`Ihcd}Px~@kgCfElF}A|EHdHu@rBjBnDgCrGNbNaEzKyFqBej@rqAiG_K",null],
+["ap_cyvz","apron",null,"grj`Izza}PmCsCt@aDiB_Dh@{AfGhGoBfH",null],
+["ap_cyvz","taxiway",null,"oyj`I|ha}P`GlH",null],
+["ap_czgi","area",null,"k}umInvg}PP_|BrCRNbs@pCx@SzIkCNFhz@oDG",null],
+["ap_czgi","apron","I","yxumIlxe}PCaGvBE@bGuBB",null],
+["ap_czgi","taxiway","A","i{umIxte}PlA@",null],
+["ap_czgr","area",null,"_cs|Hd~teQmx@yDLeHtZ`BR{Jv@NtBfBC|G`WjAUvG",null],
+["ap_czgr","apron",null,"s{s|HhsteQJqEqBOKlEpBR",null],
+["ap_czgr","terminal","Airport","_}s|HxkteQ\\JD]_@KC\\",null],
+["ap_czgr","taxiway",null,"a}s|HzvteQFwB",null],
+["ap_czpb","area",null,"yw|gIfuxqPbHmPnCsaBvLEZih@eXh@aBf{C",null],
+["ap_czpb","apron",null,"yh|gI|ltqP_@EOdJ~AJH_EL@HgEo@EDeC\\BDaC}@GMjH",null],
+["ap_czpb","taxiway",null,"ap|gIputqPxDP",null],
+["ap_czsj","area",null,"oyzbIfstxPec@~{BhO~IdEu]~Jgh@~NiLSi`@b@eL_JwJyBnF",null],
+["ap_czsj","apron",null,"uyzbIldvxP~@{FjCbB]zBJH_@|ByCkB",null],
+["ap_czsj","taxiway",null,"kwzbIr_uxPzFq@",null],
+["ap_czsj","taxiway",null,"oxzbIv_vxPcEgC",null],
+["ap_cztm","area",null,"i}|sIzs`qPFiCeAK^eRuhAmKrBuJdaBtQo@dI{RsCk@`R_@jCmBH",null]
+  ]
+}

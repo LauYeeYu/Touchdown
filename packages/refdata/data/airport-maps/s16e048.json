@@ -1,0 +1,35 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fmna","area",null,"rvijAazxkHfc@gu@Lo[|]_COnEey@dvA}G}E",null],
+["ap_fmna","apron",null,"z_kjAczzkHnCuEbBdAmCtEeBeA",null],
+["ap_fmna","terminal",null,"|`kjAw|zkHv@uAi@[w@tAh@Z",null],
+["ap_fmna","taxiway",null,"hikjAmxzkHaC{A",null],
+["ap_fmnn","area",null,"jqhpAcrzeHQiAiK_ImAs@{AEeCuA}GaFwBy@_CmEMiAwLaMkGyFyOsD}KcLDcAFG\\?j@Mf@e@T{@@o@G_@Q[]UcAWa@Bo@PYZYdA@l@V`@Od@aDpAs@rCjVpUlCdNtC~@nR`ThLvFz`@jZtDgF_JoIdFaF",null],
+["ap_fmnn","apron",null,"tehpAowzeHcB|AzEnElAqAe@k@_@s@_C{B",null],
+["ap_fmnn","terminal","Aeroport de Nosy Be","bmhpA{pzeH{@y@KNYe@FIcBaBLOZA|B|BHGXXSTRVMN",null],
+["ap_fmnn","taxiway",null,"bwepAcu|eHWg@c@sBKKSCUDSPGP@XHTLLv@J",null],
+["ap_fmnn","taxiway",null,"dfhpAoizeHQUK[A]DYf@s@TKPW",null],
+["ap_fmnn","taxiway",null,"jbhpAcmzeHv@J\\ETO",null],
+["ap_fmnn","taxiway",null,"rfhpAmnzeHJS@g@",null],
+["ap_fmnn","taxiway",null,"v~gpAkuzeHiC@i@U",null],
+["ap_fmnn","taxiway",null,"x_hpAkuzeHa@?WFYTMZCXDZNVRL`@H",null],
+["ap_fmnn","taxiway",null,"|ghpAygzeHRXl@`DLNTHZAPKNW@]OYo@W",null],
+["ap_fmnn","taxiway",null,"~bhpA_uzeHWKmA?YFUNQXCd@H`@NR",null],
+["ap_fmnv","area",null,"hltpA{jfpHbBd@j@nAar@d|@iAz@Mh@w@Bk@l@wCuA^qB?sA]}AF]tBeDf@g@xDfCbm@uu@",null],
+["ap_fmnv","apron",null,"hurpAmqdpHdAqAv@n@gArAu@q@",null],
+["ap_fmnv","terminal",null,"`vrpAusdpHGEUZDDV[",null],
+["ap_fmnv","taxiway",null,"xwrpA}qdpHB~@dBbBTFZ[",null]
+  ]
+}

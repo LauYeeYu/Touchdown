@@ -1,0 +1,43 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_mbac","area",null,"aq~`Cl_itLpDaB}KiXwSaf@uImTmFuL{CoFuJxFGn@|CvG\\S_@cAbBs@vBbFvBgAxExLzUbj@zPpa@",null],
+["ap_mbac","apron",null,"yk`aC|_ftLmByExC}ApB|E}CxA",null],
+["ap_mbac","taxiway",null,"gg`aCh}etLrAdDb@JvCyA",null],
+["ap_mbgt","area",null,"sx{aCn_hqLeHg@UIOOIMIw@ScHGY?s@n@cFzCyQ~@yGGKa@KFc@f@HL{@MCV}AOCh@}Cd@Hr@wFxJcp@Ne@x@mFLKx@C|Et@h@o@Bo@v@uArAIn@RAv@HPxCp@JLLd@d@rHcNb~@nB\\O`AbCxBq@`DPDEXQCG~@]G@IWGa@xBkEm@_DlTy@t@iBvLa@XYDuF]",null],
+["ap_mbgt","apron",null,"a`{aCzyfqLwDu@CGReBOc@B[F[\\QFQ~Dp@y@pF",null],
+["ap_mbgt","terminal","JAGS McCartney International Airport","y|zaCvxfqL\\FF_APBDYQEJ_@s@MEVU@GZTDKr@VFAH",null],
+["ap_mbgt","taxiway",null,"ax{aChrgqLY\\a@TMR?VJTf@HNEHMFYAQOk@",null],
+["ap_mbgt","taxiway",null,"ge{aC~rfqLlDp@",null],
+["ap_mbgt","taxiway",null,"ue{aCvrfqLTCn@Y`Cb@",null],
+["ap_mbgt","taxiway",null,"un{aCzkfqLaIcB",null],
+["ap_mbgt","taxiway",null,"uo{aC|ofqL~HxALFP\\MlABZNJpB\\",null],
+["ap_mbgt","taxiway",null,"wd{aCttfqL@NNVvB`@",null],
+["ap_mbmc","area",null,"mdfdCdqguLbLa`@eBo@^mAfBl@hA{Dh@RoOlh@i@S",null],
+["ap_mbmc","apron",null,"gwedCxofuL}Ak@X_A|Aj@Y~@",null],
+["ap_mbmc","taxiway",null,"}vedC|nfuLVJ",null],
+["ap_mbnc","area",null,"u~vdCpfdvL_ZukAcB`@b@hB{HtBgDuMnHuBd@zAzBm@c@eBZMoHmYp@SIqAP_AVc@jBu@lg@tvB?p@IF_EjAWG",null],
+["ap_mbnc","apron",null,"__xdCvn`vL}Ad@c@gB|Ae@b@fB",null],
+["ap_mbnc","apron",null,"kexdCfabvLuC}LxGgBrCxLwGjB",null],
+["ap_mbnc","taxiway",null,"g`xdC`savLtFwA",null],
+["ap_mbnc","taxiway",null,"{}wdCbzavLvFyA",null],
+["ap_mbsc","area",null,"oaibCtmssLoFg@{@nNoK\\Ya@Mk@fT{aDfL~@ePzaCjBLEl@vBZe@|Ep@FKvA[j@GdB",null],
+["ap_mbsc","apron",null,"oaibCzbssLOpCVBMfDoDQl@aIfCT",null],
+["ap_mbsc","taxiway",null,"inibCnxrsLXb@`EdDV`BAl@TX",null],
+["ap_mbsc","taxiway",null,"mfibCpfssLODMPGz@QXY?oFi@",null],
+["ap_mbsy","area",null,"_zeaC|zqqLqAiEfBq@}Pwj@~D{A~Wv{@qCbAkCuIyChA",null],
+["ap_mbsy","taxiway",null,"mteaCfvqqL?REJg@P{@YAMHOH?BJ",null],
+["ap_mbsy","taxiway",null,"yteaChwqqLP?LL",null]
+  ]
+}

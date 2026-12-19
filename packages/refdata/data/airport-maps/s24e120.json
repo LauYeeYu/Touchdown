@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ygia","area",null,"jcyhCkzp{U?iI_AA?aE|@?@{cAkKA?oPWA?oDbLA?}{@lT??jLxAA?`EyA@?~wC{Q?qA_B",null],
+["ap_ygia","apron","Ginbata Aerodrome Apron","~yxhCact{UnBAjBfB@v@e@l@ApCo@dA?d@cC?AiM",null],
+["ap_ygia","taxiway","A","h`yhC__t{UtL?",null],
+["ap_ygia","taxiway","Bay 1","h`yhC__t{U}A}A[BIFCNIF",null],
+["ap_ygia","taxiway","Bay 2","h`yhC__t{UwA|AO@OCS_@",null],
+["ap_ygia","taxiway","Bay 3","h`yhC__t{U]^QlAK~ASf@YDWGMW?OKG",null],
+["ap_ytef","area",null,"xlocCwj_iV_BrDpAlAK^d@NHWZJH^qMdXrFzCreAgzBuF}CqUjf@uBmAwAxCvBlAgWfi@kGn@",null],
+["ap_ytef","apron",null,"vuocCwf_iV^y@]?aBs@i@GgCEuAvCzAx@xAyCJMPCTAx@Px@h@HZ",null],
+["ap_ytef","taxiway",null,"boocCyg_iVe@JMEMOASHOTSNChA@",null],
+["ap_ytef","taxiway",null,"fwocCqf_iVaCaBeAMa@TeA|BUPUCSSAQBUJSLKtBw@",null]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_savv","area",null,"tokxFvsp_KjP_V_Wm^eAxA}N_TxHsKvq@f^|MweAvOmUdGoh@tQ~WqXjxBfUb\\_|@npAmQkWdNqRkIcLpBiCq@aAGHHLIJg@o@a@s@HKS[GHIODG_@a@?IFI{AyB}@jAEE@IRWOWTYGIW^oAgBcBxB@d@l@z@aArAe@s@W`@e@s@",null],
+["ap_savv","apron",null,"bhlxFxup_K_CdD{@oABGU_@@GGKI@gHcKx@kAbAxAIJPXxAU|@rAV_@nEtG",null],
+["ap_savv","terminal","Aeropuerto Gobernador Castello","zalxFvyp_KHKIMNUU_@@GGKI@Yc@GFIKIHJNIJhAbB",null],
+["ap_savv","taxiway",null,"`gmxF`}o_KCc@GUOOS@",null],
+["ap_savv","taxiway",null,"`mlxFlzp_KUL]D]Ee@W",null],
+["ap_savv","taxiway",null,"`~kxF~pp_K`AsAo@cA",null],
+["ap_savv","taxiway",null,"hhmxFzvo_Kg@bA_Yl`@",null],
+["ap_savv","taxiway",null,"hklxFt|p_KmCqD]MaAD",null],
+["ap_savv","taxiway",null,"hklxFt|p_KpI|Ll@Pt@OvB{A",null],
+["ap_savv","taxiway",null,"n_lxFpqp_KbCQ",null],
+["ap_savv","taxiway",null,"nglxFxwp_KUqAqCaEMI_E{@iBaC",null],
+["ap_savv","taxiway",null,"pllxFl~p_KI]Aa@Z_A",null],
+["ap_savv","taxiway",null,"p~lxFheq_K[v@]V",null],
+["ap_savv","taxiway",null,"v|lxFxgq_KL@FLBt@",null],
+["ap_savv","taxiway",null,"xalxFftp_KzBO",null],
+["ap_savv","taxiway",null,"z|kxFlop_Kf@u@",null],
+["ap_savv","taxiway",null,"|~mxFrkl_KUoBH_AJKd@J",null],
+["ap_savv","taxiway",null,"~qlxFpeq_KNv@|A`NP`@VTnBj@",null]
+  ]
+}

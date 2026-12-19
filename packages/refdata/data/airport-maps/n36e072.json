@@ -1,0 +1,25 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_oalp","area",null,"}`ibFyeddM}NkgA~Ac@pNtgAsAX",null],
+["ap_zwtk","area",null,"uk~dFkomjM}AuG_@OuWbLIe@xWcLHYiBmH|gB_w@Lg@mEaR~BeA_@uAbAOdA_@l@g@x@[IY~RuIpFhU\\NdgBwv@dBxHzXoLCr@kQ|HHXcFlA~BlKcj@xUoAu@{cEdhB",null],
+["ap_zwtk","apron","停机坪","ih{dF}gpjMtJqESy@\\OgAwEsK~EzArG",null],
+["ap_zwtk","taxiway",null,"as}dFshnjMa@H}AA[FUTCf@FXPHPDPMPi@TS",null],
+["ap_zwtk","taxiway",null,"g_|dFedojMo@FiAM_@HYRAXD`@LNV?v@w@",null],
+["ap_zwtk","taxiway",null,"iywdF_lqjMTSbAcB`@ORJJ^Gj@]V}@E",null],
+["ap_zwtk","taxiway",null,"kxzdFayojMf@e@Da@E[LXPJl@?",null],
+["ap_zwtk","taxiway",null,"mmydFappjMn@m@^_Ab@[LCNFLXDZETOPMD}@A",null],
+["ap_zwtk","taxiway","A","cwzdFe|ojM_EoPIQYCkH|C",null]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_sdim","area",null,"bynrCjop|GmLuCmWra@c`@lm@fKtH^B\\c@|KgQf@m@lWya@RCt@l@pI}M|A`BtDrCjEkHb@b@FMu@m@c@s@Pa@KGpAyBw@i@j@cBcA_@g@~Ao@zAmBoA_@[@CyAkAp@_ACI",null],
+["ap_sdim","terminal",null,"vynrCxtp|Gi@a@R[l@d@GJEEIP",null],
+["ap_sdim","taxiway",null,"`rnrC`}p|GrAjAzBcDRc@Gc@gCcB",null],
+["ap_sdim","taxiway",null,"b|nrC`}p|G~CqF",null],
+["ap_sdim","taxiway",null,"fmnrC~xp|GxC`CPIfCeE",null],
+["ap_sdim","taxiway",null,"hfnrCriq|GyBiB",null],
+["ap_sdim","taxiway",null,"j~mrC~kq|GvAjA\\FXKnLoQ",null],
+["ap_sdim","taxiway",null,"pxnrChzp|GpBvAHRGP}@xA",null],
+["ap_sdim","taxiway",null,"renrCpjq|GyDQ",null],
+["ap_ssrg","area",null,"lyutCb__cHfCGAgCHUb@UBWOiIMw@AcCjB_FNo@_AyYGI[CIOM_B@ODKRIxIw@R@FDlHfuBCZMH}Fl@CPP`HAJGBqCDk@wAr@iHCkAf@qBu@aVIG{@DOCiB_CaAqLgAo@O_AkABIgC",null],
+["ap_ssrg","terminal","Terminal do Aeroporto Estadual de Registro Alberto Bertelli","d_vtCvb_cHAe@PA@d@Q@",null],
+["ap_ssrg","taxiway",null,"bdvtC`u~bHcAD",null],
+["ap_ssrg","taxiway",null,"fdvtCdw~bHcAD",null],
+["ap_ssrg","taxiway",null,"fjvtCba_cHkDJe@}R",null],
+["ap_ssrg","taxiway",null,"tdvtCz~~bHiBF",null],
+["ap_ssrg","taxiway",null,"xdvtCp`_cHiBF",null],
+["ap_ssrg","taxiway",null,"zdvtCdb_cHiBF",null],
+["ap_ssrg","taxiway",null,"zdvtCna_cHB|A",null],
+["ap_ssrg","taxiway",null,"~dvtCld_cHkBD",null],
+["ap_ssys","area",null,"hijsCjp}`Hf@PRAIu@}Jqa@]J|BfIcA^fAbDbEhOuAIMVFLj@\\bA`@NE",null]
+  ]
+}

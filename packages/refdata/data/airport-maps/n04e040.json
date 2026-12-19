@@ -1,0 +1,32 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_hagb","area",null,"{xoj@ydjsFyPe[E_AteEo}B`Qp\\gcBl_AnEfHsLlHyNdH_EuHqdAnk@",null],
+["ap_hagb","apron",null,"}lmj@m{ksFbCnEdIuEaCmEeBt@gCrAyAhA",null],
+["ap_hagb","terminal",null,"admj@utksFWe@HEEKtAy@BDTSh@jAg@XBHm@\\EI]ROW",null],
+["ap_hagb","taxiway",null,"ahmj@__lsF{CuF",null],
+["ap_hagb","taxiway",null,"ukmj@eklsF]\\Uh@?f@J^a@]g@Kk@De@R",null],
+["ap_hago","area",null,"kjic@ef_iGh_Dn|BxCy@zo@y|@gaDi~Bwr@l`A",null],
+["ap_hago","apron",null,"abfc@og}hGh@}@{B}Am@~@~BzA",null],
+["ap_hago","apron",null,"amgc@yx_iGOs@ZGLt@YD",null],
+["ap_hago","apron",null,"gwgc@qh_iG`@k@RN_@j@UO",null],
+["ap_hago","apron",null,"oxfc@cg~hGvAmBwEiDuAlBtEhD",null],
+["ap_hago","apron",null,"}qgc@{a`iGo@C@[n@BAZ",null],
+["ap_hago","terminal",null,"q}fc@}i~hGnA|@IJHFYb@GEGJyAeAHKGGZc@LJFI",null],
+["ap_hago","taxiway",null,"_tgc@wv_iGVY^Q|Cm@",null],
+["ap_hago","taxiway",null,"ayfc@em~hGlFmH",null],
+["ap_hago","taxiway",null,"elec@ux}hGoCpDyFxDa@RsF|A",null],
+["ap_hago","taxiway",null,"wvgc@gi_iGuBaBGOAWJWfCmDjAoBb@uI",null]
+  ]
+}

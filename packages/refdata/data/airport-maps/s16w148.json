@@ -1,0 +1,34 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ntgd","area",null,"rs`~Afos|ZS_@o@JSWYb@LPKLVXLAb@XbApA?JmD|D~@dA|H{IjWeZaA}@qZn]QGw@w@B{@",null],
+["ap_ntgd","taxiway",null,"fv`~A~ts|ZqBuB",null],
+["ap_ntgi","area",null,"tpawAdonzZyAd@wCPzIbOfVf`@vSx^fDqBqIwNp@a@kAqBsBaAsXke@dB{C_@s@o@X]m@kAr@iHaL",null],
+["ap_ntgi","taxiway",null,"nvbwAxnpzZ~Aw@",null],
+["ap_ntgk","area",null,"|ds~A~ro_[qC`Iwx@w_@tBcEj_@hRnRxIbAaC|@]j@Hh@jB",null],
+["ap_ntgk","apron",null,"`cs~Aduo_[\\y@wBcA]z@vB`A",null],
+["ap_ntgk","terminal",null,"vbs~Ahqo_[K_@ZIJLDNCD]D",null],
+["ap_ntgk","taxiway",null,"d~r~A`zo_[|A}D",null],
+["ap_ntgt","area",null,"fzwxAltouZSwBQUKqD}@}GeBkQwBgP`EnInDnA^dDMTrBtBj@xFx@~K`A|GnAzM[tAWb@wDjB{@Jk@eB{@sJg@KGk@[DE]\\E?I[BCSG?C[b@GAQj@E",null],
+["ap_ntgt","terminal",null,"dywxAxvouZGs@c@FBZF?BRZC",null],
+["ap_ntgt","taxiway",null,"|ywxAtvouZnD_@",null],
+["ap_ntkr","area",null,"vofwArqdtZhFaAGoDsFJ_Bii@iCLHlZApKB`BvA|Ep@pRvCEq@iS",null],
+["ap_ntkr","apron",null,"jtfwAhkdtZFxBfACIqCgAB@V",null],
+["ap_ntkr","taxiway",null,"ntfwAzldtZoFL",null],
+["ap_nttg","area",null,"r`gzAd_id[`GpAhO{w@rA`@Z?TaA\\y@pAaBt@iA`@iAf@yC]GJk@KCF]]OBMQEJq@z@N@INB@KNBhByH?s@m@{CEm@Fw@x@eEcBe@zEoWkE}@aB|Bmb@h{B",null],
+["ap_nttg","apron",null,"tehzAhrfd[mDs@z@uEv@NVEHe@~AZgAhG",null],
+["ap_nttg","terminal","Aéroport de Rangiroa Terminal","rehzA`sfd[{@QMv@p@L@INBDm@",null],
+["ap_nttg","taxiway",null,"x|gzA~kfd[jCj@",null]
+  ]
+}

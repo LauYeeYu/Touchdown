@@ -1,0 +1,23 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_rjeo","area",null,"mpx_G{j`rYfDkKbIpFdQqk@`@BpGvECz@_Wfw@_Xfv@mGmEjWww@_IuF",null],
+["ap_rjeo","apron",null,"mjx_Guh`rYtClBvBmGwCuBuBtG",null],
+["ap_rjeo","terminal","奥尻空港ターミナル","mjx_Gsn`rYb@}An@f@e@xAm@c@",null],
+["ap_rjeo","taxiway",null,"cax_G{f`rYNTHX?ZEV",null],
+["ap_rjeo","taxiway",null,"cax_G{f`rYRHTAROLU",null],
+["ap_rjeo","taxiway",null,"wdx_Gog`rYr@uBHVt@j@N@PQcAxCDc@IYq@e@I?QJ",null],
+["ap_rjeo","taxiway",null,"{cx_Gai`rYvAdA",null]
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_sars","area",null,"xtgbDdldpJoBr@l@gCBq@Mc@cAe@fCsJx@Vd@gBwBs@_CrJsIoC{LwRyA|A_BpCy@p@iDvA}IxI}DpDsBXeGvU~IvDfE~AvBfAfNdGfbC~x@FL@TIvBDTNJfASzAq@`@DnWjNLHN|@T\\vCdA`K{`@?_@IKkB_@WAg@RM@aK{BW_@IoBO_@iHqAu@tCMFeAM_|@eYom@yd@iDuJ",null],
+["ap_sars","apron",null,"plgbDfydpJ|AoGdBn@j@jIoFkB",null],
+["ap_sars","terminal","Aeropuerto de Presidencia Roque Sáenz Peña","~jgbDludpJPFNi@SGMZB@CJ",null],
+["ap_sars","taxiway",null,"hqgbDj{dpJvAf@Lz@lPnW|@dAt@j@|BnA{G{BNK?UoAaCiPuW",null],
+["ap_sars","taxiway",null,"jsgbDfzdpJQYe@K",null],
+["ap_sars","taxiway",null,"|rgbD`wdpJU_@[E",null],
+["ap_sars","taxiway",null,"~pgbD`sdpJ^DPVXfE?rAJb@lTh]",null]
+  ]
+}

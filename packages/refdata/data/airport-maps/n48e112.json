@@ -1,0 +1,31 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_zmcd","area",null,"cczdHwsszTdB_e@lGoUvp@cuDxb@zOc@jWxArCSjK}e@vuCwApHKG{@~Ed@V}@vEc@_@s@dEUKaC`HoApB_ClBkB|Iec@_U",null],
+["ap_zmcd","apron",null,"mxxdHymszTxBoLfB~@lD_SyAw@tHcb@kB_AyQddATLJIv@`@",null],
+["ap_zmcd","terminal","Чойбалсан ОУ-ын нисэх буудал Choibalsan airport","qmxdHq}szTc@_@x@oEf@V}@vE",null],
+["ap_zmcd","taxiway",null,"anydHc{szTbq@mvD",null],
+["ap_zmcd","taxiway",null,"a}wdHqnyzTtCxA",null],
+["ap_zmcd","taxiway",null,"edwdHywyzTmM{G",null],
+["ap_zmcd","taxiway",null,"itxdHoftzTF^lChADCZmBEU",null],
+["ap_zmcd","taxiway",null,"ksxdHmntzTZ@j@WvBfAFVg@pCKB",null],
+["ap_zmcd","taxiway",null,"mlwdHsxxzTwMyG",null],
+["ap_zmcd","taxiway",null,"mrxdHuitzTK[AY",null],
+["ap_zmcd","taxiway",null,"qzxdH{oszT|Fk[nIwf@tZscBfGe^",null],
+["ap_zmcd","taxiway",null,"u_ydH_vtzTOQM}@",null],
+["ap_zmcd","taxiway",null,"usxdHqhtzTR_@RCtBfA",null],
+["ap_zmcd","taxiway","A","giydHexszTtMhG",null],
+["ap_zmcd","taxiway","B","srxdHgltzTAUUo@iKqFS?i@d@",null]
+  ]
+}

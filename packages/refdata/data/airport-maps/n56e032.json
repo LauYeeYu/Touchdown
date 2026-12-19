@@ -1,0 +1,43 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uubn","area",null,"qnizIq_izEg@bCBhAt@`CdA|@uBfP[tG{Os@uDRuGOeGyAyDsBuCkBn@gDcLmMVeBcIwI[kDzAqIF{Ep@qOdA}C`N~KzYl`@hIoQhFpGdFjM",null],
+["ap_uubn","apron",null,"iyjzIokhzEx@kDuIeKu@nDpI`K",null],
+["ap_uubn","taxiway",null,"yvkzIyoizEtRrTpJrH~AjBHEPsBxAgH?q@Ik@sAoB",null],
+["ap_uuem","area",null,"iqxyImrbyEqoAjp@eJsp@{Gs\\sScq@qGsp@kAb@]iDqAT[uA~B_SB_CtAwK\\}Th@yI_@sIwDuHN]_ByCnAoDYk@pKwYzHuQ~CGnCuGn@aGd@sJjBXpEq@OlDDT`DwAlAnALs@AoBu@iCRe@bAjBj@fB`BgAxb@|_@rh@nwG",null],
+["ap_uuem","apron",null,"ef{yIatiyErBnEcV`m@iBgDxUin@",null],
+["ap_uuem","apron",null,"{kzyI}qhyEhAk@~@StJroAzH}@NxFaH~@j@vIeCl@{@gJ}h@nHO}Erh@iIWcDoBgA_Gqt@rAgAeAoO",null],
+["ap_uuem","taxiway",null,"a|{yIkkfyEaC^",null],
+["ap_uuem","taxiway",null,"cy{yIa~dyE`C]",null],
+["ap_uuem","taxiway",null,"eb{yI}yiyErB~D",null],
+["ap_uuem","taxiway",null,"ep{yIyfdyEhCuH",null],
+["ap_uuem","taxiway",null,"erzyIsjjyEWw@i@Y",null],
+["ap_uuem","taxiway",null,"glzyIa}cyEhG}OrKcE",null],
+["ap_uuem","taxiway",null,"gz{yI{neyEp@sA",null],
+["ap_uuem","taxiway",null,"kpyyIqwbyENORg@FmA",null],
+["ap_uuem","taxiway",null,"k{{yIi`fyElAS",null],
+["ap_uuem","taxiway",null,"k|{yIcpfyEpAS",null],
+["ap_uuem","taxiway",null,"m}{yI{_gyEvAU",null],
+["ap_uuem","taxiway",null,"m~{yIsogyEpAS",null],
+["ap_uuem","taxiway",null,"s|{yIqsfyEaD`@",null],
+["ap_uuem","taxiway",null,"uz{yI{ueyEmHz@WSI[Ms@aAqe@",null],
+["ap_uuem","taxiway",null,"}_zyIq~eyEr@RXf@Hb@ZnD",null],
+["ap_uuem","taxiway",null,"}s{yIgldyEbAqC",null],
+["ap_uuem","taxiway","КРД","mrzyIcnjyEeFpB[^wc@hiACV|EdjBLf@po@rdA|WaK",null],
+["ap_uuem","taxiway","МРД","qpzyI_ojyEc@d@K`@CbA|G|{@XrArJ~mANfB?vAhLhyAFZXd@h@H",null],
+["ap_uuem","taxiway","РД1","aczyI_rjyEi@u@_@UaLfE",null],
+["ap_uuem","taxiway","РД2","onyyIoxbyEdNkF",null],
+["ap_uuem","taxiway","РД3","{}yyImcfyEEj@U`Ae@l@ah@fHKJiNlB{@yA",null]
+  ]
+}

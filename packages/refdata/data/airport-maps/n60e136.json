@@ -1,0 +1,17 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uemh","area",null,"e`f~JykdbYyFjEvBtVlDkCw@qHhI_GQcLE}JgA}PoEcc@y@sDxAeAm@gF^Yo@yFm@QMsAc@Xm@wFXSg@sFe@TU}Io@J]sGeQa_BkCwSeBsC}BuAyAnCvP`nBd@UXnD[\\hVjeC",null]
+  ]
+}

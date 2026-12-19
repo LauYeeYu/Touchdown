@@ -1,0 +1,48 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_eibn","area",null,"s|kzHxi|x@wCeMeBeG_CcLOmAMlAWp@w@rAmAvAO~ACAIr@RlB`@xBr@zCpB~FfF~Il@Zb@_A`A_E",null],
+["ap_eick","area",null,"_qn{Hx_zr@b@xAbBn@VlGzBtO|@OLrBfNaE|GuDx@jGzNsHAf@HBz@zG`CcApAZj@tElCmBDORMOo@DELf@PJpFoF@]JIRRjCcExDmY|@e@~AbIlCuEzB_B~FqDrBeCrCoFzEcBzDaBrCLVKEuBl@oBtCeFD]TArBaDQe@Au@K]WIEQD[gEwNgDbDgAqEMIcJdFCN{@bA}L~FcE|BU{ACJqAz@QoAyB`AuBfB[f@~@tHoLtFwGdCcAgDoFuVG?{E}TgDyN_AgHyDyAcB_@q@dC@fFd@nCWp@T|Bx@z@fD~QiDbBe@n@mAEEjAB|DI^iB|@_@h@gOxGsK~DfBjHj@k@z@fDOP@FaClCxA`FHK~AdFwB~B",null],
+["ap_eick","apron",null,"ixk{Hbpxr@g@mBEFc@}A~A{Az@a@Hh@`@SDRZOT~AVU@STOMw@\\ULz@ARM`@c@h@FPLKBJ_@XCILKEQaAhAPlAOHQe@QEaBx@",null],
+["ap_eick","apron","MAIN","aen{Hxryr@Q{AmAl@OeAyAr@BPS|@qAr@~AlLjPiIdBWrAo@hE}AdRkJoCmMs@l@_@f@CLt@rDE`@eFbCc@IqB`AMiAUa@_COULBV{HzDCSo@\\CR@\\yAr@CH{@XG\\kAh@",null],
+["ap_eick","terminal","Cork Airport Terminal","k}m{H~dyr@VnBa@LDT\\WPhAlHoDQoAl@QEYi@`@WkBmHnD",null],
+["ap_eick","taxiway",null,"_`m{Hfyxr@xBtJ",null],
+["ap_eick","taxiway",null,"cjn{Hlsyr@nAbJ",27],
+["ap_eick","taxiway",null,"cuk{Hzoxr@Z_A",5],
+["ap_eick","taxiway",null,"eom{Hz`zr@EnASj@",null],
+["ap_eick","taxiway",null,"e|l{H|dyr@L`A",null],
+["ap_eick","taxiway",null,"grm{Hhsyr@`Ck@lQ}I",null],
+["ap_eick","taxiway",null,"grm{Hhsyr@iAXiB|@mBh@aI|D",null],
+["ap_eick","taxiway",null,"gzk{Hrkxr@xA{AXGVHPPl@dE",10],
+["ap_eick","taxiway",null,"ken{Hh}yr@QXMn@A|@Db@",null],
+["ap_eick","taxiway",null,"ktj{Hpnxr@`@cAh@uCXOb@XN^D^Ct@Sl@]TeA?",6],
+["ap_eick","taxiway",null,"qvl{Hv`yr@Bj@E`@Wf@",null],
+["ap_eick","taxiway",null,"ypm{Hvyyr@@mAH}@`@iAd@c@",null],
+["ap_eick","taxiway",null,"y~l{Hryxr@SJMM",null],
+["ap_eick","taxiway","18","qjn{Hpqyr@Lz@",27],
+["ap_eick","taxiway","A","sgn{Hp~yr@NbAZ~@L\\\\\\|F`Ej@Nn@M",27],
+["ap_eick","taxiway","B","w{l{H~fyr@|C{A^H\\p@",23],
+["ap_eick","taxiway","C","qlm{Htbzr@c@Aa@[M[qAiJSc@MKe@G",30],
+["ap_eick","taxiway","E","c_m{Hx{xr@Ai@J[nB}AJOFe@Ck@",13],
+["ap_eick","taxiway","E","i{l{Htvxr@\\AZ\\",13],
+["ap_eick","taxiway","F","upk{Ht}xr@CXOd@",10],
+["ap_eick","taxiway","F","{sk{Hpoxr@dBbMPXRB",10],
+["ap_eick","gate","1;2","}rm{Hrdyr@",null],
+["ap_eick","gate","3","wsm{H`fyr@",null],
+["ap_eick","gate","4","cum{Htfyr@",null],
+["ap_eick","gate","5","cxm{Hlhyr@",null],
+["ap_eick","gate","6","}zm{H`jyr@",null],
+["ap_eick","gate","7, 8","i|m{H|iyr@",null]
+  ]
+}

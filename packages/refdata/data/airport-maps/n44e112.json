@@ -1,0 +1,21 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_zmbu","area",null,"mvu{Gw}lrTyBmf@csCxV\\|h@nApHnsC{b@",null],
+["ap_zmbu","apron",null,"qaz{GwbmrTIcDsB\\D`DvB[",null],
+["ap_zmbu","terminal","Baruun-Urt Terminal","_hz{GmbmrTGmBXCFjBYD",null],
+["ap_zmbu","taxiway","1","ecz{G_imrTh@Bh@P`JzMf@d@vAz@",null],
+["ap_zmbu","taxiway","2","kdz{G}rlrTd@aU",null]
+  ]
+}

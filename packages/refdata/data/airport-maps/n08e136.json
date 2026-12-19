@@ -1,0 +1,20 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ptya","area",null,"me~x@qvxiYrD~OJr@G~DH^dBc@BJTEn@lCw@Rz@pD_@J|N|n@aKbCam@miCfLqC|L|h@zFiADBJ`Bg@LRx@FABFVGFPLEBJODJ`@LCBJMBBHKBDN]Hp@nC_EbA",null],
+["ap_ptya","apron",null,"ke~x@myxiYwAsGvCq@vArGwCp@",null],
+["ap_ptya","terminal","YAP International Airport","sa~x@__yiYRx@\\IEOJCCILCCKMBKa@NECKMDGQWHBJKBDJE@DP",null],
+["ap_ptya","taxiway",null,"em~x@wwxiYnFwA",null]
+  ]
+}

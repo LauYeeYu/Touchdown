@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_myca","area",null,"ufjuC~b}lMhCdAzBqFfRcv@~B~@bBoGz@RlBmEl@gAt@}@?k@mFqBrQwq@g@}@{BoBy@HuJj]iTv{@uLde@QnG",null],
+["ap_myca","apron",null,"ogiuCbh{lMaDeA`BmG`DfAaBjG",null],
+["ap_mycb","area",null,"c`lsCtqqkMxI{M@_FkAAI}BgDa@_EcqAyCRhFveBPtD",null],
+["ap_mycb","apron",null,"y|ksCvbqkMWqDnCG@^ED@RJBFfBcBFe@J",null],
+["ap_mycb","taxiway",null,"a|ksC`}pkMB]|AG",null],
+["ap_mycb","taxiway",null,"g_lsCx_qkM`AC",null],
+["ap_mysm","area",null,"ya{qC~d}eMHFXBn@EhBcAb@gMbCFlB_k@f@{C_@i@NoAgCoBlG_dBsGS_FjxAqCmCkBda@aI_@_@rKjC~Hp@\\h@dBbAjCRz@JhAP`LNtAf@fAjAhA",null],
+["ap_mysm","apron",null,"_p{qClx{eMGIXyHDUf@D?PtCNSpFB\\NRjAJNXBf@c@|LeAGc@uBWqBHCIa@TGCYHSSKHQDYBsAEUeDO",null],
+["ap_mysm","terminal","San Salvador Airport Terminal","wk{qCv_|eMCQDe@AADOZPGR@V[J",null],
+["ap_mysm","taxiway",null,"a~zqCzc|eMcHU[IKo@JgEWk@m@QS_@PaFX_@f@?tJX",null]
+  ]
+}

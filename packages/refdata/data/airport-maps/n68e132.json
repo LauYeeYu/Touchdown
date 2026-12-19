@@ -1,0 +1,19 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uebt","area",null,"y_hjLi_xzX{AbDy@n@aDlF{|@uxG`IcQdUb{A~BbJxQvd@lF|SfCtDjBbAg@l_AVL@hGF`FP?r@~BVfG_CpBdBhQMr@",null],
+["ap_uebt","apron",null,"_ihjLe|xzXx@_CjBVEcRcACoDnIrA~J",null],
+["ap_uebt","terminal","Усть-Куйга","{`hjLcuxzXMqCJINnCMJ",null]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cyqi","area",null,"{eqjGbwkrK[oAXmBfh@yu@lDqJlDkKdAcC~HyJ|J`NrVaX`sApaCgb@d\\w[{Bt@oCiSkWo_AuZyUv\\sFyIiEsF",null],
+["ap_cyqi","apron",null,"awojGhxjrKCm@lA_@RhA}AB",null],
+["ap_cyqi","apron",null,"m~ojGpzjrKAu@xEO@v@yEL",null],
+["ap_cyqi","apron",null,"osojGnsjrKp@s@dGGAz@Wj@@jA}GLAeC",null],
+["ap_cyqi","terminal","Yarmouth International Airport (YQI)","srojGrxjrKAQbAC?NJ?@|@kABAMI?Am@H?",null],
+["ap_cyqi","taxiway",null,"_dojGvairKv@|A~I`Y",null],
+["ap_cyqi","taxiway",null,"ccpjGxpjrK`B`D\\ZbARjBEpE_Bv@k@lXy@",null],
+["ap_cyqi","taxiway",null,"{|pjGpwkrKdBZbC?lUu`@",null],
+["ap_cyqi","taxiway","1","}iojGfrjrKgAxB",null],
+["ap_cyqi","taxiway","2","}nojGfvjrKrAyB",null],
+["ap_cyqi","taxiway","3","oqojGdvjrKjAqB",null]
+  ]
+}

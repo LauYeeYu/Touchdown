@@ -1,0 +1,30 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uest","area",null,"mtotL{mvqWsGkKscAk[l@kQ}GcEI_BD{BjDob@v@}CBiBLg@@kOMeDk@HXxL}Df]{@_A]bGi@g@CfCyHoGNcEwBkA]`KtB~AJaDzHpGG|ELJyAfO{@tAcCdB}AjBy`@kM}B_JkZaZYv@a@|Co@nJa@hAKIG|AqAe@M|EiBdAaAlB\\dHb@rDh@y@BZQ|FyCnb@Ah@HrCVrAVxBDz@DnDtD`Mz@rI~@zFj@vBz@`AjJdG~A|@pC^DaB|HxBH_@P@JkAbGrAErB~G~BjAx@x@TANfE~@fItCUgDBqMnBf@NDAd@NDElBe@QC`Bt@X@jACbBICA`@HBCrDXX|J~BDyBtIsJY{FbFjDhKtJn@Sd@qHfEiAdCvD~EvOrHyOfUcu@OwM",null],
+["ap_uest","apron",null,"irstLgcuqWBoAYKPkKrDxAItDw@[ChANFIxEoBw@",null],
+["ap_uest","apron",null,"kzqtLyfuqWPuJr[jKK|Iy[sJ",null],
+["ap_uest","apron",null,"qcutL{mvqWVyPb]hLlByFr@VpA~Hrk@bRMjIcCw@aCvDoiA}^",null],
+["ap_uest","terminal","Аэропорт Тикси","ssrtLwmtqWBaBt@XC`Bu@Y",null],
+["ap_uest","taxiway",null,"c_ttLq{wqWXeBZW",null],
+["ap_uest","taxiway",null,"ilrtL}bwqWFmANo@f@kA",null],
+["ap_uest","taxiway",null,"k`ttLiavqW[uAEoA",null],
+["ap_uest","taxiway",null,"klrtLqquqWm@qCIiA",null],
+["ap_uest","taxiway",null,"k|ttL_mxqWwAbA_@vAu@`g@DnBZvD~@bFb@r@",null],
+["ap_uest","taxiway",null,"s}ttLanvqWvbAp\\RE|BeDNCzBlApC~@v`AxYVY",null],
+["ap_uest","taxiway",null,"ybttLkbvqWb@uAFm@hAat@CoASqA",null],
+["ap_uest","taxiway",null,"{iptLqwtqWnLsf@Fw@IkB_A_C",null],
+["ap_uest","taxiway",null,"}prtLqsuqWlAkBJo@FeBp@if@GkBQoAW}@",null]
+  ]
+}

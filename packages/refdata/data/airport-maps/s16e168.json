@@ -1,0 +1,20 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_nvso","area",null,"bzz_Beqma_@p@jC{b@jMcc@rNw@cDnH}Bg@kBn@SGYnAc@J`@d@Kd@fBlx@iV",null],
+["ap_nvso","apron",null,"d|x_Bkxla_@_@sA|Bu@^rA}Bt@",null],
+["ap_nvso","terminal","Lonorore Airport (LNE)","r|x_Bi|la_@GSb@MFPc@N",null],
+["ap_nvso","taxiway",null,"d_y_B}vla_@]iA",null]
+  ]
+}

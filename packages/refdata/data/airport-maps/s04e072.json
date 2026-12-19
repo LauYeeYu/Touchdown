@@ -1,0 +1,21 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_vrmr","area",null,"fd{@mid_MnTmaA{D{@eAvEqGy@qAj^l@NqHp\\xD|@",null],
+["ap_vrmr","apron",null,"to{@{{e_MiAWaAlEhAV`AmE",null],
+["ap_vrmr","terminal","Fuvahmulah airport","`m{@g}e_Mi@MT}@h@LU|@",null],
+["ap_vrmr","taxiway",null,"xm{@cve_MUIIWZwAFINCrBb@",null],
+["ap_vrmr","taxiway",null,"xm{@cve_M|A\\",null]
+  ]
+}

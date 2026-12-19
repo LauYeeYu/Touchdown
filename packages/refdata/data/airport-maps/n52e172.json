@@ -1,0 +1,43 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_paat","area",null,"iroaIoj_``@[iEFyIb@{ElBqJjEwJ~AgF^cB~Aj@bCd@tCRNh@d@ZpAh@hADx@Uj@_@dCfIpDvI~CpFtBfC|@x@`Bh@z@BtBu@`BMl@o@nAw@tBk@dEh@fBc@rAVrAYpAFjAm@`AKx@k@pAF^`AJhCUlGYVTr@X?p@~Fz@pCj@fAhAFpGtAv@tAxAfNe@`C{DbOg@jFh@TWnDWbHDbRl@pJrAhM|CrNlAbD?nI[Ay@oA[QQHY\\mBfEoPbb@mFvDs@vBm@lAg@Ca@U[e@Iq@QeL`@qJ`@cMHaGiIiTD}BgBi@TqEjBp@x@qOyAw@RkDdBR|@mM{O}CU`EmB]JuDsAi@oB}AoB_AaKqIqDmFq@uBk@{Gg@uDiB}@iIkFiI{Gc@}@SqBe@a@g@w@cAc@o@oA",null],
+["ap_paat","apron",null,"afnaI{s~_`@kH{DbDuBfAh@~@fG",null],
+["ap_paat","taxiway",null,"kgnaIir~_`@q@aF{@g@gCnB",null],
+["ap_pasy","area",null,"uox`Ii{ie`@b@@DYFFLIP@NSHNCHk@HUd@LDFKf@JPWLLLSBJBSVCBIVI^Fv@IRGPSBNN[Ge@@_@`@oBJQR?DSLB\\YCa@JSJEHJf@AQH?FRAPTHUDVZ^HMNLRAO_AD]Ve@z@u@n@}@`B_A@PFBBLZm@ZPFSGYBOCWJMIE?IK?Hk@\\m@PE?e@FGFB?c@PQDe@HQh@U^u@HPBAC]KIAw@TwBPw@z@eBp@mCVERTH?VMTa@RESU_@O`@CSw@Pk@Zk@C}AMU@YQQ@KYk@@M[eA@UNODJASR]^]n@Q\\?PRL?RVDp@^z@Bl@b@KHO@a@PJHGAOIDEKUFCYe@DTg@?Z`@MDFOB?F|@?Fb@L?f@v@Tc@AKGADMQQFCKM?OMM?KL?HVPMGK@IROGGF[F?Hk@UGKV@POUTg@DHNCMOAKZKDu@IIB[ESSIJOM@FKCk@I_@MIUg@FE?I[?AKGEIJEMi@[m@k@kAq@[{@c@_C_@Yc@BMHCt@Hz@Pj@TFf@t@r@r@BRC^i@r@]J[EKMQi@cAkACYT}@RkADkA?WGMDmD`@PPCHJf@m@No@F_ANK|@sCXi@SGIc@BmAAk@He@NB@GESR}@@_AGYy@cAAYEIGBGY]_D@eAHkAV}@P_@`@a@TCPTLt@PDFf@AXJGTPDG@UOINMEY~@Wb@[T@DF@u@JQL@FNGT@NHU\\_@@CGAFQn@s@BWFEAKID@]MUg@QSVAVI?ENOBIJE??IJSAQQBK\\WMCOMKLQIAIHYu@Ii@As@Dm@J]JuBf@sBLM@QWWG_@ZiAAc@GE@KT[@WFUEQ]MEKBQGOQJKMCa@DQFG?FJDDGWU?WFWAYHSAQNu@VuBb@{@XkBJcBGe@BkAKQDs@F?@Wl@}BDILFEQ@KXh@@CWo@R{@OWa@_C?yCNy@VsCIe@QOH_@KuAHaAx@mDl@w@Hc@D@BWLYH?CMLELkAPc@l@q@JJ?KLGKKD]CKFa@d@eADJEFDBFSHABUQCH[VF?GKC@K`@[FHLSEOLC@[HLCSN@EQDa@D@?JRABg@IOEi@B_ANcAf@iBJmBT_AR]v@s@dAwAZwACwAJgCJWDPDCFaANUn@kB\\k@F}@Lm@Pc@TQAIFGCIFAHQ?MDMBeAHm@Tm@Ju@Pm@FIFFJAFs@Tk@Bq@XW@k@PYHm@C]c@]c@{A[qCKc@EeAO_ACu@AcBF{A?q@E]Jm@d@gOx@gJ^oAMW\\Yr@cC?c@`@}B@cAHw@IiAH_BGeALoJp@eIB{AEYJcAGsAPaBEQFMByAJi@RoELcADw@@aCIw@KUe@yDEmBW{CAmD@eAR{BLkCbAoIFkCLQIQHYAQOCEw@F{@Cm@i@_DIcA?k@^qGR}AFoACiAHiAl@uCFi@Aw@WgFEkFMyE[eEEiCGU@aBXoDRm@h@u@v@i@N]r@e@T_@dA[CIr@qBCMDQO@Ce@RkBZuAPsARu@TMCUJc@JBCQFYPC@EIC@QRAHYP@i@O@MHECQLs@Cw@HOIYBCMcB_AmE?OYuA?YIQCSGEm@cDKQG_@FYREKE@Cd@]?E]G@Ih@@IA?QWWQPQKGD?JLFOAEHVD@Js@HEI]BEHFJIDLHB^[Pi@t@y@rBkChCmCvAo@rAq@b@{CNaBq@III[MAFI?MIKMNECHOEGEFMUAEJEGUIKA`@CAM{@MDGKA]LKI[OCIb@As@K_@IBAZQWOEg@d@BHJQXOL^?TIAI[MHGp@MLAZZj@CNE@@XWh@OGCb@GBSu@IRKYQCGHLPBVQKEJICIVLl@k@k@M`@MDA^EDc@e@Vf@H|@Q?@TG@EG@SG_@YOCFDLIC?NP^NL@Ta@WIf@IBJ\\ANMBEYIDKTDVUXMu@OKGD@d@FLCHCCDn@OFCc@EBCZILHLINGEAVeAJiAQsAy@iAqAQ?EJN@AV_@p@YhAi@|AyBtCWNS?OLKIGBFN?b@Wv@SZc@TSQK?Ov@UMOc@U[K@N`ALJLGFD@RHPJn@^lDCnCaAzEk@xAc@`@UHOISTIWG?JZs@|@a@@CKHOQE@^SKKT_@HIEAKONWFqACaAk@iAUBKGGIPG?eAo@Sc@Eu@]POCF[N_@Bc@CGOAQLGJ@RGNUJGGCn@[ME_@_@EEQI?EHF@?To@DCHFTQAMd@MAGKIH@XPVLd@?JQAAJD\\PJBZOr@]d@MCKQc@q@I[KCDNUSEB?HDf@JPCHq@Sg@?EF@VKDe@SOW}@BDXLPMTQKH^GNK]a@UDEEMa@UWCCZDLn@p@DPHFm@DSRFJPQH@VVAJYDCF@LTXCHGDGECWKQk@LQA?OLGKUCJOC]RL?HPHBCHYSWDEF?HE@@Jn@RVI@LOTOKU@ONAREKQ?q@h@INAPMCMd@a@h@?t@Qj@q@Z_@z@OHYKQBy@U}@i@[CkBp@EX@f@RpAV|@F~@CfCLfBC|B_@tDy@fDWjBu@zIGzEQ~Dg@dFk@vC[v@WZ[LiE@EC@OQCODQVYH_@YAWDMEe@k@KGH_@IALFv@JB@PIBQw@KMCPD^TXAVQf@_A\\WI?a@K@EGHKAEICKL@q@Qc@WDFdAEFKcAQUAm@KEEl@a@n@Ib@PNJMFRCNFJS?CXFPXGFNMFAZUVCRHF`@WTh@Gf@EfAMLUDAJb@VJVFGFUf@XNPX~@?^EBI?EOKIc@?MVW@CRJLfAb@Z?IYPKLV^NRv@EpAQ|@@h@GlA_@vBYbAKHAPo@AFRRKK|@UXBYOCMRANBDATX?KBCLRP@HQHJ??REHSEONL?DP\\EDr@ENKDKYMJBXP?FLAd@OBEJNFNODJQpADREAALj@VPt@ARQFJBHj@CNBHMn@@Jj@ANVBl@ELNFFPC\\Dj@EKKJDPAPFNVBF^Ch@FPWLPPREBLENJDFVVHh@nB|@jBJd@Fr@?xAM~A?`GMzAIRCECDDLEP_@r@[Pw@FSSAFDJABOSG@?J\\VYC?RQC?l@BLGZGP_@A?FJXILWDFH@NGNODJ\\CNC@AMELAZHVKn@g@zAs@dAQNgBf@}DY_@w@EFMO@OQ_@e@QMHMCCu@ISO?YLBTGGGRAa@IGGZ?b@DDCHSCEWKGCSKM?VHRIPXDKD?JMAHFDVAJ]k@OJ?QIOIPQDFHQB?HLLYHFLg@b@?LOREGFKAKOEAHQCQIK@g@r@K|@NI@HJABFGVDBHI?MH@?f@WH?JHDGNEIQJ@XD@CIBCFLGRNN_@Z?j@[AIGOh@BZHEPRY~Dg@zBQL@FSfAYv@YPJP@l@I^ULCGW@FFMHHVEZFLFAADJL@NOPHL@j@MFK^FL?RN@?TGFHNIEEXH?@VLFPn@GHNXCPJHZjAxApCXvA@xAa@hD]hA{@vB[n@a@f@cAVy@]WFAMOE@OCKG?EWMAOHDLENHJ?PIDJXO@KI?a@MQI?BVHJGHf@j@Bl@IXBNILBNGd@CLQDCHBJg@\\[^m@hASp@c@hC]x@gAp@c@?k@NEIDWOZSI?_@G?MXKM?NZL[EOFCPQ?GFBLPV?HQD_@e@?PPX?P[UEBAHL^FDAHKACLHFHXMFLXNLCZJf@`@z@XbA\\l@h@`@JZ@lASfEOj@H~@pA|Bt@lBVbAhAdBDd@^Xh@r@t@hB^nA\\tCj@nBGLUCGPDHL@H`@D@@OJCd@TTGdARt@?`AR^VpCnDb@xBf@b@VIXLJp@^Xf@~@bAfA~Aj@L`@@x@`@z@rBdC\\P\\~@RVfBrApChAtHx@dA_@l@u@VMP@x@l@dABlBz@bAfA`A`BTdADb@M`@PC?VVf@f@jCNlDRdBGdCWx@NbAGtAHvBNpAhAfFV`DLvDAtEK|E]pCg@~Ai@Ts@Kc@DqBz@sA}@s@UAw@IS}C?K^L\\zABA|@[lBmBvGKx@B`@DXz@tAhC~@p@d@fBn@|CrBbA~Ab@fBZnDb@R@Jb@CNJHWL?@K`@KhAo@Zg@BRF@JUD@BFGNRDVMTL\\GTPt@`AbC~Ej@fB\\nAAh@NhA?h@Hd@Ad@I\\IRMCA^Q@EdAYb@LJBODJFEDx@Eh@K`@KEQPGVUTEX",null],
+["ap_pasy","apron",null,"_|v`Io~te`@dDvAjHmn@kD}AeHrn@",null],
+["ap_pasy","apron",null,"qkv`Iktwe`@pD|AjB{PASWMCKT_CkCiAiCtU",null],
+["ap_pasy","apron",null,"u{u`Imnye`@rAcLrB~@sAbLsB_A",null],
+["ap_pasy","taxiway",null,"_vv`Ispue`@a@PQ^",null],
+["ap_pasy","taxiway",null,"ahv`Iyswe`@T^Dn@",null],
+["ap_pasy","taxiway",null,"cmv`I_lue`@^CNSJ[",null],
+["ap_pasy","taxiway",null,"edv`Iwywe`@Sc@Eq@",null],
+["ap_pasy","taxiway",null,"edv`Iwywe`@[DWf@",null],
+["ap_pasy","taxiway",null,"ktv`Iomue`@XeC",null],
+["ap_pasy","taxiway",null,"ktv`Iomue`@mA|Jc@X[ISYIa@@m@|A}M",null],
+["ap_pasy","taxiway",null,"mvu`Istye`@IAMLg@tDUHc@SGMAU|@iHNIl@VD^KhAJZ",null],
+["ap_pasy","taxiway",null,"ovu`Iutye`@kAe@GMAW",null],
+["ap_pasy","taxiway",null,"qov`Iifve`@\\uCUj@e@H",null],
+["ap_pasy","taxiway",null,"qsv`Iuque`@Bl@Xj@[@QRIT",null],
+["ap_pasy","taxiway",null,"q~u`Iyvwe`@T@LKLSJa@",null],
+["ap_pasy","taxiway",null,"srv`I{nue`@kBw@QYE{@",null],
+["ap_pasy","taxiway",null,"wvv`Iisue`@~BsSXo@l@BPNFRDd@AT_CrS",null],
+["ap_pasy","taxiway",null,"ydv`Io}we`@?]E][]S@OLMTEXm@zF@`@Lb@ZLZSJU",null],
+["ap_pasy","taxiway","A","mvu`Istye`@zBfARh@?b@",null],
+["ap_pasy","taxiway","B","edv`Iwywe`@|DfBPf@?p@",null],
+["ap_pasy","taxiway","C","srv`I{nue`@xDdBPl@?n@",null],
+["ap_pasy","taxiway","D","cyv`Iifse`@kJuD",null],
+["ap_pasy","taxiway","M","snv`I_kve`@~Hqr@CkDGe@OYi@[",null]
+  ]
+}

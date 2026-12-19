@@ -1,0 +1,31 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_paya","area",null,"uyfjJb{msYjvBojFhFvMovAtjDrhAprCpKdVzA~HyA~NahAolCqA`D`A`C_D|J}d@pRoCXiCg@cB{@cAeByBsIvCeIuA{DzEsM",null],
+["ap_paya","apron",null,"wxejJbinsYzGuPyIcT{GtPxIbT",null],
+["ap_paya","apron",null,"yeejJljnsYgC`IqCaHHUg@oAzB}FrA`Dd@^`A`C",null],
+["ap_paya","terminal","Alaska Airlines Terminal","upejJh_nsYq@aBXs@p@`BYr@",null],
+["ap_paya","taxiway",null,"arejJlumsYcHaQ",null],
+["ap_paya","taxiway",null,"e{ejJjcmsYiCkGIg@Am@@]RmA",null],
+["ap_paya","taxiway",null,"ipejJjxmsYjCnG",null],
+["ap_paya","taxiway",null,"kpejJjvmsYxCoHb@[v@\\",null],
+["ap_paya","taxiway",null,"o_fjJ~zlsYe@[o@T",null],
+["ap_paya","taxiway",null,"oqejJt{lsYi@g@]?WV_C|Fa@Z]CUO",null],
+["ap_paya","taxiway",null,"otejJd{lsYJo@?y@MeA",null],
+["ap_paya","taxiway",null,"oxejJbcmsYKp@Ah@LtA",null],
+["ap_paya","taxiway",null,"udejJbzmsYHo@@aASgA",null],
+["ap_paya","taxiway",null,"uiejJbdnsY~C_IZQX?h@`@",null],
+["ap_paya","taxiway",null,"wkejJ~fmsYRhBMpA",null]
+  ]
+}

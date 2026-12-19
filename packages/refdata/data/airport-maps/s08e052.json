@@ -1,0 +1,49 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fsdr","area",null,"viwa@asmfIOnAGHuAd@oCyAESX{@NGj@A~BoJgAi@S]BWLm@r@Iv@d@TGfFiSfIgYTcCZeBTy@\\w@fChGU?SDIR}Jp^uJt`@",null],
+["ap_fsdr","taxiway",null,"jfwa@}qmfIZR?PO\\S@OE",null],
+["ap_fsdr","taxiway",null,"xkwa@w`nfIeC}@",null],
+["ap_fsdr","taxiway",null,"~_xa@wwofIBOCGG@IT@l@",null],
+["ap_fsia","area",null,"dpq[ao|qIZ`AM\\Ed@Fz@k@nBQ~AQ`@a@f@Q?{A_AKRqAiAKNwBsBy@v@oEbIJTi@n@p@f@@\\w@ZYOqAfC}ExHaBbBUIeAnBSKs@x@uAvBCn@Q@yOdWITkBzCAh@v@Hl@PCFVLeAhBa@nAWfBGfAKJEPi@rHY?KPFDQXJFg@x@DBSXCCYb@OIMRFD[j@BJg@HSK?TRrAQd@sALcA|C`Bj@MZg@p@uGfK{BsAGe@s@u@mIcDwFsElv@ioAwAi@u@cBh@aA|AKpB~@pUw^cF_EmCkBfAuAv@z@~BtDrAD`ASp@}@f@aAl@gCa@c@Wm@oA{@oEgEcGj@yBw@_Ad@m@xAlBdAcAtA}BcApB_Et@{@EsAiC_BIoBbAeCfAg@tAd@~A}@fAjA~Fg@pBlApE\\hDoClAtAdHj@rCJh@OR?PJ?X_@`B|@l@\\|@^rCM`C@n@Nz@x@nBLn@_ChAKMKDYVHPw@t@Md@",null],
+["ap_fsia","apron",null,"`}n[yayqIhEuIrAuBdEhCyIzNc@LuBwAb@s@@c@UW",null],
+["ap_fsia","apron",null,"dao[cpxqIy@i@IOBUV]eCgB}AXlAv@i@|@PMV?XR@L_CrDQBUQEG?YqAxBpD~BnFkI",null],
+["ap_fsia","apron",null,"dqn[erxqIv@\\x@mBu@]{@lB",null],
+["ap_fsia","apron",null,"heq[}g|qIQKV]NJU\\",null],
+["ap_fsia","apron",null,"nup[su{qIa@_@UZ]Wv@eAdAp@g@n@",null],
+["ap_fsia","apron",null,"pgq[qe|qIe@dAgCcC\\c@v@h@FGnA~@",null],
+["ap_fsia","apron",null,"vpn[qlxqIvEkIvBtAcFnIkByA",null],
+["ap_fsia","apron",null,"|no[{xyqIW[CQHWTMHOb@Rq@nA",null],
+["ap_fsia","apron",null,"~wp[{v{qIGN_@Wr@mA`@Xm@z@",null],
+["ap_fsia","terminal",null,"xgo[{~xqIFD[j@BJg@HSKt@iATL",null],
+["ap_fsia","taxiway",null,"d_o[qeyqIe@SO?c@FUJa@`@{DbGKLQHc@?QEu@_@mAy@",null],
+["ap_fsia","taxiway",null,"dgq[e~|qIzHoALQJi@Oi@gCaB",25],
+["ap_fsia","taxiway",null,"dno[qzyqIsG{D",10],
+["ap_fsia","taxiway",null,"dsn[q{xqILd@bBnC",null],
+["ap_fsia","taxiway",null,"f{n[gtxqIpAdALTAZmDzEIDO?wA{@",null],
+["ap_fsia","taxiway",null,"hao[qlyqIZ`@FR",24],
+["ap_fsia","taxiway",null,"jco[olyqIUDk@GuCiBUg@@m@",24],
+["ap_fsia","taxiway",null,"nop[e|{qIjCjC|@t@",12],
+["ap_fsia","taxiway",null,"p{p[gm|qIvI|FRW",8],
+["ap_fsia","taxiway",null,"rsn[kzxqIgAtBw@jBMn@L`@nA|@",null],
+["ap_fsia","taxiway",null,"r|n[{oyqIc@Ik@F",24],
+["ap_fsia","taxiway",null,"tbq[_h|qIjAWRJ",8],
+["ap_fsia","taxiway",null,"vpp[_~{qI|FfE",8],
+["ap_fsia","taxiway",null,"vtn[utxqIZIZa@",6],
+["ap_fspp","area",null,"ldkYkn|rI_CnAqDrAuUvLcO`IHVsElB{AyEdRgJBHv@c@KQrXoN[e@NKMO|@mA~@~@dWcMb@DMfPKv@MRM[eA`@Ua@GHLVe@NDFMFEG_@PGMYLJVSHMWM@IQgAn@mDeC",null],
+["ap_fspp","apron",null,"|kkYsl|rIu@}ArE{Br@zAqE|B",null],
+["ap_fspp","terminal","Praslin Island Airport Terminal","rpkYml|rIRKKQSJBDGDBDHE@D ~okYam|rIMUFCEGPIDFJEHNG@BD]P |mkYuk|rIO[NGEKTKDHPIP\\KDDJ]PGMMF tmkYuk|rIMUEBCEOFBFMFHPDCBB\\Q hmkYmj|rIRIKSSHJR",null],
+["ap_fspp","taxiway",null,"ldkYer|rIxEnAp@DTKhBiAT[XaAl@oCCs@",null]
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_bibf","area",null,"mjznKvbisA?iDey@xUBjCdo@yQEpMpCl@t@qGxBoI",null],
+["ap_bieg","area",null,"wflmKte~vAtC{CnE}CtIsHbAsCmC}CzAqMs@y@kC_AIhBK@GC@IoC_AUY_A]SG?JWGAJCAwA_B\\gJwH}Iy]yNwv@a~@wC\\eA\\e@d@uAzBa@rBsAfKe@~BFl@ZG`vAdaBVpD`QhS",null],
+["ap_bieg","apron",null,"{dlmKtq|vAg@rDFDIxAOJg@rEYr@QJUEhDbEKe@IaADaALk@VWZDdAv@z@~AHZFbAEt@Sp@SP]KrAfBdBhBWgAA_BnAmLvBz@RITuHGc@y@YGrAb@LEnAw@OCp@a@OFmAiDiA?[AVYIAVME@QIA?ISI}CqD",null],
+["ap_bieg","terminal",null,"q|kmKzx|vAc@O?[AVYIAVME@Q[a@Ae@B@@KVF?KrAd@ElA",null],
+["ap_bieg","taxiway",null,"k}kmKla}vAMp@W@b@fAPvA",null],
+["ap_bieg","taxiway",null,"q~kmK`c}vAyDoEU@OZ",null],
+["ap_bieg","taxiway",null,"s|kmKl}|vAW~B",null],
+["ap_bieg","taxiway",null,"{|kmKtj}vA?sA",null],
+["ap_bieg","taxiway","A","_almKnq}vAj@Hj@k@R_AVwB",null],
+["ap_bieg","taxiway","B","qelmKn}|vAo@fG?x@JjA^fA",null],
+["ap_bihn","area",null,"iklgKtr|{AxPaG|@{@pEkC`DiAn@vGRpHgC|@SMUcAOAaA~AqA`Ao]hN{l@nXgB_BMgAQgE@oAZMVp@lAW]eIc@o@a@_LPi@t@O^aAhAUZNh@|K[rAPrEjp@uY",null],
+["ap_bihn","apron",null,"c_ngKdf}{AH]r@Y]kG]TD`@KDAc@_@P?IoB`AX~GzB_A",null],
+["ap_bihn","terminal",null,"i`ngKl}|{A^Q@b@JEEa@XKC_@EBASs@X@VE@@\\",null],
+["ap_bihn","taxiway",null,"{}mgK`v}{AMe@}@wRx@i@",null],
+["ap_binf","area",null,"_mplKplyrAj@vBdXbqCkAtAwSctB]{Aa@CEl@sDbECg@HkFLm@hA_Cd@MN_@@cAiAoKe@{BnAoDTO",null],
+["ap_binf","apron",null,"alplKhnzrAu@v@c@kEt@u@b@hE",null],
+["ap_binf","terminal",null,"onplKfnzrASRO{ARSNzA",null],
+["ap_binf","taxiway",null,"uiplKzezrAgBhB",null],
+["ap_birg","area",null,"wzgtK|pg`BC}Amh@oaCiA`DuCzGzBxJn@k@\\~CqSbt@@jAn@zBn@r@hUuw@VMVZr@vErUjhAnGpWVB^s@l@{B",null],
+["ap_bitn","area",null,"gbcsK~|q|Awl@oEI{IwBC?i@WA@iAyBOIdKwT}AOhVxv@pCpINtH{@PgEFyF",null],
+["ap_bitn","apron",null,"gvdsKb|q|Ad@BDkHbAHBqFeCMCpFZBEfH",null],
+["ap_bitn","terminal",null,"ytdsKbjq|A?f@VB?i@WA",null],
+["ap_bitn","taxiway",null,"gudsK|qq|AJ[RIDi@Gc@GCMFEN",null],
+["ap_bitn","taxiway",null,"mvdsKj_r|ANKLq@HoM",null],
+["ap_bitn","taxiway",null,"}tdsKp_r|AGMIu@",null],
+["ap_bivo","area",null,"ixbpK~vtyAtB{Kk]sr@{D_Mh@qC~C`C~FlL~DpDj]br@f@tEk@tBe@h@kJvCgAaCKf@yAwC",null],
+["ap_bivo","apron",null,"msbpKn}tyAXcBBaCDu@v@qEL]NG{@}AAfAYvAc@xDKVOD[i@c@xB|AhD",null],
+["ap_bivo","terminal","Vopnafjarðarflugvöllur","oubpKv{tyAJg@_@y@Kf@^x@",null],
+["ap_bivo","taxiway",null,"}sbpKbxtyA|BoL",null]
+  ]
+}

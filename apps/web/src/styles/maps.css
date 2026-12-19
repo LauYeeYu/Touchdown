@@ -574,6 +574,21 @@
   pointer-events: none;
 }
 
+/* OpenStreetMap's credit, while a flight's globe draws its airports' maps: over the hint, or in its place. */
+.globe-credit {
+  position: absolute;
+  left: 20px;
+  bottom: 38px;
+  max-width: calc(100% - 100px);
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.globe-credit a {
+  color: inherit;
+}
+
 .map-style {
   margin-left: auto;
 }
@@ -598,6 +613,10 @@
 
   .globe-panel:not(.is-full) .globe-hint {
     display: none;
+  }
+
+  .globe-panel:not(.is-full) .globe-credit {
+    bottom: 14px;
   }
 }
 
@@ -633,5 +652,11 @@
     left: 16px;
     right: 76px;
     bottom: 14px;
+  }
+
+  .globe-credit {
+    left: 16px;
+    right: 76px;
+    bottom: 34px;
   }
 }

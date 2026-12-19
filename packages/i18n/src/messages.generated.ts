@@ -2679,6 +2679,8 @@ export interface MessageArgs {
   "maps.globe.zoomIn": {};
   "maps.globe.zoomOut": {};
   "maps.globe.reset": {};
+  "maps.globe.terminal": { ref: "text" };
+  "maps.globe.osmCredit": { "<link>": "tag" };
   "maps.globe.hint": { opens: "choice"; zoom: "choice" };
   "maps.airport.tip": { count: "number"; touch: "choice" };
   "maps.airport.role": { role: "choice"; touch: "choice" };

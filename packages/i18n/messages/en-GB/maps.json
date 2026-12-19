@@ -11,6 +11,8 @@
   "globe.zoomIn": "Zoom in",
   "globe.zoomOut": "Zoom out",
   "globe.reset": "Turn back to show everything",
+  "globe.terminal": "T{ref}",
+  "globe.osmCredit": "Airports © <link>OpenStreetMap</link> contributors",
   "globe.hint": "Drag to turn · {zoom, select, full {scroll or pinch} other {pinch or Ctrl-scroll}} to zoom{opens, select, both { · click a route or an airport to open it} airport { · click an airport to open it} route { · click a route to open it} other {}}",
   "airport.tip": "{count, plural, one {# flight in this period} other {# flights in this period}} · {touch, select, yes {tap for the airport page} other {click for the airport page}}",
   "airport.role": "{role, select, from {Departure} to {Arrival} other {Departure and arrival}} · {touch, select, yes {tap for the airport page} other {click for the airport page}}",

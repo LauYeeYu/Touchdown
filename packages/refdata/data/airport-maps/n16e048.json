@@ -1,0 +1,19 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_oyba","area",null,"cqeqBwtcuHn_@cSix@ydBg@mLaqAapCgd@`VjpCj`G",null],
+["ap_oyba","apron",null,"kvgqBmaiuHi@s@e@gAfFqC`ExI}EhC{BuE",null],
+["ap_oyba","taxiway",null,"{xgqBieiuHm@\\sC`AQ?YIhAbC@[LYhBuAd@MT?RFe@gA",null]
+  ]
+}

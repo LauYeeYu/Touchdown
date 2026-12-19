@@ -1,0 +1,44 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_segs","area",null,"`xuA~n~ePbKgHx@rAfFgDs@eAlfBijAiBqCkFlD]e@gBhA\\b@euAr}@_GoI_A_Aq@f@Sd@_Fk@Un@Kx@SAIfAR@Ej@UAIfAR@SdCoAM@rEi@jDjA`BeBhAlBvC",null],
+["ap_segs","apron",null,"jbvAx}}ePwAyBpA{@a@w@bAk@V\\f@_@DFb@YYdCj@v@wCnB",null],
+["ap_segs","taxiway",null,"l}uAtg~ePwA}BAe@Lg@NQ~F}D|AbCNLRD`@A",null],
+["ap_segs","taxiway",null,"nfvA|~}ePFl@IX",null],
+["ap_segs","taxiway",null,"pzuAbc~ePAWJg@l@e@",null],
+["ap_segs","taxiway",null,"vzuA`b~eP\\_@nCiB",null],
+["ap_seii","area",null,"rmwDlocjPp@?Ce@b@EJxANPRBLELOCeA\\AW{C{@EMQEs@RSrUoBh@ZbDWS{BqsAjLJpBdDSV_@PKzl@wENDHRIf@_@HVjD",null],
+["ap_seii","apron",null,"jmwDvjcjPlCUJtAu@FBZiAJC_@MBKsA",null],
+["ap_seii","terminal","Main Terminal","hqwDlpcjP?DW@?DLLT@RO?GQ@@IVCCe@LIIMGHDFCBMAFGCUMFGTI?Fn@",null],
+["ap_seii","taxiway",null,"powDvjcjPe@FAF",null],
+["ap_seii","taxiway",null,"powDvjcjPh@ABD",null],
+["ap_seii","taxiway",null,"|nwDxfcjPLUb@O",null],
+["ap_seii","taxiway",null,"|nwDxfcjPMQUG",null],
+["ap_seii","taxiway",null,"|nwDxfcjPR|B",null],
+["ap_seii","gate","1","nqwDzncjP",null],
+["ap_seii","gate","2","xqwDhncjP",null],
+["ap_sest","area",null,"zmrDpd~aPamBrS]eDbi@_Gk@kFv@KMoAh@ILhAnFq@@LZEEYzCy@zCuAJHPz@xFg@p@lG|d@cF\\dD",null],
+["ap_sest","apron",null,"~upDhe~aPIq@eALCM_ALJ~@oEf@YaCWBAEK@`AhIzIcAe@aE^E",null],
+["ap_sest","taxiway",null,"`npD~m~aPg@MU]",null],
+["ap_sest","taxiway",null,"`wpDhl~aPe@G][EQ",null],
+["ap_sest","taxiway",null,"blpDrl~aPIb@_@Z",null],
+["ap_sest","taxiway",null,"fopDvm~aPX[Da@",null],
+["ap_sest","taxiway",null,"fppDxk~aPUuB",null],
+["ap_sest","taxiway",null,"jspD~l~aPPGLOJ_@?S",null],
+["ap_sest","taxiway",null,"vqpDhm~aP]OQ_@",null],
+["ap_sest","taxiway",null,"vtpDrj~aPMoAEMKGmFh@ULAJP`B",null],
+["ap_sest","taxiway",null,"|opD`j~aPnCa@",null],
+["ap_sest","taxiway",null,"|opDfj~aPGE{BV",null]
+  ]
+}

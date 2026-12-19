@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@touchdown/i18n";
+import { tx } from "../lib/i18n.tsx";
 import { Globe, type GlobeHandle } from "./Globe.tsx";
 import type { MapFlight, MapSpot } from "./maps.tsx";
 import { Icon } from "../lib/icons.tsx";
@@ -29,15 +30,19 @@ interface Props {
   takeoff?: number | null;
   /** The aircraft drawn at a recorded position (Globe). */
   marker?: TrackMarker;
+  /** An airport's code and position, for the other airports a flight's globe shows zoomed in (Globe). */
+  airportMark?: (airportId: string) => { code: string; at: [number, number] } | null;
   /** The stage's height in a page, to match the flat map it replaces; by default it follows the window. */
   height?: number;
   className?: string;
 }
 
-export function GlobePanel({ flights, spots, label, head, note, onFlightClick, onAirportClick, greatCircles, samples, takeoff, marker, height, className = "" }: Props) {
+export function GlobePanel({ flights, spots, label, head, note, onFlightClick, onAirportClick, greatCircles, samples, takeoff, marker, airportMark, height, className = "" }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const globe = useRef<GlobeHandle>(null);
   const [full, setFull] = useState(false);
+  // Whether the globe draws OpenStreetMap's airport maps, which then need its credit on the globe (ODbL).
+  const [osm, setOsm] = useState(false);
 
   useEffect(() => {
     const sync = () => setFull(!!panel.current && document.fullscreenElement === panel.current);
@@ -68,7 +73,7 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
     <div className={`map-wrap globe-panel${full ? " is-full" : ""}${className ? ` ${className}` : ""}`} ref={panel}>
       {head && <div className="legend globe-panel__head">{head}</div>}
       <div className="globe-stage" style={height && !full ? { height } : undefined}>
-        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
+        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
         <button type="button" className="globe-expand" onClick={toggle} aria-label={full ? t("maps.globe.collapseLabel") : t("maps.globe.expandLabel")}>
           <Icon name={full ? "minimize-2" : "maximize-2"} />
           {full ? t("maps.globe.collapse") : t("maps.globe.expand")}
@@ -85,6 +90,21 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
           </button>
         </div>
         <TrackLoadingNote waiting={flights.filter((f) => f.pending).length} total={flights.filter((f) => f.pending || f.track).length} one={flights.length === 1} />
+        {osm && (
+          <p className="globe-credit">
+            {tx(
+              "maps.globe.osmCredit",
+              {},
+              {
+                link: (text) => (
+                  <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">
+                    {text}
+                  </a>
+                ),
+              },
+            )}
+          </p>
+        )}
         <p className="globe-hint">
           {t("maps.globe.hint", { zoom, opens })}
           {note && ` · ${note}`}

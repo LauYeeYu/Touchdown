@@ -1,0 +1,43 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_dbbk","area",null,"yd_cAua|Pgf@efA~Au@l@p@|Ox\\|NgHf@yDrFtAw@fDYI{AfCoBiAaMhGvRvc@uB|@",null],
+["ap_dbbk","apron",null,"ie_cAmv}P`@iBhE`A_@hBkEaA",null],
+["ap_dbbk","taxiway",null,"sw_cAqh}PvTwK",null],
+["ap_dbbn","area",null,"umh~@cxgGbAeBmNwIuU{MiZkQiS{KcAvB|h@bZFV?VaAdD~CtA~@yA\\YZOh@HlLbH`UnM",null],
+["ap_dbbn","apron",null,"ezi~@oohGdAsBtBhAeArBuBiA",null],
+["ap_dbbn","terminal",null,"cyi~@ymhGFITNEJWQ",null],
+["ap_dbbn","taxiway",null,"evi~@_rhGp@oA",null],
+["ap_dbbo","area",null,"apmbAe`bEoByB_Bm@YSSBMb@Ca@D_AGg@V{@v@s@JC~@f@r@dA`@`BpBzBdErF|t@`~@zEjFf@b@uAlA{BgCuCqDua@cg@{Wo\\",null],
+["ap_dbbs","area",null,"ya|o@sp_NuB~Bax@ct@tBaC`x@dt@",null],
+["ap_dfer","area",null,"{}xeAaz`H|S`Lk@pAB\\RJd@@t@uAjh@|XJ?RKDSGScb@_UCI@QDWNUt@a@\\_@Ga@iB}@[HqA`CYB}WmN[t@",null],
+["ap_drrg","area",null,"ebrgA{p}SdDaGPbCf@~A`r@~jAyBrA]Ea@a@iAaCoM{UgBoAuEuJeVga@iAa@",null],
+["ap_dxdp","area",null,"sg{`Agin@?oA_d@Ri@cCaAA^fCo]@?|@zdAE",null],
+["ap_dxmg","area",null,"w}g~@uhzAi|@sm@`AwAzLpI|@uA|B~Au@hAnj@``@iAbB",null],
+["ap_dxng","area",null,"altz@ystEeLkEiUkI{DyDdG}H`EwHXWf@Ib@@dHxBzAl@JQAcCZM`Dw@bJwA|@]tA\\lJxCt@x@vBjDpGdBtA|FgJeA{@jH}B_EqJoCgC`JmBk@y@~BtbCpx@aFtMc[uKqBeAw\\eOi~@aZ",null],
+["ap_dxng","apron",null,"cvtz@mquEnA{DvNtEsAxDsNsE",null],
+["ap_dxng","terminal",null,"ogtz@otuECJo@UBG]MDOKEHUh@PJUb@NGP`@RQd@WK",null],
+["ap_dxng","taxiway",null,"amtz@gnuERGV]Di@ZaA",null],
+["ap_dxng","taxiway",null,"artz@u}tEoA_BU{@I}@RuBjB_G",null],
+["ap_dxng","taxiway",null,"ettz@iquEEOCk@DWT]Ne@",null],
+["ap_dxng","taxiway",null,"kitz@uluELATML[^cB",null],
+["ap_dxng","taxiway",null,"outz@yquEbLpD",null],
+["ap_dxng","taxiway",null,"owtz@qytEdBqAfAq@",null],
+["ap_dxng","taxiway",null,"wptz@{ouEv@uB",null],
+["ap_dxsk","area",null,"gzzu@k{_F]~Bg_@yLuBnEqBu@rAeFgP{ETyAju@zT",null],
+["ap_dxsk","apron",null,"c_|u@o``FuAg@n@eBrAf@m@dB",null],
+["ap_dxsk","terminal",null,"k_|u@_``FYKDMXJEL",null],
+["ap_dxsk","taxiway",null,"m~{u@_d`Fl@qB",null]
+  ]
+}

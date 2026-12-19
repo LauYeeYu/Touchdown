@@ -1,0 +1,28 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ustj","area",null,"mokaJku_`LBF?rAJ@A`GR@?n@jCFnIaMfFdRLnAAlTbE?@dc@Y?@`HlCC?_HW@Cgc@fEAEaTPaB`BaG?aVfB??wEcB@?it@bC@?kMiCA@odAnF?BeTwFEBuj@bB??wEeB??i@RuAnAsCAoPPmu@gBaV{HD?uk@}AA?bj@a@x@cEEcB`UAzwCOhA_B`EkR@Az]^j@K\\Vf@Mf{@rApu@",null],
+["ap_ustj","apron",null,"mbkaJona`L@rb@|B??NpBAAac@oF?",null],
+["ap_ustj","terminal","Ремезов","afkaJwr``L@mFNB?FrA??`FeB?",null],
+["ap_ustj","taxiway",null,"ayjaJcl``L_@SYc@Uq@K}@CsTJ_A`@iAX]b@K",null],
+["ap_ustj","taxiway","A","epjaJuq``LG`AMp@U`@YVuEB",null],
+["ap_ustj","taxiway","B","esjaJsla`Lb@JZ\\Pj@LnA",null],
+["ap_ustj","taxiway","B","esjaJsla`Lf@M^m@Li@HqA",null],
+["ap_ustj","taxiway","B","esjaJsla`LoD?",null],
+["ap_usto","area",null,"{gzaJamj_Lc@iDaDY_EaFgP_a@pViiAvCac@Rc`@i@mQ|EgMtP`KJ~PtA^\\lDYtn@nF`n@mCth@[xs@iBtDiU{E_AUQO",null],
+["ap_usto","apron",null,"w{yaJuzj_L?_FuA??mEgFAAbIU??lBtIA",null],
+["ap_usto","terminal","ОАО \"ЮТэйр-Инжиниринг\"","}azaJiwj_L?l@w@@?o@v@?",null],
+["ap_usto","taxiway",null,"uryaJouk_LwIpMQJaF@@lHiKF",null]
+  ]
+}

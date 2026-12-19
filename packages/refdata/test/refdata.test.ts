@@ -4,6 +4,9 @@ import { RefIndex } from "../../core/src/ref/index.ts";
 import { loadRefTables, refSources } from "../src/index.ts";
 import { loadAirfields } from "../src/airfields.ts";
 import { loadRunways } from "../src/runways.ts";
+import { airportMapCell, airportMapParts, decodeShape } from "../src/airportMaps.ts";
+import fs from "node:fs";
+import path from "node:path";
 import { familyOrder } from "../src/curated/type-order.ts";
 import { familyShapes, genericShape, ownBodies, shapeOf, typeShapes, undrawable } from "../src/curated/silhouettes.ts";
 import { typeRoles } from "../src/curated/type-roles.ts";
@@ -448,6 +451,53 @@ describe("runways", () => {
     const jfk = (await loadRunways()).filter((r) => r.airportId === "ap_kjfk");
     expect(jfk.map((r) => `${r.leIdent}/${r.heIdent}`).sort()).toEqual(["04L/22R", "04R/22L", "13L/31R", "13R/31L"]);
     for (const r of jfk) expect(r.widthFt).toBeGreaterThanOrEqual(150);
+  });
+});
+
+describe("airport maps", () => {
+  const dir = path.join(import.meta.dirname, "../data/airport-maps");
+  const read = (cell: string) => airportMapParts(JSON.parse(fs.readFileSync(path.join(dir, `${cell}.json`), "utf8")) as RefTableFile);
+
+  it("names a cell by its south-west corner", () => {
+    expect(airportMapCell(40.64, -73.78)).toBe("n40w076");
+    expect(airportMapCell(-33.95, 151.18)).toBe("s36e148");
+    expect(airportMapCell(0.5, 0.5)).toBe("n00e000");
+  });
+
+  it("reads Google's encoded polylines", () => {
+    // The example in Google's description of the format.
+    expect(decodeShape("_p~iF~ps|U_ulLnnqC_mqNvxq`@")).toEqual([
+      [
+        [-120.2, 38.5],
+        [-120.95, 40.7],
+        [-126.453, 43.252],
+      ],
+    ]);
+  });
+
+  it("keeps each airport's parts in the file of the cell its position lies in", async () => {
+    const places = new Map([...ref.airports, ...(await loadAirfields())].map((a) => [a.id, a]));
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json"));
+    expect(files.length).toBeGreaterThan(1000);
+    for (const f of files.slice(0, 200)) {
+      const cell = f.slice(0, -5);
+      for (const p of read(cell)) {
+        const a = places.get(p.airportId);
+        expect(a, p.airportId).toBeDefined();
+        expect(airportMapCell(a!.lat, a!.lon)).toBe(cell);
+      }
+    }
+  });
+
+  it("gives an airport its grounds, terminals, taxiways and gates", () => {
+    const jfk = read(airportMapCell(40.64, -73.78)).filter((p) => p.airportId === "ap_kjfk");
+    const kinds = new Set(jfk.map((p) => p.kind));
+    for (const k of ["area", "apron", "terminal", "taxiway", "gate"]) expect(kinds.has(k as never), k).toBe(true);
+    expect(jfk.filter((p) => p.kind === "area")).toHaveLength(1);
+    // The grounds hold the airport's position.
+    const ring = decodeShape(jfk.find((p) => p.kind === "area")!.shape)[0]!;
+    const [lons, lats] = [ring.map((q) => q[0]), ring.map((q) => q[1])];
+    expect(Math.min(...lons) < -73.78 && Math.max(...lons) > -73.78 && Math.min(...lats) < 40.64 && Math.max(...lats) > 40.64).toBe(true);
   });
 });
 

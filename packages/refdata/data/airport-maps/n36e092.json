@@ -1,0 +1,45 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_zlgm","area",null,"{jd}EiygaQA}C~BC@|C_CB w~c}Ew_jaQsC?@tKuHBCsKkMFYsyAu@@?kBr@?Q}{@tAaEJy@Iqa@wWHS}_@rOIEiQlFAG}XcPHIqMhPKW}xArJECkBtBAQke@`@CNne@pDC?hBjDAJnk@S?h@plCF?@~EE?v@byD mld}EojwaQu@@?aAt@A?`A",null],
+["ap_zlgm","apron",null,"_wd}EoroaQE_TvBAD~SwB@",null],
+["ap_zlgm","apron",null,"a`e}E}ipaQKwh@lDAJvh@mD@",null],
+["ap_zlgm","apron",null,"kxd}EqptaQtCaStAZLbAcCpQuBo@",null],
+["ap_zlgm","apron",null,"kyd}E_cmaQ|EAOyv@}E@Nxv@",null],
+["ap_zlgm","apron",null,"}ld}EyujaQqBl@cD{RvBi@|CvR",null],
+["ap_zlgm","terminal",null,"wbe}EcnpaQAaDe@??i@~@??v@F??rC_@?",null],
+["ap_zlgm","terminal","候机楼","oee}EuzpaQbBAAaHeB@B`H",null],
+["ap_zlgm","taxiway",null,"_ie}Em}raQk@TMd@@`BR`@`@JpEC`@MRc@@{C",null],
+["ap_zlgm","taxiway",null,"akd}EcmoaQI_@OKMCZOHc@",null],
+["ap_zlgm","taxiway",null,"ald}EwzraQKu@MWg@Wn@k@Pm@",null],
+["ap_zlgm","taxiway",null,"kjd}EszlaQCWEK]KXKL]",null],
+["ap_zlgm","taxiway",null,"mqd}E}_uaQ?^Jh@~A`CP`@RhAJ`C",null],
+["ap_zlgm","taxiway",null,"ond}EeyjaQ?o@H[`BuCTw@N}@DmD",null],
+["ap_zlgm","taxiway",null,"o{d}E}rqaQMPCRFj\\",null],
+["ap_zlgm","taxiway",null,"ukd}EupqaQE]OSe@]`@WXy@",null],
+["ap_zlgm","taxiway",null,"usd}EyloaQ@QPYXKYIUq@",null],
+["ap_zlgm","taxiway",null,"wld}EwkpaQVMRk@",null],
+["ap_zlgm","taxiway",null,"wld}EwkpaQ^XL\\",null],
+["ap_zlgm","taxiway",null,"y{d}EktpaQDdGFHVH",null],
+["ap_zlgm","taxiway",null,"{rd}EezlaQJe@ZS[KM[",null],
+["ap_zlgm","taxiway","A","ond}EeyjaQ}BeOq@gaDOeqAUop@vBsO",null],
+["ap_zlgm","taxiway","A1","mqd}E}_uaQRi@RSVGt@AJDJLH^",null],
+["ap_zlgm","taxiway","A2","_ie}Em}raQzYO",null],
+["ap_zlgm","taxiway","A3","qmd}EesqaQ}LF",null],
+["ap_zlgm","taxiway","A4","szd}EqkpaQzLE",null],
+["ap_zlgm","taxiway","A5","grd}EqnoaQ|DA",null],
+["ap_zlgm","taxiway","A6","sqd}E_|laQ~DC",null],
+["ap_zlgm","taxiway","A7","ond}EeyjaQJXPVTJVBd@?TIRY@U",null]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cydm","area",null,"q{eyJ~ncgXwd@dvEbAAQdGkAP[|D}HhEEyAHoHvKoeADmCyC_Ca@eNx@{HlBjANuB{@aARoBjBp@fBoRxBhApQqeBtGfD",null],
+["ap_cydm","apron",null,"ibgyJh|ggX`BnAbA}J_BmAeAzJ",null],
+["ap_cydm","taxiway",null,"izfyJnbhgXeEuD~AgPPq@l@cArCeAz@{@",null],
+["ap_cyma","area",null,"uwgcKrfg|XTxPvArf@g@zDTtC[~GoBLKj@CbABhAa@ZMpG@fGzAfG}B`HiAfA}@h@u@X}E`A}Fo@Re{@pA_Pz@qjAj@qB~AdAx@ILie@HuBn@mD^k@ZF^`@Jx@?rVdCbHM|QzAhLfAv@DeMKQ?yAdBHAtDJzA?`AQVN~HqBrAClB",null],
+["ap_cyma","apron",null,"{}gcKdxi|XFVdANZa@NsJGe@SUyACKlDA`CJ`AAz@",null],
+["ap_cyma","apron",null,"}wgcKv~f|X^{@LcAA_A\\OJxDL`BwA`AAcAIiA",null],
+["ap_cyma","taxiway",null,"qxgcKn`g|XrAoB",null],
+["ap_cyma","taxiway","A","_dhcKzqi|XnDDd@WfBqC",null],
+["ap_cyma","taxiway","B","azgcKvli|XXmAB_AP_kA",null],
+["ap_cyma","taxiway","C","eohcKboi|XfJL",null],
+["ap_cyxy","area",null,"qvrqJv}mwXsAmLoBkAOgBPyDOmAuDe@e@}EdGeEpEuInFzFl@L\\QRc@Ru@JeALqCCyAKwA[wCDeAHi@Rg@|IaIjFwLhJ_a@hNkHxIeFlF^|FiBpHzA~LcBda@eSdAxDdF}BlA~EdBnEbGpFPXFd@kE`O`Ez\\kNvKoBbBkDpDqK`NuLfSgCL{LzQgHrH_E}FgK`BCxGsB`CDpBcFlByDRkBG_K{As@F}IkBoAqAcE\\_@{@wBVm@I?]wAHkF`C",null],
+["ap_cyxy","apron",null,"k{qqJbvmwXc@_E_BjAkA_Mbc@sZ`CpDa@pDuHzGDx@e@ZIq@oB`BO\\q@rFuBbBRzCkAz@DZoAz@g@EIYWyB_EtC",null],
+["ap_cyxy","terminal","Erik Nielsen Whitehorse International Airport","}hqqJlfmwX\\cAVSBRrAcACQJIMkAWREa@_BlAAIQLO\\U|An@n@",null],
+["ap_cyxy","taxiway",null,"g~mqJjoiwXqBvA",null],
+["ap_cyxy","taxiway",null,"kupqJdilwXk@Q}@aB",null],
+["ap_cyxy","taxiway",null,"mjqqJzlkwX?i@N[",null],
+["ap_cyxy","taxiway",null,"m{qqJhxkwXhIq^h@cAfXmO|SkN~WqF|LwIv@dH",null],
+["ap_cyxy","taxiway",null,"m|qqJptlwXBuAV}@",null],
+["ap_cyxy","taxiway",null,"s|nqJppiwXtB{A",null],
+["ap_cyxy","taxiway",null,"wrpqJtxjwXyBoQ",null],
+["ap_cyxy","taxiway",null,"{erqJ~|lwXDiBNq@Tc@",null],
+["ap_cyxy","taxiway",null,"{|oqJ~kmwXoWya@",null],
+["ap_cyxy","taxiway",null,"}|pqJrjlwXd@m@RkAAiBYoA",null],
+["ap_cyxy","taxiway","A","izqqJf`mwXeD_\\AiAFoAPcAb@iA",null],
+["ap_cyxy","taxiway","D","}xnqJtmiwXvBjR",null],
+["ap_cyxy","taxiway","E","eunqJ`ajwX\\rD?l@Ir@eFbQSh@QRmw@jj@gFh@_Bl@uYhS",null],
+["ap_cyxy","taxiway","F","ehrqJ|ylwXZB\\b@~@fHN`@b@X^ElF{D",null],
+["ap_cyxy","taxiway","G","aqoqJ`ylwXgKaP_B_N",null],
+["ap_czfa","area",null,"utuzJnrbmX|@v@kAxIp@t@xExBnb@c`DoBcBu[bdCsE}Dg@Cc@fAUjCWLuA~Ez@`D",null],
+["ap_czfa","terminal",null,"cquzJp{bmXd@^Fo@e@_@Gn@",null],
+["ap_czfa","taxiway",null,"mpuzJrlbmXn@sEhDvC",null]
+  ]
+}

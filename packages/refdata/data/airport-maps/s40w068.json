@@ -1,0 +1,47 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_saea","area",null,"jfhcFpaliKAkBoD@_ChBkPGy@cA@my@yZq`@hCoDpVp[PLhv@TQpeAuYK",null],
+["ap_saea","apron",null,"jchcFn}kiKqA@?k@pAA?j@",null],
+["ap_saea","taxiway",null,"lohcFfmkiKSE_@H",null],
+["ap_saea","taxiway",null,"xmhcFjmkiKD[Ce@",null],
+["ap_saea","taxiway",null,"|bhcF`|kiKzIuM",null],
+["ap_sahr","area",null,"dcamFlit{K_FqEy@I?UJ?NuGbBwGsAq@ZuPw\\gBGN}JdfEhf@xBdH_{C",null],
+["ap_sahr","apron",null,"`{`mF~ys{KKzFIAChAF?CbC_@AAH{@CQsAVeKlBL",null],
+["ap_sahr","terminal","Aeropuerto Presidente Arturo Humberto Illia","xz`mFbdt{KOA@o@^@?LCA?x@OA@S",null],
+["ap_sahr","taxiway",null,"bg`mF~{t{KDVLNZC",null],
+["ap_sahr","taxiway",null,"bh`mFz~t{KvMaUPMQsAI^oKtQYLKEKQKvD",null],
+["ap_sahr","taxiway",null,"fy`mF~|s{KTgARaI",null],
+["ap_sahr","taxiway",null,"rw`mFpys{KeKg@UMGUGlBHOLCxJd@NLDNBqA",null],
+["ap_sahr","taxiway",null,"|f`mFt_u{K~PcZHqFa@gAkMo@UV",null],
+["ap_sazq","area",null,"px_mF~xofKkNupA}CoN{S_@aHtS~OjJjCtMtIpOlKzc@vD_A",null],
+["ap_sazq","apron",null,"rv~lFftmfK`A??uBS??k@iA??XS?AbAp@@?`A",null],
+["ap_sazq","taxiway",null,"`h_mFzrnfKmFgGaAaBo@wAo@uBoB{K",null],
+["ap_sazq","taxiway",null,"tx~lFzqmfKpBkA",null],
+["ap_sazr","area",null,"hkj~EhtggK`[JGth@dNByBnQuBnE{CvAaBABcCqa@uGAnKub@M?uFci@aA?oIm[G?qo@`[@Be@~sA`@",null],
+["ap_sazr","apron",null,"fti~ExoigKGIj@q@EGxAmBL[@a@h@WPd@Tb@vBjBA`BgIGGG",null],
+["ap_sazr","apron",null,"pdi~E~vigKn@??Jx@??_@s@OKICWO?UdA",null],
+["ap_sazr","terminal","Terminal Santa Rosa","`{i~E~qigK?KF?Bc@E??Ge@A@a@E?AVy@A?RQ??NH??Xh@D?Kn@@?HL@",null],
+["ap_sazr","taxiway",null,"hfg~EdjhgKe@[W?MHKVB`@b@HdA_@^C",null],
+["ap_sazr","taxiway",null,"lyi~EnhigKqAeF",null],
+["ap_sazr","taxiway",null,"nei~ExtigKDg@ZQjELr@G`AUlAm@zBoC",null],
+["ap_sazr","taxiway",null,"r_k~E`higKn@ANHHNBZK\\e@G{@cA[S",null],
+["ap_sazr","taxiway","01","zvi~EhaigKAa@J_@VSZC",null],
+["ap_sazr","taxiway","1-2","lyi~EnhigK\\x@lAhA",null],
+["ap_sazr","taxiway","19","zvi~EhaigKe@yAUSc@Q",null],
+["ap_sazr","taxiway","3-4","lyi~EnhigKPt@",null],
+["ap_sazr","taxiway","5","|vi~EpligKhA{ADQ?S",null],
+["ap_sazr","gate","1","xxi~EboigK",null]
+  ]
+}

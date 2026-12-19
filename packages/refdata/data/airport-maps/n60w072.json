@@ -1,0 +1,44 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cyas","area",null,"oklmJ|kfjLbAeT|hA`a@i@lMiCiAm@dNwDu@uDcOqx@kU",null],
+["ap_cyas","apron",null,"qjjmJbngjLLeDfCl@MdDgCm@",null],
+["ap_cyas","terminal",null,"ugjmJzrgjLu@O@s@v@RCn@",null],
+["ap_cyas","taxiway",null,"}gjmJtigjL\\}I",null],
+["ap_cyfb","area",null,"}gedKvkqaLsB{FMwAE{DrByLzXq~@~Am@tEaLjByFrBwIbA_[\\VfAiSkD_F{Ak@kB^aCxBcC`Ay@iJfA{@k@eGhEmCh@u@\\qA|@]tITxNqa@eEgLpEeMhDdJjBiFhIyCLkBbCxC|CqUbEdC~AYzCiCr@`@`@|@tBjHJbDvCjKaXzs@arA`~DwHnP",null],
+["ap_cyfb","apron",null,"qwcdKnakaLEjD`ExL`Uam@uE_PqG`REO{BtGZ`A}CbJm@gBcBtE",null],
+["ap_cyfb","terminal","Iqaluit Airport (YFB)","_scdK`~jaLkAgDlAeDTwAb@k@p@oBh@fBUr@Z`A}CbJ",null],
+["ap_cyfb","terminal","Old Airport","gnbdKn`iaLZQAQZ@NjCIDBb@a@TASIDQ{C",null],
+["ap_cyfb","taxiway",null,"_hbdK|miaLQyBFwA",null],
+["ap_cyfb","taxiway",null,"cycdK|hmaLFtATr@PJb@Ej@eA",null],
+["ap_cyfb","taxiway",null,"czbdKxvkaLKyB@{@t@_D",null],
+["ap_cyfb","taxiway",null,"gicdKfhkaLa@_@a@V",null],
+["ap_cyfb","taxiway",null,"oqbdKfpiaLyN~G_@[yBmG",null],
+["ap_cyfb","taxiway",null,"qacdK|ykaLPfAAf@K|@",null],
+["ap_cyfb","taxiway",null,"}bbdKz{iaLW^WF_@]Mm@",null],
+["ap_cyfb","taxiway","A","{{cdKfzmaL\\}AT{BjDys@TcB|_@_hAv@gAjFqCZATNPx@",null],
+["ap_cyfb","taxiway","C","_hbdK|miaLbAxKBfAMpCa@`C",null],
+["ap_cyfb","taxiway","D","qjbdK~kiaL\\q@tGmRLYb@Yf@HPVpChILhAAf@OfA",null],
+["ap_cyfb","taxiway","F","_ucdKl`laLC}BUiAsFmImEs@UBoDnC",null],
+["ap_cyfb","taxiway","G","k_cdKvzkaLYP_@QaGoQKgA@m@Jo@",null],
+["ap_cyha","area",null,"massJhh}gLw@uE^kFdHoHf@eCrEoH~@uEnc@{_@lEtEjAlJe]`a@eAxIiInG}@zM_RqH",null],
+["ap_cyha","apron",null,"gtrsJjj}gLR{DxCfAUzDwCgA",null],
+["ap_cyha","taxiway",null,"uprsJze}gLpAgS",null],
+["ap_cykg","area",null,"un|vJv_`vLyDxQ{@jYvFdLxf@}cCgE}EcZvuAoEgD",null],
+["ap_cykg","apron",null,"ap|vJlm`vLrAkH|ArBsAlH}AuB",null],
+["ap_cykg","terminal","Terminal","qn|vJ|g`vLOSNs@NROr@",null],
+["ap_cykg","taxiway",null,"qg|vJhr`vLmCkD",null],
+["ap_cylc","area",null,"_jr~JtfpiLaBcCJeFxAgKyAeD~AeF|A`DjPci@~@`BuQbq@?fC}BpN",null]
+  ]
+}

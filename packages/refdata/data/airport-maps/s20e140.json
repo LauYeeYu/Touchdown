@@ -1,0 +1,38 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_ycry","area",null,"v~dnB_oecZfGDbPgiBwEyBgIj}@aHu@M|BTTfAjYy@dQ",null],
+["ap_ycry","apron",null,"~aenBs{fcZoAB]GLuBnBNOhB",null],
+["ap_ycry","terminal",null,"h~dnBq}fcZBMGGATD?",null],
+["ap_ycry","taxiway",null,"lienBq|fcZQZKFYBoFi@",null],
+["ap_ycry","taxiway",null,"tgenBi{fcZNHLPF^",null],
+["ap_ydag","area",null,"h{nlBgflkZhAHxE{p@aA@w@pPiD|^",null],
+["ap_ydbr","area",null,"|y|`BcfadZxG`AhNofAeG_A}NlfA",null],
+["ap_ydlt","area",null,"dzufBuer}YuEf@MzjAfF`ACenA",null],
+["ap_ydor","area",null,"|a_dBqbr`Z~BfClcAs}@wDyDuaAd_A",null],
+["ap_yikm","area",null,"tx`bBc{g~Y~@HaDndAeAOfDidA",null],
+["ap_ykmb","area",null,"|gniBilrzYrCcEzm@rd@hBkCdMrJmAhBpPlJD\\u@dAqB|EeT{Lf@cAcz@qn@",null],
+["ap_ykmb","apron",null,"ngpiBycqzYv@gAaEuCs@fA|DtC",null],
+["ap_ykmb","terminal","Karumba Airport","~ipiB_eqzYWSLQVRMP",null],
+["ap_ykmb","taxiway",null,"hbpiB}bqzYrAkBb@I^?FPCHMF",null],
+["ap_ylov","area",null,"`r`gBcw|}YdF_@fEtbBuGEwCoaB",null],
+["ap_yntn","area",null,"t}~jBida|YiJlA}HxBe\\zGcDAlA`IgDtBmVQErEyQ~NbOtRrqAmx@pGuDcCqEkA[",null],
+["ap_yntn","apron",null,"xi}jBah`|Y]~@AZFNYRWWeABq@`@s@uAdEcCn@jA",null],
+["ap_yntn","taxiway",null,"vk}jBo_`|YoC_F",null],
+["ap_yrob","area",null,"dabrBcfdlZF|Gkp@rM{SlEzIhVcEx@cI_WmGdBaC|AcA^eBoAfFsClBwEfCaBbAZj@Yp@h@dhAuU",null],
+["ap_ysmr","area",null,"bi_lBumaeZl@ZrZos@oBw@wGnJwClB}@Nq@@}BiBoAzBzJfH_M`[",null],
+["ap_ysmr","taxiway",null,"nx_lBoibeZm@i@q@_A",null],
+["ap_yvrs","area",null,"dxpfB_llaZpAkAoD_CqDdAmBc@qKvCz@xBaj@jThB|Dj}@q]",null]
+  ]
+}

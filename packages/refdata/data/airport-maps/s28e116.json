@@ -1,0 +1,32 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_yabr","area",null,"vxguC_a}rUdKxBz@sKxYycBlDuKwLoCq@~MsNn|@wIuBY~@uAxInIbBcDbToE|O",null],
+["ap_yabr","apron",null,"dchuCql~rUoC`BaB]fAcH~Bd@x@zBO|@",null],
+["ap_yabr","taxiway","A","rjhuCek~rUgFgA",15],
+["ap_ycue","area",null,"|grfDehtnUkaAe{BaEgA}]hZgBcBoGpGxMjh@~F|Hvh@fQje@vg@dKsO",null],
+["ap_ycue","apron",null,"lvofDm`vnUZPZD`AI@dAy@fAyBoAv@kA",null],
+["ap_ycue","terminal","Cue Airport","vvofDszunUINYUHMXR",null],
+["ap_ycue","taxiway",null,"n_pfDefvnU]B",null],
+["ap_ycue","taxiway",null,"p~ofDafvnUBQCO",null],
+["ap_ycue","taxiway","A","p~ofDafvnUyCbE",15],
+["ap_ymek","area",null,"ldkaDqpsrUzJ`vCc_@rv@GrHfLFAeDfl@g`@K_BvJgQvFlFtn@ms@rJc]f^ksAsrCrA",null],
+["ap_ymek","apron",null,"tilaDyhprUz@ERU]sIqAFD~AMl@OXBbATRVb@{@DC_@yCNFbBvEU",null],
+["ap_ymek","apron",null,"xmlaDyyprUKs@SECWpASLjB_Az@[k@^U",null],
+["ap_ymek","terminal","Meekatharra Airport","`mlaDunprUAc@^M?XG?@TW@",null],
+["ap_ymek","taxiway",null,"rclaDimprUU]",null],
+["ap_ymek","taxiway",null,"t|kaDulprUhJa@",null],
+["ap_ymek","taxiway",null,"vnlaDczprUsJfJER]`@",null]
+  ]
+}

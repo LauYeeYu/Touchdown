@@ -1,0 +1,22 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_anyn","area",null,"puiBaixy^{AiAaCrCf@`@MNw@Om@x@KD_@?UVkAzAFLmAxAKCMPn@dAn@h@kOfRqA`CoBhBCPFNzA`@`A@VGfB{@rA{@~@y@`AeAv`AwlAjAuDASQSuAeA]E_@HcGnHc@LIHSl@_ArAg]lb@",null],
+["ap_anyn","apron",null,"jgiBgywy^a@]U_@hC_D|@v@oCdD",null],
+["ap_anyn","terminal","Nauru Airport Terminal","xjiBm_xy^[WfAsA\\ViArA",null],
+["ap_anyn","taxiway",null,"`xhB{_wy^sA?IFGL?VRNP@TOh@o@",null],
+["ap_anyn","taxiway",null,"nniBkzwy^wCuB[?QJc@p@ANDPrCvB",null],
+["ap_anyn","taxiway",null,"zbkBuwyy^w@|@?cAH[\\MZHBHOZ",null]
+  ]
+}

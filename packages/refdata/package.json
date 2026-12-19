@@ -9,6 +9,7 @@
     "./names": "./src/names.ts",
     "./airfields": "./src/airfields.ts",
     "./runways": "./src/runways.ts",
+    "./airport-maps": "./src/airportMaps.ts",
     "./typeinfo": "./src/typeinfo.ts",
     "./data/*": "./data/*"
   },
@@ -16,6 +17,7 @@
     "build-data": "tsx scripts/build.ts",
     "build-names": "tsx scripts/names.ts",
     "build-runways": "tsx scripts/runways.ts",
+    "build-airport-maps": "tsx scripts/airport-maps.ts",
     "build-type-specs": "tsx scripts/type-specs.ts",
     "build-type-wikidata": "tsx scripts/type-wikidata.ts",
     "build-type-wikipedia": "tsx scripts/type-wikipedia.ts"

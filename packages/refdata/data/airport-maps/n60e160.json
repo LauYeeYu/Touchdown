@@ -1,0 +1,21 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uhmg","area",null,"aqkxJkvwr]yLy[aGcW{Iel@EkQ`@oIkPulAwB_SaH_M_FaHnAya@nCwB|EhEjj@d}BxWvyAvEd\\yRz`@",null],
+["ap_uhmg","terminal","Аэропорт Чайбуха","sskxJonxr]K`@[q@Ja@Zp@",null],
+["ap_uhmg","taxiway",null,"_clxJiizr]lI}M",null],
+["ap_uhmg","taxiway",null,"sylxJ}f}r]nDoF",null],
+["ap_uhmg","taxiway",null,"uamxJwx~r]W|B?dBv@lM`Ff[hGpb@l@fFjBhSnHn]|Ct\\jIlRj@PROhHoL",null]
+  ]
+}

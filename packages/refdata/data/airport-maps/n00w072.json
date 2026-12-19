@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_skmo","area",null,"uq|UxicsLDh@yEb@^zDjCj@Nl@nA~At@Vp@r@@Jt@`@l@DpEqG@gEpy@oHAi@UgCuHxACYuy@rHAQaCT",null],
+["ap_skmo","apron",null,"go|UrmcsLFp@]BRxBxCYQsBHAIu@eCT",null],
+["ap_skmo","terminal",null,"ol|UnscsLc@D@RFAFPHABSFACQ",null],
+["ap_skmo","taxiway",null,"yl|U~pcsLWiC",null],
+["ap_skmu","area",null,"chuFnltkLwDe@c@UIMAY`@oA^m@l@GjI@jL~@Gn@zAPRoBz@NPs@EADQr@NYrAfBPIh@fG`An@`@TBvCSb@N~@x@VIh@LpQvAhHrApHH\\JTMx@d@hEhAjCz@H\\w@jAeBrBuBOuEsAOTgGmAwAc@}@i@G?EPsLs@aJy@u@C?GQCQa@CF[C?CW?g@Ns@S}@a@mASKMk@HkCc@U?c@TIKgAj@_@\\UERuAcC]_@?gEa@aLoA",null],
+["ap_skmu","apron",null,"aqtFzjtkLpDd@TcCuDg@YbCF@",null],
+["ap_skmu","terminal","Alberto Leon Bentley","ymtFzftkLVkAk@MEPD@Sx@f@J",null],
+["ap_skmu","taxiway",null,"antF`ntkLMQCY",null],
+["ap_skmu","taxiway",null,"sntFtltkLZgC",null],
+["ap_skmu","taxiway",null,"uotFrmtkLZODM",null]
+  ]
+}

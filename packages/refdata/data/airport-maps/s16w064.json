@@ -1,0 +1,43 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_sbvh","area",null,"lsklAv|xmJpDh@nW|EE\\pPvCHc@zEx@AL~AHH@ADn@DpOnCn@qD~GjAq@rDvOlCUfABLRFzQdD~Er@TIHID@BOOADk@hb@pHjG}^yc@uH_LuBcC]kGqAwAIcKqAeO}Bv@aBL@BGnBXv@yEqEs@w@tE|@PDXs@tA_VaEqn@}K_Gv]",null],
+["ap_sbvh","apron",null,"ljmlAlgymJr@cEtGlAs@bEuGmA",null],
+["ap_sbvh","apron",null,"lznlA~yymJpA_I~VpEqA|H_WoE",null],
+["ap_sbvh","terminal",null,"jnmlArlymJ?CJ@@MF@Fa@cAOId@D@AFH@ADb@F",null],
+["ap_sbvh","taxiway",null,"`tmlAjdymJ[XSB_BW",null],
+["ap_sbvh","taxiway",null,"btmlA~cymJGHK?eEu@I@IF_@xB",null],
+["ap_sbvh","taxiway",null,"diolAvrymJBTRN~GlAFRY~AGJGB{GiASQG]",null],
+["ap_sbvh","taxiway",null,"fjolAv|ymJuA_@IKC]zCqQCUUU",null],
+["ap_sbvh","taxiway",null,"hpmlAvdymJKN?XQx@",null],
+["ap_sbvh","taxiway",null,"rjolApxymJVGXaBAQIG",null],
+["ap_sbvh","taxiway",null,"tmolAjyymJNCDGV_BEW",null],
+["ap_sbvh","taxiway",null,"tvmlAlzxmJT[b@O\\C",null],
+["ap_sbvh","taxiway",null,"vkolAzxymJNGZ}A@QIK",null],
+["ap_sbvh","taxiway",null,"x`olA`wymJ`@oBNKPC",null],
+["ap_sbvh","taxiway",null,"xlolAbyymJPMVwA@QKK",null],
+["ap_sbvh","taxiway",null,"xnolAtyymJNGZiBKS",null],
+["ap_sbvh","taxiway",null,"xoolA|yymJFAFIXaB?KII",null],
+["ap_sbvh","taxiway",null,"xpolAdzymJLCBEXaB?IIM",null],
+["ap_sbvh","taxiway",null,"|bolA`symJrAV",null],
+["ap_sbvh","taxiway",null,"|bolA`symJuAUWDOPY~ABd@JJZFVGNS",null],
+["ap_sbvh","taxiway",null,"|hllAtkxmJw@Bk@VODOCQMEQ@g@",null],
+["ap_sbvh","taxiway",null,"|holApsymJ[VoAOSFIFIVSnA[`@]?KCKKIa@",null],
+["ap_sbvh","taxiway",null,"|omlA`fymJLQAW",null],
+["ap_sbvh","taxiway",null,"~kolAzgymJVSZA",null],
+["ap_sbvh","taxiway",null,"~lplAvoymJh@Ar@_@V?RLFPEf@",null],
+["ap_sbvh","taxiway",null,"~rmlAdhymJtBwLAYGOQWYS",null],
+["ap_slas","area",null,"rfh`B`vm`KuB}Fqp@nR}ZdJ_@TU\\El@Jh@~@rDvQqBpIaCm@kCxs@wS",null]
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_uhmo","area",null,"y~tiKi`~n_@p@eCb@aDL}BLcHfA{qDLwt@WA`@{rAIw}ABo|AkCRm@r_Bu@nyA]xsA\\Fc@hyAOfAMT]PwCGQQISMsASoPG_AYq@sBs@m@{@oAfH{@nG`Azj@nC_LvA~CdHjM_A~tA}Bt@mB}AKhE]fGpCrGjClF`BdCn@p@",null],
+["ap_uhmo","terminal","Markovo Airport","ypuiKqmco_@SQHaARPI`A",null],
+["ap_uhmo","taxiway",null,"s~tiKi}bo_@kIEeBw@{@q@",null]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_cyxq","area",null,"ic|{J~lwzYrH{EBb@dDsBbXjOsAbBuMjHgm@z_@uV`Nal@l^mCiYt_BqgA",null],
+["ap_cyxq","apron",null,"s~{{JjjwzYxCkBb@nFwCjBe@oF",null],
+["ap_cyxq","taxiway",null,"i}{{JbowzY|AcANFHR`ArKEx@MT",null],
+["ap_paor","area",null,"q~g_KrgkaZ|McI{Y_lFkAn@mCch@wGjDrKjoBaBfH]vLAlIJhDfAnTX~DbAxFv@rFjAtTfHr`A",null],
+["ap_paor","apron",null,"eeh_Kd|gaZwCqj@eB`AfBvYs@Vt@jMf@t@jBaA",null],
+["ap_paor","taxiway",null,"u`h_KtxgaZwDbBuCeh@xDeB",null],
+["ap_pfto","area",null,"ukpaKj}rgZhE~A\\mNjCNvAoc@uAKlAm_@nCp@r@_U{Bm@tA}q@bBNrAci@kIaBs@jc@w@EwBju@oJoB]bHxJlBeBzp@WCcDj`@pB|@e@`M",null],
+["ap_pfto","apron",null,"sppaKdvogZZuF|IlBMxFkJqB",null],
+["ap_pfto","apron",null,"}yoaKnipgZd@mNsBk@e@lNrBj@",null],
+["ap_pfto","taxiway",null,"e{oaKvgpgZVgJ?u@MUySiF",null]
+  ]
+}

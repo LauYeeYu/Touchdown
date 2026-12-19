@@ -1,0 +1,45 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_pacd","area",null,"sh`pIbvg`^kAhFy@n@qCxAeAz@Q@_@{BmCtAs@LOMa@sAk@Wi@e@wA`AIG_@mBCcALqGRkAz@eC`tAsz@nJcFu@cFnIaFKsDhCqAT|CfAvHnQsKeBqL~BqC`D_CbGqDPeBViApAoEh@?FgGz@DjAis@vEqTLe@l@k@dBa@lGF[lQwAbc@e@fWBb@`CbTJHPCjFaD~AWHJzAdMw@f@eAjAaJjGiEzBmBl_Ak@bAuFe@k@sA\\w\\h@eYsCvBwGbEkLvGsOrJqE`CwGfEwZzQaLhHa_@tT",null],
+["ap_pacd","apron",null,"ob~oIbue`^OX_@Bo@g@]a@EWBg@f@{@PENL|@zABZKf@",null],
+["ap_pacd","apron",null,"wx}oInfe`^jFwC}@mHmFbD~@`H",null],
+["ap_pacd","apron","North Apron","}x|oIvrd`^{@qFiC~AW_B`B_AMq@hOaJJzAJdIaBz@mAbAgFbD",null],
+["ap_pacd","apron","South Apron","cj|oIzyc`^RwMnDTSvMoDU",null],
+["ap_pacd","apron","West Gun Sight Apron","_r`pIn{g`^lEmCg@xCmC`BWmB",null],
+["ap_pacd","terminal","ASI","w||oIzfd`^h@WKw@i@TJx@",null],
+["ap_pacd","terminal","FWS","s{|oItdd`^\\UJl@]TKm@",null],
+["ap_pacd","terminal","Pen Air","ix|oI`dd`^j@a@QiAk@^PjA",null],
+["ap_pacd","terminal","Pen Air","iz|oIvbd`^d@YPhAg@XOiA",null],
+["ap_pacd","terminal","Reeve Terminal","mk|oIhyc`^FqC`@DEnCc@C",null],
+["ap_pacd","taxiway",null,"ad|oIlmc`^|E\\",null],
+["ap_pacd","taxiway",null,"mn|oIt{d`^gBaM",null],
+["ap_pacd","taxiway",null,"od|oIfxc`^tE|C",null],
+["ap_pacd","taxiway",null,"ut}oI|ue`^kByN",null],
+["ap_pasd","area",null,"yrspIjixr]S?MOaAmFGq@Re@r@y@F_EEkDUmGlHuHg@yB|IkJx@j@|@GxCbMd_@e`@fPwQdA|CXtBa@pAsBpBuhAbnA",null],
+["ap_pasd","apron",null,"a~rpIrzvr]_A_EdAoAdA~DkAnA",null],
+["ap_pasd","apron",null,"csspIzhwr]`RgS~@~DMNj@zB{SnUc@sK",null],
+["ap_pasd","apron",null,"ytspIraxr]j@`CzkAyqAg@_C_lAvqA",null],
+["ap_pasd","terminal",null,"ohspIp}vr]Qu@YVAGMLBHSPLj@|@o@",null],
+["ap_pasd","terminal","PenAir","iespI~yvr]Ka@c@d@H^PGR[",null],
+["ap_pasd","taxiway",null,"cyrpIpfwr]c@L]QoAgEc@M_@VgPtQKn@NbFFX\\^f@G",null],
+["ap_pasd","taxiway",null,"s{rpIpewr]DlAQr@",null],
+["ap_pasd","taxiway",null,"}pspIx{wr]B~AOp@",null],
+["ap_pavc","area",null,"wcloI|pm}]vM~NGuQpDAAeFPAGqM]sVwC{XIeQ}@DIk^iK^Jb{@c@hB^~y@",null],
+["ap_pavc","apron",null,"iukoIbgm}]xDOEwLwDDB`M",null],
+["ap_pavc","apron","KVC Airport 07/25","e}koIvrm}]eAoyBvBEdAnyBwBD",null],
+["ap_pavc","terminal",null,"kpkoI`em}]N?@TQ??U",null],
+["ap_pavc","taxiway",null,"q{koI|~l}]nHO@~D",null]
+  ]
+}

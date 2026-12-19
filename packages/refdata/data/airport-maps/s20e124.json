@@ -1,0 +1,36 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_yban","area",null,"h}ceBcnn_WdFk@pLvMjj@~p@~BwB_oAi|AUCoA`AIVB\\lD~PxH`K",null],
+["ap_yban","apron",null,"tbdeBcun_W@DqAtAQI]LSPIT@TVBLGJSDFvBoBHB]a@",null],
+["ap_ycrk","area",null,"lcerB{~q_WvGhGbFpAzCbGrd@oXnBaPvIoChB{Io@uIw{@tg@mSajAaId@hT~nAoCxA",null],
+["ap_ycrk","taxiway",null,"pkerBchr_WdCpI",null],
+["ap_yftz","area",null,"`n|mBeyj}V|aAnd@ta@j@~CaOEUcu@wP~@yEcImBJk@iGuAWrAq]qH}CzO",null],
+["ap_yftz","apron",null,"pp}mBc}j}V|Cp@^EXsAyD{@]bB",null],
+["ap_yftz","terminal","General Aviation Terminal","lt}mBo`k}VLBEZMCD[",null],
+["ap_yftz","taxiway",null,"r{}mByrj}VREHQAI_FuF^ErHfIRJcDu@",null],
+["ap_ygib","area",null,"b}ecBacvbWvGwA}@oHaADsCsSdFmV}Cy@kChOkHke@kFb@~Jvq@qJpe@nCr@nHa\\hC~O",null],
+["ap_ygib","apron",null,"fbfcB_kvbWl@KKu@aBEUGHd@VB\\VHRJE",null],
+["ap_yhlc","area",null,"bohnBg~djWbKi@bTrJrBN~@dC`D]nCnCrD_Egm@om@kA}_@gAkAc[}AaL`LlBpDxLxMK`CjRdITX`@tV",null],
+["ap_yhlc","apron",null,"p{gnBukfjW}AKgBeBYVf@h@HIhAjAbBF?Y",null],
+["ap_yhlc","apron","GA UNSEALED APRON","x}gnBgbfjWhCzCdD}C_DyCoCzC",null],
+["ap_yhlc","apron","SEALED APRON","x}gnBgbfjWsA}AJoEVo@~D`EoCzC",null],
+["ap_yhlc","terminal","Halls Creek Club Lounge","`{gnBuefjWI??WJ?AV",null],
+["ap_yhlc","taxiway","A","r`hnB{ffjWXCzAuAp@E",null],
+["ap_yhlc","taxiway","A","xchnBgifjWL]@g@",null],
+["ap_ymyr","area",null,"`vrmBsrmuVnJJXemB{Ko@kBpkApBtB^r@B`@@~AYjX",null],
+["ap_ynka","area",null,"dh{oBo~_yVaW~Eug@fKqAmEBIJEpr@uO~e@gKPN\\xBIPoAn@{T`GALFb@AJUF",null],
+["ap_ynka","apron",null,"td{oBia`yVVrAp@OWsAq@N",null]
+  ]
+}

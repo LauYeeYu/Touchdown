@@ -1,0 +1,37 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_pabr","area",null,"kuarLln`|\\AgtKwAoCyAqAeDM?xEc@@CfMhAPD`fAmAEAlMr@|C@lBKr@{FJBgNuDCAla@NN~AM?xCPSCn[}@FCjkCrCBVdA`Cpm@xBjGHll@xGF",null],
+["ap_pabr","apron",null,"_jbrLjfz{\\`C@?cPaC??`P",null],
+["ap_pabr","apron",null,"mibrL~{w{\\@aLtBDAfLuBK",null],
+["ap_pabr","apron",null,"whbrLtw{{\\lAAAcHkA@?bH",null],
+["ap_pabr","apron",null,"}hbrLrh{{\\@kGpA@AlGqAC",null],
+["ap_pabr","terminal",null,"}jbrLxg{{\\^??_F_@??~E",null],
+["ap_pabr","terminal","Wiley Post-Will Rogers Memorial Airport Terminal","}lbrLxzw{\\v@UIoFw@T?lDFA@bA",null],
+["ap_pabr","taxiway",null,"_dbrLpq{{\\u@vDI`A",null],
+["ap_pabr","taxiway",null,"uxarLzgz{\\kAzJuAnIgEhR]MWy@Gw@AaB",null],
+["ap_pabr","taxiway",null,"wxarLpvw{\\}@gEe@_A[WgF@_@`AQfBC~AGj~@EfiBzCxs@Rr@RPjFK",null],
+["ap_pabr","taxiway",null,"w|arLpmw{\\p@{@^qAl@}C",null],
+["ap_pabr","taxiway",null,"w}arLf~z{\\n@m@`@TnAxE",null],
+["ap_patq","area",null,"evamLpu``]sLScMixAm@}UwDsSuMgy@cDuo@|Fma@td@wZdICa@vmH",null],
+["ap_patq","apron",null,"isbmLxi{_]j@bTTp@fCgABeDo@aWa@a@qB~AIzE",null],
+["ap_patq","taxiway",null,"ccbmLrw{_]i@_Gk@{Aa@K",null],
+["ap_patq","taxiway",null,"mmbmLlo{_]pEaBb@m@PuANaD?yH",null],
+["ap_pawi","area",null,"e_cnLdwso]nAoAVy@VkADaBAiAMgB_@_B}@s@Os@i[gmENcAPyBFoAAgAO}AWcAU_@y@@mAbCjMngB|LveBFxACtAK`AmI`Tu@wDwCbI?`ApAjJd@v@h@pCZNdCyHcA_HxG_S^AXZRl@PrA~@xL",null],
+["ap_pawi","apron",null,"kpcnLxnso]}BnGrCnQRDlBcGwCaR",null],
+["ap_pawi","taxiway",null,"u`cnLreso]w@gAi@W\\qBLiD",null],
+["ap_pawi","taxiway",null,"wccnLrbso]oIdT",null],
+["ap_pawt","area",null,"ek~mLnayn]_UsiDuA`B~TtiDtAcB",null]
+  ]
+}

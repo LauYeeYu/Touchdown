@@ -1,0 +1,23 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_fgan","area",null,"b|pGg_ka@{DoE[KYCm@Bi@XQTSt@@`@H\\rIdK\\l@jL|MTSzBdCm@h@CRx@fA`@]t@v@c@`@fAtALVFRDj@JXlDxD^FX^EDDFFEPRFHBRNJEDdB`DTh@A|ARbArC`D}@t@dCvC~@_AdBpB|CiCzJtMlCdDrAOtBsBHkAgBkBcDeFsh@}m@m@f@oAyAQCuCuDJK[[FKEGOBuBsBqF_HDS_@o@?USCMRsBeC",null],
+["ap_fgan","apron",null,"dorGutha@mByBYTsBaChB}A`F|FoAdA",null],
+["ap_fgan","apron",null,"z}qG}kia@u@}@DCGIEDgBsB`A{@fDzDcAx@",null],
+["ap_fgan","terminal","Aeropuerto de Annobón","|zqGgmia@DEGGJI@@JGBDFEDDGDDFQTGIGDEG",null],
+["ap_fgan","taxiway",null,"rorGm}ha@b@I`@P",null],
+["ap_fgan","taxiway",null,"t~qGgoia@t@q@",null],
+["ap_fgan","taxiway",null,"vorGq_ia@JZG\\iAdA",null]
+  ]
+}

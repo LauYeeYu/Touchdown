@@ -1,0 +1,24 @@
+{
+  "table": "airport_maps",
+  "version": "2026-12-19",
+  "sources": [
+    "OpenStreetMap contributors (openstreetmap.org), ODbL"
+  ],
+  "columns": [
+    "airportId",
+    "kind",
+    "ref",
+    "shape",
+    "widthM"
+  ],
+  "rows": [
+["ap_hsob","area",null,"o_hoA{fowDs]qCsGm@eg@}D{I{@uCuCwIuJ?sAbDwD`RySx@o@\\Q`AOv@@lA^FYZJL`@dBn@vPdF`CgIlTPDSfFz@GpLb\\n@bC?dWd@bDCvEJrPhCbQdCfObCzJhDu@jDzSfB`HnDFL{Cnb@wmCyDhBuQ",null],
+["ap_hsob","apron",null,"s|hoAuhpwDfBPZiDqNcA[zChK~@",null],
+["ap_hsob","apron",null,"ybjoAuipwDw@}A~EmCv@zA_FnC",null],
+["ap_hsob","terminal","مبنى الركاب في مطار الأبيض الدولي","w}hoA{npwD?CKA?ML?@Kt@JNOH?HFBLR?CXa@AADM?@GaAG",null],
+["ap_hsob","taxiway",null,"cgioAy_pwDz@iM",null],
+["ap_hsob","taxiway",null,"g~hoAm~owDhAmMiHg@",null],
+["ap_hsob","taxiway",null,"y|ioAacpwDeAxO",null],
+["ap_hsob","taxiway",null,"}vioAcbpwDcHuK",null]
+  ]
+}
