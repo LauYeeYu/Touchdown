@@ -108,10 +108,10 @@ export function unzip(zip: Buffer, names: string[]): Map<string, Buffer> {
 }
 
 /**
- * Writes one reference table. The header is pretty-printed; each row is one line, so diffs
- * between builds stay readable.
+ * Writes one reference table to data/<fileName>.json, by default named after the table. The header is pretty-printed;
+ * each row is one line, so diffs between builds stay readable.
  */
-export function writeTable<T>(table: string, version: string, sources: string[], columns: readonly (keyof T & string)[], rows: T[]): RefTableFile {
+export function writeTable<T>(table: string, version: string, sources: string[], columns: readonly (keyof T & string)[], rows: T[], fileName = table): RefTableFile {
   const file: RefTableFile = {
     table,
     version,
@@ -121,8 +121,9 @@ export function writeTable<T>(table: string, version: string, sources: string[],
   };
   const head = JSON.stringify({ table, version, sources, columns: file.columns }, null, 2).replace(/\n}$/, "");
   const body = file.rows.map((r) => JSON.stringify(r)).join(",\n");
-  fs.mkdirSync(dataDir, { recursive: true });
-  fs.writeFileSync(path.join(dataDir, `${table}.json`), `${head},\n  "rows": [\n${body}\n  ]\n}\n`);
+  const out = path.join(dataDir, `${fileName}.json`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, `${head},\n  "rows": [\n${body}\n  ]\n}\n`);
   return file;
 }
 
