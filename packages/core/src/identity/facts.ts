@@ -5,6 +5,7 @@
 import { series, t } from "@touchdown/i18n";
 import type { RefIndex } from "../ref/index.ts";
 import { AIRFRAME_STATUSES, type Airframe } from "../schema/tables.ts";
+import { isValidDate, isValidDateTime } from "../schema/validate.ts";
 import type { Store } from "../store.ts";
 import { recordDate } from "../derive.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
@@ -40,6 +41,33 @@ export interface AirframeFacts {
   registrations: RegistrationSpan[];
   /** The transponder address the source gives for `registration`, six hex digits; stored on that registration when it has none. */
   icaoHex?: string | null;
+}
+
+const text = (v: unknown, max: number) => v === null || (typeof v === "string" && v.length <= max);
+const dateOrNull = (v: unknown) => v === null || v === undefined || (typeof v === "string" && isValidDate(v));
+
+/** What is wrong with looked-up facts in a file from the inbox (a change file's, a photos file's new sighting's), or null. */
+export function factsProblem(f: Record<string, unknown> | null): string | null {
+  if (!f || typeof f !== "object" || Array.isArray(f)) return t("importer.facts.notObject");
+  const allowed = ["provider", "url", "fetchedAt", "registration", "manufacturer", "msn", "lineNumber", "typeText", "typeCode", "firstFlightDate", "deliveryDate", "status", "notBefore", "notBeforeLabel", "registrations", "icaoHex"];
+  const extra = Object.keys(f).filter((k) => !allowed.includes(k));
+  if (extra.length) return t("importer.facts.keys", { keys: extra.join(", ") });
+  if (typeof f.provider !== "string" || !/^[a-z0-9_]{1,30}$/.test(f.provider)) return t("importer.facts.provider");
+  if (!(f.url === null || (typeof f.url === "string" && /^https:\/\/[^\s]{1,500}$/.test(f.url)))) return t("importer.facts.address");
+  if (typeof f.fetchedAt !== "string" || !isValidDateTime(f.fetchedAt)) return t("importer.facts.fetchedAt");
+  if (typeof f.registration !== "string" || !f.registration || f.registration.length > 20) return t("importer.facts.registration");
+  for (const k of ["manufacturer", "msn", "lineNumber", "typeText", "typeCode"]) if (!text(f[k], 200)) return t("importer.facts.malformed", { key: k });
+  for (const k of ["firstFlightDate", "deliveryDate", "notBefore"]) if (!dateOrNull(f[k])) return t("importer.facts.notDate", { key: k });
+  if (!(f.notBeforeLabel === undefined || text(f.notBeforeLabel, 200))) return t("importer.facts.malformed", { key: "notBeforeLabel" });
+  if (!(f.status === null || (AIRFRAME_STATUSES as readonly unknown[]).includes(f.status))) return t("importer.facts.status");
+  if (!(f.icaoHex === undefined || f.icaoHex === null || (typeof f.icaoHex === "string" && /^[0-9a-fA-F]{6}$/.test(f.icaoHex)))) return t("importer.facts.hex");
+  const regs = f.registrations;
+  if (!Array.isArray(regs) || regs.length > 50) return t("importer.facts.registrations");
+  for (const r of regs as Record<string, unknown>[]) {
+    if (!r || typeof r !== "object" || Object.keys(r).some((k) => !["registration", "from", "to", "operator"].includes(k))) return t("importer.facts.registrations");
+    if (typeof r.registration !== "string" || r.registration.length > 20 || !dateOrNull(r.from) || !dateOrNull(r.to) || !text(r.operator ?? null, 200)) return t("importer.facts.registrations");
+  }
+  return null;
 }
 
 export interface FactsOutcome {
