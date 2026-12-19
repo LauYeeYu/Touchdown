@@ -16,7 +16,7 @@ import { firstPicks, matchKey, photoDay, photoFixes, photoImportRows, photoPropo
 import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
 import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
-import { beforeImport, markImported, removePhotoFiles, rewritePhotosFile, sessionLabel, waitingNow } from "../data/inbox.ts";
+import { beforeImport, markImported, removePhotoFiles, rewritePhotosFile, sessionLabel, useImportUnderway, waitingNow } from "../data/inbox.ts";
 import { dateOnly, dateTimeYearLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { REVIEW_KEY as SAVED } from "../lib/photos.ts";
@@ -105,6 +105,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
   // The photo open in the viewer, by its place in the review's order.
   const [viewing, setViewing] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  useImportUnderway(busy);
 
   useEffect(() => {
     try {

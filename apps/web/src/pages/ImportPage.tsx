@@ -41,7 +41,7 @@ import { inSentence, inSourceLanguage, list, sentenceGap, series, t } from "@tou
 import { useApp } from "../data/context.tsx";
 import { ColumnMapping, type ColumnChoice } from "../components/ColumnMapping.tsx";
 import { savedMapping, saveMapping } from "../data/mappings.ts";
-import { beforeImport, discardSession, madeBy, markImported, readWaitingAgain, recordsText, refreshInbox, sessionLabel, useWaitingSessions, waitingNow, type WaitingSession } from "../data/inbox.ts";
+import { beforeImport, discardSession, madeBy, markImported, readWaitingAgain, recordsText, refreshInbox, sessionLabel, useImportUnderway, useWaitingSessions, waitingNow, type WaitingSession } from "../data/inbox.ts";
 import { AirportDialog } from "../components/AirportDialog.tsx";
 import type { AppData } from "../data/app.ts";
 import { dayMonthYear, FIELD_LABEL, momentShort } from "../lib/format.ts";
@@ -279,6 +279,7 @@ export function ImportPage() {
   }, [base, accepted]);
 
   const [committing, setCommitting] = useState(false);
+  useImportUnderway(committing);
   const commit = async () => {
     if (!prepared || !base || committing) return;
     // The button shows it is working before the import holds the page.

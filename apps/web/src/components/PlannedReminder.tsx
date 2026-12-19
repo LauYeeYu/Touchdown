@@ -8,6 +8,7 @@ import { t } from "@touchdown/i18n";
 import { useNavigate } from "@tanstack/react-router";
 import type { AppData } from "../data/app.ts";
 import { useApp } from "../data/context.tsx";
+import { useImporting } from "../data/inbox.ts";
 import { cityOf, clock, dateOnly, localDay } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { MenuButton } from "./Menu.tsx";
@@ -64,11 +65,15 @@ export function confirm(app: AppData, id: string) {
   toast(t("flights.planned.confirmed"));
 }
 
-/** The bar under the masthead: the due flights whose reminder time has come, the owner's app only. */
+/**
+ * The bar under the masthead: the due flights whose reminder time has come, the owner's app only. Not while an import
+ * from the inbox is under way, which may confirm them.
+ */
 export function PlannedBar() {
   const { app } = useApp();
   const navigate = useNavigate();
-  if (app.readOnly) return null;
+  const importing = useImporting();
+  if (app.readOnly || importing) return null;
   const due = app.store
     .all("flights")
     .filter((f) => toConfirm(f, app.ref))

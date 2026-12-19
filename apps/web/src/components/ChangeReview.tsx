@@ -8,7 +8,7 @@ import type { ChangeStatus, InboxChange } from "@touchdown/core";
 import { inSentence, sentenceGap, t } from "@touchdown/i18n";
 import { planChanges, takeByDefault, type PlannedChange, type PlannedLine } from "@touchdown/core/view";
 import { useApp } from "../data/context.tsx";
-import { beforeImport } from "../data/inbox.ts";
+import { beforeImport, useImportUnderway } from "../data/inbox.ts";
 import { codeStyle } from "../lib/codes.ts";
 import { Icon } from "../lib/icons.tsx";
 import { FindingList } from "./Findings.tsx";
@@ -65,6 +65,7 @@ export function ChangeReview({ fileName, label, madeBy, changes, fromInbox, onBa
   const nothing = plan.changes.length - plan.open;
 
   const [busy, setBusy] = useState(false);
+  useImportUnderway(busy);
   const [notice, setNotice] = useState<string | null>(null);
   const commit = async () => {
     if (busy) return;

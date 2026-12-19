@@ -190,6 +190,40 @@ export async function beforeImport(app: AppData, name: string, reviewed: Uint8Ar
   return reviewed && !sameBytes(now, reviewed) ? "changed" : "same";
 }
 
+/** Imports from the inbox under way in this tab, each waiting for its sync (beforeImport) or writing the log. */
+let importing = 0;
+const importListeners = new Set<() => void>();
+const tellImporting = () => {
+  for (const l of importListeners) l();
+};
+
+/**
+ * While `busy`, an import from the inbox is under way here. The reminder to confirm planned flights waits for it,
+ * since the import may confirm them, and would otherwise ask about them until its sync is done.
+ */
+export function useImportUnderway(busy: boolean): void {
+  useEffect(() => {
+    if (!busy) return;
+    importing++;
+    tellImporting();
+    return () => {
+      importing--;
+      tellImporting();
+    };
+  }, [busy]);
+}
+
+/** Whether an import from the inbox is under way in this tab. */
+export function useImporting(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      importListeners.add(l);
+      return () => importListeners.delete(l);
+    },
+    () => importing > 0,
+  );
+}
+
 /**
  * The file was imported: it leaves the inbox, kept with the import in the storage. A file saved again since it was
  * read stays, for the records added to it.
