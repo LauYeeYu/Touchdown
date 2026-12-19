@@ -535,8 +535,15 @@
   border-radius: inherit;
 }
 
+/* The focus ring goes round the globe's frame, outside it as every other ring is: the frame would clip it on the
+   canvas, and drawn inside the canvas's edge it reads as a line on the map. */
 .globe__canvas:focus-visible {
-  outline-offset: -4px;
+  outline: none;
+}
+
+.globe-stage:has(.globe__canvas:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .globe-controls {
