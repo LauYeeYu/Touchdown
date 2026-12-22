@@ -189,7 +189,10 @@ function storedLines(before: Record<string, unknown> | null, after: Record<strin
   return out;
 }
 
-/** "BA9001 · 14 Mar 2025 · LHR → JFK", "G-ABCD at EGLL on 15 Mar 2025". */
+/**
+ * "BA9001 · 14 Mar 2025 · LHR → JFK", "G-ABCD at EGLL on 15 Mar 2025". A flight is named by the airports it was going
+ * between, so a change that diverts it keeps the same title.
+ */
 export function recordTitle(store: Store, ref: RefIndex, table: "flights" | "sightings", id: string, codes: CodeStyle = "iata"): string {
   const r = store.peek(table, id);
   if (!r) return t("changes.title.recordGone", { table });
@@ -200,7 +203,7 @@ export function recordTitle(store: Store, ref: RefIndex, table: "flights" | "sig
   if (table === "flights") {
     const f = r as Row<"flights">;
     const day = flightDay(f) ?? f.scheduledDate;
-    return [flightName(f) ?? t("changes.title.flight"), day && dayMonthYear(day), `${code(f.fromAirportId, f.fromRaw)} → ${code(f.divertedToAirportId ?? f.toAirportId, f.toRaw)}`].filter(Boolean).join(" · ");
+    return [flightName(f) ?? t("changes.title.flight"), day && dayMonthYear(day), `${code(f.fromAirportId, f.fromRaw)} → ${code(f.toAirportId, f.toRaw)}`].filter(Boolean).join(" · ");
   }
   const s = r as Row<"sightings">;
   const at = s.airportId || s.airportRaw ? code(s.airportId, s.airportRaw) : "";
