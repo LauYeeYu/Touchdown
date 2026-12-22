@@ -18,3 +18,4 @@ export * from "./pivot.ts";
 export * from "./stamps.ts";
 export * from "./photos.ts";
 export * from "./space.ts";
+export * from "./inboxStatus.ts";

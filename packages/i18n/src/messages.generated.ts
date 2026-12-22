@@ -912,6 +912,11 @@ export interface MessageArgs {
   "cliWrite.inbox.kept": {};
   "cliWrite.inbox.stillThere": { name: "text"; place: "text" };
   "cliWrite.inbox.deleted": { name: "text"; place: "text" };
+  "cliWrite.inbox.status.waiting": { count: "number"; known: "choice" };
+  "cliWrite.inbox.status.partly": { at: "text"; count: "number"; known: "choice"; rows: "number" };
+  "cliWrite.inbox.status.imported": { at: "text"; id: "text"; rows: "number" };
+  "cliWrite.inbox.status.undone": { at: "text"; id: "text" };
+  "cliWrite.inbox.status.gone": {};
   "cliWrite.inbox.list.title": { "<bold>": "tag"; "<dim>": "tag"; place: "text"; shared: "choice" };
   "cliWrite.inbox.list.empty": {};
   "cliWrite.inbox.list.unreadable": { error: "text" };

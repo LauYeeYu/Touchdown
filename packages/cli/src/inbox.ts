@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from "no
 import { basename, join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { FIELD_DEFS, INBOX_PRIVATE_FIELDS, matchCandidates, PHOTOS_SCHEMA, readInbox, readPhotosFile, Store, type InboxFile, type RefIndex } from "@touchdown/core";
-import { planChanges } from "@touchdown/core/view";
+import { inboxFileState, planChanges, type InboxFileState } from "@touchdown/core/view";
 import { INBOX_DIR, inboxPlace, loadLog, writeInboxFile, type InboxPlace } from "./log.ts";
 import { shownPath, userPath } from "./paths.ts";
 import { chosenStorage } from "./storage.ts";
@@ -55,6 +55,39 @@ async function readFile(place: InboxPlace, name: string, ref: RefIndex) {
   return { ...r, sheet, columns, privateColumns: new Set((columns ?? []).filter((c) => FIELD_DEFS[c.field].private).map((c) => c.header)) };
 }
 
+/** A file in the inbox: what it holds, and how many of its items are not in the log yet. */
+async function fileSummary(place: InboxPlace, name: string, store: Store, ref: RefIndex) {
+  const r = await readFile(place, name, ref);
+  if ("error" in r) return { name, label: fileLabel(name), error: r.error };
+  if ("photos" in r && r.photos) {
+    const photos = r.photos;
+    const have = new Set(store.all("photos").map((p) => p.file));
+    return { name, label: fileLabel(name), flights: 0, sightings: 0, changes: 0, photos: photos.photos.length, waiting: photos.photos.filter((p) => !have.has(p.file)).length };
+  }
+  const cs = r.source.candidates;
+  const waiting = matchCandidates(store, cs).filter((m) => m.kind === "new" || m.kind === "update" || m.kind === "conflict").length;
+  const changes = r.changes.length ? planChanges(store, ref, r.changes).open : 0;
+  return { name, label: fileLabel(name), flights: cs.filter((c) => c.table === "flights").length, sightings: cs.filter((c) => c.table === "sightings").length, changes: r.changes.length, photos: 0, waiting: waiting + changes };
+}
+
+/** "Imported on 2026-03-14 20:01 UTC: 3 rows, import 01J…", and the other states, for `inbox status`. */
+function statusLine(s: InboxFileState): string {
+  const last = s.imports.find((i) => !i.undone) ?? s.imports[0];
+  const at = last?.at ? `${last.at.replace("T", " ").slice(0, 16)} UTC` : "?";
+  switch (s.status) {
+    case "waiting":
+      return t("cliWrite.inbox.status.waiting", { known: s.waiting === null ? "no" : "yes", count: s.waiting ?? 0 });
+    case "partly":
+      return t("cliWrite.inbox.status.partly", { at, rows: last!.rows, known: s.waiting === null ? "no" : "yes", count: s.waiting ?? 0 });
+    case "imported":
+      return t("cliWrite.inbox.status.imported", { at, rows: last!.rows, id: last!.id });
+    case "undone":
+      return t("cliWrite.inbox.status.undone", { at, id: last!.id });
+    case "gone":
+      return t("cliWrite.inbox.status.gone");
+  }
+}
+
 export async function inboxCommand(args: string[], ref: RefIndex): Promise<void> {
   const json = args.includes("--json");
   const yes = args.includes("--yes");
@@ -64,7 +97,7 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
     else console.error(red(message));
     process.exit(code);
   };
-  if (what === "--help" || what === "-h" || (what && !["show", "remove", "send"].includes(what)) || ((what === "show" || what === "remove") && rest.length !== 1) || (!what && rest.length)) {
+  if (what === "--help" || what === "-h" || (what && !["show", "remove", "send", "status"].includes(what)) || ((what === "show" || what === "remove") && rest.length !== 1) || (what === "status" && !rest.length) || (!what && rest.length)) {
     console.log(inboxHelp());
     process.exit(what === "--help" || what === "-h" ? 0 : 2);
   }
@@ -163,6 +196,30 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
     return;
   }
 
+  // What became of each file named: in the inbox still, or imported, by the imports the log records under its name.
+  if (what === "status") {
+    for (const name of rest) if (!plainName(name)) return fail(t("cliWrite.inbox.plainName", { name }));
+    let log;
+    try {
+      log = await loadLog(ref, { storage });
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    const store = log.store ?? new Store({ deviceId: "cli", validate: false });
+    const there = new Set(await place.list());
+    const batches = store.all("import_batches");
+    const states: InboxFileState[] = [];
+    for (const name of rest) {
+      const summary = there.has(name) ? await fileSummary(place, name, store, ref) : null;
+      states.push(inboxFileState(name, there.has(name), summary && !("error" in summary) ? summary.waiting : null, batches));
+    }
+    if (json) return void console.log(JSON.stringify({ ok: true, place: place.name, checkedAgainst: log.from, files: states }, null, 2));
+    console.log(tc("cliWrite.inbox.list.title", { place: place.name, shared: place.shared ? "yes" : "no" }, { bold, dim }));
+    const width = Math.max(...states.map((s) => s.name.length));
+    for (const s of states) console.log(`  ${s.name.padEnd(width)}  ${statusLine(s)}`);
+    return;
+  }
+
   // The list: each file, and how many of its records are not in the log yet.
   let log;
   try {
@@ -172,23 +229,7 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
   }
   const store = log.store ?? new Store({ deviceId: "cli", validate: false });
   const files = [];
-  for (const name of await place.list()) {
-    const r = await readFile(place, name, ref);
-    if ("error" in r) {
-      files.push({ name, label: fileLabel(name), error: r.error });
-      continue;
-    }
-    if ("photos" in r && r.photos) {
-      const photos = r.photos;
-      const have = new Set(store.all("photos").map((p) => p.file));
-      files.push({ name, label: fileLabel(name), flights: 0, sightings: 0, changes: 0, photos: photos.photos.length, waiting: photos.photos.filter((p) => !have.has(p.file)).length });
-      continue;
-    }
-    const cs = r.source.candidates;
-    const waiting = matchCandidates(store, cs).filter((m) => m.kind === "new" || m.kind === "update" || m.kind === "conflict").length;
-    const changes = r.changes.length ? planChanges(store, ref, r.changes).open : 0;
-    files.push({ name, label: fileLabel(name), flights: cs.filter((c) => c.table === "flights").length, sightings: cs.filter((c) => c.table === "sightings").length, changes: r.changes.length, photos: 0, waiting: waiting + changes });
-  }
+  for (const name of await place.list()) files.push(await fileSummary(place, name, store, ref));
   if (json) {
     console.log(JSON.stringify({ ok: true, place: place.name, shared: place.shared, checkedAgainst: log.from, files }, null, 2));
     return;

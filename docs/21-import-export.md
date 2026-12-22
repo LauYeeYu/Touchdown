@@ -232,6 +232,20 @@ The inbox also drops a file whose records are all in the log by itself. It reads
 
 The photos import also leaves out any photo the log has already, before it makes a sighting for it (core `importPhotos`). Two imports pressed within the same few seconds on two devices can still both go in, because the storage offers no lock. Sync keeps both, and the Import page's list of imports can undo one.
 
+### What became of a file
+
+Built. `touchdown inbox status NAME…` says what became of each file named (core `inboxFileState`), so the user, or an agent the user said they reviewed a file to, can check it was brought in before going on. It reads the inbox and the imports the log records by file name (`import_batches.fileName`), as the Import page's history lists them:
+
+| Status | When |
+|---|---|
+| Waiting | In the inbox, never imported, with how many of its items are not in the log yet. |
+| Imported, some left | Imported, and still in the inbox with what the review left, such as photos still to place. |
+| Imported | Imported, and gone from the inbox: when, how many rows, and the import's id. |
+| Undone | Imported, and every import of it undone since. |
+| Gone | Not in the inbox, and no import of it: discarded at the review, removed, or never in this inbox. |
+
+`--json` gives each file's status, whether it is in the inbox, what of it waits, and its imports, the latest first.
+
 Not planned (Decided): typing a session in the web app with lookups, which would need the local bridge or the lookup service. Sightings are added mostly on a computer, so the terminal's session stays the way to type them with lookups.
 
 ## Source: records from the command line (`touchdown add`)
