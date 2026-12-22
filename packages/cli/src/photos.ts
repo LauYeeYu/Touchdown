@@ -104,6 +104,8 @@ interface Options {
    * each photo's subject, the others the other aircraft on it.
    */
   to: string[];
+  /** `--choose PHOTO=REG[,REG…]`, given again for more photos: the aircraft on a photo as the user knows them. */
+  choose: Chosen[];
   checker?: AgentChoice;
   dryRun: boolean;
   yes: boolean;
@@ -116,7 +118,7 @@ interface Options {
 }
 
 function options(args: string[]): Options {
-  const o: Options = { dirs: [], to: [], dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT };
+  const o: Options = { dirs: [], to: [], choose: [], dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT };
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--help" || a === "-h") {
@@ -135,6 +137,10 @@ function options(args: string[]): Options {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.photos.toFlag"));
       o.to.push(v);
+    } else if (a === "--choose") {
+      const c = parseChoose(args[++i] ?? "");
+      if (!c) fail(t("cliWrite.photos.chooseFlag"));
+      o.choose.push(c);
     } else if (a === "--picture") {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.pictures.flag"));
@@ -144,8 +150,41 @@ function options(args: string[]): Options {
     else o.dirs.push(userPath(a));
   }
   if (!o.dirs.length) fail(photosHelp());
+  if (o.choose.length && o.to.length) fail(t("cliWrite.photos.chooseWithTo"));
   return o;
 }
+
+/** A photo and the registrations of the aircraft on it, as `--choose` gives them: the first its subject's. */
+export interface Chosen {
+  photo: string;
+  registrations: string[];
+}
+
+const REGISTRATION_RE = /^[A-Z0-9][A-Z0-9-]{1,19}$/;
+
+/** `DSC0001.jpg=N123AB,N456CD`: the photo's file name and its aircraft's registrations, each once; null if it is not that. */
+export function parseChoose(v: string): Chosen | null {
+  const at = v.lastIndexOf("=");
+  const photo = v.slice(0, at).trim();
+  const registrations: string[] = [];
+  for (const r of v.slice(at + 1).split(",").map((x) => x.trim().toUpperCase())) {
+    if (!REGISTRATION_RE.test(r)) return null;
+    if (!registrations.some((x) => registrationMatchForm(x) === registrationMatchForm(r))) registrations.push(r);
+  }
+  return at > 0 && photo && registrations.length && registrations.length <= MAX_OTHERS + 1 ? { photo, registrations } : null;
+}
+
+/** The reading of a photo whose aircraft the user gave: each registration read in full and sure. */
+export function givenReading(registrations: string[]): PhotoReading {
+  const read = (registration: string) => ({ registration, how: "read" as const, sure: true, airline: null, type: null });
+  return { aircraft: true, view: "whole", ...read(registrations[0]!), note: null, others: registrations.slice(1).map(read), given: true };
+}
+
+/** Whether a photo is the one named: its file name, with or without its directory and extension, or its name in the storage. */
+const isNamed = (f: Pick<Found, "source" | "name">, name: string) => {
+  const stem = (s: string) => s.toLowerCase().replace(/\.jpe?g$/, "");
+  return stem(basename(name)) === stem(f.source) || name.toLowerCase() === f.name;
+};
 
 function fail(message: string): never {
   console.error(red(message));
@@ -219,6 +258,17 @@ export async function photosCommand(args: string[]): Promise<void> {
   const undated = fresh.filter((f) => !f.takenAt).length;
   if (undated) console.log(yellow(t("cliWrite.photos.undated", { count: undated })));
 
+  // Photos whose aircraft the user gave (--choose): their registrations stand for the agent's reading, and the agent
+  // is not sent them.
+  const given = new Map<string, PhotoReading>();
+  for (const c of o.choose) {
+    const f = found.find((x) => isNamed(x, c.photo));
+    if (!f) fail(t("cliWrite.photos.chooseNotHere", { photo: c.photo }));
+    given.set(f.name, givenReading(c.registrations));
+  }
+  const givenCount = fresh.filter((f) => given.has(f.name)).length;
+  if (givenCount) console.log(t("cliWrite.photos.given", { count: givenCount }));
+
   // Photos given their records need no agent: every one goes with them, matched with no doubt, the first record its
   // subject's and the others those of the other aircraft on it.
   const targets: { table: "flights" | "sightings"; id: string }[] = [];
@@ -250,7 +300,7 @@ export async function photosCommand(args: string[]): Promise<void> {
 
   // ---------- the agent ----------
 
-  const choice = o.dryRun || target ? "none" : await agentForRun(o.checker);
+  const choice = o.dryRun || target || givenCount === fresh.length ? "none" : await agentForRun(o.checker);
   if (typeof choice === "object") fail(choice.error);
   let agent: Agent | null = null;
   if (choice !== "none" && (await mayRead(choice))) {
@@ -261,7 +311,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   }
 
   const readings = loadReadings();
-  const toRead = agent ? fresh.filter((f) => !readingOf(readings, agent!.checker, f)) : [];
+  const toRead = agent ? fresh.filter((f) => !given.has(f.name) && !readingOf(readings, agent!.checker, f)) : [];
   const batches = batchesOf(toRead);
   if (agent && batches.length) {
     console.log(t("cliWrite.photos.calls", { count: toRead.length, calls: batches.length, agent: agent.name }));
@@ -306,7 +356,7 @@ export async function photosCommand(args: string[]): Promise<void> {
       placed.push({ f, reading: null, match: target, sure: true, proposal: null, also: alsoGiven });
       continue;
     }
-    const reading = agent ? (readingOf(readings, agent.checker, f) ?? null) : null;
+    const reading = given.get(f.name) ?? (agent ? (readingOf(readings, agent.checker, f) ?? null) : null);
     // No aircraft, or only a part of one (a cockpit, the cabin, the landing gear): not a photo of a sighting.
     if (photoLeftOut(reading)) {
       noAircraft.push(f);

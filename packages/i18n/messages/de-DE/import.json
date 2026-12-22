@@ -150,6 +150,7 @@
   "photos.notRead": "Von keinem Agenten gelesen.",
   "photos.noAircraft": "Der Agent sah kein Flugzeug.",
   "photos.read": "{how, select, read {{registration} gelesen} partial {Teilweise gelesen, {registration}} livery {{registration}, an der Lackierung erkannt} other {{registration}}}.",
+  "photos.given": "{registration}, wie du es angegeben hast.",
   "photos.unreadable": "Kein Kennzeichen lesbar.",
   "photos.seen": "Sieht aus wie {what}.",
   "photos.notThatDay": "Nicht unter deinen Einträgen dieses Tages.",

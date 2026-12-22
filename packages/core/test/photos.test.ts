@@ -30,7 +30,7 @@ import {
 import { newStore, refTables } from "./fixtures.ts";
 import { aircraftPicture, mergeAirframes, photosNamedIn, pickAirframe, pictureFor, removePhotoFrom, saveFlight, setPicture, Store, unusedPhotos } from "../src/index.ts";
 import { applyChanges, firstPicks, fixKey, photoAirport, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
-import { photoCameraDetails, planChanges } from "../src/view/index.ts";
+import { photoCameraDetails, photoReadingShort, photoReadingText, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
 
@@ -334,6 +334,17 @@ describe("a photos file", () => {
     expect(readPhotosFile(file([others], 1))).toMatchObject({ error: expect.stringContaining("also") });
     expect(readPhotosFile(file([photo], 3))).toMatchObject({ error: "photos file version 3" });
     expect(photoMatches({ match: m as never, also: [{ registration: "N456CD", match: { table: "sightings", id: "01DEF" }, sure: true }, { registration: null, match: null, sure: false }, { registration: "N123AB", match: m as never, sure: true }] })).toEqual([m, { table: "sightings", id: "01DEF" }]);
+  });
+
+  it("reads the aircraft the user gave for a photo, and the review says the user gave them", () => {
+    const proposal = { registration: "N123AB", date: "2026-03-14", airport: "KBOS", operator: null, typeCode: null, model: null };
+    const given = { ...photo, proposal, reading: reading({ given: true }) };
+    expect("error" in readPhotosFile(file([given]))).toBe(false);
+    expect(readPhotosFile(file([{ ...photo, reading: reading({ given: "yes" as never }) }]))).toMatchObject({ error: expect.stringContaining("reading") });
+    const ref = new RefIndex(refTables);
+    expect(photoReadingText(given as InboxPhoto, ref)).toBe("N123AB, as you gave it. Not among your records that day, so a new sighting is offered.");
+    expect(photoReadingText({ ...given, reading: reading() } as InboxPhoto, ref)).toMatch(/^Read N123AB\./);
+    expect(photoReadingShort({ ...given, proposal: null } as InboxPhoto, ref)).toBe("N123AB");
   });
 
   it("matches a reading to the day's record of that registration, sure only when the agent was and one record fits", () => {

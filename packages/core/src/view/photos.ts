@@ -60,14 +60,15 @@ export function photoPickLabel(store: Store, ref: RefIndex, k: PhotoPick, propos
 export const photoLabelLine = (l: PhotoAircraftLabel) => (l.detail ? `${l.registration} · ${l.detail}` : l.registration);
 
 /**
- * What the agent read on a photo, as sentences: the registration and how, what it looks like, what is offered for an
- * aircraft not among the day's records (a sighting typed one keystroke off to correct, or a new one), the others on it.
+ * What the agent read on a photo, as sentences: the registration and how, or that the user gave it, what it looks like,
+ * what is offered for an aircraft not among the day's records (a sighting typed one keystroke off to correct, or a new
+ * one), the others on it.
  */
 export function photoReadingText(p: InboxPhoto, ref: RefIndex, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): string {
   const r = p.reading;
   if (!r) return t("import.photos.notRead");
   if (!r.aircraft) return t("import.photos.noAircraft");
-  const how = r.registration ? t("import.photos.read", { how: r.how, registration: r.registration }) : t("import.photos.unreadable");
+  const how = !r.registration ? t("import.photos.unreadable") : r.given ? t("import.photos.given", { registration: r.registration }) : t("import.photos.read", { how: r.how, registration: r.registration });
   const seen = [r.airline, r.type ? typeName(r.type, ref) : null].filter(Boolean).join(" · ");
   const others = (r.others ?? []).map((o) => o.registration ?? ([o.airline, o.type ? typeName(o.type, ref) : null].filter(Boolean).join(" ") || t("import.photos.unknownAircraft")));
   return [
@@ -90,7 +91,8 @@ function notLogged(n: NewSighting, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): st
 export function photoReadingShort(p: InboxPhoto, ref: RefIndex): string {
   const r = p.reading;
   if (!r?.aircraft) return r ? t("import.photos.noAircraft") : t("import.photos.notRead");
-  return [r.registration ? t("import.photos.readShort", { registration: r.registration }) : t("import.photos.unreadShort"), r.airline, r.type ? typeName(r.type, ref) : null].filter(Boolean).join(" · ");
+  const registration = !r.registration ? t("import.photos.unreadShort") : r.given ? r.registration : t("import.photos.readShort", { registration: r.registration });
+  return [registration, r.airline, r.type ? typeName(r.type, ref) : null].filter(Boolean).join(" · ");
 }
 
 /** One line of a photo's details: what it is, and its value. */

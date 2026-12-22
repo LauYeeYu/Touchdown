@@ -28,7 +28,7 @@ export interface OtherAircraft {
   type: string | null;
 }
 
-/** What the agent saw on a photo, as it said it. */
+/** What the agent saw on a photo, as it said it, or the aircraft the user said it shows (`given`). */
 export interface PhotoReading {
   /** Whether an aircraft is the photo's subject: false for a photo of something else. */
   aircraft: boolean;
@@ -44,6 +44,11 @@ export interface PhotoReading {
   note: string | null;
   /** The other aircraft whose whole body is on it (three parked side by side, one taxiing past the subject). None in readings made before. */
   others?: OtherAircraft[];
+  /**
+   * Given by the user (`touchdown photos --choose`), not read by the agent: every registration read in full and sure.
+   * A reader that knows none shows it as read.
+   */
+  given?: boolean;
 }
 
 /**
@@ -188,6 +193,7 @@ export function readPhotosFile(json: unknown): PhotosFile | { error: string } {
       if (typeof r !== "object" || typeof r.aircraft !== "boolean" || typeof r.sure !== "boolean" || !(READ_HOW as readonly string[]).includes(r.how)) return bad("reading");
       if (![r.registration, r.airline, r.type].every((x) => isText(x, 80)) || !isText(r.note, 500)) return bad("reading");
       if (r.view !== undefined && r.view !== null && r.view !== "whole" && r.view !== "part") return bad("reading");
+      if (r.given !== undefined && typeof r.given !== "boolean") return bad("reading");
       if (r.others !== undefined) {
         if (!Array.isArray(r.others) || r.others.length > MAX_OTHERS) return bad("reading");
         for (const o of r.others) {

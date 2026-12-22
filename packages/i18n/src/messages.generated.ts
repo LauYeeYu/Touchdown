@@ -1444,6 +1444,10 @@ export interface MessageArgs {
   "cliWrite.photos.notUploaded": { count: "number"; files: "text" };
   "cliWrite.photos.proposed": { count: "number" };
   "cliWrite.photos.toFlag": {};
+  "cliWrite.photos.chooseFlag": {};
+  "cliWrite.photos.chooseNotHere": { photo: "text" };
+  "cliWrite.photos.chooseWithTo": {};
+  "cliWrite.photos.given": { count: "number" };
   "cliWrite.photos.toRecord": { count: "number"; record: "text" };
   "cliWrite.photos.retimed": { count: "number" };
   "cliWrite.photos.readAgain": { count: "number" };
@@ -2284,6 +2288,7 @@ export interface MessageArgs {
   "import.photos.notRead": {};
   "import.photos.noAircraft": {};
   "import.photos.read": { how: "choice"; registration: "text" };
+  "import.photos.given": { registration: "text" };
   "import.photos.unreadable": {};
   "import.photos.seen": { what: "text" };
   "import.photos.notThatDay": {};

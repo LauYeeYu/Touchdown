@@ -150,6 +150,7 @@
   "photos.notRead": "Not read by an agent.",
   "photos.noAircraft": "The agent saw no aircraft.",
   "photos.read": "{how, select, read {Read {registration}} partial {Read in part, {registration}} livery {{registration}, known by its livery} other {{registration}}}.",
+  "photos.given": "{registration}, as you gave it.",
   "photos.unreadable": "No registration could be read.",
   "photos.seen": "Looks like {what}.",
   "photos.notThatDay": "Not among your records that day.",

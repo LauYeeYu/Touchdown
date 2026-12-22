@@ -150,6 +150,7 @@
   "photos.notRead": "未經AI助理讀取。",
   "photos.noAircraft": "AI助理沒有看到飛機。",
   "photos.read": "{how, select, read {讀到{registration}} partial {讀到一部分，{registration}} livery {{registration}，依塗裝判斷} other {{registration}}}。",
+  "photos.given": "{registration}，由你給出。",
   "photos.unreadable": "無法讀出註冊號。",
   "photos.seen": "看起來是{what}。",
   "photos.notThatDay": "不在你當天的紀錄中。",
