@@ -9,7 +9,7 @@ import { useApp } from "../data/context.tsx";
 import { AirportDialog } from "./AirportDialog.tsx";
 import { airportOptions, Picker, searchAirports } from "./form.tsx";
 
-export function AirportField({ label, value, onChange, airport, shown, unknown, placeholder }: {
+export function AirportField({ label, value, onChange, airport, shown, unknown, empty, placeholder }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -19,6 +19,8 @@ export function AirportField({ label, value, onChange, airport, shown, unknown, 
   shown: string;
   /** What is said under a value that names no airport. */
   unknown: string;
+  /** What is said under the field while it is empty. */
+  empty?: string;
   placeholder?: string;
 }) {
   const { app } = useApp();
@@ -34,7 +36,7 @@ export function AirportField({ label, value, onChange, airport, shown, unknown, 
       <span className="field__label">{label}</span>
       <Picker label={label} value={value} onChange={onChange} options={airportOptions(app.ref)} placeholder={placeholder} invalid={bad} />
       <span className={`field__hint${bad ? " field__hint--bad" : ""}`}>
-        {airport ? shown : bad ? unknown : ""}
+        {airport ? shown : bad ? unknown : (empty ?? "")}
         {bad && app.airfieldsLoaded && (
           <button type="button" className="link-btn field__action" onClick={() => setAdding(true)}>
             {t("airport.own.add")}

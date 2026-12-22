@@ -152,6 +152,7 @@ translated word for word.
 | earn, earned (a stamp) | erhalten, erhalten | 获得 | 獲得 |
 | factory airfield (where a maker builds its aircraft) | Werksflugplatz | 工厂机场 | 工廠機場 |
 | diverted to | umgeleitet nach | 备降 | 轉降 |
+| turned back, returned (a flight that came back to the airport it left) | zurückgekehrt | 返航 | 返航 |
 | gate, terminal | Gate, Terminal | 登机口, 航站楼 | 登機門, 航廈 |
 | seat | Sitzplatz | 座位 | 座位 |
 | cabin (class) | Klasse | 舱位 | 艙等 |

@@ -1730,6 +1730,7 @@ export interface MessageArgs {
   "flightForm.field.boarding": {};
   "flightForm.field.takeoff": {};
   "flightForm.field.landing": {};
+  "flightForm.field.divertedTo": {};
   "flightForm.field.departureScheduled": {};
   "flightForm.field.arrivalScheduled": {};
   "flightForm.hint.planned": {};
@@ -1752,6 +1753,8 @@ export interface MessageArgs {
   "flightForm.hint.model": {};
   "flightForm.hint.specialLivery": {};
   "flightForm.hint.localTime": { code: "text" };
+  "flightForm.hint.divertedTo": {};
+  "flightForm.hint.turnedBack": { airport: "text" };
   "flightForm.hint.chooseAirport": {};
   "flightForm.hint.notSaved": { code: "text"; typed: "choice" };
   "flightForm.placeholder.airport": {};

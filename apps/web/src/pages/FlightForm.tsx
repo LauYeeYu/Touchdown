@@ -4,7 +4,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { sentenceGap, t } from "@touchdown/i18n";
-import { cityName, looksLikeOperatorName, parseDateTime, parseFlightNumber, stillToCome, todayIn, withPrivate, zonedDateTime, type Flight, type FlightValues } from "@touchdown/core";
+import { airportName, cityName, looksLikeOperatorName, parseDateTime, parseFlightNumber, stillToCome, todayIn, withPrivate, zonedDateTime, type Flight, type FlightValues, type RefIndex } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { textCode } from "../lib/codes.ts";
@@ -28,6 +28,8 @@ interface Draft {
   airlineRaw: string;
   fromRaw: string;
   toRaw: string;
+  /** The airport it landed at instead (docs/10, "Diversions"), by its code: the departure airport when it turned back. */
+  divertedToRaw: string;
   registrationRaw: string;
   typeCodeRaw: string;
   modelRaw: string;
@@ -52,7 +54,7 @@ function split(dt: string | null): { date: string; time: string } {
   return p ? { date: p.date, time: p.time.slice(0, 5) } : { date: "", time: "" };
 }
 
-function fromFlight(f: Flight | null): Draft {
+function fromFlight(f: Flight | null, ref: RefIndex): Draft {
   const s = (v: string | null | undefined) => v ?? "";
   return {
     scheduledDate: s(f?.scheduledDate) || todayIn(),
@@ -60,6 +62,7 @@ function fromFlight(f: Flight | null): Draft {
     airlineRaw: s(f?.airlineRaw),
     fromRaw: s(f?.fromRaw),
     toRaw: s(f?.toRaw),
+    divertedToRaw: f?.divertedToAirportId ? textCode(ref.airport(f.divertedToAirportId), null) : "",
     registrationRaw: s(f?.registrationRaw ?? f?.registration),
     typeCodeRaw: s(f?.typeCodeRaw ?? f?.typeCode),
     modelRaw: s(f?.modelRaw ?? f?.model),
@@ -88,7 +91,7 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
   const settings = app.settings();
   const existing = edit && params.id ? app.store.get("flights", params.id) : null;
   // The ticket number and booking reference are in the flight's private row (docs/32, "Private data").
-  const [d, setD] = useState<Draft>(() => fromFlight(existing && withPrivate(app.store, existing)));
+  const [d, setD] = useState<Draft>(() => fromFlight(existing && withPrivate(app.store, existing), ref));
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   const setTime = (k: TimeKey, part: "date" | "time", v: string) => setD((x) => ({ ...x, times: { ...x.times, [k]: { ...x.times[k], [part]: v } } }));
@@ -108,6 +111,12 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
 
   const from = existing && d.fromRaw === (existing.fromRaw ?? "") && existing.fromAirportId ? ref.airport(existing.fromAirportId) : ref.airportByCode(d.fromRaw);
   const to = existing && d.toRaw === (existing.toRaw ?? "") && existing.toAirportId ? ref.airport(existing.toAirportId) : ref.airportByCode(d.toRaw);
+  // Where it landed instead: kept by its link while its code is unchanged, since the code itself is not stored.
+  const divertedCode = d.divertedToRaw.trim();
+  const keptCode = useMemo(() => fromFlight(existing, ref).divertedToRaw, [existing, ref]);
+  const diverted = !divertedCode ? null : existing?.divertedToAirportId && divertedCode === keptCode ? ref.airport(existing.divertedToAirportId) : ref.airportByCode(divertedCode);
+  // The landing is at the airport it landed at.
+  const landed = diverted ?? to;
   const airline = existing && airlineRaw === (existing.airlineRaw ?? "") && existing.airlineId ? ref.operator(existing.airlineId) : ref.operatorByCode(airlineRaw, d.scheduledDate, [from?.country, to?.country]);
 
   const values: Partial<FlightValues> = useMemo(() => {
@@ -137,7 +146,7 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
       bookingRef: n(d.bookingRef),
       boardingAt: at("boarding", from?.tz),
       takeoffAt: at("takeoff", from?.tz),
-      landingAt: at("landing", to?.tz),
+      landingAt: at("landing", landed?.tz),
       departureScheduledAt: at("departure", from?.tz),
       arrivalScheduledAt: at("arrival", to?.tz),
       // Links are resolved again from the codes, unless a code is unchanged: an imported flight may have been
@@ -145,8 +154,9 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
       airlineId: existing && airlineRaw === (existing.airlineRaw ?? "") ? existing.airlineId : null,
       fromAirportId: existing && d.fromRaw === (existing.fromRaw ?? "") ? existing.fromAirportId : null,
       toAirportId: existing && d.toRaw === (existing.toRaw ?? "") ? existing.toAirportId : null,
+      divertedToAirportId: diverted?.id ?? null,
     };
-  }, [d, airlineRaw, from, to, existing]);
+  }, [d, airlineRaw, from, to, landed, diverted, existing]);
 
   // Its departure still to come at the departure airport, the flight is saved as planned (docs/31, "Planned flights"),
   // and the checks take it as one: its date to come is no fault.
@@ -236,7 +246,7 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
           {flownTimes && (
             <>
               <DateTimeField label={t("flightForm.field.takeoff")} {...dt(d, "takeoff", setTime)} hint={tzHint("takeoff", from?.tz, textCode(from, d.fromRaw))} />
-              <DateTimeField label={t("flightForm.field.landing")} {...dt(d, "landing", setTime)} hint={tzHint("landing", to?.tz, textCode(to, d.toRaw))} />
+              <DateTimeField label={t("flightForm.field.landing")} {...dt(d, "landing", setTime)} hint={tzHint("landing", landed?.tz, diverted ? textCode(diverted, d.divertedToRaw) : textCode(to, d.toRaw))} />
             </>
           )}
         </div>
@@ -250,6 +260,19 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
 
         <Disclosure className="disclosure--form" summary={t("flightForm.more")} defaultOpen={edit}>
           <div className="form-grid">
+            {/* A flown flight that landed somewhere else: diverted, or turned back to where it left. */}
+            {flownTimes && (
+              <AirportField
+                label={t("flightForm.field.divertedTo")}
+                value={d.divertedToRaw}
+                onChange={(v) => set("divertedToRaw", v)}
+                airport={diverted}
+                shown={diverted ? (from && diverted.id === from.id ? t("flightForm.hint.turnedBack", { airport: airportName(diverted) }) : `${cityName(diverted) ?? ""} ${diverted.name}`.trim()) : ""}
+                unknown={t("flightForm.hint.notSaved", { typed: "yes", code: divertedCode.toUpperCase() })}
+                empty={t("flightForm.hint.divertedTo")}
+                placeholder={t("flightForm.placeholder.airport")}
+              />
+            )}
             {/* A flown flight's scheduled times, as the ticket gave them, when the times above do not ask for them. */}
             {!scheduledTimes && (
               <>
