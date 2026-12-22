@@ -1,7 +1,7 @@
 // `touchdown flights`, `flight`, `sightings` and `sessions` (docs/34, "Reading"): the Flights and Spotting pages and a
 // flight's page, in the terminal or as JSON.
 
-import { arrivalAirportId, flightName, phasesOf, photoMissing, sightingsWithPhotos, usesPhotos, type Flight, type Sighting } from "@touchdown/core";
+import { arrivalAirportId, flightName, phasesOf, photoMissing, sightingsWithPhotos, turnedBack, usesPhotos, type Flight, type Sighting } from "@touchdown/core";
 import { airlineLabel, airportWithCode, CABIN_LABEL, dayLong, distance, extensionPercent, flightSearch, inPeriod, PHASE_LABEL, REASON_LABEL, routeExtension, searchMatcher, searchText, sessionsOf, sortedFlights, textCode, TRACK_SOURCE, type FlightView } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, duration, findingJson, findingsOf, flightJson, openFindings, sightingJson, statusMark, timeLabel, trackOf } from "./shape.ts";
@@ -69,7 +69,11 @@ function airportOf(log: OpenedLog, json: boolean, text: string | undefined): str
   return a ? a.id : fail(json, t("cliRead.find.airport.notCode", { text }));
 }
 
-const route = (v: FlightView) => `${v.fromCode} → ${v.toCode}`;
+/** "LHR → JFK", and for a flight that landed elsewhere, where it landed and that it diverted or turned back. */
+const route = (v: FlightView) => {
+  const diverted = !!v.f.divertedToAirportId && v.f.divertedToAirportId !== v.f.toAirportId;
+  return `${v.fromCode} → ${v.toCode}${diverted ? ` (${t("cliRead.flights.diverted", { back: turnedBack(v.f) ? "yes" : "no" })})` : ""}`;
+};
 
 /** "A11", "A11 (terminal 3)", "terminal 3". */
 const gate = (g: string | null, terminal: string | null) => (g ? (terminal ? t("cliRead.flight.gateTerminal", { gate: g, terminal }) : g) : terminal ? t("cliRead.flight.terminal", { terminal }) : null);
@@ -170,7 +174,7 @@ export async function flightCommand(args: string[]) {
     [t("cliRead.flight.field.operatedBy"), f.operatingAirlineId ? airlineLabel(f.operatingAirlineId, log.ref) : null],
     [t("cliRead.flight.field.from"), airportWithCode(f.fromAirportId, log.ref, f.fromRaw, log.codes)],
     [t("cliRead.flight.field.to"), airportWithCode(f.toAirportId, log.ref, f.toRaw, log.codes)],
-    [t("cliRead.flight.field.divertedTo"), f.divertedToAirportId ? airportWithCode(arrival, log.ref, null, log.codes) : null],
+    [turnedBack(f) ? t("cliRead.flight.field.turnedBack") : t("cliRead.flight.field.divertedTo"), f.divertedToAirportId ? airportWithCode(arrival, log.ref, null, log.codes) : null],
     [t("cliRead.flight.field.status"), v.status === "upcoming" ? t("cliRead.flight.status.upcoming") : v.status === "due" ? t("cliRead.flight.status.due", { ref: a.positional[0]! }) : null],
     [t("cliRead.flight.field.boarding"), timeLabel(f.boardingAt)],
     [t("cliRead.flight.field.scheduledDeparture"), timeLabel(f.departureScheduledAt)],
@@ -186,7 +190,7 @@ export async function flightCommand(args: string[]) {
     [t("cliRead.flight.field.reason"), f.reason && (REASON_LABEL[f.reason] ?? f.reason)],
     [t("cliRead.flight.field.livery"), [f.specialLivery, f.livery].filter(Boolean).join(" · ")],
     [t("cliRead.flight.field.notes"), f.notes],
-    [t("cliRead.flight.field.track"), trackText(track)],
+    [t("cliRead.flight.field.track"), trackText(track, turnedBack(f))],
     [
       t("cliRead.flight.field.routeExtension"),
       ext ? t(ext.minimum ? "cliRead.flight.extensionMinimum" : "cliRead.flight.extension", { percent: extensionPercent(ext.percent), flown: distance(ext.flownKm, log.unit), greatCircle: distance(ext.greatCircleKm, log.unit) }) : null,
@@ -200,9 +204,9 @@ export async function flightCommand(args: string[]) {
   if (findings.length) for (const line of section(t("cliRead.findings"), findings.map((x) => `${x.severity === "error" ? red("!") : yellow("?")} ${x.message}`))) console.log(line);
 }
 
-/** "Recorded, with gaps, from adsb.lol", or "Great circle only" without a track. */
-function trackText(track: ReturnType<typeof trackOf>): string {
-  if (!track) return t("cliRead.flight.track.none");
+/** "Recorded, with gaps, from adsb.lol", or "Great circle only" without a track, which a flight that turned back has not either. */
+function trackText(track: ReturnType<typeof trackOf>, back = false): string {
+  if (!track) return back ? t("cliRead.flight.track.back") : t("cliRead.flight.track.none");
   const source = track.provider ? TRACK_SOURCE[track.provider] : undefined;
   const partial = track.coverage === "partial";
   if (source) return partial ? t("cliRead.flight.track.partialFrom", { source }) : t("cliRead.flight.track.recordedFrom", { source });

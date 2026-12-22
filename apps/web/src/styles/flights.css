@@ -72,6 +72,19 @@
   text-decoration: none;
 }
 
+/* A flight that diverted or turned back: a line under where it landed, naming where it was going, in the flown ink.
+   It breaks only at its dot, so "was going to PVG" stays whole on a phone. */
+.route-hero__diverted {
+  display: block;
+  margin-top: 6px;
+  color: var(--flown-ink);
+  font-weight: 600;
+}
+
+.route-hero__diverted-part {
+  white-space: nowrap;
+}
+
 .route-hero__chev {
   width: 1.05em;
   height: 1.05em;

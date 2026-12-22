@@ -545,6 +545,7 @@ export interface MessageArgs {
   "cliRead.where.noValue": { dataset: "text"; dimension: "text"; value: "text" };
   "cliRead.where.noValueSome": { dataset: "text"; dimension: "text"; some: "text"; value: "text" };
   "cliRead.where.needsValue": { id: "text" };
+  "cliRead.flights.diverted": { back: "choice" };
   "cliRead.flights.help": {};
   "cliRead.flights.option.airline": {};
   "cliRead.flights.option.airport": {};
@@ -569,6 +570,7 @@ export interface MessageArgs {
   "cliRead.flight.field.from": {};
   "cliRead.flight.field.to": {};
   "cliRead.flight.field.divertedTo": {};
+  "cliRead.flight.field.turnedBack": {};
   "cliRead.flight.field.status": {};
   "cliRead.flight.status.upcoming": {};
   "cliRead.flight.status.due": { ref: "text" };
@@ -597,6 +599,7 @@ export interface MessageArgs {
   "cliRead.flight.track.partial": {};
   "cliRead.flight.track.partialFrom": { source: "text" };
   "cliRead.flight.track.none": {};
+  "cliRead.flight.track.back": {};
   "cliRead.flight.extension": { flown: "text"; greatCircle: "text"; percent: "text" };
   "cliRead.flight.extensionMinimum": { flown: "text"; greatCircle: "text"; percent: "text" };
   "cliRead.flight.private.recorded": {};
@@ -1837,6 +1840,8 @@ export interface MessageArgs {
   "flights.empty.clear": {};
   "flights.row.track.none.title": {};
   "flights.row.track.none.detail": {};
+  "flights.row.track.back.title": {};
+  "flights.row.track.back.detail": {};
   "flights.row.track.loading.title": {};
   "flights.row.track.loading.detail": { known: "choice"; source: "text" };
   "flights.row.track.notHere.title": {};
@@ -1855,6 +1860,7 @@ export interface MessageArgs {
   "flights.detail.pager": {};
   "flights.detail.hero.from": { airport: "text"; flight: "text"; known: "choice" };
   "flights.detail.hero.to": { airport: "text"; known: "choice" };
+  "flights.detail.hero.diverted": { "<part>": "tag"; back: "choice"; code: "text" };
   "flights.detail.hero.unknown": {};
   "flights.detail.hero.scheduled": { "<label>": "tag"; time: "text" };
   "flights.detail.noDate": {};
@@ -1891,10 +1897,12 @@ export interface MessageArgs {
   "flights.detail.map.globe": { flight: "text"; from: "text"; numbered: "choice"; to: "text" };
   "flights.detail.map.flat": { flight: "text"; from: "text"; numbered: "choice"; to: "text" };
   "flights.detail.lead": { "<phrase>": "tag"; airborne: "choice"; aircraft: "choice"; article: "choice"; built: "choice"; city: "text"; days: "number"; duration: "text"; kind: "choice"; landing: "choice"; landingPart: "choice"; livery: "choice"; liveryName: "text"; reg: "text"; type: "text"; year: "text" };
+  "flights.detail.diverted": { back: "choice"; city: "text"; planned: "text" };
   "flights.detail.planned.lead": { from: "text"; name: "text"; to: "text"; voice: "choice" };
   "flights.detail.planned.leadDue": { from: "text"; to: "text" };
   "flights.list.planned": {};
   "flights.list.toConfirm": {};
+  "flights.list.diverted": { back: "choice" };
   "flights.planned.due.arrival": { city: "text"; date: "text"; flight: "text"; numbered: "choice"; time: "text" };
   "flights.planned.due.departure": { city: "text"; date: "text"; flight: "text"; numbered: "choice"; time: "text" };
   "flights.planned.due.date": { date: "text"; flight: "text"; from: "text"; numbered: "choice"; to: "text" };

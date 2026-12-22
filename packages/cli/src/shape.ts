@@ -1,7 +1,7 @@
 // Records as the reading commands show them: JSON with ids, codes and names resolved, and the labels the web app
 // uses. Private fields only say whether they are recorded (docs/34, "Private fields").
 
-import { checkAll, flightDay, phasesOf, registrationOverlaps, type Finding, type Flight, type Sighting, type TableName } from "@touchdown/core";
+import { checkAll, flightDay, phasesOf, registrationOverlaps, turnedBack, type Finding, type Flight, type Sighting, type TableName } from "@touchdown/core";
 import { dateTimeLabel, durShort, modelLabel, routeExtension, typeName, type FlightView } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n/cli";
 import { privateFields, type OpenedLog } from "./read.ts";
@@ -47,6 +47,7 @@ export function flightJson(log: OpenedLog, v: FlightView) {
     from: airportJson(log, f.fromAirportId, f.fromRaw),
     to: airportJson(log, f.toAirportId, f.toRaw),
     divertedTo: f.divertedToAirportId ? airportJson(log, f.divertedToAirportId, null) : null,
+    turnedBack: turnedBack(f),
     boarding: f.boardingAt,
     departureScheduled: f.departureScheduledAt,
     takeoff: f.takeoffAt,

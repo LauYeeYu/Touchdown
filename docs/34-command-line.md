@@ -48,6 +48,8 @@ Built, all of them. What they show is worked out by the code the web app's pages
 
 Planned flights (Decided, F5; [31](31-ui.md), "Planned flights"): `flights` lists a planned flight in its month, marked "planned" while still to come and "to confirm" once its time has passed, and `flights --planned` lists only the planned ones, soonest first, whatever the year. `airport` and `aircraft REF` list them too, marked, and their headings count them apart from the records counted. `flight REF` says which, with the scheduled times at their airports. `stats` and every other figure count as the app does ([24](24-statistics.md)), against the computer's clock.
 
+Diversions ([10](10-domain-model.md), "Diversions"): `flights` marks a flight that landed somewhere other than where it was going after its route, which ends where it landed ("BOS → EWR (diverted)", "(returned)" for one that turned back), `flight REF` names the airport as "Diverted to" or "Turned back to", and its JSON has `divertedTo` and `turnedBack`. A flight that turned back without a track has "No track, and no great circle" as its track.
+
 ### Changing
 
 Built, all of them. Each writes one inbox file and checks it first, as `add` does: against the log as it is now, with every rule, reporting what each change would do (before and after) and the findings it would bring. With an error among those, nothing is written unless `--keep-errors`; `--dry-run` writes nothing. A change with nothing left to do is reported and left out. The code is `packages/cli/src/change.ts`.

@@ -769,10 +769,14 @@ export function FlightMap({ from, to, fromCode, toCode, line, gaps = [], lone = 
       const height = width < 600 ? 280 : 430;
       const mid = geoInterpolate(from, to)(0.5);
       const coords = [...line.flat(), ...gaps.flat()];
+      // A flight that turned back without a track is one place (core turnedBack): framed with about 150 km round it.
+      const points = [...coords, from, to];
+      const one = points.every((p) => Math.abs(p[0] - from[0]) < 0.01 && Math.abs(p[1] - from[1]) < 0.01);
+      const framed: [number, number][] = one ? [...points, [from[0] - 1.4, from[1] - 1.4], [from[0] + 1.4, from[1] + 1.4]] : points;
       const proj = geoOrthographic()
         .rotate([-mid[0], -mid[1]])
         .clipAngle(90)
-        .fitExtent([[56, 40], [width - 56, height - 36]], { type: "MultiPoint", coordinates: [...coords, from, to] });
+        .fitExtent([[56, 40], [width - 56, height - 36]], { type: "MultiPoint", coordinates: framed });
       const path = geoPath(proj);
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       svg.setAttribute("width", String(width));
@@ -804,7 +808,10 @@ export function FlightMap({ from, to, fromCode, toCode, line, gaps = [], lone = 
           if (xy) arriving(el(svg, "circle", { class: `track-lone${fresh}`, cx: xy[0], cy: xy[1], r: 3.4 }));
         }
       } else el(svg, "path", { class: "gc gc--primary", d: path(gc) ?? "" });
-      for (const [at, code, anchor, which] of [[from, fromCode, "end", "from"], [to, toCode, "start", "to"]] as const) {
+      // One airport for a flight that turned back: drawn and named once.
+      const sameEnds = Math.abs(from[0] - to[0]) < 0.01 && Math.abs(from[1] - to[1]) < 0.01;
+      const ends = sameEnds ? ([[from, fromCode, "start", "from"]] as const) : ([[from, fromCode, "end", "from"], [to, toCode, "start", "to"]] as const);
+      for (const [at, code, anchor, which] of ends) {
         const xy = proj(at);
         if (!xy) continue;
         el(svg, "circle", { class: "airport", cx: xy[0], cy: xy[1], r: 5 });

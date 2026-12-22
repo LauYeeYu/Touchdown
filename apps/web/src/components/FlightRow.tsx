@@ -1,7 +1,7 @@
 // One flight in a list (Flights, airport pages, the statistics' list of flights).
 
 import type { ReactNode } from "react";
-import { flightName } from "@touchdown/core";
+import { flightName, turnedBack } from "@touchdown/core";
 import { t, wordGap } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { useApp } from "../data/context.tsx";
@@ -14,10 +14,11 @@ import { Duration } from "./Duration.tsx";
 import { TypeCell } from "./TypeCell.tsx";
 
 /** What the track icon means, for its tooltip and for screen readers. */
-function trackText(track: TrackInfo | null, shared: boolean): { title: string; detail: string } {
+function trackText(track: TrackInfo | null, shared: boolean, back: boolean): { title: string; detail: string } {
   const source = track?.provider && TRACK_SOURCE[track.provider] ? TRACK_SOURCE[track.provider]! : "";
   const known = source ? "yes" : "no";
-  if (!track) return { title: t("flights.row.track.none.title"), detail: t("flights.row.track.none.detail") };
+  // A flight that turned back has no great circle either (docs/10, "Diversions").
+  if (!track) return back ? { title: t("flights.row.track.back.title"), detail: t("flights.row.track.back.detail") } : { title: t("flights.row.track.none.title"), detail: t("flights.row.track.none.detail") };
   if (!track.here)
     return shared
       ? { title: t("flights.row.track.loading.title"), detail: t("flights.row.track.loading.detail", { known, source }) }
@@ -40,7 +41,7 @@ export function FlightRow({ v, track, review, active, badge, onHover }: Props) {
   const { app } = useApp();
   const { ref } = app;
   const unit = app.settings().distanceUnit ?? "km";
-  const words = trackText(track, app.readOnly);
+  const words = trackText(track, app.readOnly, turnedBack(v.f));
   const tip = (e: React.PointerEvent) => showTip(`<strong>${esc(words.title)}</strong><br><span class="muted">${esc(words.detail)}</span>`, e.clientX, e.clientY);
   return (
     <li>
@@ -73,6 +74,8 @@ export function FlightRow({ v, track, review, active, badge, onHover }: Props) {
             {badge}
             {/* A planned flight still to come, and one whose time has passed, waiting for the owner to confirm it. */}
             {v.status === "upcoming" && <span className="pill">{t("flights.list.planned")}</span>}
+            {/* Landed somewhere other than where it was going: diverted, or turned back. */}
+            {!!v.f.divertedToAirportId && v.f.divertedToAirportId !== v.f.toAirportId && <span className="pill">{t("flights.list.diverted", { back: turnedBack(v.f) ? "yes" : "no" })}</span>}
             {v.status === "due" && !app.readOnly && (
               <span className="review">
                 <Icon name="tickets-plane" />

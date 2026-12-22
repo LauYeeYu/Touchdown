@@ -6,7 +6,7 @@ import { sentenceGap, t } from "@touchdown/i18n";
 import { Link, useReachable } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { extensionPercent, routeExtension } from "@touchdown/core/view";
-import { airportName, cityName, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor } from "@touchdown/core";
+import { airportName, cityName, turnedBack, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor, type RefIndex } from "@touchdown/core";
 import { download } from "../lib/download.ts";
 import { useApp } from "../data/context.tsx";
 import { sortedFlights } from "../lib/views.ts";
@@ -79,6 +79,8 @@ export function FlightDetail() {
   const next = all[idx + 1];
   const A = ref.airport(f.fromAirportId);
   const B = ref.airport(f.divertedToAirportId ?? f.toAirportId);
+  // Landed somewhere other than where it was going: diverted, or turned back to where it left (docs/10, "Diversions").
+  const diverted = !!f.divertedToAirportId && f.divertedToAirportId !== f.toAirportId;
   const airframe = store.get("airframes", f.airframeId);
   const track = trackIndex(store).get(f.id) ?? null;
   // The recorded positions with what was recorded at each, for the map's and the globe's hover.
@@ -276,16 +278,21 @@ export function FlightDetail() {
                 {t("flights.legend.notRecorded")}
               </Hint>
             )}
-            <span className="legend__item">
-              <span className="swatch-line swatch-line--faint" />
-              {t("flights.detail.legend.greatCircle")}
-            </span>
+            {/* A flight that turned back has no great circle. */}
+            {!turnedBack(f) && (
+              <span className="legend__item">
+                <span className="swatch-line swatch-line--faint" />
+                {t("flights.detail.legend.greatCircle")}
+              </span>
+            )}
           </>
         ) : trackRow && !shared ? (
           <Hint className="legend__item" text={t("flights.detail.legend.syncTitle")}>
             <span className="swatch-line" />
             {t("flights.detail.legend.notHere")}
           </Hint>
+        ) : !trackRow && turnedBack(f) ? (
+          <span className="legend__item">{t("flights.row.track.back.title")}</span>
         ) : (
           <span className="legend__item">
             <span className="swatch-line" />
@@ -306,7 +313,7 @@ export function FlightDetail() {
         className="globe-panel--route"
         flights={mark ? [mark] : []}
         spots={[]}
-        greatCircles={track ? [[[A.lon, A.lat], [B.lon, B.lat]]] : undefined}
+        greatCircles={track && !turnedBack(f) ? [[[A.lon, A.lat], [B.lon, B.lat]]] : undefined}
         samples={samples}
         takeoff={takeoff}
         marker={marker}
@@ -380,6 +387,12 @@ export function FlightDetail() {
           <p className="route-hero__place">
             <span className="route-hero__city">{B ? (cityName(B) ?? airportName(B)) : (f.toRaw ?? t("flights.detail.hero.unknown"))}</span>
             {B && <HeroAirportLink airport={B} />}
+            {/* Landed somewhere other than where it was going: said under where it landed, in the flown ink. */}
+            {diverted && (
+              <span className="route-hero__diverted">
+                {tx("flights.detail.hero.diverted", { back: turnedBack(f) ? "yes" : "no", code: primaryCode(ref.airport(f.toAirportId), f.toRaw) }, { part: (text) => <span className="route-hero__diverted-part">{text}</span> })}
+              </span>
+            )}
           </p>
         </div>
       </div>
@@ -389,6 +402,7 @@ export function FlightDetail() {
           {flightName(f) && ` · ${flightName(f)}`}
           {f.airlineId && ` · ${airlineLabel(f.airlineId, ref)}`}
           {upcoming && <span className="pill flight-date__pill">{t("flights.list.planned")}</span>}
+          {diverted && <span className="pill flight-date__pill">{t("flights.list.diverted", { back: turnedBack(f) ? "yes" : "no" })}</span>}
         </p>
         {shared ? (
           samples.length > 1 && (
@@ -476,7 +490,8 @@ export function FlightDetail() {
             liveryName: livery ?? "",
             built: built ? "yes" : "no",
             year: built ?? "",
-            landing: B ? landing : "none",
+            // A diverted flight's landing is said by the sentence after, which names where it was going.
+            landing: B && !diverted ? landing : "none",
             city: B ? (cityName(B) ?? airportName(B)) : "",
             landingPart,
             days: landDays,
@@ -491,6 +506,12 @@ export function FlightDetail() {
                 text
               ),
           },
+        )}
+        {diverted && !upcoming && v.status !== "due" && (
+          <>
+            {sentenceGap()}
+            {t("flights.detail.diverted", divertedWords(f, B, ref))}
+          </>
         )}
         {onThis.length > 1 && (
           <>
@@ -860,6 +881,20 @@ export function FlightDetail() {
       </nav>
     </div>
   );
+}
+
+/**
+ * The places in "It diverted to … on its way to …": the cities, or the airports' short names when both are in one
+ * city ("Shanghai Hongqiao", "Shanghai Pudong").
+ */
+function divertedWords(f: Flight, landed: Airport | null, ref: RefIndex) {
+  const going = ref.airport(f.toAirportId);
+  const oneCity = !!landed && !!going && cityName(landed) === cityName(going);
+  return {
+    back: turnedBack(f) ? "yes" : "no",
+    city: !landed ? "" : oneCity ? shortAirport(landed.id, ref) : (cityName(landed) ?? airportName(landed)),
+    planned: oneCity ? shortAirport(going!.id, ref) : cityOf(f.toAirportId, ref) || (f.toRaw ?? ""),
+  };
 }
 
 /**
