@@ -92,7 +92,7 @@
   "inbox.list.title": "<bold>Inbox</bold>  {place}{shared, select, yes {} other {<dim> (only the web app's dev server reads it; ./touchdown storage chooses your storage)</dim>}}",
   "inbox.list.empty": "Empty.",
   "inbox.list.unreadable": "does not read: {error}",
-  "inbox.list.file": "{label}: {counts}; {waiting, plural, =0 {all in your log already} other {{waiting} not in your log yet}}",
+  "inbox.list.file": "{label}: {counts}, {waiting, plural, =0 {all in your log already} other {{waiting} not in your log yet}}",
   "change.privateOnCommandLine": "Never give a {field, select, ticketNumber {ticket number} other {booking reference}} on the command line, where the shell's history keeps it. Use --set {field} alone and type it at the prompt, or give it in JSON on standard input.",
   "change.askPrivate": "{field, select, ticketNumber {Ticket number} other {Booking reference}} (not shown):",
   "change.setNeedsValue": "--set {field} needs a value: --set {field}=VALUE.",
