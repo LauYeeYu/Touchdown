@@ -96,6 +96,15 @@ describe("reading rows with a mapping", () => {
     expect(f!.values).toMatchObject({ departureScheduledAt: "2025-03-14T10:40+00:00", arrivalScheduledAt: "2025-03-14T13:30+01:00", takeoffAt: null });
   });
 
+  it("reads where a flight diverted, its landing at that airport and its timetable arrival where it was going", () => {
+    const { sheet, m } = guessOf(`Date,Flight,From,To,Diverted to,Off time,Landed,STA\n2025-03-14,BA123,LHR,FRA,LHR,10:40,11:30,13:30\n2025-03-15,BA125,LHR,FRA,ZZZZ,10:40,11:30,13:30`);
+    expect(m.columns[4]!.field).toBe("divertedTo");
+    const [back, unknown] = readMapped(sheet, fieldsOf(m), "flights.csv", ref).candidates;
+    expect(back!.values).toMatchObject({ toAirportId: "ap_eddf", divertedToAirportId: "ap_egll", takeoffAt: "2025-03-14T10:40+00:00", landingAt: "2025-03-14T11:30+00:00", arrivalScheduledAt: "2025-03-14T13:30+01:00" });
+    expect(back!.issues).toEqual([]);
+    expect(unknown!.issues).toContainEqual(expect.objectContaining({ ruleId: "V-AIRPORT-KNOWN", severity: "error", field: "divertedToAirportId" }));
+  });
+
   it("reads a clock time written as an Excel day fraction", () => {
     const { sheet } = guessOf(`Date,Flight,From,To,Off time,Landed,Duration\n2025-03-14,BA123,LHR,FRA,0.4444444,0.5625,01:50`);
     const [f] = readMapped(sheet, { kind: "flights", fields: ["date", "flightNumber", "from", "to", "takeoff", "landing", "duration"] }, "f.csv", ref).candidates;

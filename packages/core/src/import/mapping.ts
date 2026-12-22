@@ -34,6 +34,7 @@ export const COLUMN_FIELDS = [
   "flightNumber",
   "from",
   "to",
+  "divertedTo",
   "seat",
   "class",
   "gate",
@@ -92,6 +93,7 @@ export const FIELD_DEFS: Record<ColumnField, FieldDef> = {
   flightNumber: def("flightNumber", { kinds: FLIGHTS, headers: ["flight number", "flight", "flight no", "flight num", "flight code"] }),
   from: def("from", { kinds: FLIGHTS, headers: ["departure", "from", "origin", "departure airport", "dep", "from airport"] }),
   to: def("to", { kinds: FLIGHTS, headers: ["destination", "to", "arrival", "arrival airport", "dest", "arr", "to airport"] }),
+  divertedTo: def("divertedTo", { kinds: FLIGHTS, headers: ["diverted to", "diversion", "diversion airport", "diverted", "landed at"] }),
   seat: def("seat", { kinds: FLIGHTS, headers: ["seat", "seat number", "seat no"] }),
   class: def("class", { kinds: FLIGHTS, headers: ["class", "cabin", "fare", "fare class", "booking class", "travel class", "cabin class"] }),
   gate: def("gate", { kinds: FLIGHTS, headers: ["gate", "departure gate"] }),
@@ -164,6 +166,7 @@ function fits(field: ColumnField, v: string, ref: RefIndex): boolean {
     case "airport":
     case "from":
     case "to":
+    case "divertedTo":
       return /^[A-Z0-9]{3,4}$/.test(u) && !!ref.airportByCode(u);
     case "airline":
       return (/^[A-Z0-9]{2,3}$/.test(u) && !!ref.operatorByCode(u)) || !!ref.operatorByCode(v);
@@ -246,7 +249,7 @@ export function guessMapping(sheet: SheetData, ref: RefIndex): SheetMapping {
     const byValue = BY_VALUE.map((f) => ({ f, s: share(values, f, ref) })).sort((a, b) => b.s - a.s)[0]!;
     if (!h && !values.length) return { index, header, field: "ignore", confidence: "sure", samples, why: t("importer.guess.empty") };
     if (named) {
-      const testable = BY_VALUE.includes(named) || named === "from" || named === "to" || named === "boarding" || named === "landing" || named === "departureScheduled" || named === "arrivalScheduled" || named === "distance" || named === "firstFlight";
+      const testable = BY_VALUE.includes(named) || named === "from" || named === "to" || named === "divertedTo" || named === "boarding" || named === "landing" || named === "departureScheduled" || named === "arrivalScheduled" || named === "distance" || named === "firstFlight";
       if (!testable || !values.length) return { index, header, field: named, confidence: "sure", samples, why: t("importer.guess.header") };
       const s = share(values, named, ref);
       if (s >= 0.6) return { index, header, field: named, confidence: "sure", samples, why: t("importer.guess.headerAndValues") };
@@ -436,21 +439,35 @@ function flightRow(get: Get, raw: Record<string, string | null>, sourceRow: numb
   );
   const from = ref.airport(values.fromAirportId);
   const to = ref.airport(values.toAirportId);
+  // Where it landed when it diverted, or turned back: a known airport, since the code itself is not kept.
+  const divertedText = get("divertedTo")?.trim() || null;
+  const diverted = divertedText ? ref.airportByCode(divertedText.toUpperCase()) : null;
+  if (divertedText && !diverted) issues.push({ ruleId: "V-AIRPORT-KNOWN", severity: "error", field: "divertedToAirportId", message: t("importer.row.divertedUnknown", { code: divertedText }) });
+  if (diverted) values = { ...values, divertedToAirportId: diverted.id };
   if (scheduledDate) {
+    // A diverted flight lands at the airport it diverted to, at its time, and its timetable arrival is still where it
+    // was going.
+    const landed = diverted ?? to;
     const t = buildFlightTimes({
       scheduledDate,
       originTz: from?.tz ?? null,
-      destTz: to?.tz ?? null,
+      destTz: landed?.tz ?? null,
       boarding: clockText(get("boarding")),
       takeoff: clockText(get("takeoff")),
       landing: clockText(get("landing")),
       durationMin: parseDuration(get("duration") ?? ""),
       departureScheduled: clockText(get("departureScheduled")),
-      arrivalScheduled: clockText(get("arrivalScheduled")),
+      arrivalScheduled: diverted ? null : clockText(get("arrivalScheduled")),
       origin: values.fromRaw,
-      dest: values.toRaw,
+      dest: diverted ? divertedText : values.toRaw,
     });
-    values = { ...values, boardingAt: t.boardingAt, takeoffAt: t.takeoffAt, landingAt: t.landingAt, departureScheduledAt: t.departureScheduledAt, arrivalScheduledAt: t.arrivalScheduledAt };
+    let arrivalScheduledAt = t.arrivalScheduledAt;
+    if (diverted && get("arrivalScheduled")) {
+      const s = buildFlightTimes({ scheduledDate, originTz: from?.tz ?? null, destTz: to?.tz ?? null, takeoff: clockText(get("takeoff")), departureScheduled: clockText(get("departureScheduled")), arrivalScheduled: clockText(get("arrivalScheduled")), origin: values.fromRaw, dest: values.toRaw });
+      arrivalScheduledAt = s.arrivalScheduledAt;
+      issues.push(...s.issues.filter((x) => x.field === "arrivalScheduledAt"));
+    }
+    values = { ...values, boardingAt: t.boardingAt, takeoffAt: t.takeoffAt, landingAt: t.landingAt, departureScheduledAt: t.departureScheduledAt, arrivalScheduledAt };
     issues.push(...t.issues);
   }
   // The sheet's distance is compared, not stored (V-DISTANCE-DIFF).

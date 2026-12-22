@@ -41,6 +41,23 @@ describe("building a change from the fields add takes", () => {
     expect(flightEdit(store, ref, flight, { seatPosition: "upstairs" })).toMatchObject({ error: expect.stringMatching(/seatPosition is one of window, middle, aisle/) });
   });
 
+  it("sets where a flight diverted, reads its landing at that airport, and clears it again", () => {
+    const { ref, store, flight } = aLog();
+    // Turned back to London: the landing is read at London's time, not New York's.
+    const r = flightEdit(store, ref, flight, { divertedTo: "lhr", landing: "13:05" });
+    if ("error" in r) throw new Error(r.error);
+    expect(r.change.set).toEqual({ divertedToAirportId: "ap_egll", landingAt: "2025-03-14T13:05+00:00" });
+    applyChanges(store, ref, [r.change], () => true, { fileName: "edit-1.json", now: NOW });
+    // A later landing given alone is still read where it landed.
+    const later = flightEdit(store, ref, store.get("flights", flight.id)!, { landing: "13:20" });
+    if ("error" in later) throw new Error(later.error);
+    expect(later.change.set).toEqual({ landingAt: "2025-03-14T13:20+00:00" });
+    const cleared = flightEdit(store, ref, store.get("flights", flight.id)!, { divertedTo: "" });
+    if ("error" in cleared) throw new Error(cleared.error);
+    expect(cleared.change.clear).toEqual(["divertedToAirportId"]);
+    expect(flightEdit(store, ref, flight, { divertedTo: "ZZZZ" })).toMatchObject({ error: expect.stringMatching(/divertedTo "ZZZZ"/) });
+  });
+
   it("keeps a type, registration or model fixed after it was typed when an edit changes other fields", () => {
     const { ref, store, flight } = aLog();
     // Typed as B773, fixed to B77W afterwards (the agent check changes only the normalised value).

@@ -6,7 +6,7 @@
 // same code as the web app's own changes (edit.ts), as one import batch that can be undone like any other.
 
 import { t } from "@touchdown/i18n";
-import { arrivalAirportId, flightDay } from "../derive.ts";
+import { flightDay } from "../derive.ts";
 import { acceptFinding, applyFix, deleteRecord, mergeAirframes, removeView, reopenFinding, saveFlight, saveSighting, saveView, setFamily, tagsOf, updateAirframe, updateSettings, viewFilters, type EditOptions, type SavedView } from "../edit.ts";
 import { DIMENSIONS } from "../stats/index.ts";
 import { resolveAirframes } from "../identity/resolve.ts";
@@ -292,7 +292,7 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
  * Fields `touchdown edit` takes for a flight: those `add` takes, read the same way, those the web app's form sets
  * besides, and the airline that flew it and the timetable's departure and arrival, which only this command sets.
  */
-export const FLIGHT_EDIT_FIELDS = ["date", "flightNumber", "airline", "operatedBy", "from", "to", "registration", "typeCode", "model", "livery", "specialLivery", "seat", "seatPosition", "class", "cabin", "bookingClass", "fare", "reason", "terminal", "gate", "boarding", "departureScheduled", "takeoff", "landing", "arrivalScheduled", "duration", "notes", "ticketNumber", "bookingRef"] as const;
+export const FLIGHT_EDIT_FIELDS = ["date", "flightNumber", "airline", "operatedBy", "from", "to", "divertedTo", "registration", "typeCode", "model", "livery", "specialLivery", "seat", "seatPosition", "class", "cabin", "bookingClass", "fare", "reason", "terminal", "gate", "boarding", "departureScheduled", "takeoff", "landing", "arrivalScheduled", "duration", "notes", "ticketNumber", "bookingRef"] as const;
 export const SIGHTING_EDIT_FIELDS = ["date", "time", "airport", "spot", "registration", "airline", "typeCode", "model", "phase", "livery", "specialLivery", "photos", "notes", "tags"] as const;
 export const AIRFRAME_EDIT_FIELDS = ["manufacturer", "msn", "lineNumber", "typeCode", "model", "firstFlight", "delivered", "status", "notes"] as const;
 
@@ -304,6 +304,7 @@ const FLIGHT_STORED: Record<(typeof FLIGHT_EDIT_FIELDS)[number], string[]> = {
   operatedBy: ["operatingAirlineId"],
   from: ["fromRaw", "fromAirportId"],
   to: ["toRaw", "toAirportId"],
+  divertedTo: ["divertedToAirportId"],
   registration: ["registrationRaw", "registration"],
   typeCode: ["typeCodeRaw", "typeCode"],
   model: ["modelRaw", "model"],
@@ -393,6 +394,13 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
     .map(([k]) => k as keyof typeof FLIGHT_STORED);
   const set: Record<string, string | number | boolean | null> = {};
   const notes: string[] = [];
+  // Where the flight landed: the diversion this edit gives, else the one it has, else the airport it was going to.
+  const landedAt = (): string | null => {
+    const given = "divertedTo" in input ? input.divertedTo?.trim() || null : null;
+    if (given) return ref.airportByCode(given.toUpperCase())?.id ?? null;
+    if (!("divertedTo" in input) && f.divertedToAirportId) return f.divertedToAirportId;
+    return ("toAirportId" in set ? set.toAirportId : f.toAirportId) as string | null;
+  };
   // A takeoff or landing given as a date-time with its offset ("2026-12-14T19:29Z", read off a track) is that instant,
   // kept at its airport's time: it needs no date, so one after midnight on the flight's date reads right.
   const dated = new Set(["takeoff", "landing"].filter((k) => isValidDateTime(input[k]?.trim() ?? "")));
@@ -402,6 +410,9 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
     // Times are read on the flight's date at its airports, the new ones where they change.
     const code = (id: string | null, raw: string | null) => ref.airport(id)?.icao ?? ref.airport(id)?.iata ?? raw;
     const context: Record<string, string | null> = { date: f.scheduledDate ?? flightDay(f), from: code(f.fromAirportId, f.fromRaw), to: code(f.toAirportId, f.toRaw) };
+    // A diverted flight's landing is read at the airport it landed at: the diversion given, else the one it has.
+    const divertedTo = "divertedTo" in input ? (input.divertedTo?.trim() || null) : f.divertedToAirportId ? code(f.divertedToAirportId, null) : null;
+    if (divertedTo) context.divertedTo = divertedTo;
     if (input.duration && !input.takeoff) context.takeoff = clockOf(f.takeoffAt);
     const header = [...new Set([...Object.keys(context), ...mapped.map(([k]) => k)])] as ColumnField[];
     const row = header.map((h) => (input[h] ?? context[h] ?? null) as string | null);
@@ -421,7 +432,7 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
     const takeoffGiven = dated.has("takeoff") ? instant(input.takeoff!.trim()) : null;
     if (landingClock && (!input.takeoff || takeoffGiven !== null) && !set.landingAt && parseClock(landingClock)) {
       const from = ref.airport(("fromAirportId" in set ? set.fromAirportId : f.fromAirportId) as string | null);
-      const to = ref.airport(("toAirportId" in set ? set.toAirportId : f.toAirportId) as string | null);
+      const to = ref.airport(landedAt());
       const date = (set.scheduledDate as string | undefined) ?? f.scheduledDate ?? flightDay(f);
       const kept = takeoffGiven ?? (!("scheduledDate" in set) ? (instant(f.takeoffAt) ?? instant(f.departureScheduledAt)) : null);
       const start = kept ?? (date && from?.tz ? (zonedInstants(date, "00:00", from.tz)[0] ?? null) : null);
@@ -434,7 +445,7 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
   }
   for (const k of dated) {
     const text = input[k]!.trim();
-    const airportId = (k === "takeoff" ? ("fromAirportId" in set ? set.fromAirportId : f.fromAirportId) : "toAirportId" in set ? set.toAirportId : arrivalAirportId(f)) as string | null;
+    const airportId = (k === "takeoff" ? ("fromAirportId" in set ? set.fromAirportId : f.fromAirportId) : landedAt()) as string | null;
     const tz = ref.airport(airportId)?.tz;
     set[k === "takeoff" ? "takeoffAt" : "landingAt"] = tz ? toZoned(instant(text)!, tz) : text;
   }
@@ -460,7 +471,12 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
   }
   for (const [k, text] of given) {
     if (MAPPED.has(k) || k === "departureScheduled" || k === "arrivalScheduled") continue;
-    if (k === "operatedBy") {
+    if (k === "divertedTo") {
+      // Where it landed when it diverted, or the airport it left when it turned back: an airport the index knows.
+      const landed = ref.airportByCode(text.trim().toUpperCase());
+      if (!landed) return { error: t("importer.edit.divertedTo", { value: text }) };
+      set.divertedToAirportId = landed.id;
+    } else if (k === "operatedBy") {
       const where = [("fromAirportId" in set ? set.fromAirportId : f.fromAirportId) as string | null, ("toAirportId" in set ? set.toAirportId : f.toAirportId) as string | null];
       const op = ref.operatorByCode(text, f.scheduledDate ?? flightDay(f), where.map((id) => ref.airport(id)?.country));
       if (!op) return { error: t("importer.edit.operatedBy", { value: text }) };

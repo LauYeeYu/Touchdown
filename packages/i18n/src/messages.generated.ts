@@ -2340,6 +2340,7 @@ export interface MessageArgs {
   "importer.field.flightNumber": {};
   "importer.field.from": {};
   "importer.field.to": {};
+  "importer.field.divertedTo": {};
   "importer.field.seat": {};
   "importer.field.class": {};
   "importer.field.gate": {};
@@ -2371,6 +2372,7 @@ export interface MessageArgs {
   "importer.row.operatorName": { name: "text" };
   "importer.row.country": { country: "text"; prefix: "text"; registration: "text" };
   "importer.row.distance": { greatCircle: "text"; km: "text" };
+  "importer.row.divertedUnknown": { code: "text" };
   "importer.times.landing": { duration: "text"; implied: "text"; landed: "text"; landing: "text"; offset: "text"; takeoff: "text" };
   "importer.times.landingTwelve": { duration: "text"; implied: "text"; landed: "text"; landing: "text"; offset: "text"; takeoff: "text" };
   "importer.times.boarding": { boarding: "text"; takeoff: "text" };
@@ -2468,6 +2470,7 @@ export interface MessageArgs {
   "importer.edit.scheduledNeeds": {};
   "importer.edit.arrivalNotTime": { departure: "text"; value: "text" };
   "importer.edit.arrivalNoDeparture": { value: "text" };
+  "importer.edit.divertedTo": { value: "text" };
   "importer.edit.operatedBy": { value: "text" };
   "importer.edit.oneOf": { field: "text"; value: "text"; values: "text" };
   "importer.edit.date": { field: "text"; value: "text" };

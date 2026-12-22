@@ -98,6 +98,7 @@ Decided, built. Every spreadsheet other than the myFR24 export is read through a
 | Notes and other text | Flights: copied to `notes`. Sightings: split into photo tags ("Partial body", "Too far", "Night", "Backlit", "Blurry"), a livery (a part ending in "Livery" while there is no special livery: a regular variant, such as an airline's alternate standard scheme) and notes. In `spot`, the agent also sorts it into fields. |
 | Registration country (sightings) | Not stored; it is the registration country. Compared with the country of the registration prefix; differences are flagged. |
 | Distance (flights) | Not stored; compared with the great-circle distance. |
+| Diverted to (flights) | The airport a flight landed at instead of the one it was going to ("Diverted to", "Diversion", "Landed at"), the departure airport for a flight that turned back ([10](10-domain-model.md), "Diversions") → `divertedToAirportId`. A code the airports do not have is an error on the row: the code is not kept, so the airport is added first. The landing is read at that airport's time, and the scheduled arrival at the airport it was going to. |
 | Aircraft's first flight (flights) | Goes to the airframe as a fact the user supplied, not to the flight. |
 | Ticket number, booking reference (flights) | Private fields: stored, never shown in samples, never sent to an agent. |
 | Not used | Manufacturer and family (derived from the type), route (derived from the airports), photo links. |
@@ -170,7 +171,7 @@ The inbox file (`touchdown-inbox`, version 3; versions 1 and 2 are still read) h
 - what is still open, in words, and which fields the user left empty;
 - the airframe facts a lookup gave: serial number, maker, line number, first flight.
 
-Version 2 adds flights (from `touchdown add`, below): per flight, the values named as in the column mapping (`date`, `flightNumber`, `airline`, `from`, `to`, `registration`, `typeCode`, `model`, `livery`, `specialLivery`, `seat`, `class`, `gate`, `boarding`, `departureScheduled`, `takeoff`, `landing`, `arrivalScheduled`, `duration`, `firstFlight`, `notes`), where values came from, and what is open. A flight is read as a spreadsheet row with those columns would be, so clock times become date-times with the airport's UTC offset.
+Version 2 adds flights (from `touchdown add`, below): per flight, the values named as in the column mapping (`date`, `flightNumber`, `airline`, `from`, `to`, `divertedTo`, `registration`, `typeCode`, `model`, `livery`, `specialLivery`, `seat`, `class`, `gate`, `boarding`, `departureScheduled`, `takeoff`, `landing`, `arrivalScheduled`, `duration`, `firstFlight`, `notes`), where values came from, and what is open. A flight is read as a spreadsheet row with those columns would be, so clock times become date-times with the airport's UTC offset.
 
 Version 3 adds a flight's `ticketNumber` and `bookingRef`, only when the user gave them to `touchdown add` (never printed on the command line; [34](34-command-line.md), "Private fields"), and changes to records already in the log, from `touchdown edit` and the other changing commands ([34](34-command-line.md), "Change files").
 
