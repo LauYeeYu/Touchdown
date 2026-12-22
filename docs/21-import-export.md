@@ -234,7 +234,7 @@ The photos import also leaves out any photo the log has already, before it makes
 
 ### What became of a file
 
-Built. `touchdown inbox status NAME…` says what became of each file named (core `inboxFileState`), so the user, or an agent the user said they reviewed a file to, can check it was brought in before going on. It reads the inbox and the imports the log records by file name (`import_batches.fileName`), as the Import page's history lists them:
+Built. `touchdown inbox status NAME…` says what became of each file named (core `inboxFileState`), and without names, of every file in the inbox, each waiting or imported with some left, so the user, or an agent the user said they reviewed a file to, can check it was brought in before going on. It reads the inbox and the imports the log records by file name (`import_batches.fileName`), as the Import page's history lists them:
 
 | Status | When |
 |---|---|

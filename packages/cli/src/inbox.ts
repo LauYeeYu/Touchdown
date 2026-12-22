@@ -97,7 +97,7 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
     else console.error(red(message));
     process.exit(code);
   };
-  if (what === "--help" || what === "-h" || (what && !["show", "remove", "send", "status"].includes(what)) || ((what === "show" || what === "remove") && rest.length !== 1) || (what === "status" && !rest.length) || (!what && rest.length)) {
+  if (what === "--help" || what === "-h" || (what && !["show", "remove", "send", "status"].includes(what)) || ((what === "show" || what === "remove") && rest.length !== 1) || (!what && rest.length)) {
     console.log(inboxHelp());
     process.exit(what === "--help" || what === "-h" ? 0 : 2);
   }
@@ -196,7 +196,8 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
     return;
   }
 
-  // What became of each file named: in the inbox still, or imported, by the imports the log records under its name.
+  // What became of each file named, or of every file in the inbox: in it still, or imported, by the imports the log
+  // records under its name.
   if (what === "status") {
     for (const name of rest) if (!plainName(name)) return fail(t("cliWrite.inbox.plainName", { name }));
     let log;
@@ -209,13 +210,14 @@ export async function inboxCommand(args: string[], ref: RefIndex): Promise<void>
     const there = new Set(await place.list());
     const batches = store.all("import_batches");
     const states: InboxFileState[] = [];
-    for (const name of rest) {
+    for (const name of rest.length ? rest : [...there].sort()) {
       const summary = there.has(name) ? await fileSummary(place, name, store, ref) : null;
       states.push(inboxFileState(name, there.has(name), summary && !("error" in summary) ? summary.waiting : null, batches));
     }
     if (json) return void console.log(JSON.stringify({ ok: true, place: place.name, checkedAgainst: log.from, files: states }, null, 2));
     console.log(tc("cliWrite.inbox.list.title", { place: place.name, shared: place.shared ? "yes" : "no" }, { bold, dim }));
-    const width = Math.max(...states.map((s) => s.name.length));
+    if (!states.length) console.log(`  ${t("cliWrite.inbox.list.empty")}`);
+    const width = Math.max(0, ...states.map((s) => s.name.length));
     for (const s of states) console.log(`  ${s.name.padEnd(width)}  ${statusLine(s)}`);
     return;
   }
