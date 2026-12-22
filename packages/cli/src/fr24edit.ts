@@ -15,7 +15,7 @@ import { editHelp, parse, writeChanges } from "./change.ts";
 import { ChromeTab } from "./chrome.ts";
 import { privatePath, shownPath } from "./paths.ts";
 import { fr24Evidence, fr24Pages, fr24Url, type Fr24Options, type Fr24Page } from "./providers/fr24.ts";
-import { downloadFr24Track, fr24RowOf, landed, readFr24Flights, type Fr24DownloadProblem, type Fr24FlightRow } from "./providers/fr24flights.ts";
+import { divertedTo, downloadFr24Track, flown, fr24RowOf, readFr24Flights, type Fr24DownloadProblem, type Fr24FlightRow } from "./providers/fr24flights.ts";
 import { CACHE_DAYS, DEFAULT_CACHE, DEFAULT_CHROME_PORT, DEFAULT_FR24_DELAY_S, providers } from "./providers/index.ts";
 import { fail, findFlight, notFound, openOrFail } from "./read.ts";
 
@@ -65,7 +65,7 @@ export async function fr24FlightChanges(store: Store, ref: RefIndex, flights: Fl
         notes.push(t("cliWrite.fr24Edit.notOnPage", { flight, flightNumber: f.flightNumber, from: code(f.fromAirportId), to: code(f.toAirportId), date: f.scheduledDate }));
         continue;
       }
-      if (!landed(row)) {
+      if (!flown(row)) {
         notes.push(t("cliWrite.fr24Edit.notLanded", { flight, status: row.status }));
         continue;
       }
@@ -75,6 +75,10 @@ export async function fr24FlightChanges(store: Store, ref: RefIndex, flights: Fl
       }
       say(t("cliWrite.fr24Edit.found", { flight, aircraft: row.typeCode ? `${row.registration} (${row.typeCode})` : row.registration, status: row.status }));
       const input: EditInput = row.typeCode ? { registration: row.registration, typeCode: row.typeCode } : { registration: row.registration };
+      // Diverted, or turned back to where it left: the airport it landed at, which its track is fitted to.
+      const diverted = divertedTo(row);
+      if (diverted) input.divertedTo = diverted;
+      const landedAt = diverted ? (ref.airportByCode(diverted)?.id ?? null) : f.divertedToAirportId;
       const page = await src.aircraft(row.registration);
       const model = "blocked" in page ? null : fr24Evidence(row.registration, page, ref, fr24Url(row.registration))?.model;
       if (model) input.model = model;
@@ -85,7 +89,7 @@ export async function fr24FlightChanges(store: Store, ref: RefIndex, flights: Fl
       // Without a track, the aircraft is still the row's: on the flight's day, between its airports.
       if ("error" in read) notes.push(t("cliWrite.fr24Edit.noTrack", { flight, problem: read.error }));
       else {
-        const fit = fitTrackFile(read.points, f, ref);
+        const fit = fitTrackFile(read.points, { ...f, divertedToAirportId: landedAt }, ref);
         if ("problem" in fit) {
           notes.push(t("cliWrite.fr24Edit.notThisFlight", { flight, problem: fit.problem }));
           continue;

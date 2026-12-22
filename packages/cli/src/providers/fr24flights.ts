@@ -20,6 +20,8 @@ export interface Fr24FlightRow {
   registration: string | null;
   /** "Landed 5:57 PM", "Scheduled", "Diverted to …". */
   status: string;
+  /** Whether the row has a track to play: the flight that flew, among rows Flightradar24 keeps beside it. */
+  track: boolean;
 }
 
 /** What the page script gives for each row, before it is read. */
@@ -71,19 +73,30 @@ export function fr24FlightRows(page: Fr24FlightPage): Fr24FlightRow[] {
         typeCode: type && /^[A-Z0-9]{2,4}$/i.test(type) ? type.toUpperCase() : null,
         registration: registration || null,
         status: ((statusAt >= 0 ? r.cells[statusAt] : r.cells.find((c) => STATUS_RE.test(c))) ?? "").replace(/\s+/g, " ").trim(),
+        track: r.cells.some((c) => /^play\b/i.test(c.trim())),
       };
     });
 }
 
-/** The row of a flight: on its date, from and to its airports. */
+/**
+ * The row of a flight: on its date, from and to the airports it was going between. Of several (a flight that diverted
+ * or turned back keeps its timetable's row beside the one that flew), the one that flew with a track comes first.
+ */
 export function fr24RowOf(rows: Fr24FlightRow[], f: Flight, ref: RefIndex): Fr24FlightRow | null {
   const codes = (id: string | null) => [ref.airport(id)?.iata, ref.airport(id)?.icao].filter((c): c is string => !!c);
   const from = codes(f.fromAirportId);
   const to = codes(f.toAirportId);
-  return rows.find((r) => r.date === f.scheduledDate && r.from.some((c) => from.includes(c)) && r.to.some((c) => to.includes(c))) ?? null;
+  const day = rows.filter((r) => r.date === f.scheduledDate && r.from.some((c) => from.includes(c)) && r.to.some((c) => to.includes(c)));
+  return day.find((r) => flown(r) && r.track) ?? day.find(flown) ?? day[0] ?? null;
 }
 
 export const landed = (row: Fr24FlightRow) => /^landed\b/i.test(row.status);
+
+/** The airport a row says the flight diverted to ("Diverted to LAX"), its own departure airport when it turned back. */
+export const divertedTo = (row: Fr24FlightRow): string | null => /^diverted to\s+([A-Z0-9]{3,4})\b/i.exec(row.status)?.[1]?.toUpperCase() ?? null;
+
+/** Whether the row's flight flew: it landed where it was going, or diverted. */
+export const flown = (row: Fr24FlightRow) => landed(row) || !!divertedTo(row);
 
 export const isBotCheck = (title: string) => /just a moment|attention required|captcha/i.test(title);
 

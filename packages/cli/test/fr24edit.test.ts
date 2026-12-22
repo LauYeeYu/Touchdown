@@ -4,7 +4,7 @@ import { planChanges } from "@touchdown/core/view";
 import { loadRefTables } from "@touchdown/refdata";
 import type { Provider } from "../src/airframes.ts";
 import { fr24FlightChanges, type Fr24FlightSource } from "../src/fr24edit.ts";
-import { fr24FlightRows, fr24RowOf, landed, type Fr24FlightRow } from "../src/providers/fr24flights.ts";
+import { divertedTo, flown, fr24FlightRows, fr24RowOf, landed, type Fr24FlightRow } from "../src/providers/fr24flights.ts";
 
 // Made-up flight numbers, registrations, serial numbers and tracks throughout.
 const ref = new RefIndex(loadRefTables());
@@ -26,7 +26,23 @@ function csv(off: string): string {
   return ["Timestamp,UTC,Callsign,Position,Altitude,Speed,Direction", ...rows.map(([t, lat, lon, alt, gs]) => `${t},${new Date(t * 1000).toISOString()},DAL9001,"${lat},${lon}",${alt},${gs},225`)].join("\n");
 }
 
-const row = (over: Partial<Fr24FlightRow> = {}): Fr24FlightRow => ({ id: "100", date: "2026-03-01", from: ["BOS", "KBOS"], to: ["JFK", "KJFK"], typeCode: "A21N", registration: "N1001X", status: "Landed 10:05 AM", ...over });
+/** Flightradar24's CSV of a flight from Boston that turned back: half an hour out to the south-west and half an hour back. */
+function csvBack(off: string): string {
+  const start = Date.parse(off) / 1000;
+  const turn = { lat: 41.9, lon: -71.9 };
+  const rows: [number, number, number, number, number][] = [
+    [start - 600, BOS.lat, BOS.lon, 0, 0],
+    [start - 7, BOS.lat, BOS.lon, 0, 150],
+  ];
+  for (let i = 0; i <= 60; i++) {
+    const k = i <= 30 ? i / 30 : (60 - i) / 30;
+    rows.push([start + i * 60, BOS.lat + (turn.lat - BOS.lat) * k, BOS.lon + (turn.lon - BOS.lon) * k, Math.max(25, Math.round(12000 * Math.sin((Math.PI * i) / 60))), 250]);
+  }
+  rows.push([start + 3611, BOS.lat, BOS.lon, 0, 92], [start + 4200, BOS.lat, BOS.lon, 0, 5]);
+  return ["Timestamp,UTC,Callsign,Position,Altitude,Speed,Direction", ...rows.map(([t, lat, lon, alt, gs]) => `${t},${new Date(t * 1000).toISOString()},DAL9001,"${lat},${lon}",${alt},${gs},225`)].join("\n");
+}
+
+const row = (over: Partial<Fr24FlightRow> = {}): Fr24FlightRow => ({ id: "100", date: "2026-03-01", from: ["BOS", "KBOS"], to: ["JFK", "KJFK"], typeCode: "A21N", registration: "N1001X", status: "Landed 10:05 AM", track: true, ...over });
 
 const facts: AirframeFacts = {
   provider: "testsite",
@@ -82,11 +98,20 @@ describe("a flight number's page on Flightradar24", () => {
         { id: "x", date: "2026-03-03", airports: [["BOS"], ["JFK"]], aircraft: [], cells: [] },
       ],
     });
-    expect(rows).toEqual([row(), row({ id: "101", date: "2026-03-02", registration: null, status: "Scheduled" })]);
+    expect(rows).toEqual([row(), row({ id: "101", date: "2026-03-02", registration: null, status: "Scheduled", track: false })]);
     expect(rows.map(landed)).toEqual([true, false]);
     const { flight } = aLog();
     expect(fr24RowOf(rows, flight("2026-03-01"), ref)?.id).toBe("100");
     expect(fr24RowOf(rows, flight("2026-03-04"), ref)).toBeNull();
+  });
+
+  it("reads a diversion, and takes the row that flew with a track over the timetable's row Flightradar24 keeps beside it", () => {
+    const kept = row({ id: "200", status: "Diverted to BOS", track: false });
+    const back = row({ id: "201", status: "Diverted to BOS" });
+    expect([kept, back, row()].map(divertedTo)).toEqual(["BOS", "BOS", null]);
+    expect([kept, row({ status: "Scheduled" })].map(flown)).toEqual([true, false]);
+    const { flight } = aLog();
+    expect(fr24RowOf([kept, back], flight("2026-03-01"), ref)?.id).toBe("201");
   });
 });
 
@@ -113,6 +138,16 @@ describe("edit --fr24", () => {
     expect(after).toMatchObject({ registration: "N1001X", takeoffAt: "2026-03-01T09:02-05:00" });
     expect(store.get("airframes", after.airframeId!)).toMatchObject({ msn: "99001", provisional: false });
     expect(store.all("tracks").map((t) => t.flightId)).toEqual([f.id]);
+  });
+
+  it("writes a flight that turned back as diverted to where it left, with its track and times there", async () => {
+    const { store, flight } = aLog();
+    const f = flight("2026-03-01");
+    const src = source([row({ id: "200", status: "Diverted to BOS", track: false }), row({ id: "201", status: "Diverted to BOS" })], { "201": csvBack("2026-03-01T14:02:30Z") });
+    const { changes, notes } = await fr24FlightChanges(store, ref, [f], src, [lookup], () => {});
+    expect(notes).toEqual([]);
+    expect(changes.map((c) => c.op)).toEqual(["edit", "track", "facts"]);
+    expect(changes[0]).toMatchObject({ op: "edit", id: f.id, set: { divertedToAirportId: "ap_kbos", takeoffAt: "2026-03-01T09:02-05:00", landingAt: "2026-03-01T10:02-05:00" } });
   });
 
   it("takes nothing of a flight whose row is missing, not landed, or whose track is another flight's, and the aircraft alone without a track", async () => {
