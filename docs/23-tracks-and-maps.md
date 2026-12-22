@@ -7,7 +7,7 @@ Flight paths: great circles, recorded tracks, and exported figures and videos (r
 - Used for every flight without a recorded track, also where the airline could not use airspace on it (Q-AIRSPACE).
 - Distance: haversine with mean Earth radius 6,371.0088 km. The error against an ellipsoid is under 0.5%, which is below the spread already in the user's data. Derived, not stored (unless the user sets `distanceKmOverride`).
 - Drawing: interpolated points along the great circle (d3-geo `geoInterpolate`), about one point per 50 km. The projection code splits lines at the antimeridian (e.g. NRT–LAX).
-- Diverted flights use `from` → `divertedTo`.
+- Diverted flights use `from` → `divertedTo`. A flight that turned back has none: only its recorded track draws it ([10](10-domain-model.md), "Diversions").
 
 ## Recorded tracks
 

@@ -2,7 +2,7 @@
 // wherever its track is here, before the great circle. Made-up flights and tracks around Boston and New York.
 
 import { describe, expect, it } from "vitest";
-import { attachTrack, flightDistanceKm, flightStats, flownDistances, greatCircleKm, haversineKm, removeTrack, type TrackPointInput } from "../src/index.ts";
+import { attachTrack, flightDistanceKm, flightStats, flownDistances, greatCircleKm, haversineKm, removeTrack, routeKey, turnedBack, type TrackPointInput } from "../src/index.ts";
 import { sortedFlights } from "../src/view/index.ts";
 import { newStore, ref } from "./fixtures.ts";
 
@@ -50,6 +50,23 @@ describe("the distance flown", () => {
     store.update("flights", f.id, { distanceKmOverride: null });
     removeTrack(store, f.id);
     expect(flownDistances(store, ref).has(f.id)).toBe(false);
+  });
+
+  it("gives a flight that turned back the distance it flew, else none, and no route", () => {
+    const store = newStore();
+    const back = store.insert("flights", { flightNumber: "XY102", fromAirportId: "ap_kbos", toAirportId: "ap_kjfk", divertedToAirportId: "ap_kbos", scheduledDate: "2026-03-01" });
+    expect(turnedBack(back)).toBe(true);
+    expect(greatCircleKm(back, ref)).toBeNull();
+    expect(flightDistanceKm(back, ref, flownDistances(store, ref))).toBeNull();
+    expect(routeKey(back, ref)).toBeNull();
+    const out = { lat: 42.0, lon: -71.5 };
+    attach(store, back.id, path([BOS, out, BOS]));
+    expect(flightDistanceKm(back, ref, flownDistances(store, ref))).toBeCloseTo(2 * haversineKm(BOS, out), 0);
+    // A diversion to a third airport keeps its great circle and its route, to where it landed.
+    const diverted = store.insert("flights", { flightNumber: "XY103", fromAirportId: "ap_kbos", toAirportId: "ap_kjfk", divertedToAirportId: "ap_katl", scheduledDate: "2026-03-01" });
+    expect(turnedBack(diverted)).toBe(false);
+    expect(greatCircleKm(diverted, ref)).toBeGreaterThan(1000);
+    expect(routeKey(diverted, ref)).toBe("ATL-BOS");
   });
 
   it("gives a flight that lands where it took off its distance", () => {

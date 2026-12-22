@@ -25,6 +25,14 @@ export function arrivalAirportId(f: Pick<Flight, "toAirportId" | "divertedToAirp
 }
 
 /**
+ * Whether a flight turned back: it diverted to the airport it took off from (an air turnback, a return to the
+ * departure airport). It flew, so it counts as a flight, but it has no great circle and no route (docs/10, "Diversions").
+ */
+export function turnedBack(f: Pick<Flight, "fromAirportId" | "divertedToAirportId">): boolean {
+  return !!f.divertedToAirportId && f.divertedToAirportId === f.fromAirportId;
+}
+
+/**
  * Whether `b` is the next leg of `a`'s flight number: the same number, leaving within a day from where `a` landed. A
  * flight with a stop, or with a change of aircraft on the way, is sold as one segment of these legs, on one coupon.
  */
@@ -38,7 +46,9 @@ export function nextLegOf(a: Flight, b: Flight): boolean {
   return !!day && (next === day || next === addDays(day, 1));
 }
 
+/** The great circle from the departure to where the flight landed; none for a flight that turned back. */
 export function greatCircleKm(f: Pick<Flight, "fromAirportId" | "toAirportId" | "divertedToAirportId">, ref: RefIndex): number | null {
+  if (turnedBack(f)) return null;
   const a = ref.airport(f.fromAirportId);
   const b = ref.airport(arrivalAirportId(f));
   if (!a || !b) return null;
@@ -68,8 +78,9 @@ export function airportCode(id: string | null, ref: RefIndex, style: "iata" | "i
   return a.iata ?? a.icao;
 }
 
-/** Undirected route key, codes in alphabetical order (as the owner's sheet counts routes). */
+/** Undirected route key, codes in alphabetical order (as the owner's sheet counts routes); none for a flight that turned back. */
 export function routeKey(f: Flight, ref: RefIndex): string | null {
+  if (turnedBack(f)) return null;
   const a = airportCode(f.fromAirportId, ref);
   const b = airportCode(arrivalAirportId(f), ref);
   if (!a || !b) return null;

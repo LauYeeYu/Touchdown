@@ -148,7 +148,7 @@ Built by `packages/refdata` from the sources in [13](13-reference-data.md), vers
 | `operatingAirlineId` | ref operators | | For codeshares and regional flights. |
 | `fromAirportId`, `toAirportId` | ref airports | | |
 | `fromRaw`, `toRaw` | text | `LHR`, `KJFK` | Codes as entered (IATA or ICAO). |
-| `divertedToAirportId` | ref airports | | Distance and maps use it when set. |
+| `divertedToAirportId` | ref airports | | Where the flight landed when it did not land at `toAirportId`. The departure airport itself for a flight that turned back. Below, "Diversions". |
 | `boardingAt` | datetime | `2025-03-14T23:20+01:00` | |
 | `departureScheduledAt` | datetime | `2025-03-14T23:45+01:00` | Gate departure, scheduled: the ticket's time, which a planned flight has before it flies. |
 | `takeoffAt` | datetime | `2025-03-15T00:12+01:00` | Wheels off. What Flightradar24 calls departure time. |
@@ -194,6 +194,10 @@ Derived, not stored: manufacturer and family (from type), route, distance (unles
 - **Still to come**, when a flight is saved: its departure (`departureScheduledAt`, else `takeoffAt`) is after now. With only a date, the date is after today at the departure airport. A flight with a date of today and no time is taken as flown, as before.
 - **Its time has passed**: after its arrival (`arrivalScheduledAt`, else `landingAt`). Without one, after its departure and the time the flight should take (the great circle at 800 km/h and 30 minutes, or an hour when the arrival airport is not known). With only a date, at the end of that date at the departure airport, or, when the airport's time zone is not known, at the end of that date at UTC−12, the last place where it ends.
 - **Time zones.** Every comparison is between instants (UTC). A stored date-time carries its offset, so it is one instant wherever it is read. A date alone is read in the departure airport's time zone, never the viewer's: a flight from Tokyo on 24 November is still to come in London on the evening of the 23rd only until midnight in Tokyo.
+
+**Diversions** (Decided, built). A flight that landed somewhere other than where it was going diverted: `toAirportId` stays the airport it was going to, and `divertedToAirportId` is the one it landed at. Its landing is at that airport's time and checked against it ([20](20-validation.md), V-TIME-OFFSET). Distance, maps, the airports a flight touched and the stamps use where it landed.
+
+A flight that took off and came back to the airport it left (an air turnback, `divertedToAirportId` equal to `fromAirportId`) turned back (core `turnedBack`). It is a flight: it took off and landed, on an aircraft, with time in the air, so it counts as one wherever flights are counted, and it earns Plan B as any diversion does. It has no great circle and no route: its distance is the one flown along its recorded track, else unknown (not 0), and it is left out of the routes and the route extension ([24](24-statistics.md)). The flight that later took the user where they were going is a record of its own. A return to the gate before takeoff is not a flight: the record keeps its later times if it left after all, and a flight that was cancelled is deleted, as any flight that did not happen.
 
 ### sightings
 

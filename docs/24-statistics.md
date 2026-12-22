@@ -42,7 +42,7 @@ Metric definitions for flights, sightings, and both together (requirements G3, P
 |---------|-----------|
 | Records | Count of flights or sightings. |
 | Aircraft | Count of distinct `airframeId` (records without one are left out). |
-| Distance | Sum of each flight's distance (flights): the one the user entered, else the distance flown along its recorded track, else the great circle ([23](23-tracks-and-maps.md), "Distance"). |
+| Distance | Sum of each flight's distance (flights): the one the user entered, else the distance flown along its recorded track, else the great circle ([23](23-tracks-and-maps.md), "Distance"). A flight that turned back has no great circle, so without a track its distance is unknown and left out of the sum. |
 | Time | Sum of `durationMin` (flights). |
 | Airports | Count of distinct airports. |
 | First seen / last seen | Min / max date. |
@@ -101,7 +101,7 @@ Saved views: the user can save a custom view (dimensions, measure, filters) unde
 | Airlines | distinct marketing airlines | airline |
 | Aircraft | distinct airframes | registration |
 | Types | distinct type codes | type |
-| Routes | distinct undirected routes | from, to |
+| Routes | distinct undirected routes; a flight that turned back has none ([10](10-domain-model.md), "Diversions") | from, to |
 | Most flown airline / route / manufacturer / family / type | as in the current sheet; route is undirected | |
 | Top airports | visits = departures + arrivals | from, to |
 | Longest / shortest flight | by distance and by duration | |
