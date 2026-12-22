@@ -899,7 +899,7 @@ function divertedWords(f: Flight, landed: Airport | null, ref: RefIndex) {
 
 /**
  * An airport's name and other code in a flight's heading, which open the airport's page, with a chevron at the end as
- * a map's tooltip has. The city above them is not the link: a city may have several airports (Shanghai's PVG and SHA).
+ * a map's tooltip has. The city above them is not the link: a city may have several airports (London's LHR and LGW).
  * An airport with one code keeps its name on a phone, where names are left out, so the link is never a chevron alone.
  */
 function HeroAirportLink({ airport }: { airport: Airport }) {
