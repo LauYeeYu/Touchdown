@@ -64,6 +64,35 @@
   white-space: nowrap;
 }
 
+/* The airport's name and other code open its page (FlightDetail.tsx, HeroAirportLink), with a chevron after them, as a
+   map's tooltip has: the line that names the airport is the link, not the city above it, which may have several. Under
+   the pointer the name, the code and the chevron each take a step up in ink. */
+.route-hero__airport {
+  color: inherit;
+  text-decoration: none;
+}
+
+.route-hero__chev {
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  stroke-width: 2.25;
+  color: var(--ink-3);
+}
+
+.route-hero__airport:hover {
+  color: var(--ink);
+}
+
+.route-hero__airport:hover .route-hero__icao {
+  color: var(--ink-2);
+}
+
+.route-hero__airport:hover .route-hero__chev {
+  color: var(--ink);
+}
+
 /* The time at each airport, under its code (FlightDetail.tsx, HeroTime): the clock at the strip's Clock weight a size
    down, then its UTC offset in ink-3, and the outlined "+1 day" pill on a later day. */
 .route-hero__time {
@@ -296,6 +325,11 @@
     display: none;
   }
 
+  /* An airport with one code keeps its name, so its link is more than a chevron. */
+  .route-hero__airport--name .route-hero__name {
+    display: inline;
+  }
+
   .route-hero__mid svg {
     height: 40px;
   }
@@ -348,7 +382,7 @@
   color: var(--flown);
 }
 
-/* Airport names in a flight's header open the airport page. */
+/* A link in a heading's place line: a shared sighting's aircraft (share/SightingView.tsx). */
 .route-hero__link {
   text-decoration: none;
 }

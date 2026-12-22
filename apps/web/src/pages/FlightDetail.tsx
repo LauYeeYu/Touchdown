@@ -6,7 +6,7 @@ import { sentenceGap, t } from "@touchdown/i18n";
 import { Link, useReachable } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { extensionPercent, routeExtension } from "@touchdown/core/view";
-import { airportName, cityName, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Flight, type InboxChange, pictureFor } from "@touchdown/core";
+import { airportName, cityName, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor } from "@touchdown/core";
 import { download } from "../lib/download.ts";
 import { useApp } from "../data/context.tsx";
 import { sortedFlights } from "../lib/views.ts";
@@ -354,20 +354,8 @@ export function FlightDetail() {
           </h1>
           {leaves && <HeroTime dt={leaves} scheduled={!f.takeoffAt} label={t("flights.detail.time.takeoff", { code: v.fromCode })} />}
           <p className="route-hero__place">
-            {A ? (
-              <Link className="route-hero__city route-hero__link" to="/airports/$id" params={{ id: A.id }}>
-                {cityName(A) ?? airportName(A)}
-              </Link>
-            ) : (
-              <span className="route-hero__city">{f.fromRaw ?? t("flights.detail.hero.unknown")}</span>
-            )}
-            {A && <span className="route-hero__name">{airportName(A)}</span>}
-            {secondaryCode(A) && (
-              <span className="route-hero__icao">
-                <span className="route-hero__sep">{"\u00a0· "}</span>
-                {secondaryCode(A)}
-              </span>
-            )}
+            <span className="route-hero__city">{A ? (cityName(A) ?? airportName(A)) : (f.fromRaw ?? t("flights.detail.hero.unknown"))}</span>
+            {A && <HeroAirportLink airport={A} />}
           </p>
         </div>
         <div className="route-hero__mid" aria-hidden="true">
@@ -390,20 +378,8 @@ export function FlightDetail() {
           </p>
           {arrives && <HeroTime dt={arrives} scheduled={!f.landingAt} label={t("flights.detail.time.landing", { code: v.toCode })} days={laterDays} />}
           <p className="route-hero__place">
-            {B ? (
-              <Link className="route-hero__city route-hero__link" to="/airports/$id" params={{ id: B.id }}>
-                {cityName(B) ?? airportName(B)}
-              </Link>
-            ) : (
-              <span className="route-hero__city">{f.toRaw ?? t("flights.detail.hero.unknown")}</span>
-            )}
-            {B && <span className="route-hero__name">{airportName(B)}</span>}
-            {secondaryCode(B) && (
-              <span className="route-hero__icao">
-                <span className="route-hero__sep">{"\u00a0· "}</span>
-                {secondaryCode(B)}
-              </span>
-            )}
+            <span className="route-hero__city">{B ? (cityName(B) ?? airportName(B)) : (f.toRaw ?? t("flights.detail.hero.unknown"))}</span>
+            {B && <HeroAirportLink airport={B} />}
           </p>
         </div>
       </div>
@@ -883,6 +859,25 @@ export function FlightDetail() {
         )}
       </nav>
     </div>
+  );
+}
+
+/**
+ * An airport's name and other code in a flight's heading, which open the airport's page, with a chevron at the end as
+ * a map's tooltip has. The city above them is not the link: a city may have several airports (Shanghai's PVG and SHA).
+ * An airport with one code keeps its name on a phone, where names are left out, so the link is never a chevron alone.
+ */
+function HeroAirportLink({ airport }: { airport: Airport }) {
+  const other = secondaryCode(airport);
+  return (
+    <Link className={`route-hero__airport${other ? "" : " route-hero__airport--name"}`} to="/airports/$id" params={{ id: airport.id }}>
+      <span className="route-hero__name">{airportName(airport)}</span>
+      <span className="route-hero__icao">
+        {other && <span className="route-hero__sep">{"\u00a0· "}</span>}
+        {other}
+        <Icon name="chevron-right" className="route-hero__chev" />
+      </span>
+    </Link>
   );
 }
 
