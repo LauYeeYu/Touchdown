@@ -408,10 +408,13 @@ function checkCross(
     out.add("C-REG-OVERLAP", "error", [r], ["registration"], t("rules.regOverlap", { registration: o.registration, count: o.airframeIds.length }), [o.registration, o.airframeIds]);
   }
 
-  // C-DUP-FLIGHT: same date + flight number + from.
+  // C-DUP-FLIGHT: same date + flight number + from. A flight that turned back and the one that flew again after it are
+  // two flights of one booking, the second the next leg of the first (nextLegOf), so only a pair neither of which
+  // follows the other is the same flight twice.
   for (const [, list] of groupBy(flights, (f) => (f.flightNumber && f.fromAirportId ? `${f.scheduledDate ?? flightDay(f)}|${f.flightNumber}|${f.fromAirportId}` : null))) {
-    if (list.length > 1) {
-      out.add("C-DUP-FLIGHT", "warning", list.map((f) => F(f.id)), ["flightNumber"], t("rules.dupFlight", { label: flightLabel(list[0]!), count: list.length }), []);
+    const twice = list.filter((f) => list.some((g) => g !== f && !nextLegOf(g, f) && !nextLegOf(f, g)));
+    if (twice.length > 1) {
+      out.add("C-DUP-FLIGHT", "warning", twice.map((f) => F(f.id)), ["flightNumber"], t("rules.dupFlight", { label: flightLabel(twice[0]!), count: twice.length }), []);
     }
   }
   // C-DUP-SIGHTING: same date + registration + location.

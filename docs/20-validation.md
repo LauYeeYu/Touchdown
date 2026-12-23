@@ -60,7 +60,7 @@ Severity:
 | C-TYPE-MISMATCH | Records linked to the same airframe have a type code different from the airframe's. (Example in [11](11-aircraft-identity.md).) | error |
 | C-REG-OVERLAP | One registration has overlapping periods on two airframes. | error |
 | C-OPERATOR-MISMATCH | Record's operator differs from the airframe's operator for that date. | warning |
-| C-DUP-FLIGHT | Same date + flight number + `from` twice. | warning |
+| C-DUP-FLIGHT | Same date + flight number + `from` twice, except a flight that turned back and the flight that flew again after it, from the airport it came back to within a day ([10](10-domain-model.md), "Diversions"). | warning |
 | C-DUP-SIGHTING | Same date + registration + location twice. | info (may be intentional) |
 | C-DUP-TICKET | Two flights share the same ticket number and coupon (e.g. `/1` twice), except the legs of one flight number in a row (the same number, leaving within a day from where the leg before landed: a stop or a change of aircraft, sold as one segment on one coupon). | warning |
 | C-FLIGHT-OVERLAP | Two of the user's flights overlap in time. | error |

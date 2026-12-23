@@ -161,6 +161,14 @@ describe("cross-record rules", () => {
     expect(ids(run([goodFlight, { ...goodFlight, scheduledDate: "2025-04-03", takeoffAt: null, landingAt: null, boardingAt: null }]).findings)).not.toContain("C-DUP-FLIGHT");
   });
 
+  it("C-DUP-FLIGHT leaves a flight that turned back and the one that flew again after it, but not that one twice", () => {
+    const back = { ...goodFlight, divertedToAirportId: "ap_kbos", takeoffAt: "2025-04-02T08:00-04:00", landingAt: "2025-04-02T08:40-04:00" };
+    const again = { ...goodFlight, boardingAt: null, takeoffAt: "2025-04-02T15:00-04:00", landingAt: "2025-04-02T18:05-07:00", seat: "21C" };
+    expect(ids(run([again, back]).findings)).not.toContain("C-DUP-FLIGHT");
+    const f = run([back, again, { ...again, seat: "21D" }]).findings.find((x) => x.ruleId === "C-DUP-FLIGHT");
+    expect(f?.records).toHaveLength(2);
+  });
+
   it("C-DUP-SIGHTING", () => {
     expect(ids(run([], [goodSighting, goodSighting]).findings)).toContain("C-DUP-SIGHTING");
     expect(ids(run([], [goodSighting, { ...goodSighting, airportRaw: "KJFK" }]).findings)).not.toContain("C-DUP-SIGHTING");
