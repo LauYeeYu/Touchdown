@@ -3506,6 +3506,8 @@ export interface MessageArgs {
   "stamps.planB.rule": {};
   "stamps.squareOne.name": {};
   "stamps.squareOne.rule": {};
+  "stamps.betterLate.name": {};
+  "stamps.betterLate.rule": { count: "number" };
   "stamps.upFront.name": {};
   "stamps.upFront.rule": {};
   "stamps.lh2222.name": {};

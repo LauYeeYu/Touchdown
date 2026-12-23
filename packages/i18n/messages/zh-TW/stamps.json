@@ -107,6 +107,8 @@
   "planB.rule": "轉降到其他機場的航班",
   "squareOne.name": "回到原點",
   "squareOne.rule": "返航回出發機場的航班",
+  "betterLate.name": "雖遲但到",
+  "betterLate.rule": "比表定抵達時間晚{count, plural, other {#小時}}或以上降落的航班",
   "upFront.name": "前艙",
   "upFront.rule": "搭乘商務艙或頭等艙",
   "lh2222.name": "LH2222 to Toulouse",

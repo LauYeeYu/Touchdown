@@ -54,6 +54,7 @@ export type StampGlyph =
   | "newYear"
   | "diverted"
   | "squareOne"
+  | "hourglass"
   | "seat"
   | "fresh"
   | "factory"
@@ -136,6 +137,8 @@ const GRANTED_EMBLEMS: Record<GrantedStampId, StampEmblem> = {
 };
 
 const HOUR = 3600_000;
+/** A flight this late or later earns Better late than never. */
+const LATE_HOURS = 3;
 
 /** A record with what the rules read, and the instant it sorts by. */
 interface Hit {
@@ -430,6 +433,11 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   // Diverted to another airport is Plan B. Back where it left is Back to square one (docs/10, "Diversions").
   flightStamp("planB", "flights", { kind: "glyph", glyph: "diverted" }, (x) => !!x.f.divertedToAirportId && !turnedBack(x.f));
   flightStamp("squareOne", "flights", { kind: "glyph", glyph: "squareOne" }, (x) => turnedBack(x.f));
+  // Landed where it was going 3 hours or more after the timetable's arrival: the delay EU261 and the US DOT count.
+  flightStamp("betterLate", "flights", { kind: "glyph", glyph: "hourglass" }, (x) => {
+    const [due, landed] = [instant(x.f.arrivalScheduledAt), instant(x.f.landingAt)];
+    return !x.f.divertedToAirportId && due !== null && landed !== null && landed - due >= LATE_HOURS * HOUR;
+  });
   flightStamp("upFront", "flights", { kind: "glyph", glyph: "seat" }, (x) => x.f.cabinClass === "business" || x.f.cabinClass === "first");
   // Lufthansa's Munich to Toulouse, a favourite on Instagram for its number: LH or DLH 2222, booked to Toulouse.
   flightStamp("lh2222", "flights", { kind: "text", text: "2222" }, (x) => {
@@ -528,7 +536,7 @@ export function stampRule(b: Stamp, unit: Settings["distanceUnit"] = "km"): stri
   if (b.factory) return t("stamps.factory.rule", { maker: makerName(b.factory.maker), count: b.parts?.list.length ?? b.factory.sites.length });
   const km = { ultraLongHaul: 14_000, shortHop: SHORT_HOP_KM, aroundTheWorld: 40_075, toTheMoon: 384_400, andBack: 768_800 }[b.id];
   const height = unit === "km" ? t("format.measure.m", { n: nf.format(3000) }) : t("format.measure.ft", { n: nf.format(9843) });
-  return tDynamic(`stamps.${b.id}.rule`, { distance: km ? distance(km, unit) : "", height, count: nextLevel(b)?.need ?? 0 });
+  return tDynamic(`stamps.${b.id}.rule`, { distance: km ? distance(km, unit) : "", height, count: b.id === "betterLate" ? LATE_HOURS : (nextLevel(b)?.need ?? 0) });
 }
 
 /** How far a stamp with levels has got: "25 registers · next at 50". Null for one without levels. */

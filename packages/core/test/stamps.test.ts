@@ -2,7 +2,7 @@
 // record that falls short of it. Every flight, sighting and registration here is made up.
 import { describe, expect, it } from "vitest";
 import { markStampsSeen, POPULAR_MAKERS, RefIndex, slugOf, type Airport, type AircraftType, type Flight, type Store } from "../src/index.ts";
-import { FACTORIES, stamps, stampsIfFlown, stampsOf, stampsToPress, crossesDateLine, greatCircleMaxLat, shownStamps, type GrantedStamp, type Stamp } from "../src/view/index.ts";
+import { FACTORIES, stamps, stampsIfFlown, stampsOf, stampsToPress, crossesDateLine, greatCircleMaxLat, shownStamps, stampRule, type GrantedStamp, type Stamp } from "../src/view/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 
 const airport = (icao: string, iata: string, country: string, lat: number, lon: number, elevationFt: number, tz: string): Airport => ({ id: `ap_${icao.toLowerCase()}`, icao, iata, name: iata, city: iata, country, lat, lon, elevationFt, tz });
@@ -204,10 +204,18 @@ describe("stamps earned by one flight", () => {
     expect(b.has("patience")).toBe(false);
   });
 
-  it("tells a return from a diversion", () => {
+  it("tells a return from a diversion, and knows a flight 3 hours late where it was going", () => {
     const store = newStore();
     const back = flight(store, { scheduledDate: "2024-06-01", fromAirportId: "ap_egll", toAirportId: "ap_kjfk", divertedToAirportId: "ap_egll" });
     expect([earned(of(store).get("squareOne")), earned(of(store).get("planB"))]).toEqual([back.id, null]);
+    const at = (day: string, landing: string) => ({ scheduledDate: day, fromAirportId: "ap_egll", toAirportId: "ap_kjfk", arrivalScheduledAt: `${day}T14:00-04:00`, landingAt: `${day}T${landing}-04:00` });
+    flight(store, at("2024-06-02", "16:59"));
+    // Late, but landed somewhere else: what it was late for is another airport's timetable.
+    flight(store, { ...at("2024-06-03", "18:00"), divertedToAirportId: "ap_kbos" });
+    const late = flight(store, at("2024-06-04", "17:00"));
+    const b = of(store);
+    expect(earned(b.get("betterLate"))).toBe(late.id);
+    expect(stampRule(b.get("betterLate")!)).toBe("A flight that landed 3 hours or more after its scheduled arrival");
   });
 
   it("dates Kai Tak by the flight's day", () => {

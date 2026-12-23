@@ -62,6 +62,7 @@ translated word for word.
 | Short hop | Katzensprung | 一步之遥 | 一步之遙 | Kept by the owner, though the idiom more often means one step from a goal. |
 | Back to yesterday | Zurück ins Gestern | 回到昨天 | 回到昨天 | "Ins Gestern", as German writes it: "nach" goes with places. |
 | Back to square one (a flight that turned back) | Zurück auf Los | 回到原点 | 回到原點 | The idiom each language has for starting again from the beginning, chosen by the owner. German's comes from board games, as the English does. |
+| Better late than never (3 hours late) | Besser spät als nie | 虽迟但到 | 雖遲但到 | The proverb in English and German. Chinese uses 虽迟但到, "late, but here", the phrase Chinese writing online uses for something that finally came, chosen by the owner over the longer proverb 迟到总比不到好. |
 
 ## The CLI
 

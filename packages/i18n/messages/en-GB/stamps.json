@@ -107,6 +107,8 @@
   "planB.rule": "A flight that diverted to another airport",
   "squareOne.name": "Back to square one",
   "squareOne.rule": "A flight that turned back to the airport it left",
+  "betterLate.name": "Better late than never",
+  "betterLate.rule": "A flight that landed {count, plural, one {# hour} other {# hours}} or more after its scheduled arrival",
   "upFront.name": "Up front",
   "upFront.rule": "A flight in business or first",
   "lh2222.name": "LH2222 to Toulouse",

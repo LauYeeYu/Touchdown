@@ -107,6 +107,8 @@
   "planB.rule": "Ein Flug, der zu einem anderen Flughafen umgeleitet wurde",
   "squareOne.name": "Zurück auf Los",
   "squareOne.rule": "Ein Flug, der zu seinem Abflughafen zurückgekehrt ist",
+  "betterLate.name": "Besser spät als nie",
+  "betterLate.rule": "Ein Flug, der {count, plural, one {# Stunde} other {# Stunden}} oder mehr nach der planmäßigen Ankunft gelandet ist",
   "upFront.name": "Ganz vorn",
   "upFront.rule": "Ein Flug in der Business oder First",
   "lh2222.name": "LH2222 to Toulouse",
