@@ -106,6 +106,8 @@ interface Options {
   to: string[];
   /** `--choose PHOTO=REG[,REG…]`, given again for more photos: the aircraft on a photo as the user knows them. */
   choose: Chosen[];
+  /** `--at AIRPORT`: where the photos were taken, as the user says, in place of where the day's flights put them. */
+  at: string | null;
   checker?: AgentChoice;
   dryRun: boolean;
   yes: boolean;
@@ -118,7 +120,7 @@ interface Options {
 }
 
 function options(args: string[]): Options {
-  const o: Options = { dirs: [], to: [], choose: [], dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT };
+  const o: Options = { dirs: [], to: [], choose: [], at: null, dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT };
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--help" || a === "-h") {
@@ -137,6 +139,10 @@ function options(args: string[]): Options {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.photos.toFlag"));
       o.to.push(v);
+    } else if (a === "--at") {
+      const v = args[++i];
+      if (!v || v.startsWith("-")) fail(t("cliWrite.photos.atFlag"));
+      o.at = v;
     } else if (a === "--choose") {
       const c = parseChoose(args[++i] ?? "");
       if (!c) fail(t("cliWrite.photos.chooseFlag"));
@@ -150,7 +156,8 @@ function options(args: string[]): Options {
     else o.dirs.push(userPath(a));
   }
   if (!o.dirs.length) fail(photosHelp());
-  if (o.choose.length && o.to.length) fail(t("cliWrite.photos.chooseWithTo"));
+  if (o.choose.length && o.to.length) fail(t("cliWrite.photos.chooseWithTo", { option: "--choose" }));
+  if (o.at && o.to.length) fail(t("cliWrite.photos.chooseWithTo", { option: "--at" }));
   return o;
 }
 
@@ -219,6 +226,11 @@ export async function photosCommand(args: string[]): Promise<void> {
   const loaded = await loadLog(ref, { storage });
   const log = loaded.store;
   if (!log) fail(t("cliWrite.photos.noLog"));
+  // Where the photos were taken: the airport given with --at, else where the day's flights put the user (core photoAirport).
+  ref.setUserOverrides(refOverridesOf(log));
+  const at = o.at ? ref.airportByCode(o.at.trim().toUpperCase()) : null;
+  if (o.at && !at) fail(t("cliWrite.photos.atUnknown", { code: o.at }));
+  const whereTaken = (takenAt: string | null) => at?.id ?? photoAirport(log, takenAt);
   for (const p of loaded.problems) console.log(yellow(p));
 
   // ---------- the files ----------
@@ -330,7 +342,7 @@ export async function photosCommand(args: string[]): Promise<void> {
     let failed = 0;
     await inTurns(batches, CALLS_AT_ONCE, async (batch) => {
       try {
-        const answers = await readBatch(agent!, prompt, batch, log, ref, o.model);
+        const answers = await readBatch(agent!, prompt, batch, log, ref, whereTaken, o.model);
         for (const f of batch) {
           const r = answers.get(f.name);
           if (r) readings[readingKey(agent!.checker, f.name)] = { ...r, day: photoDay(f.takenAt) };
@@ -415,7 +427,7 @@ export async function photosCommand(args: string[]): Promise<void> {
       const k = `${registrationMatchForm(registration)}|${day}`;
       let n = made.get(k);
       if (!n) {
-        const airport = airportCode(ref, photoAirport(log, takenAt));
+        const airport = airportCode(ref, whereTaken(takenAt));
         const typed = { registration, date: day, ...(airport ? { airport } : {}) };
         const evidence = await lookups.lookUp(typed.registration, day).catch(() => []);
         const v = chooseValues(typed, evidence, ref, day).values;
@@ -633,13 +645,13 @@ interface Answer {
 }
 
 /** One call: the day's records as candidates and each photo; a second for close-ups of the aircraft not read. */
-async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Store, ref: RefIndex, model?: string): Promise<Map<string, PhotoReading>> {
+async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Store, ref: RefIndex, whereTaken: (takenAt: string | null) => string | null, model?: string): Promise<Map<string, PhotoReading>> {
   const day = photoDay(batch[0]!.takenAt);
   const candidates = day ? photoCandidates(log, day) : [];
   const payload = (closeUp: boolean, photos: Found[]) =>
     JSON.stringify({
       day,
-      airport: airportName(ref, photoAirport(log, batch[0]!.takenAt)),
+      airport: airportName(ref, whereTaken(batch[0]!.takenAt)),
       candidates: candidates.map((c) => describe(log, ref, c)),
       photos: photos.map((f) => ({ n: batch.indexOf(f) + 1, takenAt: f.takenAt })),
       ...(closeUp ? { closeUp: true } : {}),

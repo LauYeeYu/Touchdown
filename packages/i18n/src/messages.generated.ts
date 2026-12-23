@@ -1454,7 +1454,9 @@ export interface MessageArgs {
   "cliWrite.photos.toFlag": {};
   "cliWrite.photos.chooseFlag": {};
   "cliWrite.photos.chooseNotHere": { photo: "text" };
-  "cliWrite.photos.chooseWithTo": {};
+  "cliWrite.photos.atFlag": {};
+  "cliWrite.photos.atUnknown": { code: "text" };
+  "cliWrite.photos.chooseWithTo": { option: "text" };
   "cliWrite.photos.given": { count: "number" };
   "cliWrite.photos.toRecord": { count: "number"; record: "text" };
   "cliWrite.photos.retimed": { count: "number" };
