@@ -61,6 +61,7 @@ translated word for word.
 | Thin air | Dünne Luft | 空气稀薄 | 空氣稀薄 | Said as Chinese says it, chosen by the owner. Not 高高原, the CAAC term for an airport at 2438 m or higher, as the stamp's line is 3000 m. |
 | Short hop | Katzensprung | 一步之遥 | 一步之遙 | Kept by the owner, though the idiom more often means one step from a goal. |
 | Back to yesterday | Zurück ins Gestern | 回到昨天 | 回到昨天 | "Ins Gestern", as German writes it: "nach" goes with places. |
+| Back to square one (a flight that turned back) | Zurück auf Los | 回到原点 | 回到原點 | The idiom each language has for starting again from the beginning, chosen by the owner. German's comes from board games, as the English does. |
 
 ## The CLI
 

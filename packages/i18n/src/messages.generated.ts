@@ -3504,6 +3504,8 @@ export interface MessageArgs {
   "stamps.newYear.rule": {};
   "stamps.planB.name": {};
   "stamps.planB.rule": {};
+  "stamps.squareOne.name": {};
+  "stamps.squareOne.rule": {};
   "stamps.upFront.name": {};
   "stamps.upFront.rule": {};
   "stamps.lh2222.name": {};

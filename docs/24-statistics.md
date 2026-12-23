@@ -205,7 +205,8 @@ Decided (G13). Stamps mark things done in the log: a 747 flown, an aircraft phot
 |---|---|---|
 | Red-eye | A flight that takes off between 21:00 and 01:59 and lands between 05:00 and 09:59, local times, at least 3 hours later. | flown |
 | New Year in the air | A flight in the air at midnight on 1 January at its departure or its arrival airport's time. | flown |
-| Plan B | A flight that diverted. | flown |
+| Plan B | A flight that diverted to another airport than the one it was going to. | flown |
+| Back to square one | A flight that turned back to the airport it left ([10](10-domain-model.md), "Diversions"), with the whole journey still ahead. The emblem is an aircraft at the end of its track, out and round, heading back down to where it left. | flown |
 | Up front | A flight in business or first. | flown |
 | LH2222 to Toulouse (hidden) | A flight on Lufthansa's LH2222 (or `DLH2222`) booked to Toulouse (`LFBO`), Munich's evening flight there, a favourite on Instagram for its number. Its name is English in every language. | flown |
 | Registers | Aircraft photographed from 10, 25 and 50 countries' registers, by their registrations' prefixes. Levels: 10, 25, 50. | spotted |

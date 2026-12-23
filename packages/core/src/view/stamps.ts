@@ -9,7 +9,7 @@ import type { RefIndex } from "../ref/index.ts";
 import type { Airport } from "../ref/types.ts";
 import type { Airframe, Flight, Sighting } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
-import { arrivalAirportId, flightDay, flightDistanceKm, greatCircleKm } from "../derive.ts";
+import { arrivalAirportId, flightDay, flightDistanceKm, greatCircleKm, turnedBack } from "../derive.ts";
 import { parseFlightNumber } from "../normalise/flight.ts";
 import { daysBetween, instant, localDateOf, parseDateTime } from "../time/index.ts";
 import { continentOf, SIX_CONTINENTS } from "../stamps/continents.ts";
@@ -53,6 +53,7 @@ export type StampGlyph =
   | "redEye"
   | "newYear"
   | "diverted"
+  | "squareOne"
   | "seat"
   | "fresh"
   | "factory"
@@ -426,7 +427,9 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
     return (h0 >= 21 || h0 <= 1) && h1 >= 5 && h1 <= 9 && t0 !== null && t1 !== null && t1 - t0 >= 3 * HOUR;
   });
   flightStamp("newYear", "flights", { kind: "glyph", glyph: "newYear" }, (x) => inAirAtNewYear(x.leaves, x.lands));
-  flightStamp("planB", "flights", { kind: "glyph", glyph: "diverted" }, (x) => !!x.f.divertedToAirportId);
+  // Diverted to another airport is Plan B. Back where it left is Back to square one (docs/10, "Diversions").
+  flightStamp("planB", "flights", { kind: "glyph", glyph: "diverted" }, (x) => !!x.f.divertedToAirportId && !turnedBack(x.f));
+  flightStamp("squareOne", "flights", { kind: "glyph", glyph: "squareOne" }, (x) => turnedBack(x.f));
   flightStamp("upFront", "flights", { kind: "glyph", glyph: "seat" }, (x) => x.f.cabinClass === "business" || x.f.cabinClass === "first");
   // Lufthansa's Munich to Toulouse, a favourite on Instagram for its number: LH or DLH 2222, booked to Toulouse.
   flightStamp("lh2222", "flights", { kind: "text", text: "2222" }, (x) => {

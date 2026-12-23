@@ -204,6 +204,12 @@ describe("stamps earned by one flight", () => {
     expect(b.has("patience")).toBe(false);
   });
 
+  it("tells a return from a diversion", () => {
+    const store = newStore();
+    const back = flight(store, { scheduledDate: "2024-06-01", fromAirportId: "ap_egll", toAirportId: "ap_kjfk", divertedToAirportId: "ap_egll" });
+    expect([earned(of(store).get("squareOne")), earned(of(store).get("planB"))]).toEqual([back.id, null]);
+  });
+
   it("dates Kai Tak by the flight's day", () => {
     const store = newStore();
     flight(store, { scheduledDate: "1998-07-06", fromAirportId: "ap_egll", toAirportId: "ap_vhhh" });
