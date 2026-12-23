@@ -2,6 +2,7 @@
   "action.edit": "編輯",
   "action.agentEdit": "AI助理的建議",
   "action.delete": "刪除",
+  "action.again": "再次執飛",
   "action.airframe": "飛機資料",
   "action.merge": "合併飛機",
   "action.accept": "確認無誤",

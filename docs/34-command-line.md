@@ -141,6 +141,7 @@ Decided, built. The inbox file has a version 3 (versions 1 and 2 are still read)
   "changes": [
     { "op": "edit", "table": "flights", "id": "01J…", "rev": 4, "set": { "seat": "14A" }, "clear": ["departureGate"] },
     { "op": "delete", "table": "sightings", "id": "01J…", "rev": 2 },
+    { "op": "again", "from": "01J…", "id": "01J…", "set": { "seat": "31F", "registration": "N1002X", "takeoffAt": "…" } },
     { "op": "airframe", "id": "01J…", "rev": 1, "set": { "msn": "1234" }, "clear": [] },
     { "op": "merge", "into": "01J…", "from": "01J…" },
     { "op": "accept", "ruleId": "C-FLIGHT-OVERLAP", "fingerprint": "…", "note": null },
@@ -157,6 +158,7 @@ Decided, built. The inbox file has a version 3 (versions 1 and 2 are still read)
 ```
 
 - `set` and `clear` name stored fields; a sighting's edit may carry `tags`, its full list. An edit `touchdown check log` writes carries `agent` (`claude` or `codex`): the review labels it as the agent's suggestion, and imported, each field it sets is recorded with the agent as its source and the batch with the agent that checked it ([22](22-agent-verification.md), "Records in the log").
+- An `again` change adds the flight that flew again after the flight `from` turned back, with the id given, so a `track` or `facts` change after it can name it. It keeps `from`'s booking, copied when the change is applied, so a ticket number or booking reference never travels in it; `set` gives the rest, as an edit's does. The review shows it as Flew again, named as the flight it flew again for, with each of its values. It is done once the log has a flight with its id.
 - A `track` change carries the whole track, at most 2,000 points, each `[unix seconds, lat, lon, altitude ft, ground speed kt, heading]` (the last three may be null), and its distance along every point of the file. It replaces the flight's track; one the flight has already is done.
 - A `facts` change names its aircraft by `id`, or by `flightId`, a flight it flew: the aircraft that flight has when the change is applied. Changes apply in order, so an edit before it in the same file can give the flight the aircraft first, as `edit --fr24` writes them ("Changing", above). Without that edit, a flight with no aircraft leaves the facts out.
 - `rev` is the record's version the change was made against. If the record changed after that (in the web app, or by another import), the review says so and leaves the record alone unless the user takes the change; taken, it changes only the fields it names. A change whose values the log has already is done, and a file whose changes are all done leaves the inbox.

@@ -1,7 +1,7 @@
 // Changes to what is in the log already, made on the command line and imported only after a review (docs/34,
 // "Change files"): edits, deletions, aircraft facts and merges, accepted and reopened findings, suggested fixes,
 // undone imports, family choices, settings, saved Statistics views, facts looked up for an aircraft, a flight's
-// recorded track, added, replaced or removed, and the user's photos: one put with another record (another aircraft on
+// recorded track, added, replaced or removed, the flight that flew again after it turned back, and the user's photos: one put with another record (another aircraft on
 // it), taken off a record, or made a record's first. They travel in an inbox file (version 3) and are applied with the
 // same code as the web app's own changes (edit.ts), as one import batch that can be undone like any other.
 
@@ -15,7 +15,7 @@ import { normaliseAircraft } from "../normalise/record.ts";
 import type { RefIndex } from "../ref/index.ts";
 import { checkAll } from "../rules/check.ts";
 import { RULES, type Finding } from "../rules/types.ts";
-import { AIRFRAME_STATUSES, CABIN_CLASSES, FLIGHT_REASONS, PHASES, SEAT_POSITIONS, TABLES, TRACK_PROVIDERS, type Flight, type Row, type Settings, type Sighting, type TableName } from "../schema/tables.ts";
+import { AIRFRAME_STATUSES, CABIN_CLASSES, FLIGHT_REASONS, PHASES, SEAT_POSITIONS, TABLES, TRACK_PROVIDERS, type Flight, type FlightValues, type Row, type Settings, type Sighting, type TableName } from "../schema/tables.ts";
 import { isValidDate, isValidDateTime } from "../schema/validate.ts";
 import { Store, type Change } from "../store.ts";
 import { instant, parseClock, parseDateTime, toUtcIso, toZoned, zonedDateTime, zonedInstants } from "../time/index.ts";
@@ -37,6 +37,12 @@ export type InboxChange =
   /** `agent`: the agent that suggested the edit (`touchdown check log`), recorded as its values' source. */
   | { op: "edit"; table: RecordTable; id: string; rev: number; set: Record<string, string | number | boolean | null>; clear: string[]; tags?: string[]; phases?: string[]; agent?: "claude" | "codex" }
   | { op: "delete"; table: RecordTable; id: string; rev: number }
+  /**
+   * The flight that flew again after the flight `from` turned back (docs/10, "Diversions"): a new flight with the id
+   * given, so the changes after it can name it. It keeps `from`'s booking (BOOKING_FIELDS), copied when the change is
+   * applied, so its ticket number and booking reference never travel in the file. `set` gives the rest, as an edit's.
+   */
+  | { op: "again"; from: string; id: string; set: Record<string, string | number | boolean | null> }
   | { op: "airframe"; id: string; rev: number; set: Record<string, string | null>; clear: string[] }
   | { op: "merge"; into: string; from: string }
   | { op: "accept"; ruleId: string; fingerprint: string; note: string | null }
@@ -104,7 +110,7 @@ export function factsAircraftId(store: Store, c: Extract<InboxChange, { op: "fac
 }
 
 export type ChangeOp = InboxChange["op"];
-export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime", "picture"];
+export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "again", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime", "picture"];
 
 const MEASURES = ["records", "aircraft", "distance", "time"] as const;
 
@@ -199,6 +205,14 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
         if (c.tags !== undefined && (c.table !== "sightings" || !Array.isArray(c.tags) || c.tags.length > 20 || c.tags.some((t) => typeof t !== "string" || !TAG_RE.test(t)))) return bad(t("importer.changes.tags"));
         if (c.phases !== undefined && (c.table !== "sightings" || !Array.isArray(c.phases) || c.phases.some((p) => !(PHASES as readonly unknown[]).includes(p)))) return bad(t("importer.changes.phases"));
         if (c.agent !== undefined && c.agent !== "claude" && c.agent !== "codex") return bad(t("importer.changes.agent"));
+        break;
+      }
+      case "again": {
+        if (keys(["from", "id", "set"]).length) return bad(t("importer.changes.unexpectedKeys"));
+        if (!isId(c.from) || !isId(c.id) || c.from === c.id) return bad(t("importer.changes.malformed"));
+        const set = c.set as Record<string, unknown>;
+        if (!set || typeof set !== "object" || Array.isArray(set)) return bad(t("importer.changes.setNotObject"));
+        for (const [k, v] of Object.entries(set)) if (!EDITABLE.flights.has(k) || !isValue(v)) return bad(t("importer.changes.cannotSet", { field: k }));
         break;
       }
       case "airframe": {
@@ -493,6 +507,27 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
   return { change: { op: "edit", table: "flights", id: f.id, rev: f.rev, set: d.set as Record<string, string | number | boolean | null>, clear: d.clear }, notes };
 }
 
+/**
+ * A flight's booking: what the flight that flew again after it turned back keeps (docs/10, "Diversions"). The airline
+ * and flight number, the airports and the timetable, the cabin, fare and reason, the ticket and booking reference. Not
+ * the aircraft, the times, the seat, the gate or the notes, which are the new flight's own.
+ */
+export const BOOKING_FIELDS = ["scheduledDate", "flightNumber", "airlineId", "airlineRaw", "operatingAirlineId", "fromAirportId", "fromRaw", "toAirportId", "toRaw", "departureScheduledAt", "arrivalScheduledAt", "cabinClass", "bookingClass", "fareBrand", "reason", "ticketNumber", "bookingRef"] as const;
+
+/** A flight's booking, its private values included when the flight is read with them. */
+export const bookingOf = (f: Flight): Partial<Flight> => Object.fromEntries(BOOKING_FIELDS.map((k) => [k, f[k] ?? null]));
+
+/**
+ * The flight that flew again after `from` turned back, with the id given, from fields named as `edit` names them: read
+ * as an edit of a flight that has only the booking, so its times are read on the booking's date at its airports.
+ */
+export function againChange(store: Store, ref: RefIndex, from: Flight, id: string, input: EditInput): Built<Extract<InboxChange, { op: "again" }>> {
+  const booked = { ...bookingOf(from), ticketNumber: null, bookingRef: null, id, rev: 0 } as Flight;
+  const edit = flightEdit(store, ref, booked, input);
+  if ("error" in edit) return edit;
+  return { change: { op: "again", from: from.id, id, set: edit.change.set }, notes: edit.notes };
+}
+
 /** An edit of a sighting from fields named as `add` names them, with the web app's others (time, spot, photos, tags). */
 export function sightingEdit(store: Store, ref: RefIndex, s: Sighting, input: EditInput): Built<Extract<InboxChange, { op: "edit" }>> {
   const unknown = unknownFields(input, SIGHTING_EDIT_FIELDS);
@@ -655,6 +690,11 @@ export function changeStatus(store: Store, ref: RefIndex, c: InboxChange, findin
       if (same && sameTags && samePhases) return done(t("importer.status.same"));
       return cur.rev !== c.rev ? { status: "changed", note: t("importer.status.editChanged") } : ok;
     }
+    case "again": {
+      const added = store.peek("flights", c.id);
+      if (added) return added.deleted ? { status: "missing", note: t("importer.status.againDeleted") } : done(t("importer.status.againAdded"));
+      return store.get("flights", c.from) ? ok : { status: "missing", note: t("importer.status.flightGone") };
+    }
     case "delete": {
       const cur = store.get(c.table, c.id);
       if (!cur) return done(t("importer.status.gone"));
@@ -770,6 +810,13 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
         const recordedAt = toUtcIso(opts.now ?? Date.now());
         for (const field of [...Object.keys(c.set), ...c.clear].filter((f) => !f.endsWith("Raw"))) store.insert("field_provenance", { ownerTable: c.table, ownerId: c.id, field, source: "agent", detail: c.agent, recordedAt });
       }
+      return null;
+    }
+    case "again": {
+      const from = store.get("flights", c.from);
+      if (!from) return null;
+      // The booking as the flight that turned back has it now, its private values with it, then the new flight's own.
+      saveFlight(store, ref, { ...bookingOf(withPrivate(store, from)), ...c.set } as Partial<FlightValues>, undefined, { ...opts, plan: true, newId: c.id });
       return null;
     }
     case "delete":

@@ -174,6 +174,8 @@
   "status.factsMismatch": "這些資料已不符合你的紀錄：{reason}。",
   "status.factsSame": "這架飛機已有這些資料，或已有你自己填的值，你的值會保留。",
   "status.flightGone": "這個航班已不在日誌中。",
+  "status.againAdded": "這個航班已在日誌中。",
+  "status.againDeleted": "這個航班曾被加入日誌，之後又被刪除。",
   "status.flightNoAircraft": "這個航班在日誌中沒有對應的飛機。",
   "status.trackSame": "這個航班已有這條軌跡。",
   "status.noTrack": "這個航班沒有軌跡。",

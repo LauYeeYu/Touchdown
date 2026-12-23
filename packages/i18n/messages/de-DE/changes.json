@@ -2,6 +2,7 @@
   "action.edit": "Bearbeiten",
   "action.agentEdit": "Vorschlag des Agenten",
   "action.delete": "Löschen",
+  "action.again": "Erneut geflogen",
   "action.airframe": "Flugzeugdaten",
   "action.merge": "Flugzeuge zusammenführen",
   "action.accept": "Das stimmt",

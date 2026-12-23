@@ -225,6 +225,7 @@ export function aircraftTitle(store: Store, ref: RefIndex, id: string): string {
 const ACTION: Record<InboxChange["op"], MessageKey> = {
   edit: "changes.action.edit",
   delete: "changes.action.delete",
+  again: "changes.action.again",
   airframe: "changes.action.airframe",
   merge: "changes.action.merge",
   accept: "changes.action.accept",
@@ -354,6 +355,10 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
           p.title = recordTitle(shown, ref, c.table, c.id, o.codes);
           before = rowOf(c.table, c.id);
           break;
+        case "again":
+          // Named as the flight it flew again for, whose booking it keeps.
+          p.title = recordTitle(shown, ref, "flights", c.from, o.codes);
+          break;
         case "track":
         case "removeTrack":
           p.title = recordTitle(shown, ref, "flights", c.flightId, o.codes);
@@ -463,6 +468,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         // A field none of those lines shows (one added later, a value as typed): named as stored, so a change never shows nothing.
         if (!p.lines.length) p.lines = storedLines(before, after, [...Object.keys(c.set), ...c.clear], o);
       }
+      if (active && c.op === "again") p.lines = lines(FLIGHT_SHOW, null, ctx(shown), rowOf("flights", c.id), ctx(shown));
       if (active && c.op === "facts") {
         // Merged, the facts went on the other aircraft: shown on it.
         const hexAfter = hexOf(shown, c.facts.registration);

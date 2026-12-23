@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   phasesOf,
+  againChange,
   airframeEdit,
   applyChanges,
   checkAll,
@@ -14,6 +15,7 @@ import {
   tagsOf,
   undoImport,
   type InboxChange,
+  privateOf,
   viewFilters,
 } from "../src/index.ts";
 import { planChanges } from "../src/view/index.ts";
@@ -325,6 +327,47 @@ describe("importing a change file", () => {
     // A user's own edit is still the user's.
     const own = applyChanges(store, ref, [{ op: "edit", table: "sightings", id: sighting.id, rev: store.get("sightings", sighting.id)!.rev, set: { livery: "Star Alliance" }, clear: [] }], () => true, { fileName: "edit.json", now: NOW + 1000 });
     expect(store.get("import_batches", own.batchId)!.agentChecker).toBe("none");
+  });
+});
+
+describe("the flight that flew again after it turned back", () => {
+  const AGAIN = "01JAGA1NAGA1NAGA1NAGA1NAGA";
+
+  it("keeps the booking, its ticket number included, takes its own aircraft, times and seat, and undoes as one", () => {
+    const { ref, store, flight } = aLog();
+    const back = flightEdit(store, ref, flight, { divertedTo: "LHR", landing: "11:50" });
+    if ("error" in back) throw new Error(back.error);
+    const again = againChange(store, ref, flight, AGAIN, { registration: "G-ZZZB", typeCode: "B77W", takeoff: "2025-03-14T18:00Z", landing: "2025-03-15T01:10Z", seat: "30K" });
+    if ("error" in again) throw new Error(again.error);
+    // Its own values only: the booking is copied when it is applied, so the ticket number is not in the file.
+    expect(again.change).toMatchObject({ op: "again", from: flight.id, id: AGAIN });
+    expect(again.change.set).toMatchObject({ registration: "G-ZZZB", typeCode: "B77W", seat: "30K", takeoffAt: "2025-03-14T18:00+00:00", landingAt: "2025-03-14T21:10-04:00" });
+    expect(again.change.set).not.toHaveProperty("flightNumber");
+    expect(JSON.stringify(again.change)).not.toContain("0019990000001");
+    expect(readChanges([again.change])).toMatchObject({ changes: [{ op: "again" }] });
+    expect(readChanges([{ ...again.change, set: { airframeId: "x" } }])).toMatchObject({ error: expect.stringMatching(/airframeId cannot be set/) });
+    expect(readChanges([{ ...again.change, id: flight.id }])).toMatchObject({ error: expect.stringMatching(/malformed/) });
+
+    const plan = planChanges(store, ref, [back.change, again.change]);
+    expect(plan.changes[1]).toMatchObject({ action: "Flew again", title: "BA9001 · 14 Mar 2025 · LHR → JFK", status: "pending" });
+    const lines = plan.changes[1]!.lines.map((l) => [l.label, l.before, l.after]);
+    expect(lines).toContainEqual(["Seat", "", "30K"]);
+    expect(lines).toContainEqual(["Ticket number", "", "added"]);
+    expect(JSON.stringify(plan)).not.toContain("0019990000001");
+
+    const r = applyChanges(store, ref, [back.change, again.change], () => true, { fileName: "edit-1.json", now: NOW });
+    expect(r).toMatchObject({ applied: 2, skipped: 0 });
+    const added = store.get("flights", AGAIN)!;
+    expect(added).toMatchObject({ flightNumber: "BA9001", fromAirportId: "ap_egll", toAirportId: "ap_kjfk", divertedToAirportId: null, seat: "30K", departureGate: null, registration: "G-ZZZB" });
+    expect(privateOf(store, AGAIN).ticketNumber).toBe("0019990000001");
+    expect(store.get("flights", flight.id)).toMatchObject({ divertedToAirportId: "ap_egll", seat: "12A" });
+    // One ticket, one segment: the flight that flew again is the next leg of the one that turned back.
+    expect(checkAll(store, ref).map((f) => f.ruleId)).not.toContain("C-DUP-TICKET");
+    expect(planChanges(store, ref, [again.change]).changes[0]).toMatchObject({ status: "done", note: "This flight is in the log already." });
+
+    undoImport(store, ref, r.batchId);
+    expect(store.get("flights", AGAIN)).toBeNull();
+    expect(planChanges(store, ref, [again.change]).changes[0]).toMatchObject({ status: "missing", note: "This flight was added, then deleted." });
   });
 });
 

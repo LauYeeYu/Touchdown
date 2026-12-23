@@ -2,6 +2,7 @@
   "action.edit": "Edit",
   "action.agentEdit": "The agent's suggestion",
   "action.delete": "Delete",
+  "action.again": "Flew again",
   "action.airframe": "Aircraft facts",
   "action.merge": "Merge aircraft",
   "action.accept": "This is right",

@@ -334,6 +334,7 @@ export interface MessageArgs {
   "changes.action.edit": {};
   "changes.action.agentEdit": {};
   "changes.action.delete": {};
+  "changes.action.again": {};
   "changes.action.airframe": {};
   "changes.action.merge": {};
   "changes.action.accept": {};
@@ -2518,6 +2519,8 @@ export interface MessageArgs {
   "importer.status.factsMismatch": { reason: "text" };
   "importer.status.factsSame": {};
   "importer.status.flightGone": {};
+  "importer.status.againAdded": {};
+  "importer.status.againDeleted": {};
   "importer.status.flightNoAircraft": {};
   "importer.status.trackSame": {};
   "importer.status.noTrack": {};

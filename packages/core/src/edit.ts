@@ -33,6 +33,8 @@ export interface EditOptions {
    * come at `now`, so an edit once its time has passed confirms it (docs/31, "Planned flights").
    */
   plan?: boolean;
+  /** The id a new flight gets: one a change file gave it, so the changes after it can name it. Else a new one. */
+  newId?: string;
 }
 
 /** The normalised record, with the fields to keep as the values give them. */
@@ -91,7 +93,7 @@ export function saveFlight(store: Store, ref: RefIndex, values: Partial<FlightVa
       keepHistory(store, "flights", id, opts);
       if (Object.keys(given).length) keepHistory(store, "flight_private", id, opts);
       row = store.update("flights", id, v);
-    } else row = store.insert("flights", { sourceKind: "manual", ...v });
+    } else row = store.insert("flights", { sourceKind: "manual", ...v }, opts.newId);
     if (Object.keys(given).length || row.ticketNumber != null || row.bookingRef != null) setPrivate(store, row.id, given);
     const resolved = resolveAirframes(store, ref);
     return { row: store.get("flights", row.id)!, resolved };
