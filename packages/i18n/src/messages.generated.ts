@@ -1533,6 +1533,10 @@ export interface MessageArgs {
   "cliWrite.fr24Edit.kept": { name: "text"; path: "text" };
   "cliWrite.fr24Edit.noTrack": { flight: "text"; problem: "text" };
   "cliWrite.fr24Edit.notThisFlight": { flight: "text"; problem: "text" };
+  "cliWrite.fr24Edit.again": { flight: "text" };
+  "cliWrite.fr24Edit.againUnused": {};
+  "cliWrite.fr24Edit.againField": { value: "text" };
+  "cliWrite.fr24Edit.againPrivate": {};
   "cliWrite.fr24Edit.download.noChrome": {};
   "cliWrite.fr24Edit.download.noMenu": {};
   "cliWrite.fr24Edit.download.noCsv": {};

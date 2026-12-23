@@ -78,16 +78,37 @@ export function fr24FlightRows(page: Fr24FlightPage): Fr24FlightRow[] {
     });
 }
 
+/** A flight's airport codes, IATA and ICAO, as the page's rows give them. */
+const codesOf = (id: string | null, ref: RefIndex) => [ref.airport(id)?.iata, ref.airport(id)?.icao].filter((c): c is string => !!c);
+
+/** The rows of a flight's day between its airports. */
+const dayRows = (rows: Fr24FlightRow[], f: Flight, ref: RefIndex) => {
+  const [from, to] = [codesOf(f.fromAirportId, ref), codesOf(f.toAirportId, ref)];
+  return rows.filter((r) => r.date === f.scheduledDate && r.from.some((c) => from.includes(c)) && r.to.some((c) => to.includes(c)));
+};
+
+/** Whether a row's flight came back to the airport it left. */
+export const turnedBackRow = (row: Fr24FlightRow) => {
+  const to = divertedTo(row);
+  return !!to && row.from.includes(to);
+};
+
 /**
  * The row of a flight: on its date, from and to the airports it was going between. Of several (a flight that diverted
- * or turned back keeps its timetable's row beside the one that flew), the one that flew with a track comes first.
+ * or turned back keeps its timetable's row beside the one that flew), the one that flew with a track comes first. A
+ * flight that turned back flew before the flight that flew again after it, so the row that turned back is the booked
+ * flight's, unless `onward`: the log has that return already, and this is the flight after it.
  */
-export function fr24RowOf(rows: Fr24FlightRow[], f: Flight, ref: RefIndex): Fr24FlightRow | null {
-  const codes = (id: string | null) => [ref.airport(id)?.iata, ref.airport(id)?.icao].filter((c): c is string => !!c);
-  const from = codes(f.fromAirportId);
-  const to = codes(f.toAirportId);
-  const day = rows.filter((r) => r.date === f.scheduledDate && r.from.some((c) => from.includes(c)) && r.to.some((c) => to.includes(c)));
-  return day.find((r) => flown(r) && r.track) ?? day.find(flown) ?? day[0] ?? null;
+export function fr24RowOf(rows: Fr24FlightRow[], f: Flight, ref: RefIndex, opts: { onward?: boolean } = {}): Fr24FlightRow | null {
+  const day = dayRows(rows, f, ref);
+  const flew = day.filter((r) => flown(r) && r.track);
+  return (opts.onward ? flew.find((r) => !turnedBackRow(r)) : flew.find(turnedBackRow)) ?? flew[0] ?? day.find(flown) ?? day[0] ?? null;
+}
+
+/** After the row `back`, which turned back, the row of the flight that flew again: another of its day that flew on, with a track. */
+export function againRowOf(rows: Fr24FlightRow[], back: Fr24FlightRow, f: Flight, ref: RefIndex): Fr24FlightRow | null {
+  if (!turnedBackRow(back)) return null;
+  return dayRows(rows, f, ref).find((r) => r.id !== back.id && r.track && flown(r) && !turnedBackRow(r)) ?? null;
 }
 
 export const landed = (row: Fr24FlightRow) => /^landed\b/i.test(row.status);

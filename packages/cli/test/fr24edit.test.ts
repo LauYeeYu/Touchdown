@@ -150,6 +150,44 @@ describe("edit --fr24", () => {
     expect(changes[0]).toMatchObject({ op: "edit", id: f.id, set: { divertedToAirportId: "ap_kbos", takeoffAt: "2026-03-01T09:02-05:00", landingAt: "2026-03-01T10:02-05:00" } });
   });
 
+  it("adds the flight that flew again after a return, with the booking, its own aircraft, times, track and the seat given", async () => {
+    const { store, flight } = aLog();
+    const f = flight("2026-03-01");
+    const AGAIN = "01JAGA1NAGA1NAGA1NAGA1NAGA";
+    // The page lists the flight that flew again first: the booked flight is still the one that turned back.
+    const rows = [row({ id: "202", registration: "N1002X", status: "Landed 6:05 PM" }), row({ id: "201", status: "Diverted to BOS" }), row({ id: "200", status: "Scheduled", track: false })];
+    const tracks = { "201": csvBack("2026-03-01T14:02:30Z"), "202": csv("2026-03-01T22:02:30Z") };
+    const lines: string[] = [];
+    const { changes, notes } = await fr24FlightChanges(store, ref, [f], source(rows, tracks), [lookup], (l) => lines.push(l), { again: { seat: "14C" }, newId: () => AGAIN });
+    expect(notes).toEqual([]);
+    expect(changes.map((c) => c.op)).toEqual(["edit", "track", "facts", "again", "track"]);
+    expect(changes[0]).toMatchObject({ op: "edit", id: f.id, set: { divertedToAirportId: "ap_kbos", registration: "N1001X" } });
+    // Eight hours late, its track still fits: by its day, not the timetable it was late on.
+    expect(changes[3]).toEqual({ op: "again", from: f.id, id: AGAIN, set: expect.objectContaining({ registration: "N1002X", typeCode: "A21N", model: "A321-271NX", seat: "14C", takeoffAt: "2026-03-01T17:02-05:00", landingAt: "2026-03-01T18:02-05:00" }) });
+    expect(changes[4]).toMatchObject({ op: "track", flightId: AGAIN });
+    expect(lines).toContain("DL9001@2026-03-01, flown again: N1002X (A21N), Landed 6:05 PM.");
+    expect(readChanges(JSON.parse(JSON.stringify(changes)))).toEqual({ changes: JSON.parse(JSON.stringify(changes)) });
+
+    expect(applyChanges(store, ref, changes, () => true, { fileName: "edit-made-up.json" })).toMatchObject({ applied: 5, skipped: 0 });
+    const added = store.get("flights", AGAIN)!;
+    expect(added).toMatchObject({ flightNumber: "DL9001", toAirportId: "ap_kjfk", divertedToAirportId: null, seat: "14C", departureScheduledAt: "2026-03-01T09:00-05:00", registration: "N1002X" });
+    expect(store.all("tracks").map((t) => t.flightId).sort()).toEqual([AGAIN, f.id].sort());
+
+    // Run again on either, each takes its own row, and neither adds the flight again.
+    for (const [g, id] of [[store.get("flights", f.id)!, "201"], [added, "202"]] as const) {
+      expect(fr24RowOf(rows, g, ref, { onward: g.id === AGAIN })?.id).toBe(id);
+      const next = await fr24FlightChanges(store, ref, [g], source(rows, tracks), [lookup], () => {}, { newId: () => "01JNOTUSEDNOTUSEDNOTUSED00" });
+      expect(next.changes.map((c) => c.op)).not.toContain("again");
+    }
+  });
+
+  it("says so when --again finds no flight that flew again", async () => {
+    const { store, flight } = aLog();
+    const { changes, notes } = await fr24FlightChanges(store, ref, [flight("2026-03-01")], source([row()], { "100": csv("2026-03-01T14:02:30Z") }), [lookup], () => {}, { again: { seat: "14C" } });
+    expect(changes.map((c) => c.op)).toEqual(["edit", "track", "facts"]);
+    expect(notes).toEqual(["--again was not used: Flightradar24 shows no flight that turned back and flew again that day."]);
+  });
+
   it("takes nothing of a flight whose row is missing, not landed, or whose track is another flight's, and the aircraft alone without a track", async () => {
     const { store, flight } = aLog();
     const [missing, scheduled, otherDay, noTrack] = [flight("2026-02-27"), flight("2026-03-02"), flight("2026-03-01"), flight("2026-03-03")];
