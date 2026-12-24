@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-24",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -24,6 +24,16 @@
 ["ap_wime","terminal","Terminal Bandar Udara Aek Godang","efpGoxz}QRgAUEQfARD",null],
 ["ap_wime","taxiway",null,"unpGk}z}Q~C|@",null],
 ["ap_wime","taxiway",null,"ygpGy}z}QNc@EMmDaA",null],
+["ap_wimf","area",null,"_|uDwjp~QrEdK}{@~a@yArFwCg@iZzN{HkOnAyIx_@uQnDdFtQoIhAfBfd@oV",null],
+["ap_wimf","apron",null,"gnxDy|n~Q~C{Ar@vA_DzAs@wA",null],
+["ap_wimf","terminal",null,"enxDg~n~Q`CiA{@kBaChAz@jB",null],
+["ap_wimf","taxiway",null,"gjxDivn~QTJN?",null],
+["ap_wimf","taxiway",null,"mjxDcun~QDO?U",null],
+["ap_wimf","taxiway",null,"sixDw}n~QuAp@IJARlAzC",null],
+["ap_wimi","area",null,"utzL_s}tQlE|BxNq^pJhBac@tcAeFyBtJiReJoEtBuFfDaF",null],
+["ap_wimi","apron",null,"eyzLyb}tQdA_ChCfAmA~BaCgA",null],
+["ap_wimi","terminal",null,"{yzLme}tQ`@_AXJ_@`A[M",null],
+["ap_wimi","taxiway",null,"cozLa~|tQsFgCj@wA",null],
 ["ap_wimk","area",null,"acxTedhyQGGEMBeEJqBLkGH}BGYk@_A?IBIzBsB`Aa@nCQnBWrQVbANt@^p@m@`FBfAWvAQ^K~A?jCJzAd@`Af@WfUsJv@m@g@Wi@u@{@a@QW@SFmAbAcEtDbEdElyAp~AJC\\Tx@|@Nf@AFw@~@[n@[fA?d@UvA]R[Oe@WOUKYs@aAm@Ig@Ju@j@]\\G`@_Ax@WNc@EU]?WdAkB^a@LWPmAAcBM_@c@s@{@m@cDk@?IQAAK_Ai@gE{Es@a@kCaDSMa@Ee@c@m@w@eLeMFo@mF_EYy@gBiByBaBcJkK{GnGSSi@h@MvCoBqB_Au@oAQCf@_DKwB@y@w@a@Em@`@mCFHmE?qC?GF??MGAI]mBGAgBSaCmAmA?IUWQEWY@YhAgA}AiBsBsBy@eAOCOH@aABKf@g@n@@RPPOyAqAq@U",null],
 ["ap_wimk","apron",null,"a{vTkvhyQjGzGtBoBsAyAn@o@VVl@k@iAmAu@p@VT_@\\yCaDaCzB",null],
 ["ap_wimk","apron",null,"ghwTcqgyQoWuXz@w@zBDlUvVuBnB",null],

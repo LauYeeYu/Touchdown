@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-24",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -191,6 +191,15 @@
 ["ap_wido","taxiway",null,"}lxVmxotSB{AFMNEpDBROBSHsKEYUc@a@WWC",null],
 ["ap_wido","taxiway",null,"}t{VqpptSY`@GQUQ",null],
 ["ap_wido","taxiway",null,"}{yVedptSNHPX",null],
+["ap_wiod","area",null,"w}vCk|`xS}DuO_jAvYuBmIuIxB|B~IgaArVpEfQpw@eS`E~Oli@cNyEeRxs@yQ",null],
+["ap_wiod","apron",null,"wlyCc{_xSdDcAp@xBgDbAo@yB",null],
+["ap_wiod","terminal","Terminal Bandara Singkawang","cdyCus_xSr@SWaAp@QX`AbAWGY`@K_@wAmJdC`@vAzA_@IYNEFVr@QFV",null],
+["ap_wiod","taxiway",null,"aywCsz`xSZCzALNAZKPQAYQI",null],
+["ap_wiod","taxiway",null,"cpyCwe`xSzBfITL~A]JBHJLf@EVKFaAVI?OK]gA",null],
+["ap_wiod","taxiway",null,"ixxCko`xS|@eANGh@ILBJRCTOLo@?",null],
+["ap_wiod","taxiway",null,"kxzCix_xS_AjAi@PS?MICQHO",null],
+["ap_wiod","taxiway",null,"mqyCif`xSV@PN",null],
+["ap_wiod","taxiway",null,"qoyC_g`xSMLCX",null],
 ["ap_wisa","area",null,"onbEcdqxS|AnAdByBEGxAgBg@_@hDqEv@iDDo@PYzK_f@cD@aK~c@D\\gA~CuC~El@h@uDtF",null],
 ["ap_wisa","apron",null,"kibE_hqxSn@Xo@zAo@Wn@}A",null],
 ["ap_wisa","taxiway",null,"gjbE{eqxS@DXHXm@AEWQ",null],

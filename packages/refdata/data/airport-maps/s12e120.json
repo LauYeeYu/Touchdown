@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-24",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -64,6 +64,15 @@
 ["ap_watl","taxiway",null,"p`oq@uovmVXSPE",null],
 ["ap_watl","taxiway",null,"xcoq@cpvmVLK@Q",null],
 ["ap_watl","taxiway",null,"z`oq@qqvmVPZ~ATLIBQ",null],
+["ap_watr","area",null,"|xv`A_bdnVwHeBtBuDgB{A}IZa@[_BbC{BkAuCqCuDgAuAgAjAoAfBsA{L_KKU_IuHQIaAsBn@yALOwG_GmMsKjBmBbAaC~^n[`BrBXE`A~@REp@zA|ChA`KjIjVzS`@tB?r@Rb@yAbCc@d@",null],
+["ap_watr","terminal",null,"`}u`AapdnVeA}@`@e@PNJK\\XKLRP_@d@",null],
+["ap_watr","terminal",null,"|wu`AwydnV`Av@NQaAy@OR",null],
+["ap_watr","taxiway",null,"d}u`AkudnVBOp@{@LA",null],
+["ap_watr","taxiway",null,"f|u`AivdnVBOn@w@HCD@z@r@P?",null],
+["ap_watr","taxiway",null,"tdv`AuzdnVYBcBrB",null],
+["ap_watr","taxiway",null,"t~u`AotdnVBP^ZJAv@cAAIa@_@AK",null],
+["ap_watr","taxiway",null,"v`v`A}vdnViAnAeA{@",null],
+["ap_watr","taxiway",null,"zcv`AqzdnV?SEK",null],
 ["ap_wats","area",null,"jn`_AestfV}O{y@xAWlLbj@hEaAtAjKaBjGwCfBOmD",null],
 ["ap_wats","apron",null,"`r`_Aq_ufV_@eBfAU^dBgAT",null],
 ["ap_wats","terminal",null,"~r`_Ak|tfVXGEWYHDT",null],
@@ -137,6 +146,11 @@
 ["ap_watu","taxiway",null,"pt`z@ubh}U`AsANGR@FJCR",null],
 ["ap_watu","taxiway",null,"tk_z@u`g}UME",null],
 ["ap_watu","taxiway",null,"vh_z@aig}USMa@C",null],
-["ap_watu","taxiway",null,"|g_z@oag}UHDZr@?J",null]
+["ap_watu","taxiway",null,"|g_z@oag}UHDZr@?J",null],
+["ap_watw","area",null,"`bar@ipkpVeM{EgGaBoBc@eDgAgLaFaLgFFQAGeHkCaBcAr@aBvB\\lA\\dGbCL?rIpDbVtInDzAlBcD~@l@BC|@p@BEz@p@OV~CrA]t@xD`BoBjBq@fA",null],
+["ap_watw","apron",null,"~v`r@g}kpVjBt@\\aAkBu@]`A",null],
+["ap_watw","terminal","Bandara Wunopito Lewoleba","v{`r@u~kpVFDJSEGIGCD}@q@CBCCKLFDCB^PGJHDBEHDBCXP",null],
+["ap_watw","taxiway",null,"hu`r@uzkpVNEd@kAh@TM?OHWr@DRo@U",null],
+["ap_watw","taxiway",null,"nu`r@wykpVjA_DHEDAbBr@FNOZGBqAe@a@BOL",null]
   ]
 }

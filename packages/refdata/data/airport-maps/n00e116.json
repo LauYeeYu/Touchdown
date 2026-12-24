@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-24",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -46,6 +46,18 @@
 ["ap_waqk","taxiway",null,"mufKs|smUQ[a@]KEu@C",null],
 ["ap_waqk","taxiway",null,"uwfKqbtmU?h@EPGR_@h@",null],
 ["ap_waqk","taxiway",null,"w`gKaxsmUnAkC`@Y",null],
+["ap_waqm","area",null,"qnzTyiyfUpEiGnfAbkAcEvDw_@_`@cA~@}@y@mBdBRPQhDwImIrAuAe@e@fB}APL~AuAg\\i]",null],
+["ap_waqm","apron",null,"_hyTeaxfUs@p@qFqFr@q@pFpF",null],
+["ap_waqm","terminal","Terminal Bandara RA. Bessing","iqyTq_xfUd@e@|@|@e@d@}@}@",null],
+["ap_waqm","taxiway",null,"mkyTckxfU@M",null],
+["ap_waqm","taxiway",null,"mkyTckxfULA",null],
+["ap_waqm","taxiway",null,"oeyTeexfU?M",null],
+["ap_waqm","taxiway",null,"oeyTeexfUJ?",null],
+["ap_waqm","taxiway",null,"qgyTigxfUAQ",null],
+["ap_waqm","taxiway",null,"qgyTigxfURB",null],
+["ap_waqm","taxiway",null,"wnyT_hxfUhBcB",null],
+["ap_waqm","taxiway",null,"yhyT_bxfUhBeB",null],
+["ap_waqm","taxiway",null,"}jyTcdxfUjBeB",null],
 ["ap_waqq","area",null,"wtiSyprlUdRRbACp@~@VHdIr@~GrMDNA^GTKJuCpArBfExAk@?Rb@JP\\VOn@jAPIR^QJr@nAOHx@`BfA|CNGP`@It@q@Zh@xASNXh@GBFNe@Ts@Y_F~BxDrHj@[HNi@\\rV|d@JGBLnBeA~CbGGFFLcBdAVp@iBfAaCpAiIcOu\\go@}EjD_ANcA@gDO[Dq@`@MDYGYBSLo@t@i@P_BZ{DjBeAqAaBt@{Fm@}Aq@gAqA}FyQ`MyGm@wA`EkCjDkBmAeCpEcBLQH[q@oDm@cEIcD",null],
 ["ap_waqq","apron",null,"egiSqtplUeH}MpBgAIMt@_@nHhNgDhB",null],
 ["ap_waqq","apron",null,"mqhSiiqlUiHeNhBaA~CdGjAm@rB|DdAk@|IxPuC|AiIwOcB|@",null],

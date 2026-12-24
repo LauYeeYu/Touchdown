@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-24",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -44,6 +44,11 @@
 ["ap_ypkg","taxiway",null,"pd{zDyuidVuCD",null],
 ["ap_ypkg","taxiway",null,"pn|zDeaidVwNwEEUtCqMNcE",null],
 ["ap_ypkg","taxiway",null,"xu{zDuxidV{@v@oAIo@aA",null],
+["ap_yscd","area",null,"lccwD_ctiVjMgHlt@`tBxGnNtArAjAlCkPnHkE_Pa]}bAmEtBmBqFs@]YcAj@qA|CkAFQEUNGeDkJsBgBc@}@CaADkAsDoI}EaI",null],
+["ap_yscd","apron",null,"~tcwDktriVzB`G~Au@RqCUm@aBm@UOaBp@",null],
+["ap_yscd","terminal",null,"fscwDorriVd@YHVi@REQ",null],
+["ap_yscd","taxiway",null,"hbdwD{vriVqEvB",null],
+["ap_yscd","taxiway",null,"x{cwD_triVZGjBcAP_@@Yp@lBKMSG[@mB`AMVUm@",null],
 ["ap_ysrd","area",null,"pqqpD_pnjVzaAvdCsJtGeAkDoAb@oBiA}DqLcIiDcDqHhA{Isj@_uAlNqI",null],
 ["ap_ysrd","terminal","Sunrise Dam Airport","rorpDu`kjVUa@TMXr@IDGMGB",null],
 ["ap_ysrd","taxiway",null,"lzrpDeikjVsFbD",null],

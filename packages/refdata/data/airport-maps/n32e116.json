@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-24",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -377,6 +377,18 @@
 ["ap_zsya","taxiway",null,"{rweEiqtyU{ByQGQc@E",null],
 ["ap_zsya","taxiway",null,"{tueEyiuyUd@FRP",null],
 ["ap_zsya","taxiway",null,"}sueE{juyUDq@",null],
-["ap_zsya","taxiway",null,"}yueE_vuyUzAA",null]
+["ap_zsya","taxiway",null,"}yueE_vuyUzAA",null],
+["ap_zszf","area",null,"{b`tEicmkUeSGEkRgA_@@{QfAm@BaQ_AkA@_G~@{BDoPiAsA@mV]c@_NDCfM_TIBkt@tc@IFgYpAAAwi@fLABn^jAAMx|AmA@@|XhA`@@dSRZxB@Adt@",null],
+["ap_zszf","apron",null,"ijatE_dqkU@sX|E?Ala@k@??x@oC?Ar@{BAAgIr@?A}@j@?",null],
+["ap_zszf","terminal","枣庄翼云机场航站楼","kjatEuzqkU@fMe@XIGKgA_AqAO]G]?}@Ps@~@uALw@@UJIb@Z",null],
+["ap_zszf","taxiway",null,"_s`tE_{qkUb@Qb@g@J]HaA",null],
+["ap_zszf","taxiway",null,"ap`tEawqkUKs@Ym@SOc@K",null],
+["ap_zszf","taxiway",null,"ep`tEixpkUMw@Ue@QQk@M",null],
+["ap_zszf","taxiway",null,"gs`tEg|pkUcFN_GBWKQSIa@@_ZFYPUZOfNI",null],
+["ap_zszf","taxiway",null,"gs`tEg|pkUl@S\\e@HWJ_A",null],
+["ap_zszf","gate",null,"kjatEioqkU",null],
+["ap_zszf","gate",null,"kjatEmrqkU",null],
+["ap_zszf","gate",null,"kjatEsuqkU",null],
+["ap_zszf","gate",null,"mjatEmyqkU",null]
   ]
 }
