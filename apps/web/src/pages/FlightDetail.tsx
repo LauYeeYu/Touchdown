@@ -311,6 +311,7 @@ export function FlightDetail() {
     !A || !B ? null : mapStyle.style === "globe" ? (
       <GlobePanel
         className="globe-panel--route"
+        closeUp
         flights={mark ? [mark] : []}
         spots={[]}
         greatCircles={track && !turnedBack(f) ? [[[A.lon, A.lat], [B.lon, B.lat]]] : undefined}

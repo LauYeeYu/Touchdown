@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { geoOrthographic } from "d3-geo";
-import { mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "./globeZoom.ts";
+import { CLOSE_INSET, CLOSE_MIN, closeFrame, mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "./globeZoom.ts";
 
 describe("turnFor", () => {
   const at = (rot: [number, number], p: [number, number]) => geoOrthographic().rotate([rot[0], rot[1], 0]).scale(1).translate([0, 0])(p)!;
@@ -102,5 +102,29 @@ describe("mapAlpha", () => {
     expect(mapAlpha(NEAREST * STEP)).toBeCloseTo(0.5, 9);
     expect(mapAlpha(NEAREST * STEP * STEP)).toBe(0);
     expect(mapAlpha(1e6)).toBe(0);
+  });
+});
+
+describe("closeFrame", () => {
+  const shown = (f: { rot: [number, number]; scale: number }, w: number, h: number) => geoOrthographic().rotate([f.rot[0], f.rot[1], 0]).scale(f.scale).translate([w / 2, h / 2]);
+
+  it("frames a short track as large as the stage holds, centred on its extent", () => {
+    // Out 250 km east of a made-up airfield at 42° N and back: every point on one side of where it started.
+    const pts: [number, number][] = Array.from({ length: 41 }, (_, i) => {
+      const k = i <= 20 ? i / 20 : (40 - i) / 20;
+      return [-71 + 3 * k, 42 + 0.2 * Math.sin((Math.PI * i) / 40)];
+    });
+    const f = closeFrame(pts, 800, 400, [-70, 42.1]);
+    const xy = pts.map((p) => shown(f, 800, 400)(p)!);
+    const [xs, ys] = [xy.map((p) => p[0]), xy.map((p) => p[1])];
+    expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(400, 0);
+    expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(200, 0);
+    // Wider than the stage's shape, it fills the stage's width but for the room at the sides for the buttons.
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(800 - 2 * CLOSE_INSET.x, 0);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(400 - 2 * CLOSE_INSET.y);
+  });
+
+  it("frames one place alone at the least extent", () => {
+    expect(closeFrame([[-71, 42]], 800, 400, [-71, 42]).scale).toBeCloseTo((200 - CLOSE_INSET.y) / CLOSE_MIN, 6);
   });
 });

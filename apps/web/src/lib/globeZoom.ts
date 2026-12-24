@@ -1,6 +1,8 @@
 // The globe's zoom (components/Globe.tsx), as Google Maps and Flightradar24 zoom their maps: about the place under the
 // pointer, which stays under it, a wheel's notch twice as near and eased, a pinch as far as the fingers spread.
 
+import { geoOrthographic } from "d3-geo";
+
 type LonLat = [number, number];
 const RAD = Math.PI / 180;
 
@@ -73,4 +75,40 @@ export function within(st: { fitScale: number; width: number; height: number; de
  */
 export function mapAlpha(zoom: number): number {
   return zoom <= NEAREST ? 1 : Math.max(0, 1 - Math.log(zoom / NEAREST) / Math.log(STEP * STEP));
+}
+
+/**
+ * The room a flight's globe leaves at each side, and at the top and bottom, when it frames its route, in pixels: the
+ * buttons lie over the stage at its right, the hint and the map credit along its bottom.
+ */
+export const CLOSE_INSET = { x: 64, y: 56 };
+/** The least a flight's globe frames, from the middle to the nearer edge of the room, in radians: about 30 km, so one airport is not a blur of runways. */
+export const CLOSE_MIN = 0.005;
+
+/**
+ * A flight's first view (docs/31, "Globe"): the turn and scale that show its points as large as the stage holds,
+ * centred on their extent as the globe shows it, a short flight's too. The points are within a quarter of the globe
+ * from `centre`, their middle.
+ */
+export function closeFrame(points: LonLat[], width: number, height: number, centre: LonLat): { rot: [number, number]; scale: number } {
+  let rot: [number, number] = [-centre[0], -centre[1]];
+  let half: [number, number] = [0, 0];
+  // Twice: the extent seen from the points' middle, then from the middle of that extent, which a lopsided track moves.
+  for (let pass = 0; pass < 2; pass++) {
+    const proj = geoOrthographic().rotate([rot[0], rot[1], 0]).scale(1).translate([0, 0]);
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const p of points) {
+      const xy = proj(p);
+      if (!xy) continue;
+      [x0, x1, y0, y1] = [Math.min(x0, xy[0]), Math.max(x1, xy[0]), Math.min(y0, xy[1]), Math.max(y1, xy[1])];
+    }
+    if (x0 > x1) break;
+    half = [(x1 - x0) / 2, (y1 - y0) / 2];
+    const mid = proj.invert!([(x0 + x1) / 2, (y0 + y1) / 2]);
+    if (mid) rot = [-mid[0], -mid[1]];
+  }
+  // The room from the middle to each edge, the insets taken off, but at least a quarter of the stage.
+  const room: [number, number] = [Math.max(width / 4, width / 2 - CLOSE_INSET.x), Math.max(height / 4, height / 2 - CLOSE_INSET.y)];
+  const fits = (r: number, h: number) => (h > 0 ? r / h : Infinity);
+  return { rot, scale: Math.min(fits(room[0], half[0]), fits(room[1], half[1]), fits(Math.min(...room), CLOSE_MIN)) };
 }
