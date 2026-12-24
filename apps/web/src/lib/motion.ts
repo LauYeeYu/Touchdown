@@ -12,6 +12,24 @@ import { reducedMotion } from "./reducedMotion.ts";
  */
 export const afterPaint = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)));
 
+/**
+ * The site's one easing, cubic-bezier(0.16, 1, 0.3, 1), at progress `t` from 0 to 1: for motion drawn frame by frame,
+ * such as a globe moving to a new view.
+ */
+export function eased(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  const bezier = (u: number, a: number, b: number) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+  // The curve's x rises steadily from 0 to 1, so halving the interval finds the point at t.
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 32; i++) {
+    const mid = (lo + hi) / 2;
+    if (bezier(mid, 0.16, 0.3) < t) lo = mid;
+    else hi = mid;
+  }
+  return bezier((lo + hi) / 2, 1, 1);
+}
+
 /** A box's rows: a list's items or a table's body rows. */
 const rowsOf = (box: HTMLElement) => [...box.querySelectorAll(":scope > li, :scope tbody > tr")];
 
