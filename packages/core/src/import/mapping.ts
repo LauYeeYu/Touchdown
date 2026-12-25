@@ -441,7 +441,7 @@ function flightRow(get: Get, raw: Record<string, string | null>, sourceRow: numb
   const to = ref.airport(values.toAirportId);
   // Where it landed when it diverted, or turned back: a known airport, since the code itself is not kept.
   const divertedText = get("divertedTo")?.trim() || null;
-  const diverted = divertedText ? ref.airportByCode(divertedText.toUpperCase()) : null;
+  const diverted = divertedText ? ref.airportByCode(divertedText.toUpperCase(), scheduledDate) : null;
   if (divertedText && !diverted) issues.push({ ruleId: "V-AIRPORT-KNOWN", severity: "error", field: "divertedToAirportId", message: t("importer.row.divertedUnknown", { code: divertedText }) });
   if (diverted) values = { ...values, divertedToAirportId: diverted.id };
   if (scheduledDate) {

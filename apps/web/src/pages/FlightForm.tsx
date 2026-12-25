@@ -109,12 +109,14 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
   const designator = parseFlightNumber(d.flightNumber)?.designator ?? "";
   const airlineRaw = d.airlineRaw || designator;
 
-  const from = existing && d.fromRaw === (existing.fromRaw ?? "") && existing.fromAirportId ? ref.airport(existing.fromAirportId) : ref.airportByCode(d.fromRaw);
-  const to = existing && d.toRaw === (existing.toRaw ?? "") && existing.toAirportId ? ref.airport(existing.toAirportId) : ref.airportByCode(d.toRaw);
+  // A code as it was on the flight's day: BKK in 2005 is Don Mueang (docs/13, "Airport history").
+  const day = d.scheduledDate || null;
+  const from = existing && d.fromRaw === (existing.fromRaw ?? "") && existing.fromAirportId ? ref.airport(existing.fromAirportId) : ref.airportByCode(d.fromRaw, day);
+  const to = existing && d.toRaw === (existing.toRaw ?? "") && existing.toAirportId ? ref.airport(existing.toAirportId) : ref.airportByCode(d.toRaw, day);
   // Where it landed instead: kept by its link while its code is unchanged, since the code itself is not stored.
   const divertedCode = d.divertedToRaw.trim();
   const keptCode = useMemo(() => fromFlight(existing, ref).divertedToRaw, [existing, ref]);
-  const diverted = !divertedCode ? null : existing?.divertedToAirportId && divertedCode === keptCode ? ref.airport(existing.divertedToAirportId) : ref.airportByCode(divertedCode);
+  const diverted = !divertedCode ? null : existing?.divertedToAirportId && divertedCode === keptCode ? ref.airport(existing.divertedToAirportId) : ref.airportByCode(divertedCode, day);
   // The landing is at the airport it landed at.
   const landed = diverted ?? to;
   const airline = existing && airlineRaw === (existing.airlineRaw ?? "") && existing.airlineId ? ref.operator(existing.airlineId) : ref.operatorByCode(airlineRaw, d.scheduledDate, [from?.country, to?.country]);

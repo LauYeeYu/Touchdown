@@ -49,7 +49,7 @@ export function SightingForm({ edit = false }: { edit?: boolean }) {
   const set = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => setD((x) => ({ ...x, [k]: v }));
 
   const known = useMemo(() => (d.registrationRaw.trim() ? knownFor(store, d.registrationRaw, d.seenOn, existing?.id) : null), [store, d.registrationRaw, d.seenOn, existing?.id]);
-  const airport = ref.airportByCode(d.airportRaw);
+  const airport = ref.airportByCode(d.airportRaw, d.seenOn || null);
   const operatorRaw = d.operatorRaw || (!existing ? (known?.operatorRaw ?? "") : "");
   const operator = ref.operatorByCode(operatorRaw, d.seenOn, [airport?.country]);
 

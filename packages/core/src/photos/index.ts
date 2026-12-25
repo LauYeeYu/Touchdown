@@ -225,7 +225,7 @@ export function photoFixes(store: Store, ref: RefIndex, photos: readonly InboxPh
   const pictured = sightingsWithPhotos(store);
   const matched = new Set(photos.flatMap((p) => photoMatches(p)).filter((m) => m.table === "sightings").map((m) => m.id));
   for (const n of proposals.values()) {
-    const airportId = n.airport ? (ref.airportByCode(n.airport)?.id ?? null) : null;
+    const airportId = n.airport ? (ref.airportByCode(n.airport, n.date)?.id ?? null) : null;
     for (const s of store.all("sightings")) {
       if (s.seenOn !== n.date || !s.registration || pictured.has(s.id) || matched.has(s.id)) continue;
       if (airportId && s.airportId && s.airportId !== airportId) continue;

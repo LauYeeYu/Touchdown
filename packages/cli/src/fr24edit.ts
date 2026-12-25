@@ -9,7 +9,7 @@
 import { t } from "@touchdown/i18n/cli";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { againChange, applyChange, bookingOf, FLIGHT_EDIT_FIELDS, copyStore, fitTrackFile, flightEdit, isEmptyChange, readTrackFile, refOverridesOf, trackChangeFor, trackGroundTimes, turnedBack, ulid, type Built, type EditInput, type Flight, type InboxChange, type RefIndex, type Store, type TrackFile } from "@touchdown/core";
+import { againChange, applyChange, bookingOf, FLIGHT_EDIT_FIELDS, copyStore, fitTrackFile, flightDay, flightEdit, isEmptyChange, readTrackFile, refOverridesOf, trackChangeFor, trackGroundTimes, turnedBack, ulid, type Built, type EditInput, type Flight, type InboxChange, type RefIndex, type Store, type TrackFile } from "@touchdown/core";
 import { lookupAirframes, type Provider } from "./airframes.ts";
 import { editHelp, parse, writeChanges } from "./change.ts";
 import { ChromeTab } from "./chrome.ts";
@@ -76,7 +76,7 @@ export async function fr24FlightChanges(store: Store, ref: RefIndex, flights: Fl
     // Diverted, or turned back to where it left: the airport it landed at, which its track is fitted to.
     const diverted = divertedTo(row);
     if (diverted) input.divertedTo = diverted;
-    const landedAt = diverted ? (ref.airportByCode(diverted)?.id ?? null) : target.divertedToAirportId;
+    const landedAt = diverted ? (ref.airportByCode(diverted, flightDay(target))?.id ?? null) : target.divertedToAirportId;
     const page = await src.aircraft(row.registration);
     const model = "blocked" in page ? null : fr24Evidence(row.registration, page, ref, fr24Url(row.registration))?.model;
     if (model) input.model = model;

@@ -499,11 +499,11 @@ export function suggestionPatch(c: Candidate, s: Pick<AgentSuggestion, "field" |
     case "airline":
       return sighting ? null : { airlineId: ref.operatorByCode(v, (c.values as Partial<FlightValues>).scheduledDate)!.id };
     case "airport":
-      return sighting ? { airportId: ref.airportByCode(v)!.id } : null;
+      return sighting ? { airportId: ref.airportByCode(v, (c.values as Partial<SightingValues>).seenOn)!.id } : null;
     case "from":
-      return sighting ? null : { fromAirportId: ref.airportByCode(v)!.id };
+      return sighting ? null : { fromAirportId: ref.airportByCode(v, (c.values as Partial<FlightValues>).scheduledDate)!.id };
     case "to":
-      return sighting ? null : { toAirportId: ref.airportByCode(v)!.id };
+      return sighting ? null : { toAirportId: ref.airportByCode(v, (c.values as Partial<FlightValues>).scheduledDate)!.id };
     case "date":
       return sighting ? { seenOn: v } : { scheduledDate: v };
     case "flightNumber":

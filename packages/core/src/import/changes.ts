@@ -411,7 +411,7 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
   // Where the flight landed: the diversion this edit gives, else the one it has, else the airport it was going to.
   const landedAt = (): string | null => {
     const given = "divertedTo" in input ? input.divertedTo?.trim() || null : null;
-    if (given) return ref.airportByCode(given.toUpperCase())?.id ?? null;
+    if (given) return ref.airportByCode(given.toUpperCase(), f.scheduledDate ?? flightDay(f))?.id ?? null;
     if (!("divertedTo" in input) && f.divertedToAirportId) return f.divertedToAirportId;
     return ("toAirportId" in set ? set.toAirportId : f.toAirportId) as string | null;
   };
@@ -487,7 +487,8 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
     if (MAPPED.has(k) || k === "departureScheduled" || k === "arrivalScheduled") continue;
     if (k === "divertedTo") {
       // Where it landed when it diverted, or the airport it left when it turned back: an airport the index knows.
-      const landed = ref.airportByCode(text.trim().toUpperCase());
+      // As the code was on the flight's day (docs/13, "Airport history").
+      const landed = ref.airportByCode(text.trim().toUpperCase(), ((set.scheduledDate as string | undefined) ?? f.scheduledDate ?? flightDay(f)) || null);
       if (!landed) return { error: t("importer.edit.divertedTo", { value: text }) };
       set.divertedToAirportId = landed.id;
     } else if (k === "operatedBy") {
@@ -553,7 +554,7 @@ export function sightingEdit(store: Store, ref: RefIndex, s: Sighting, input: Ed
       case "time": {
         if (isValidDateTime(text)) set.seenAt = text;
         else {
-          const airport = ref.airport(input.airport ? ref.airportByCode(input.airport)?.id : s.airportId);
+          const airport = ref.airport(input.airport ? ref.airportByCode(input.airport, date)?.id : s.airportId);
           const at = /^\d{1,2}:\d{2}$/.test(text) && date && airport ? zonedDateTime(date, text.padStart(5, "0"), airport.tz) : null;
           if (!at) return { error: t("importer.edit.time", { value: text }) };
           set.seenAt = at;
@@ -562,7 +563,7 @@ export function sightingEdit(store: Store, ref: RefIndex, s: Sighting, input: Ed
       }
       case "airport":
         set.airportRaw = text;
-        set.airportId = ref.airportByCode(text)?.id ?? null;
+        set.airportId = ref.airportByCode(text, date)?.id ?? null;
         break;
       case "airline":
         set.operatorRaw = text;
