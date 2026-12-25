@@ -217,3 +217,38 @@ describe("airport history", () => {
     expect(own.earlierSites("ap_kbos")).toEqual([]);
   });
 });
+
+// Made up: Seattle's code was an older field's until it moved to the airport that has it now, and a closed field with a
+// code of its own is in no other table.
+describe("codes that moved, and closed airports", () => {
+  const field: Airport = { id: "ap_kxof", icao: "KXOF", iata: "XOF", name: "Example Old Field", city: "Seattle", country: "US", lat: 47.53, lon: -122.3, elevationFt: 21, tz: "America/Los_Angeles" };
+  const tables = { ...refTables, airports: [...refTables.airports, field] };
+  const hadSea = { airportId: "ap_kxof", until: "1999-12-31", icao: "KXOF", iata: "SEA", name: field.name, city: field.city, country: "US", lat: field.lat, lon: field.lon, elevationFt: 21, tz: field.tz, wikidata: null, ourairports: null };
+  const closed = { airportId: "ap_kzcf", until: "2010-05-31", icao: "KZCF", iata: "ZCF", name: "Example Closed Field", city: "Boston", country: "US", lat: 42.2, lon: -71.2, elevationFt: 90, tz: "America/New_York", wikidata: null, ourairports: null, closed: true };
+  const ref = new RefIndex({ ...tables, airportHistory: [hadSea, closed] });
+
+  it("finds the airport that had a code on a day, and the one that has it now", () => {
+    expect(ref.airportByCode("SEA", "1999-06-01")).toMatchObject({ id: "ap_kxof", iata: "SEA", until: "1999-12-31" });
+    expect(ref.airportByCode("SEA", "2000-01-01")?.id).toBe("ap_ksea");
+    expect(ref.airportByCode("SEA")?.id).toBe("ap_ksea");
+    // A source that writes an old flight with the code the airport has now, as myFR24's export does, still finds it.
+    expect(ref.airportByCode("XOF", "1999-06-01")?.id).toBe("ap_kxof");
+    expect(normaliseFlight({ scheduledDate: "1999-06-01", fromRaw: "SEA", toRaw: "JFK" }, ref).fromAirportId).toBe("ap_kxof");
+  });
+
+  it("knows a closed airport by its id and its code", () => {
+    expect(ref.airport("ap_kzcf")).toMatchObject({ name: "Example Closed Field", iata: "ZCF", until: "2010-05-31" });
+    expect(ref.airportByCode("ZCF", "2005-01-01")?.id).toBe("ap_kzcf");
+    expect(ref.airportByCode("ZCF")?.id).toBe("ap_kzcf");
+    expect(ref.earlierSites("ap_kzcf")).toEqual([]);
+    const store = newStore();
+    saveFlight(store, ref, { scheduledDate: "2005-01-01", fromRaw: "ZCF", toRaw: "JFK" });
+    expect(store.all("flights")[0]!.fromAirportId).toBe("ap_kzcf");
+    expect(logNeedsMoreAirports(store, ref)).toBe(false);
+  });
+
+  it("lets the user's own airport with the code come first", () => {
+    const own = new RefIndex({ ...tables, airportHistory: [hadSea, closed] }, { airports: [{ ...field, id: "01OWNFIELD", icao: null, iata: "ZCF", name: "My Field" }] });
+    expect(own.airportByCode("ZCF", "2005-01-01")?.name).toBe("My Field");
+  });
+});

@@ -71,6 +71,12 @@ export function cityName(a: (Pick<Airport, "city"> & { id?: string; until?: stri
   return a?.city?.replace(/\s*\(.*\)\s*$/, "").replace(/,.*$/, "").replace(/\s+/g, " ").trim() || null;
 }
 
+/** A history row as the airport it was: its id, codes, name, place and position then, and its last day. */
+function siteOf(h: AirportHistory): Airport {
+  const { airportId, wikidata: _wikidata, ourairports: _ourairports, closed: _closed, ...site } = h;
+  return { ...site, id: airportId };
+}
+
 function within(date: string | null | undefined, from: string | null, to: string | null): boolean {
   if (!date) return true;
   return (!from || from <= date) && (!to || date <= to);
@@ -87,6 +93,8 @@ export class RefIndex {
   private history = new Map<string, AirportHistory[]>();
   /** The earlier sites by the codes they had then. */
   private historyByCode = new Map<string, AirportHistory[]>();
+  /** Closed airports in no other table, by id: each one's last row, which stands for it. */
+  private closedAirports = new Map<string, AirportHistory>();
   private operatorsByIata = new Map<string, Operator[]>();
   private operatorsByIcao = new Map<string, Operator[]>();
   private operatorsByName = new Map<string, Operator>();
@@ -105,6 +113,7 @@ export class RefIndex {
     for (const h of [...(tables.airportHistory ?? [])].sort((a, b) => (a.until < b.until ? -1 : a.until > b.until ? 1 : 0))) {
       this.history.set(h.airportId, [...(this.history.get(h.airportId) ?? []), h]);
       for (const code of [h.iata, h.icao]) if (code) this.historyByCode.set(code, [...(this.historyByCode.get(code) ?? []), h]);
+      if (h.closed) this.closedAirports.set(h.airportId, h);
     }
     this.setAirports(overrides.airports ?? []);
     for (const o of [...tables.operators, ...(overrides.operators ?? [])]) this.addOperator(o);
@@ -195,17 +204,20 @@ export class RefIndex {
 
   /**
    * Airport by IATA (3 letters) or ICAO (4 characters) code, any case. Given a day, the airport that had the code then,
-   * as it was then (airportOn): a code an earlier site had, such as Berlin Schönefeld's SXF, finds its airport. A code
-   * no airport has now finds the one that had it last.
+   * as it was then (airportOn): a code an earlier site had, such as Berlin Schönefeld's SXF, finds its airport, and a
+   * code that moved to another airport, such as Bangkok's BKK before 28 September 2006, finds the one that had it. A
+   * code no airport has now finds the one that had it last, a closed airport's too (Berlin Tegel's TXL). The user's own
+   * airport with the code comes first.
    */
   airportByCode(code: string | null | undefined, day?: string | null): Airport | null {
     if (!code) return null;
     const c = code.trim().toUpperCase();
+    const now = c.length === 4 ? this.airportsByIcao.get(c) : c.length === 3 ? this.byIata(c) : undefined;
+    if (now && this.ownAirports.has(now.id)) return now;
     const earlier = (this.historyByCode.get(c) ?? []).filter((h) => !this.ownAirports.has(h.airportId));
-    // The earlier site that had the code on that day: the first whose last day is not before it.
+    // The airport that had the code on that day: the first row with it whose last day is not before the day.
     const then = day ? earlier.find((h) => day <= h.until) : undefined;
     if (then) return this.airportOn(then.airportId, day);
-    const now = c.length === 4 ? this.airportsByIcao.get(c) : c.length === 3 ? this.byIata(c) : undefined;
     if (now) return now;
     const last = earlier.at(-1);
     return last ? this.airportOn(last.airportId, last.until) : null;
@@ -217,8 +229,13 @@ export class RefIndex {
     return list.find((a) => a.icao) ?? list[0];
   }
 
+  /** An airport by id: from the tables, the user's own, or a closed airport's last row (docs/13, "Airport history"). */
   airport(id: string | null | undefined): Airport | null {
-    return id ? (this.airports.get(id) ?? null) : null;
+    if (!id) return null;
+    const a = this.airports.get(id);
+    if (a) return a;
+    const closed = this.closedAirports.get(id);
+    return closed ? siteOf(closed) : null;
   }
 
   /**
@@ -230,14 +247,20 @@ export class RefIndex {
     const now = this.airport(id);
     if (!now || !day || this.ownAirports.has(now.id)) return now;
     const h = this.history.get(now.id)?.find((x) => day <= x.until);
-    if (!h) return now;
-    const { airportId, wikidata: _wikidata, ourairports: _ourairports, ...site } = h;
-    return { ...site, id: airportId };
+    return h ? siteOf(h) : now;
   }
 
-  /** An airport's earlier sites, the earliest first: for its page, which names them. */
+  /**
+   * An airport's earlier sites and codes, the earliest first: for its page, which names them. A closed airport's last
+   * row is the airport itself, not one of them.
+   */
   earlierSites(id: string | null | undefined): AirportHistory[] {
-    return (id && !this.ownAirports.has(id) && this.history.get(id)) || [];
+    return id && !this.ownAirports.has(id) ? (this.history.get(id) ?? []).filter((h) => !h.closed) : [];
+  }
+
+  /** A closed airport's last day, for one in no other table (Berlin Tegel's 8 November 2020), else null. */
+  closedAfter(id: string | null | undefined): string | null {
+    return (id && !this.airports.has(id) && this.closedAirports.get(id)?.until) || null;
   }
 
   /**

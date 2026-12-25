@@ -12,19 +12,25 @@ export interface Airport {
   lon: number;
   elevationFt: number | null;
   tz: string; // IANA time zone
-  /** An earlier site's last day (YYYY-MM-DD, local), from RefIndex.airportOn; none on the airport as it is. */
+  /**
+   * The last day (YYYY-MM-DD, local) of an airport as it was, from RefIndex.airportOn: an earlier site, earlier codes,
+   * or a closed airport. None on the airport as it is.
+   */
   until?: string;
 }
 
 /**
- * An airport as it was until a day (docs/13, "Airport history"): the earlier site of a code that moved to a new
- * airport, with its name, place and codes then. The airport as it is comes from the airports table.
+ * An airport as it was until a day (docs/13, "Airport history"), with its name, place and codes then: the earlier site
+ * of a code that moved to a new airport, the codes an airport had before its code moved to another, or a closed
+ * airport that is in no other table, whose last row stands for it. The airport as it is comes from the airports table.
  */
 export interface AirportHistory extends Omit<Airport, "id" | "until"> {
   airportId: string;
-  until: string; // YYYY-MM-DD, the last day (local) at this site
+  until: string; // YYYY-MM-DD, the last day (local) as this row has it
   wikidata: string | null; // the old airport's Wikidata item, for its names in other languages
   ourairports: string | null; // its OurAirports ident (a closed airport), for its runways
+  /** A closed airport's last row: the airport is in no other table, and this row stands for it after its last day. */
+  closed?: boolean;
 }
 
 /** A runway of a reference airport (OurAirports' runways.csv): its two ends, low and high, and its width. */
