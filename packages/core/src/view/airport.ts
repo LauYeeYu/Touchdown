@@ -115,16 +115,27 @@ export function airportSummary(store: Store, ref: RefIndex, id: string, year: st
 }
 
 /**
- * The airport's earlier sites (docs/13, "Airport history"), one sentence each, the earliest first, for its page: the
- * last day its code was at another site, that site's name, and how far it is from where the airport is now.
+ * The airport's earlier sites and codes (docs/13, "Airport history"), one sentence each, the earliest first, for its
+ * page: the last day its code was at another site and that site's name, with how far it is from where the airport is
+ * now, the last day it had another name or code, and for a closed airport its last day.
  */
 export function earlierSiteLines(ref: RefIndex, id: string, unit: Settings["distanceUnit"] = "km"): string[] {
   const now = ref.airport(id);
   if (!now) return [];
-  return ref.earlierSites(id).map((h) => {
+  const day = (d: string) => dateOnly(d, { day: "numeric", month: "short", year: "numeric" });
+  const lines = ref.earlierSites(id).flatMap((h) => {
     const site = ref.airportOn(id, h.until)!;
     const km = haversineKm(now, site);
-    // Under half a kilometre the distance reads "0 km": the same place, under another name.
-    return t("view.airport.earlier", { date: dateOnly(h.until, { day: "numeric", month: "short", year: "numeric" }), name: airportName(site), near: km < 0.5 ? "yes" : "no", distance: distance(km, unit) });
+    // The IATA code it had then where that differs from now, the code people know. Only a code that changed alone
+    // falls back to the ICAO code.
+    const iata = site.iata && site.iata !== now.iata ? site.iata : null;
+    const icao = site.icao && site.icao !== now.icao ? site.icao : null;
+    // Under half a kilometre the distance reads "0 km": the same place, under another name or code.
+    const kind = km >= 0.5 ? "moved" : site.name !== now.name ? "renamed" : iata || icao ? "code" : null;
+    if (!kind) return [];
+    const code = kind === "code" ? (iata ?? icao) : iata;
+    return [t("view.airport.earlier", { kind, date: day(h.until), name: airportName(site), coded: code ? "yes" : "no", code: code ?? "", distance: distance(km, unit) })];
   });
+  const closed = ref.closedAfter(id);
+  return closed ? [...lines, t("view.airport.closed", { date: day(closed) })] : lines;
 }

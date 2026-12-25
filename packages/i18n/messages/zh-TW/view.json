@@ -1,5 +1,6 @@
 {
-  "airport.earlier": "{near, select, yes {截至{date}，機場名為{name}。} other {截至{date}，機場原址為{name}，距此{distance}。}}",
+  "airport.earlier": "{kind, select, moved {截至{date}，機場原址為{name}{coded, select, yes {（{code}）} other {}}，距此{distance}。} renamed {截至{date}，機場名為{name}{coded, select, yes {（{code}）} other {}}。} other {截至{date}，機場代碼為{code}。}}",
+  "airport.closed": "機場營運至{date}。",
   "dimension.airline": "航空公司",
   "dimension.manufacturer": "製造商",
   "dimension.family": "系列",

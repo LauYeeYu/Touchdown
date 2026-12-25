@@ -207,7 +207,7 @@ describe("airport history", () => {
   });
 
   it("says on the airport's page where it was", () => {
-    expect(earlierSiteLines(history, "ap_kbos")).toEqual([expect.stringMatching(/^Until 30 Jun 2001, the airport was Old Example Field, \d+\s*km from here\.$/)]);
+    expect(earlierSiteLines(history, "ap_kbos")).toEqual([expect.stringMatching(/^Until 30 Jun 2001, the airport was Old Example Field\s\(BOX\), \d+\s*km from here\.$/)]);
     expect(earlierSiteLines(history, "ap_kjfk")).toEqual([]);
   });
 
@@ -236,11 +236,13 @@ describe("codes that moved, and closed airports", () => {
     expect(normaliseFlight({ scheduledDate: "1999-06-01", fromRaw: "SEA", toRaw: "JFK" }, ref).fromAirportId).toBe("ap_kxof");
   });
 
-  it("knows a closed airport by its id and its code", () => {
+  it("knows a closed airport by its id and its code, and says on its page when it closed", () => {
     expect(ref.airport("ap_kzcf")).toMatchObject({ name: "Example Closed Field", iata: "ZCF", until: "2010-05-31" });
     expect(ref.airportByCode("ZCF", "2005-01-01")?.id).toBe("ap_kzcf");
     expect(ref.airportByCode("ZCF")?.id).toBe("ap_kzcf");
     expect(ref.earlierSites("ap_kzcf")).toEqual([]);
+    expect(earlierSiteLines(ref, "ap_kzcf")).toEqual(["The airport was open until 31 May 2010."]);
+    expect(earlierSiteLines(ref, "ap_kxof")).toEqual(["Until 31 Dec 1999, the airport's code was SEA."]);
     const store = newStore();
     saveFlight(store, ref, { scheduledDate: "2005-01-01", fromRaw: "ZCF", toRaw: "JFK" });
     expect(store.all("flights")[0]!.fromAirportId).toBe("ap_kzcf");

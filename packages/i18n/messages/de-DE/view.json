@@ -1,5 +1,6 @@
 {
-  "airport.earlier": "{near, select, yes {Bis {date} hieß der Flughafen {name}.} other {Bis {date} war der Flughafen {name}, {distance} von hier entfernt.}}",
+  "airport.earlier": "{kind, select, moved {Bis {date} war der Flughafen {name}{coded, select, yes {\u00a0({code})} other {}}, {distance} von hier entfernt.} renamed {Bis {date} hieß der Flughafen {name}{coded, select, yes {\u00a0({code})} other {}}.} other {Bis {date} hatte der Flughafen den Code {code}.}}",
+  "airport.closed": "Der Flughafen war bis {date} in Betrieb.",
   "dimension.airline": "Airline",
   "dimension.manufacturer": "Hersteller",
   "dimension.family": "Familie",
