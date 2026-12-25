@@ -9,7 +9,7 @@
 import { t } from "@touchdown/i18n/cli";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { againChange, applyChange, bookingOf, FLIGHT_EDIT_FIELDS, copyStore, fitTrackFile, flightDay, flightEdit, isEmptyChange, readTrackFile, refOverridesOf, trackChangeFor, trackGroundTimes, turnedBack, ulid, type Built, type EditInput, type Flight, type InboxChange, type RefIndex, type Store, type TrackFile } from "@touchdown/core";
+import { againChange, applyChange, bookingOf, completingFlights, divertedOrBack, FLIGHT_EDIT_FIELDS, copyStore, fitTrackFile, flightDay, flightEdit, isEmptyChange, readTrackFile, refOverridesOf, trackChangeFor, trackGroundTimes, turnedBack, ulid, type Built, type EditInput, type Flight, type InboxChange, type RefIndex, type Store, type TrackFile } from "@touchdown/core";
 import { lookupAirframes, type Provider } from "./airframes.ts";
 import { editHelp, parse, writeChanges } from "./change.ts";
 import { ChromeTab } from "./chrome.ts";
@@ -17,7 +17,7 @@ import { privatePath, shownPath } from "./paths.ts";
 import { fr24Evidence, fr24Pages, fr24Url, type Fr24Options, type Fr24Page } from "./providers/fr24.ts";
 import { againRowOf, divertedTo, downloadFr24Track, flown, fr24RowOf, readFr24Flights, type Fr24DownloadProblem, type Fr24FlightRow } from "./providers/fr24flights.ts";
 import { CACHE_DAYS, DEFAULT_CACHE, DEFAULT_CHROME_PORT, DEFAULT_FR24_DELAY_S, providers } from "./providers/index.ts";
-import { fail, findFlight, notFound, openOrFail } from "./read.ts";
+import { fail, findFlight, flightRefLabel, notFound, openOrFail } from "./read.ts";
 
 /** Never on the command line, where the shell's history keeps them. */
 const PRIVATE_FIELDS = new Set(["ticketNumber", "bookingRef"]);
@@ -204,20 +204,49 @@ function chromeSource(tab: ChromeTab, opts: Fr24Options, say: (line: string) => 
   };
 }
 
+/** The onward flight's own values given with --again, as `edit` names them: never a ticket number or booking reference. */
+function againInput(values: string[], json: boolean): EditInput {
+  const again: EditInput = {};
+  for (const v of values) {
+    const eq = v.indexOf("=");
+    const field = eq < 0 ? v : v.slice(0, eq);
+    if (PRIVATE_FIELDS.has(field)) return fail(json, t("cliWrite.fr24Edit.againPrivate"));
+    if (eq < 1 || !v.slice(eq + 1).trim() || !(FLIGHT_EDIT_FIELDS as readonly string[]).includes(field)) return fail(json, t("cliWrite.fr24Edit.againField", { value: v }));
+    again[field] = v.slice(eq + 1);
+  }
+  return again;
+}
+
+/**
+ * `edit REF --again F=V…` without --fr24: the flight that took the user on after REF diverted or turned back (docs/10,
+ * "Diversions"), as the web app's "Add onward flight" adds it: REF's booking from where it landed, with the values
+ * given, in one change file for a review.
+ */
+export async function onwardCommand(args: string[]) {
+  const json = args.includes("--json");
+  if (args.includes("--set") || args.includes("--clear")) return fail(json, t("cliWrite.onward.noSet"));
+  const c = parse(args, editHelp(), { lists: ["--again"] });
+  if (c.positional.length !== 1) return fail(c.json, c.positional.length ? t("cliWrite.change.edit.oneRef") : t("cliWrite.change.edit.whichRecord"));
+  const again = againInput(c.lists.get("--again") ?? [], c.json);
+  const log = await openOrFail(c.json, c.log);
+  const found = findFlight(log.store, c.positional[0]!);
+  if (!("row" in found)) return notFound(c.json, found);
+  const f = found.row;
+  if (!divertedOrBack(f)) return fail(c.json, t("cliWrite.onward.notDiverted", { ref: c.positional[0]! }));
+  const already = [...completingFlights(log.store.all("flights"))].find(([, x]) => x.after.id === f.id)?.[0];
+  if (already) return fail(c.json, t("cliWrite.onward.already", { ref: c.positional[0]!, onward: `${flightRefLabel(log.store.get("flights", already)!)} · ${already}` }));
+  const built = againChange(log.store, log.ref, f, ulid(), again);
+  if ("error" in built) return fail(c.json, built.error);
+  return writeChanges(log, "edit", [built.change], c, built.notes);
+}
+
 export async function fr24EditCommand(args: string[]) {
   const json = args.includes("--json");
   if (args.includes("--set") || args.includes("--clear")) return fail(json, t("cliWrite.fr24Edit.noSet"));
   const c = parse(args, editHelp(), { switches: ["--fr24"], values: ["--chrome-port", "--fr24-delay"], lists: ["--again"] });
   if (!c.positional.length) return fail(c.json, t("cliWrite.change.edit.whichRecord"));
   // The flight that flew again after a return: values only the user knows, such as the seat.
-  const again: EditInput = {};
-  for (const v of c.lists.get("--again") ?? []) {
-    const eq = v.indexOf("=");
-    const field = eq < 0 ? v : v.slice(0, eq);
-    if (PRIVATE_FIELDS.has(field)) return fail(c.json, t("cliWrite.fr24Edit.againPrivate"));
-    if (eq < 1 || !v.slice(eq + 1).trim() || !(FLIGHT_EDIT_FIELDS as readonly string[]).includes(field)) return fail(c.json, t("cliWrite.fr24Edit.againField", { value: v }));
-    again[field] = v.slice(eq + 1);
-  }
+  const again = againInput(c.lists.get("--again") ?? [], c.json);
   const port = Number(c.values.get("--chrome-port") ?? DEFAULT_CHROME_PORT);
   const delayS = Number(c.values.get("--fr24-delay") ?? DEFAULT_FR24_DELAY_S);
   const log = await openOrFail(c.json, c.log);

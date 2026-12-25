@@ -86,6 +86,8 @@
   "flight.field.to": "Nach",
   "flight.field.divertedTo": "Umgeleitet nach",
   "flight.field.turnedBack": "Zurückgekehrt nach",
+  "flight.field.onward": "Weiterflug",
+  "flight.field.completes": "Folgt auf",
   "flight.field.status": "Status",
   "flight.status.upcoming": "Geplant, steht noch bevor",
   "flight.status.due": "Geplant, und seine Zeit ist vorbei. Bestätige ihn mit ./touchdown edit {ref} --clear planned.",

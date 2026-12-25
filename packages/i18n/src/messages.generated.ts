@@ -572,6 +572,8 @@ export interface MessageArgs {
   "cliRead.flight.field.to": {};
   "cliRead.flight.field.divertedTo": {};
   "cliRead.flight.field.turnedBack": {};
+  "cliRead.flight.field.onward": {};
+  "cliRead.flight.field.completes": {};
   "cliRead.flight.field.status": {};
   "cliRead.flight.status.upcoming": {};
   "cliRead.flight.status.due": { ref: "text" };
@@ -1537,6 +1539,9 @@ export interface MessageArgs {
   "cliWrite.fr24Edit.againUnused": {};
   "cliWrite.fr24Edit.againField": { value: "text" };
   "cliWrite.fr24Edit.againPrivate": {};
+  "cliWrite.onward.noSet": {};
+  "cliWrite.onward.notDiverted": { ref: "text" };
+  "cliWrite.onward.already": { onward: "text"; ref: "text" };
   "cliWrite.fr24Edit.download.noChrome": {};
   "cliWrite.fr24Edit.download.noMenu": {};
   "cliWrite.fr24Edit.download.noCsv": {};

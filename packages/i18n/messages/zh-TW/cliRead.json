@@ -86,6 +86,8 @@
   "flight.field.to": "目的地",
   "flight.field.divertedTo": "轉降",
   "flight.field.turnedBack": "返航",
+  "flight.field.onward": "後續航班",
+  "flight.field.completes": "前序航班",
   "flight.field.status": "狀態",
   "flight.status.upcoming": "已預訂，尚未出發",
   "flight.status.due": "已預訂，時間已過。用./touchdown edit {ref} --clear planned確認。",

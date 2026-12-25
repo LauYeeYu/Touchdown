@@ -1,11 +1,11 @@
 // `touchdown flights`, `flight`, `sightings` and `sessions` (docs/34, "Reading"): the Flights and Spotting pages and a
 // flight's page, in the terminal or as JSON.
 
-import { arrivalAirportId, flightName, phasesOf, photoMissing, sightingsWithPhotos, turnedBack, usesPhotos, type Flight, type Sighting } from "@touchdown/core";
+import { arrivalAirportId, completingFlights, flightName, phasesOf, photoMissing, sightingsWithPhotos, turnedBack, usesPhotos, type Flight, type Sighting } from "@touchdown/core";
 import { airlineLabel, airportWithCode, CABIN_LABEL, dayLong, distance, extensionPercent, flightSearch, inPeriod, PHASE_LABEL, REASON_LABEL, routeExtension, searchMatcher, searchText, sessionsOf, sortedFlights, textCode, TRACK_SOURCE, type FlightView } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, duration, findingJson, findingsOf, flightJson, openFindings, sightingJson, statusMark, timeLabel, trackOf } from "./shape.ts";
-import { argsOrHelp, fail, fields, findAirport, findFlight, notFound, openOrFail, optionLines, periodOf, plain, printJson, privateFields, readFrom, readOptions, section, table, usage, type OpenedLog } from "./read.ts";
+import { argsOrHelp, fail, fields, findAirport, findFlight, flightRefLabel, notFound, openOrFail, optionLines, periodOf, plain, printJson, privateFields, readFrom, readOptions, section, table, usage, type OpenedLog } from "./read.ts";
 import { bold, dim, red, yellow, tc } from "./term.ts";
 
 export const flightsHelp = () => `${usage(`./touchdown flights [--year Y | all] [--airline X] [--airport X] [--type X] [--search TEXT] [--recorded]
@@ -159,8 +159,14 @@ export async function flightCommand(args: string[]) {
   if (!("row" in found)) return notFound(json, found);
   const f = found.row;
   await withTrackPoints(log, f.id);
-  const v = sortedFlights(log.store, log.ref, log.codes, { planned: true }).find((x) => x.f.id === f.id)!;
-  const shape = flightJson(log, v);
+  const all = sortedFlights(log.store, log.ref, log.codes, { planned: true });
+  const v = all.find((x) => x.f.id === f.id)!;
+  // The flight that took the user on after this one diverted or turned back, and the one this flight took them on
+  // after (docs/10, "Diversions"), worked out from the flights as the web app's page does.
+  const completes = completingFlights(all.map((x) => x.f));
+  const onward = [...completes].find(([, c]) => c.after.id === f.id)?.[0] ?? null;
+  const after = completes.get(f.id)?.after ?? null;
+  const shape = { ...flightJson(log, v), onward, completes: after?.id ?? null };
   const findings = findingsOf(openFindings(log), "flights", f.id);
 
   if (json) return printJson({ ok: true, from: log.from, flight: shape, findings: findings.map(findingJson) });
@@ -175,6 +181,9 @@ export async function flightCommand(args: string[]) {
     [t("cliRead.flight.field.from"), airportWithCode(f.fromAirportId, log.ref, f.fromRaw, log.codes)],
     [t("cliRead.flight.field.to"), airportWithCode(f.toAirportId, log.ref, f.toRaw, log.codes)],
     [turnedBack(f) ? t("cliRead.flight.field.turnedBack") : t("cliRead.flight.field.divertedTo"), f.divertedToAirportId ? airportWithCode(arrival, log.ref, null, log.codes) : null],
+    // With the id: a flight that turned back and the one that flew again share a number and a day.
+    [t("cliRead.flight.field.onward"), onward ? `${flightRefLabel(log.store.get("flights", onward)!)} · ${onward}` : null],
+    [t("cliRead.flight.field.completes"), after ? `${flightRefLabel(after)} · ${after.id}` : null],
     [t("cliRead.flight.field.status"), v.status === "upcoming" ? t("cliRead.flight.status.upcoming") : v.status === "due" ? t("cliRead.flight.status.due", { ref: a.positional[0]! }) : null],
     [t("cliRead.flight.field.boarding"), timeLabel(f.boardingAt)],
     [t("cliRead.flight.field.scheduledDeparture"), timeLabel(f.departureScheduledAt)],
