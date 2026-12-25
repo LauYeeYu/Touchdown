@@ -1,6 +1,8 @@
 // The runways of the airports and airfields in the reference tables (docs/13, "Runways"): OurAirports' runways.csv
 // (public domain), both ends' positions and designators and the width, for each open runway whose ends both have a
 // position near its airport. A flight's globe draws them once it is zoomed in on an airport, under the taxiing of its recorded track.
+// An airport's earlier site (data/airport_history.json, docs/13, "Airport history") that OurAirports keeps as a closed
+// airport has its runways too, closed now, where they were, so a flight from before the move lands on one.
 // Written to data/runways.json, which the app loads only then. Run with `npm run build-runways -w @touchdown/refdata`
 // after `build-data`, since it reads the tables that writes and the airports file it downloaded.
 //
@@ -42,8 +44,15 @@ async function main() {
     const at = (c: string) => file.columns.indexOf(c);
     for (const r of file.rows) placed.set(r[at("id")] as string, { lat: r[at("lat")] as number, lon: r[at("lon")] as number });
   }
+  // The earlier sites OurAirports keeps as closed airports, by their ident there.
+  const history = JSON.parse(fs.readFileSync(path.join(dataDir, "airport_history.json"), "utf8")) as RefTableFile;
+  const hAt = (c: string) => history.columns.indexOf(c);
+  const sites = new Map(history.rows.filter((r) => r[hAt("ourairports")]).map((r) => [r[hAt("ourairports")] as string, { airportId: r[hAt("airportId")] as string, lat: r[hAt("lat")] as number, lon: r[hAt("lon")] as number }]));
+  const siteOf = new Map<string, { airportId: string; lat: number; lon: number }>();
   const idOf = new Map<string, string>();
   for (const r of parseCsvRecords(airportsCsv)) {
+    const site = sites.get((r.ident ?? "").trim());
+    if (site && r.type === "closed") siteOf.set(r.id ?? "", site);
     const icao = code(r.icao_code, /^[A-Z0-9]{4}$/) ?? code(r.gps_code, /^[A-Z]{4}$/);
     const id = `ap_${(icao ?? (r.ident ?? "").trim().toUpperCase()).toLowerCase()}`;
     const p = placed.get(id);
@@ -54,14 +63,15 @@ async function main() {
   let unplaced = 0;
   const misplaced: string[] = [];
   for (const r of parseCsvRecords(runwaysCsv)) {
-    const airportId = idOf.get(r.airport_ref ?? "");
-    if (!airportId || r.closed === "1") continue;
+    const site = siteOf.get(r.airport_ref ?? "");
+    const airportId = idOf.get(r.airport_ref ?? "") ?? site?.airportId;
+    if (!airportId || (r.closed === "1" && !site)) continue;
     const [leLat, leLon, heLat, heLon] = [r.le_latitude_deg, r.le_longitude_deg, r.he_latitude_deg, r.he_longitude_deg].map((v) => (v ? Number(v) : NaN));
     if (![leLat, leLon, heLat, heLon].every((v) => Number.isFinite(v))) {
       unplaced++;
       continue;
     }
-    const at = placed.get(airportId)!;
+    const at = site ?? placed.get(airportId)!;
     if (distanceKm(at.lat, at.lon, (leLat! + heLat!) / 2, (leLon! + heLon!) / 2) > MAX_FROM_AIRPORT_KM) {
       misplaced.push(`${airportId} ${r.le_ident}/${r.he_ident}`);
       continue;

@@ -60,6 +60,7 @@ Built. A code that moves to a new airport keeps its id in the tables (`ap_<icao>
 | Two for one move | When two old airports claim one move, the one that closed as the new one opened; else neither, and the build lists them for curating. |
 | Curated | `src/curated/airport-history.ts`, for moves Wikidata does not link yet (Hohhot Baita, closed as Shengle opened on 26 November 2026), and in place of Wikidata's row for the same move. |
 | Codes | `airportByCode(code, day)` finds the airport that had a code on a day, as it was then: an earlier site's own code (Berlin Schönefeld's SXF) finds its airport, imports match a code by the record's date, and a code no airport has now finds the one that had it last. |
+| Runways | An earlier site that OurAirports keeps as a closed airport, by its ident, has its runways in `runways.json` under the airport's id (below, "Runways"), so a track from before the move lands on one. Earlier sites have no OpenStreetMap map: most were built over. |
 | The airport's page | Names each earlier site, the last day and how far it lies from the airport now ([31](31-ui.md), "Airport page"; `earlierSiteLines` in core), as `touchdown airport` does. |
 | The user's own airport | Has no history: what the user gives is used as given. |
 
@@ -72,7 +73,8 @@ Built. A flight's globe, zoomed in on an airport, draws its runways under the tr
 | Rows | Each open runway of an airport or airfield in the tables, with both ends' positions: about 11,500 runways at 8,400 places, 1,123 of OurAirports' 1,174 large airports among them. About 7,700 open runways, mostly at small airfields, have no positions and are left out. |
 | Airport | OurAirports' `airport_ref`, matched to the airport the tables kept by its id and position, since several of its rows can share a code. |
 | Columns | `airportId`, each end's designator and position (`leIdent`, `leLat`, `leLon`, `heIdent`, `heLat`, `heLon`), `widthFt` (null when unknown). |
-| Left out | A runway whose middle lies over 10 km from its airport's position, as the longest runways are about 5.5 km: OurAirports places a handful far away (one 1,349 km). |
+| Earlier sites | The runways of an airport's earlier site (above, "Airport history") that OurAirports keeps as a closed airport, closed ones included, where they were, under the airport's id: Kai Tak's, Baita's. |
+| Left out | A runway whose middle lies over 10 km from its airport's position, or its earlier site's, as the longest runways are about 5.5 km: OurAirports places a handful far away (one 1,349 km). |
 | In the app | Loaded only when a flight's globe is first zoomed in on an airport (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. |
 
 ### Airport maps

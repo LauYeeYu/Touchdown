@@ -443,8 +443,9 @@ describe("runways", () => {
     for (const r of runways) {
       const a = places.get(r.airportId);
       expect(a, r.airportId).toBeDefined();
-      // A runway's middle lies within the airport's grounds: the longest runways are about 5.5 km.
-      if (km(a!.lat, a!.lon, (r.leLat + r.heLat) / 2, (r.leLon + r.heLon) / 2) > 10) far.push(`${r.airportId} ${r.leIdent}/${r.heIdent}`);
+      // A runway's middle lies within the airport's grounds, or an earlier site's: the longest runways are about 5.5 km.
+      const near = (p: { lat: number; lon: number }) => km(p.lat, p.lon, (r.leLat + r.heLat) / 2, (r.leLon + r.heLon) / 2) <= 10;
+      if (!near(a!) && !(ref.airportHistory ?? []).some((h) => h.airportId === r.airportId && near(h))) far.push(`${r.airportId} ${r.leIdent}/${r.heIdent}`);
     }
     expect(far).toEqual([]);
   });
