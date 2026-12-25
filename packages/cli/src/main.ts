@@ -16,8 +16,6 @@ import {
   checkAll,
   matchTrackLegs,
   parseTrackCsv,
-  flownDistances,
-  phaseIndex,
   type TrackPointInput,
   combinedStats,
   commitImport,
@@ -39,7 +37,7 @@ import {
   type ParsedSource,
   type Tally,
 } from "@touchdown/core";
-import { nf } from "@touchdown/core/view";
+import { nf, statsContext } from "@touchdown/core/view";
 import { refTables } from "./reftables.ts";
 import { writeJsonTables } from "./jsontables.ts";
 import { readSheets } from "./sheets.ts";
@@ -515,8 +513,7 @@ function printFindings(findings: Finding[], all: boolean) {
 const leftOut = (n: number) => t("cliWrite.build.leftOut", { count: n });
 
 function printStats(store: Store, ref: RefIndex) {
-  const airframes = new Map(store.all("airframes").map((a) => [a.id, a]));
-  const ctx = { ref, airframes, phases: phaseIndex(store), flown: flownDistances(store, ref) };
+  const ctx = statsContext(store, ref);
   const flights = store.all("flights");
   const sightings = store.all("sightings");
   const opCode = (id: string) => {

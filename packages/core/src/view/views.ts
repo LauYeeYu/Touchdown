@@ -2,9 +2,11 @@
 
 import { flightAirport, flightDay, flightDistanceKm, flightDurationMin, routeKey } from "../derive.ts";
 import { flownDistances, type FlownDistance } from "../flown.ts";
+import { phaseIndex } from "../phases.ts";
 import { flightStatus, type FlightStatus } from "../planned.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Airframe, Flight, Sighting } from "../schema/tables.ts";
+import type { StatsContext } from "../stats/index.ts";
 import type { Store } from "../store.ts";
 import { inPeriod } from "./period.ts";
 import { textCode, type CodeStyle } from "./codes.ts";
@@ -139,6 +141,19 @@ export interface BothEntry {
 /** The flights counted at `now`: every flight but a planned one still to come (docs/24). */
 export function countedFlights(store: Store, ref: RefIndex, now = Date.now()): Flight[] {
   return store.all("flights").filter((f) => flightStatus(f, ref, now) !== "upcoming");
+}
+
+/**
+ * What the figures read besides the records counted, from the whole log: each aircraft, each sighting's statuses
+ * and each flight's distance along its track.
+ */
+export function statsContext(store: Store, ref: RefIndex): StatsContext {
+  return {
+    ref,
+    airframes: new Map(store.all("airframes").map((a) => [a.id, a])),
+    phases: phaseIndex(store),
+    flown: flownDistances(store, ref),
+  };
 }
 
 /** Aircraft flown on and photographed, both within the period. */

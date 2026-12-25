@@ -32,11 +32,9 @@ import {
   type Store,
   viewProblem,
   pastedFactsFor,
-  flownDistances,
-  phaseIndex,
   viewFilters,
 } from "@touchdown/core";
-import { aircraftViews, filtersText, planChanges, typeName } from "@touchdown/core/view";
+import { aircraftViews, filtersText, planChanges, statsContext, typeName } from "@touchdown/core/view";
 import { freeName, inboxPlace, stamp, writeInboxFile } from "./log.ts";
 import { userPath } from "./paths.ts";
 import { EXIT, fail, findAircraft, findFlight, findSighting, notFound, openOrFail, plain, printJson, readOptions, type Found, type OpenedLog } from "./read.ts";
@@ -490,7 +488,7 @@ export async function viewsCommand(args: string[]) {
     measure: (c.values.get("--measure") ?? "records") as SavedView["measure"],
   };
   if (view.dataset === "flights" || view.dataset === "sightings") {
-    const ctx = { ref: log.ref, airframes: new Map(log.store.all("airframes").map((x) => [x.id, x])), phases: phaseIndex(log.store), flown: flownDistances(log.store, log.ref) };
+    const ctx = statsContext(log.store, log.ref);
     const filters = whereFilters(log, ctx, view.dataset, c.lists.get("--where") ?? []);
     if ("error" in filters) return fail(c.json, filters.error);
     if (filters.length) view.filters = filters;

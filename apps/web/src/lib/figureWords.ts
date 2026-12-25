@@ -3,8 +3,8 @@
 // AircraftDetail), and `touchdown render` makes its videos with these words (render/main.ts), so a video made on the
 // command line reads as one made in the app.
 
-import { flightName, flightStats, flownDistances, greatCircleKm, phaseIndex, sightingStats, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
-import { extensionPercent, inPeriod, routeExtension } from "@touchdown/core/view";
+import { flightName, flightStats, greatCircleKm, sightingStats, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
+import { extensionPercent, inPeriod, routeExtension, statsContext } from "@touchdown/core/view";
 import { list, rich, t } from "@touchdown/i18n";
 import type { FigureStat, ValueRun } from "./figure.ts";
 import { airlineLabel, clock, dayMonthYear, dayShort, distance, durShort, localDay, modelLabel, nf, offsetLabel, typeName } from "./format.ts";
@@ -78,8 +78,7 @@ export function aircraftWords(d: LogData, airframeId: string): FigureWords | nul
 /** A period of the log, as Home shows it: "all" or a year. */
 export function periodOf(d: LogData, year: string) {
   const { store, ref } = d;
-  const airframes = new Map(store.all("airframes").map((a) => [a.id, a]));
-  const ctx = { ref, airframes, phases: phaseIndex(store), flown: flownDistances(store, ref) };
+  const ctx = statsContext(store, ref);
   const views = sortedFlights(store, ref).filter((v) => inPeriod(v.day, year));
   const sightings = store.all("sightings").filter((s) => inPeriod(s.seenOn, year));
   const before: Sighting[] = year === "all" ? [] : store.all("sightings").filter((s) => s.seenOn && s.seenOn < `${year}-01-01`);

@@ -2,8 +2,8 @@
 // figures and ranked lists for a period, or a pivot as in its Custom view. The numbers come from the core package,
 // so they are the web app's.
 
-import { combinedStats, DIMENSIONS, EARTH_CIRCUMFERENCE_KM, filterRecords, flightName, flightStats, flownDistances, phaseIndex, pivot, sightingStats, todayIn, viewFilters, type Dataset, type Flight, type Measure, type Measured, type PivotFilter, type Sighting, type StatsContext, type Tally } from "@touchdown/core";
-import { ageLeftOutText, ageTodayNote, ageText, aircraftAges, airlineLabel, averageAge, byAge, distance, durShort, filtersText, flownAndPhotographed, inPeriod, nf, outOfService, pivotValueLabel, sortedFlights, STATUS_WORD, typeName, yearsIn } from "@touchdown/core/view";
+import { combinedStats, DIMENSIONS, EARTH_CIRCUMFERENCE_KM, filterRecords, flightName, flightStats, pivot, sightingStats, todayIn, viewFilters, type Dataset, type Flight, type Measure, type Measured, type PivotFilter, type Sighting, type StatsContext, type Tally } from "@touchdown/core";
+import { ageLeftOutText, ageTodayNote, ageText, aircraftAges, airlineLabel, averageAge, byAge, distance, durShort, filtersText, flownAndPhotographed, inPeriod, nf, outOfService, pivotValueLabel, sortedFlights, statsContext, STATUS_WORD, typeName, yearsIn } from "@touchdown/core/view";
 import { inSentence, list, t, tDynamic } from "@touchdown/i18n/cli";
 import { noDimension, whereFilters, wrongDataset } from "./where.ts";
 import { savedViewNamed, viewsCommand } from "./change.ts";
@@ -91,7 +91,7 @@ export async function statsCommand(args: string[]) {
   const year = periodOf(log.store, a.values.get("--year"), "default");
   if (typeof year !== "string") return fail(json, year.error);
   const c: Ctx = { log, top };
-  const ctx: StatsContext = { ref: log.ref, airframes: new Map(log.store.all("airframes").map((x) => [x.id, x])), phases: phaseIndex(log.store), flown: flownDistances(log.store, log.ref) };
+  const ctx = statsContext(log.store, log.ref);
   const viewName = a.values.get("--view");
   if (viewName !== undefined) {
     if (["--by", "--cols", "--of", "--measure"].some((o) => a.values.has(o)) || a.lists.has("--where")) return fail(json, t("cliRead.stats.viewAlone"));
