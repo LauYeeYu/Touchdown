@@ -152,6 +152,28 @@ export function completingFlights<F extends Ordered & Pick<Flight, "fromAirportI
   return completes;
 }
 
+/**
+ * The booking of the flight that took the user on after `f` diverted or turned back (docs/10, "Diversions"): `f`'s
+ * booking, from the airport it landed at. The timetable's departure is left out for a diversion: it is the time at
+ * the airport `f` left from.
+ */
+export function onwardBooking(f: Flight): Partial<Flight> {
+  const booking = bookingOf(f);
+  if (!divertedOrBack(f) || turnedBack(f)) return booking;
+  return { ...booking, fromAirportId: f.divertedToAirportId, fromRaw: null, departureScheduledAt: null };
+}
+
+/**
+ * A flight's booking: what the flight that took the user on after it diverted or turned back keeps (docs/10,
+ * "Diversions"). The airline and flight number, the airports and the timetable, the cabin, fare and reason, the
+ * ticket and booking reference. Not the aircraft, the times, the seat, the gate or the notes, which are the new
+ * flight's own.
+ */
+export const BOOKING_FIELDS = ["scheduledDate", "flightNumber", "airlineId", "airlineRaw", "operatingAirlineId", "fromAirportId", "fromRaw", "toAirportId", "toRaw", "departureScheduledAt", "arrivalScheduledAt", "cabinClass", "bookingClass", "fareBrand", "reason", "ticketNumber", "bookingRef"] as const;
+
+/** A flight's booking, its private values included when the flight is read with them. */
+export const bookingOf = (f: Flight): Partial<Flight> => Object.fromEntries(BOOKING_FIELDS.map((k) => [k, f[k] ?? null]));
+
 export function recordDate(table: "flights" | "sightings", r: Flight | Sighting): string | null {
   return table === "flights" ? flightDay(r as Flight) : (r as Sighting).seenOn;
 }

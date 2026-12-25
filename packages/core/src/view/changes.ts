@@ -356,7 +356,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
           before = rowOf(c.table, c.id);
           break;
         case "again":
-          // Named as the flight it flew again for, whose booking it keeps.
+          // Named as the flight it took the user on after, whose booking it keeps, until it is in the log: then as itself.
           p.title = recordTitle(shown, ref, "flights", c.from, o.codes);
           break;
         case "track":
@@ -468,6 +468,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
         // A field none of those lines shows (one added later, a value as typed): named as stored, so a change never shows nothing.
         if (!p.lines.length) p.lines = storedLines(before, after, [...Object.keys(c.set), ...c.clear], o);
       }
+      if (c.op === "again" && rowOf("flights", c.id)) p.title = recordTitle(shown, ref, "flights", c.id, o.codes);
       if (active && c.op === "again") p.lines = lines(FLIGHT_SHOW, null, ctx(shown), rowOf("flights", c.id), ctx(shown));
       if (active && c.op === "facts") {
         // Merged, the facts went on the other aircraft: shown on it.

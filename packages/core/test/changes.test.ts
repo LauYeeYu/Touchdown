@@ -349,7 +349,7 @@ describe("the flight that flew again after it turned back", () => {
     expect(readChanges([{ ...again.change, id: flight.id }])).toMatchObject({ error: expect.stringMatching(/malformed/) });
 
     const plan = planChanges(store, ref, [back.change, again.change]);
-    expect(plan.changes[1]).toMatchObject({ action: "Flew again", title: "BA9001 · 14 Mar 2025 · LHR → JFK", status: "pending" });
+    expect(plan.changes[1]).toMatchObject({ action: "Onward flight", title: "BA9001 · 14 Mar 2025 · LHR → JFK", status: "pending" });
     const lines = plan.changes[1]!.lines.map((l) => [l.label, l.before, l.after]);
     expect(lines).toContainEqual(["Seat", "", "30K"]);
     expect(lines).toContainEqual(["Ticket number", "", "added"]);

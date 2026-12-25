@@ -7,7 +7,7 @@ import type { Airframe, Flight, Sighting, Track } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import type { Finding, RecordRef, Severity, SuggestedFix } from "./types.ts";
 import { fnv1a } from "../ids.ts";
-import { arrivalAirportId, flightAirport, flightDay, flightDistanceKm, flightDurationMin, flightName, greatCircleKm, nextLegOf } from "../derive.ts";
+import { arrivalAirportId, completingFlights, flightAirport, flightDay, flightDistanceKm, flightDurationMin, flightName, greatCircleKm, nextLegOf } from "../derive.ts";
 import { normaliseRegistration, registrationMatchForm } from "../normalise/registration.ts";
 import { liveryAround } from "../livery.ts";
 import { privateIndex, type FlightPrivateValues } from "../private.ts";
@@ -445,9 +445,11 @@ function checkCross(
     }
   }
   // C-DUP-TICKET: same ticket number and coupon. The number itself is private and never shown. The legs of one flight
-  // number in a row (a stop, or a change of aircraft) are one segment, so they share a coupon.
+  // number in a row (a stop, or a change of aircraft) are one segment, so they share a coupon, and so does the flight
+  // that took the user on after one diverted or turned back (completingFlights), on that flight's ticket.
+  const completes = completingFlights(flights);
   for (const [, list] of groupBy(flights, (f) => tickets.get(f.id)?.ticketNumber?.replace(/\s+/g, "") || null)) {
-    const segments = list.filter((f) => !list.some((g) => g !== f && nextLegOf(g, f))).length;
+    const segments = list.filter((f) => !list.some((g) => g !== f && (nextLegOf(g, f) || completes.get(f.id)?.after === g))).length;
     if (segments > 1) {
       out.add("C-DUP-TICKET", "warning", list.map((f) => F(f.id)), ["ticketNumber"], t("rules.dupTicket", { flights: andList(list.map(flightLabel)) }), []);
     }

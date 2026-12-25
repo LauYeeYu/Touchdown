@@ -6,7 +6,7 @@
 // same code as the web app's own changes (edit.ts), as one import batch that can be undone like any other.
 
 import { t } from "@touchdown/i18n";
-import { flightDay } from "../derive.ts";
+import { flightDay, onwardBooking } from "../derive.ts";
 import { acceptFinding, applyFix, deleteRecord, mergeAirframes, removeView, reopenFinding, saveFlight, saveSighting, saveView, setFamily, tagsOf, updateAirframe, updateSettings, viewFilters, type EditOptions, type SavedView } from "../edit.ts";
 import { DIMENSIONS } from "../stats/index.ts";
 import { resolveAirframes } from "../identity/resolve.ts";
@@ -38,9 +38,10 @@ export type InboxChange =
   | { op: "edit"; table: RecordTable; id: string; rev: number; set: Record<string, string | number | boolean | null>; clear: string[]; tags?: string[]; phases?: string[]; agent?: "claude" | "codex" }
   | { op: "delete"; table: RecordTable; id: string; rev: number }
   /**
-   * The flight that flew again after the flight `from` turned back (docs/10, "Diversions"): a new flight with the id
-   * given, so the changes after it can name it. It keeps `from`'s booking (BOOKING_FIELDS), copied when the change is
-   * applied, so its ticket number and booking reference never travel in the file. `set` gives the rest, as an edit's.
+   * The flight that took the user on after the flight `from` diverted or turned back (docs/10, "Diversions"): a new
+   * flight with the id given, so the changes after it can name it. It keeps `from`'s booking from the airport `from`
+   * landed at (core `onwardBooking`), copied when the change is applied, so its ticket number and booking reference
+   * never travel in the file. `set` gives the rest, as an edit's.
    */
   | { op: "again"; from: string; id: string; set: Record<string, string | number | boolean | null> }
   | { op: "airframe"; id: string; rev: number; set: Record<string, string | null>; clear: string[] }
@@ -509,21 +510,12 @@ export function flightEdit(store: Store, ref: RefIndex, f: Flight, input: EditIn
 }
 
 /**
- * A flight's booking: what the flight that flew again after it turned back keeps (docs/10, "Diversions"). The airline
- * and flight number, the airports and the timetable, the cabin, fare and reason, the ticket and booking reference. Not
- * the aircraft, the times, the seat, the gate or the notes, which are the new flight's own.
- */
-export const BOOKING_FIELDS = ["scheduledDate", "flightNumber", "airlineId", "airlineRaw", "operatingAirlineId", "fromAirportId", "fromRaw", "toAirportId", "toRaw", "departureScheduledAt", "arrivalScheduledAt", "cabinClass", "bookingClass", "fareBrand", "reason", "ticketNumber", "bookingRef"] as const;
-
-/** A flight's booking, its private values included when the flight is read with them. */
-export const bookingOf = (f: Flight): Partial<Flight> => Object.fromEntries(BOOKING_FIELDS.map((k) => [k, f[k] ?? null]));
-
-/**
- * The flight that flew again after `from` turned back, with the id given, from fields named as `edit` names them: read
- * as an edit of a flight that has only the booking, so its times are read on the booking's date at its airports.
+ * The flight that took the user on after `from` diverted or turned back (docs/10, "Diversions"), with the id given,
+ * from fields named as `edit` names them: read as an edit of a flight that has only the onward booking, so its times
+ * are read on the booking's date at its airports.
  */
 export function againChange(store: Store, ref: RefIndex, from: Flight, id: string, input: EditInput): Built<Extract<InboxChange, { op: "again" }>> {
-  const booked = { ...bookingOf(from), ticketNumber: null, bookingRef: null, id, rev: 0 } as Flight;
+  const booked = { ...onwardBooking(from), ticketNumber: null, bookingRef: null, id, rev: 0 } as Flight;
   const edit = flightEdit(store, ref, booked, input);
   if ("error" in edit) return edit;
   return { change: { op: "again", from: from.id, id, set: edit.change.set }, notes: edit.notes };
@@ -816,8 +808,9 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
     case "again": {
       const from = store.get("flights", c.from);
       if (!from) return null;
-      // The booking as the flight that turned back has it now, its private values with it, then the new flight's own.
-      saveFlight(store, ref, { ...bookingOf(withPrivate(store, from)), ...c.set } as Partial<FlightValues>, undefined, { ...opts, plan: true, newId: c.id });
+      // The booking as the flight that diverted or turned back has it now, its private values with it, from where it
+      // landed, then the new flight's own.
+      saveFlight(store, ref, { ...onwardBooking(withPrivate(store, from)), ...c.set } as Partial<FlightValues>, undefined, { ...opts, plan: true, newId: c.id });
       return null;
     }
     case "delete":

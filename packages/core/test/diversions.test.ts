@@ -2,10 +2,11 @@
 // route they were booked for counts once. Every flight here is made up.
 
 import { describe, expect, it } from "vitest";
-import { completingFlights, DIMENSIONS, flightStats, pivot, routeKey, saveFlight, type Flight, type FlightValues } from "../src/index.ts";
-import { routeExtensionByRoute, statsContext, type RouteExtension } from "../src/view/index.ts";
+import { againChange, applyChanges, checkAll, completingFlights, DIMENSIONS, flightStats, onwardBooking, pivot, privateOf, routeKey, saveFlight, type Flight, type FlightValues } from "../src/index.ts";
+import { planChanges, routeExtensionByRoute, statsContext, type RouteExtension } from "../src/view/index.ts";
 import { newStore, ref } from "./fixtures.ts";
 
+const NOW = Date.parse("2026-06-01T12:00:00Z");
 const route = DIMENSIONS.find((d) => d.id === "route")!;
 
 /** A flown flight from the fields the form saves. */
@@ -127,5 +128,35 @@ describe("the flight that completes one that diverted or turned back", () => {
     const e = { flownKm: 4100, greatCircleKm: 4000, extraKm: 100, percent: 2.5, minimum: false } as RouteExtension;
     const byRoute = routeExtensionByRoute([diverted, a, b], new Map([diverted, a, b].map((f) => [f.id, e])), ref);
     expect(byRoute.map((r) => [r.route, r.flights])).toEqual([["BOS-SEA", 2]]);
+  });
+});
+
+describe("the onward flight's booking", () => {
+  it("is the booking from where the flight landed, without the timetable's departure from elsewhere", () => {
+    const store = newStore();
+    const diverted = add(store, { scheduledDate: "2026-03-01", flightNumber: "XY201", airlineRaw: "DL", fromRaw: "BOS", toRaw: "SEA", divertedToAirportId: "ap_katl", departureScheduledAt: "2026-03-01T08:00-05:00", arrivalScheduledAt: "2026-03-01T11:30-08:00", cabinClass: "business", seat: "2A" });
+    expect(onwardBooking(diverted)).toMatchObject({ flightNumber: "XY201", airlineId: "op_dal", fromAirportId: "ap_katl", fromRaw: null, toAirportId: "ap_ksea", departureScheduledAt: null, arrivalScheduledAt: "2026-03-01T11:30-08:00", cabinClass: "business" });
+    expect(onwardBooking(diverted)).not.toHaveProperty("seat");
+    const back = add(store, { scheduledDate: "2026-03-01", flightNumber: "XY202", fromRaw: "BOS", toRaw: "SEA", divertedToAirportId: "ap_kbos", departureScheduledAt: "2026-03-01T08:00-05:00" });
+    expect(onwardBooking(back)).toMatchObject({ fromAirportId: "ap_kbos", departureScheduledAt: "2026-03-01T08:00-05:00" });
+  });
+
+  it("goes with the change that adds it, its ticket on one coupon with the flight's", () => {
+    const store = newStore();
+    const diverted = add(store, { scheduledDate: "2026-03-01", flightNumber: "XY201", airlineRaw: "DL", fromRaw: "BOS", toRaw: "SEA", divertedToAirportId: "ap_katl", takeoffAt: "2026-03-01T08:00-05:00", ticketNumber: "0069990000001" });
+    const ONWARD = "01JNWARD5NWARD5NWARD5NWARD";
+    const built = againChange(store, ref, diverted, ONWARD, { flightNumber: "XY977", takeoff: "15:10", seat: "30C" });
+    if ("error" in built) throw new Error(built.error);
+    // Its takeoff is read at the airport it leaves from: where the diverted flight landed.
+    expect(built.change.set).toMatchObject({ flightNumber: "XY977", takeoffAt: "2026-03-01T15:10-05:00", seat: "30C" });
+    expect(JSON.stringify(built.change)).not.toContain("0069990000001");
+    expect(planChanges(store, ref, [built.change]).changes[0]).toMatchObject({ action: "Onward flight", title: "XY977 · 1 Mar 2026 · ATL → SEA" });
+
+    applyChanges(store, ref, [built.change], () => true, { fileName: "edit-1.json", now: NOW });
+    expect(store.get("flights", ONWARD)).toMatchObject({ flightNumber: "XY977", fromAirportId: "ap_katl", toAirportId: "ap_ksea", divertedToAirportId: null, seat: "30C" });
+    expect(privateOf(store, ONWARD).ticketNumber).toBe("0069990000001");
+    expect(completingFlights(store.all("flights")).get(ONWARD)?.after.id).toBe(diverted.id);
+    // Another flight number on the same ticket: the onward flight takes the diverted flight's coupon.
+    expect(checkAll(store, ref).map((f) => f.ruleId)).not.toContain("C-DUP-TICKET");
   });
 });
