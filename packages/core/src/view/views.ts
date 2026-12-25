@@ -1,6 +1,6 @@
 // Data shaped for the pages and the CLI, derived from the stored rows. Nothing here is stored.
 
-import { flightAirport, flightDay, flightDistanceKm, flightDurationMin, routeKey } from "../derive.ts";
+import { completingFlights, flightAirport, flightDay, flightDistanceKm, flightDurationMin, routeKey } from "../derive.ts";
 import { flownDistances, type FlownDistance } from "../flown.ts";
 import { phaseIndex } from "../phases.ts";
 import { flightStatus, type FlightStatus } from "../planned.ts";
@@ -144,8 +144,8 @@ export function countedFlights(store: Store, ref: RefIndex, now = Date.now()): F
 }
 
 /**
- * What the figures read besides the records counted, from the whole log: each aircraft, each sighting's statuses
- * and each flight's distance along its track.
+ * What the figures read besides the records counted, from the whole log: each aircraft, each sighting's statuses,
+ * each flight's distance along its track, and the flights that complete one that diverted or turned back.
  */
 export function statsContext(store: Store, ref: RefIndex): StatsContext {
   return {
@@ -153,6 +153,7 @@ export function statsContext(store: Store, ref: RefIndex): StatsContext {
     airframes: new Map(store.all("airframes").map((a) => [a.id, a])),
     phases: phaseIndex(store),
     flown: flownDistances(store, ref),
+    completes: completingFlights(countedFlights(store, ref)),
   };
 }
 

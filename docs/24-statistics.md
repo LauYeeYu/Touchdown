@@ -101,7 +101,7 @@ Saved views: the user can save a custom view (dimensions, measure, filters) unde
 | Airlines | distinct marketing airlines | airline |
 | Aircraft | distinct airframes | registration |
 | Types | distinct type codes | type |
-| Routes | distinct undirected routes; a flight that turned back has none ([10](10-domain-model.md), "Diversions") | from, to |
+| Routes | distinct undirected routes, each flight on the one it was booked for. A flight that completes one that diverted or turned back is counted with it, once, on the first flight's route, in that flight's year ([10](10-domain-model.md), "Diversions"). In the custom view each flight of such a pair has that route. | from, to |
 | Most flown airline / route / manufacturer / family / type | as in the current sheet; route is undirected | |
 | Top airports | visits = departures + arrivals | from, to |
 | Longest / shortest flight | by distance and by duration | |
@@ -112,7 +112,7 @@ Saved views: the user can save a custom view (dimensions, measure, filters) unde
 | Per year | flights, distance, time, new airports, new airlines, new types | date |
 | Calendar heatmap | flights per flight day (local date of takeoff, else `scheduledDate`) | takeoff or scheduledDate |
 | Time of day | departures by local hour | departure time |
-| Route extension | the distance flown beyond the great circle, along the recorded track ([23](23-tracks-and-maps.md), "Route extension"): the most indirect flights, and by route for routes with two or more such flights, sorted by the extra distance (the default) or by the percentage (a percentage puts short flights first, since climbing out and coming in add the same few miles to any flight). Built. | a recorded track |
+| Route extension | the distance flown beyond the great circle, along the recorded track ([23](23-tracks-and-maps.md), "Route extension"): the most indirect flights, and by route for routes with two or more such flights (a flight that diverted left out, as its route is the one it was booked for), sorted by the extra distance (the default) or by the percentage (a percentage puts short flights first, since climbing out and coming in add the same few miles to any flight). Built. | a recorded track |
 
 ## Combined
 

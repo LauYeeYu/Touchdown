@@ -3,7 +3,7 @@
 // (a flight's page, Statistics) and the CLI. Nothing here is stored.
 
 import { locale, t } from "@touchdown/i18n";
-import { arrivalAirportId, flightAirport, routeKey } from "../derive.ts";
+import { arrivalAirportId, divertedOrBack, flightAirport, routeKey } from "../derive.ts";
 import { flownDistances } from "../flown.ts";
 import { haversineKm } from "../geo/index.ts";
 import type { RefIndex } from "../ref/index.ts";
@@ -66,13 +66,17 @@ export interface RouteExtensionByRoute {
   minimum: boolean;
 }
 
-/** Routes with a route extension for at least `least` of their flights, furthest off the great circle first. */
+/**
+ * Routes with a route extension for at least `least` of their flights, furthest off the great circle first. A flight
+ * that landed somewhere other than where it was going is left out: its route is the one it was booked for, and its
+ * extension is measured against where it landed.
+ */
 export function routeExtensionByRoute(flights: Flight[], extensions: Map<string, RouteExtension>, ref: RefIndex, least = 2): RouteExtensionByRoute[] {
   const by = new Map<string, RouteExtensionByRoute>();
   for (const f of flights) {
     const e = extensions.get(f.id);
     const route = routeKey(f, ref);
-    if (!e || !route) continue;
+    if (!e || !route || divertedOrBack(f)) continue;
     const r = by.get(route) ?? { route, flights: 0, flownKm: 0, greatCircleKm: 0, extraKm: 0, percent: 0, minimum: false };
     r.flights++;
     r.flownKm += e.flownKm;

@@ -34,7 +34,7 @@ export function arrivalAirportId(f: Pick<Flight, "toAirportId" | "divertedToAirp
 
 /**
  * Whether a flight turned back: it diverted to the airport it took off from (an air turnback, a return to the
- * departure airport). It flew, so it counts as a flight, but it has no great circle and no route (docs/10, "Diversions").
+ * departure airport). It flew, so it counts as a flight, but it has no great circle (docs/10, "Diversions").
  */
 export function turnedBack(f: Pick<Flight, "fromAirportId" | "divertedToAirportId">): boolean {
   return !!f.divertedToAirportId && f.divertedToAirportId === f.fromAirportId;
@@ -86,13 +86,70 @@ export function airportCode(id: string | null, ref: RefIndex, style: "iata" | "i
   return a.iata ?? a.icao;
 }
 
-/** Undirected route key, codes in alphabetical order (as the owner's sheet counts routes); none for a flight that turned back. */
-export function routeKey(f: Flight, ref: RefIndex): string | null {
-  if (turnedBack(f)) return null;
+/**
+ * Undirected route key, codes in alphabetical order (as the owner's sheet counts routes): the route the flight was
+ * booked for, from its departure to the airport it was going to, wherever it landed (docs/10, "Diversions").
+ */
+export function routeKey(f: Pick<Flight, "fromAirportId" | "toAirportId">, ref: RefIndex): string | null {
   const a = airportCode(f.fromAirportId, ref);
-  const b = airportCode(arrivalAirportId(f), ref);
+  const b = airportCode(f.toAirportId, ref);
   if (!a || !b) return null;
   return [a, b].sort().join("-");
+}
+
+/** Whether a flight landed somewhere other than where it was going: diverted, or turned back (docs/10, "Diversions"). */
+export function divertedOrBack(f: Pick<Flight, "toAirportId" | "divertedToAirportId">): boolean {
+  return !!f.divertedToAirportId && f.divertedToAirportId !== f.toAirportId;
+}
+
+type Ordered = Pick<Flight, "id" | "takeoffAt" | "departureScheduledAt" | "scheduledDate">;
+
+/** When a flight left, to order flights by: its takeoff, else its timetable departure, in milliseconds. */
+const leftAt = (f: Ordered): number | null => instant(f.takeoffAt) ?? instant(f.departureScheduledAt);
+
+/** -1 or 1 when the two flights' order is known, 0 when it is not: the same day, and one of them without a time. */
+function knownOrder(a: Ordered, b: Ordered): number {
+  const x = leftAt(a);
+  const y = leftAt(b);
+  if (x !== null && y !== null && x !== y) return x < y ? -1 : 1;
+  const d = (flightDay(a) ?? "").localeCompare(flightDay(b) ?? "");
+  return d < 0 ? -1 : d > 0 ? 1 : 0;
+}
+
+/** A flight that completes one that diverted or turned back: the flight it follows, and the first of them. */
+export interface Completion<F> {
+  /** The flight it took the user on after, which landed somewhere other than where it was going. */
+  after: F;
+  /** The first flight of them, whose route it finishes: `after`, or the flight `after` itself completes. */
+  first: F;
+}
+
+/**
+ * The flights that complete a flight that diverted or turned back (docs/10, "Diversions"). A flight completes another
+ * that landed somewhere other than where it was going when it is the user's next flight after it, leaves from where it
+ * landed and goes where it was going. It may divert in its turn, and the flight after it then completes both. The
+ * pairing is never stored: it is worked out again from the flights given, so an edit or a deletion of either changes it.
+ */
+export function completingFlights<F extends Ordered & Pick<Flight, "fromAirportId" | "toAirportId" | "divertedToAirportId">>(flights: readonly F[]): Map<string, Completion<F>> {
+  const order = [...flights].sort((a, b) => knownOrder(a, b) || (leftAt(a) ?? Infinity) - (leftAt(b) ?? Infinity) || a.id.localeCompare(b.id));
+  const completes = new Map<string, Completion<F>>();
+  for (const a of order) {
+    if (!divertedOrBack(a) || !a.toAirportId) continue;
+    const first = completes.get(a.id)?.first ?? a;
+    // The next flight may be the first known to come after it, or one of that day whose order with it is not known,
+    // as neither has a time.
+    let next: F | null = null;
+    for (const b of order) {
+      const o = b === a ? 1 : knownOrder(a, b);
+      if (o > 0 || (o < 0 && next)) continue;
+      if (o < 0) next = b;
+      if (b.fromAirportId === a.divertedToAirportId && b.toAirportId === a.toAirportId && !completes.has(b.id)) {
+        completes.set(b.id, { after: a, first });
+        break;
+      }
+    }
+  }
+  return completes;
 }
 
 export function recordDate(table: "flights" | "sightings", r: Flight | Sighting): string | null {

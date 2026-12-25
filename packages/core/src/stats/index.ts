@@ -4,7 +4,7 @@
 import { t } from "@touchdown/i18n";
 import type { RefIndex } from "../ref/index.ts";
 import type { Airframe, Flight, Sighting } from "../schema/tables.ts";
-import { arrivalAirportId, flightDay, flightDistanceKm, flightDurationMin, routeKey } from "../derive.ts";
+import { arrivalAirportId, completingFlights, flightDay, flightDistanceKm, flightDurationMin, routeKey, type Completion } from "../derive.ts";
 import type { FlownDistance } from "../flown.ts";
 import { normaliseRegistration } from "../normalise/registration.ts";
 import { parseDateTime } from "../time/index.ts";
@@ -66,6 +66,12 @@ export interface StatsContext {
   airframes: Map<string, Airframe>;
   /** Each sighting's statuses (phaseIndex); without it, a sighting's `phase` alone. */
   phases?: Map<string, string[]>;
+  /**
+   * The flights that complete a flight that diverted or turned back, each with the flight it completes
+   * (`completingFlights` over the whole log, so a year's figures see a pair across New Year); without it, worked out
+   * from the flights counted.
+   */
+  completes?: ReadonlyMap<string, Completion<Flight>>;
 }
 
 /** A sighting's statuses: it counts once under each. */
@@ -128,6 +134,9 @@ export interface FlightStats {
 
 export function flightStats(flights: Flight[], ctx: StatsContext): FlightStats {
   const { ref } = ctx;
+  // A flight that completes one that diverted or turned back is counted with it on its route (docs/24, "Routes").
+  const completes = ctx.completes ?? completingFlights(flights);
+  const routed = flights.filter((f) => !completes.has(f.id));
   const km = flights.map((f) => ({ f, v: flightDistanceKm(f, ref, ctx.flown) }));
   const min = flights.map((f) => ({ f, v: flightDurationMin(f) }));
   const withKm = km.filter((x): x is { f: Flight; v: number } => x.v !== null);
@@ -173,9 +182,9 @@ export function flightStats(flights: Flight[], ctx: StatsContext): FlightStats {
     airlines: distinctCount(flights, (f) => f.airlineId),
     aircraft: { ...distinctCount(flights, (f) => f.airframeId), provisional: provisionalCount(airframeIds, ctx) },
     types: distinctCount(flights, (f) => typeOf(f, ctx)),
-    routes: distinctCount(flights, (f) => routeKey(f, ref)),
+    routes: distinctCount(routed, (f) => routeKey(f, ref)),
     byAirline: tally(flights, (f) => f.airlineId),
-    byRoute: tally(flights, (f) => routeKey(f, ref)),
+    byRoute: tally(routed, (f) => routeKey(f, ref)),
     byManufacturer: tally(flights, (f) => manufacturerOf(typeOf(f, ctx), ctx)),
     byFamily: tally(flights, (f) => familyOf(typeOf(f, ctx), ctx)),
     byType: tally(flights, (f) => typeOf(f, ctx)),
@@ -335,7 +344,7 @@ export const DIMENSIONS: Dimension[] = [
   { id: "airport", get label() { return t("view.dimension.airport"); }, datasets: ["sightings"], get: (r) => (r as Sighting).airportId },
   { id: "from", get label() { return t("view.dimension.from"); }, datasets: ["flights"], get: (r) => (r as Flight).fromAirportId },
   { id: "to", get label() { return t("view.dimension.to"); }, datasets: ["flights"], get: (r) => arrivalAirportId(r as Flight) },
-  { id: "route", get label() { return t("view.dimension.route"); }, datasets: ["flights"], get: (r, c) => routeKey(r as Flight, c.ref) },
+  { id: "route", get label() { return t("view.dimension.route"); }, datasets: ["flights"], get: (r, c) => routeKey(c.completes?.get(r.id)?.first ?? (r as Flight), c.ref) },
   { id: "year", get label() { return t("view.dimension.year"); }, datasets: ["flights", "sightings"], get: (r, _c, d) => (d === "flights" ? flightDay(r as Flight) : (r as Sighting).seenOn)?.slice(0, 4) ?? null },
   { id: "month", get label() { return t("view.dimension.month"); }, datasets: ["flights", "sightings"], get: (r, _c, d) => (d === "flights" ? flightDay(r as Flight) : (r as Sighting).seenOn)?.slice(5, 7) ?? null },
   { id: "hour", get label() { return t("view.dimension.hour"); }, datasets: ["flights", "sightings"], get: (r, _c, d) => (parseDateTime((d === "flights" ? (r as Flight).takeoffAt : (r as Sighting).seenAt) ?? "")?.time.slice(0, 2)) ?? null },

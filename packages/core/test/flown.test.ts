@@ -52,21 +52,21 @@ describe("the distance flown", () => {
     expect(flownDistances(store, ref).has(f.id)).toBe(false);
   });
 
-  it("gives a flight that turned back the distance it flew, else none, and no route", () => {
+  it("gives a flight that turned back the distance it flew, else none, and the route it was booked for", () => {
     const store = newStore();
     const back = store.insert("flights", { flightNumber: "XY102", fromAirportId: "ap_kbos", toAirportId: "ap_kjfk", divertedToAirportId: "ap_kbos", scheduledDate: "2026-03-01" });
     expect(turnedBack(back)).toBe(true);
     expect(greatCircleKm(back, ref)).toBeNull();
     expect(flightDistanceKm(back, ref, flownDistances(store, ref))).toBeNull();
-    expect(routeKey(back, ref)).toBeNull();
+    expect(routeKey(back, ref)).toBe("BOS-JFK");
     const out = { lat: 42.0, lon: -71.5 };
     attach(store, back.id, path([BOS, out, BOS]));
     expect(flightDistanceKm(back, ref, flownDistances(store, ref))).toBeCloseTo(2 * haversineKm(BOS, out), 0);
-    // A diversion to a third airport keeps its great circle and its route, to where it landed.
+    // A diversion to a third airport keeps its great circle, to where it landed, and the route it was booked for.
     const diverted = store.insert("flights", { flightNumber: "XY103", fromAirportId: "ap_kbos", toAirportId: "ap_kjfk", divertedToAirportId: "ap_katl", scheduledDate: "2026-03-01" });
     expect(turnedBack(diverted)).toBe(false);
     expect(greatCircleKm(diverted, ref)).toBeGreaterThan(1000);
-    expect(routeKey(diverted, ref)).toBe("ATL-BOS");
+    expect(routeKey(diverted, ref)).toBe("BOS-JFK");
   });
 
   it("gives a flight that lands where it took off its distance", () => {
