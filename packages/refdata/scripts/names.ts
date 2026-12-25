@@ -3,7 +3,8 @@
 // Traditional label where Wikidata has one, else the Simplified one converted with Taiwan's wording (OpenCC, only
 // here, when the data is built). Written to data/names/<tag>.json, which the app loads only when the language is
 // chosen; a name not there is shown in English. Run with `npm run build-names -w @touchdown/refdata` after
-// `build-data`, since it reads the tables that writes.
+// `build-data`, since it reads the tables that writes. `--sites-only` adds the names of the airports' earlier sites
+// (data/airport_history.json) to the files as they are, asking Wikidata for nothing else.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -175,6 +176,42 @@ function writeNames(tag: string, names: Names, built: string) {
   console.log(`${tag}: ${Object.keys(fixed.airports).length} airports, ${Object.keys(fixed.operators).length} airlines`);
 }
 
+/**
+ * The names of the airports' earlier sites (data/airport_history.json, docs/13, "Airport history"), from the old
+ * airports' Wikidata items, under `<id>@<last day>`. Only the name: the place is the airport's.
+ */
+async function siteNames(out: Record<string, Names>) {
+  const history = JSON.parse(readFileSync(join(root, "data/airport_history.json"), "utf8")) as Table;
+  const [hId, hUntil, hName, hItem] = ["airportId", "until", "name", "wikidata"].map((c) => history.columns.indexOf(c)) as [number, number, number, number];
+  const rows = history.rows.filter((r) => r[hItem]);
+  if (!rows.length) return;
+  console.log(`Asking Wikidata for the names of ${rows.length} earlier sites…`);
+  const labels = await labelsWhere(`VALUES ?item { ${rows.map((r) => `wd:${r[hItem]}`).join(" ")} }`);
+  for (const tag of Object.keys(out)) for (const key of Object.keys(out[tag]!.airports)) if (key.includes("@")) delete out[tag]!.airports[key];
+  for (const r of rows) {
+    const ours = String(r[hName]);
+    const found = namesIn(labels.get(`http://www.wikidata.org/entity/${r[hItem]}`) ?? {}, ours, {}, CIVIL.test(ours) ? [CIVIL_ZH, AIRFIELD] : [AIRFIELD]);
+    for (const tag of TAGS) {
+      // "广州白云国际机场 (1933－2004年)": the years only tell it apart from the airport now.
+      const name = found[tag]?.replace(/\s*[(（][^)）]*\d{4}[^)）]*[)）]\s*$/u, "").trim();
+      if (name && out[tag]) out[tag].airports[`${r[hId]}@${r[hUntil]}`] = [name, null];
+    }
+  }
+}
+
+/** `--sites-only`: the earlier sites' names added to the files as they are (siteNames). */
+async function sitesOnly() {
+  const out: Record<string, Names> = {};
+  const built: Record<string, string> = {};
+  for (const tag of TAGS) {
+    const file = JSON.parse(readFileSync(join(root, `data/names/${tag}.json`), "utf8")) as Names & { built: string };
+    out[tag] = { airports: file.airports, operators: file.operators };
+    built[tag] = file.built;
+  }
+  await siteNames(out);
+  for (const tag of TAGS) writeNames(tag, out[tag]!, built[tag]!);
+}
+
 /** `--fixes-only`: the corrections applied to the files as they are, without asking Wikidata again. */
 function fixesOnly() {
   for (const tag of TAGS) {
@@ -185,6 +222,7 @@ function fixesOnly() {
 
 async function main() {
   if (process.argv.includes("--fixes-only")) return fixesOnly();
+  if (process.argv.includes("--sites-only")) return sitesOnly();
   const airports = JSON.parse(readFileSync(join(root, "data/airports.json"), "utf8")) as Table;
   const operators = JSON.parse(readFileSync(join(root, "data/operators.json"), "utf8")) as Table;
   const col = (t: Table, name: string) => {
@@ -288,6 +326,7 @@ async function main() {
   }
   console.log(`${airlines.size} airlines matched on Wikidata`);
 
+  await siteNames(out);
   mkdirSync(join(root, "data/names"), { recursive: true });
   for (const [tag, names] of Object.entries(out)) writeNames(tag, names, new Date().toISOString().slice(0, 10));
 }
