@@ -1907,7 +1907,6 @@ export interface MessageArgs {
   "flights.detail.legend.notHere": {};
   "flights.detail.legend.none": {};
   "flights.detail.map.globe": { flight: "text"; from: "text"; numbered: "choice"; to: "text" };
-  "flights.detail.map.flat": { flight: "text"; from: "text"; numbered: "choice"; to: "text" };
   "flights.detail.lead": { "<phrase>": "tag"; airborne: "choice"; aircraft: "choice"; article: "choice"; built: "choice"; city: "text"; days: "number"; duration: "text"; kind: "choice"; landing: "choice"; landingPart: "choice"; livery: "choice"; liveryName: "text"; reg: "text"; type: "text"; year: "text" };
   "flights.detail.diverted": { back: "choice"; city: "text"; planned: "text" };
   "flights.detail.planned.lead": { from: "text"; name: "text"; to: "text"; voice: "choice" };
@@ -2715,10 +2714,10 @@ export interface MessageArgs {
   "maps.globe.terminal": { ref: "text" };
   "maps.globe.osmCredit": { "<link>": "tag" };
   "maps.globe.hint": { opens: "choice"; zoom: "choice" };
+  "maps.globe.hintFingers": { opens: "choice" };
   "maps.airport.tip": { count: "number"; touch: "choice" };
   "maps.airport.role": { role: "choice"; touch: "choice" };
   "maps.airport.label": { count: "number"; name: "text" };
-  "maps.airport.open": { code: "text" };
   "maps.spot.label": { label: "text" };
   "rules.title.V-REG-FORMAT": {};
   "rules.title.V-DATE-SANE": {};

@@ -274,7 +274,7 @@ function AddFigure() {
   );
 }
 
-/** A route as the flight map draws it: the great circle dashed, the recorded track in gold. New York on the left, London on the right, as a map has them. */
+/** A route as a flight's globe draws it: the great circle dashed, the recorded track in gold. New York on the left, London on the right, as a map has them. */
 function TrackFigure() {
   return (
     <div className="gtrack">

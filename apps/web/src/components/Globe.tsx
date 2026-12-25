@@ -1,7 +1,8 @@
 // Interactive globe: drag to turn, scroll or pinch to zoom about the pointer (lib/globeZoom.ts), point at a route or a
 // spotting location for details, click a route to open the flight. Arrow keys turn it and + / − zoom, for keyboard use.
 // Drawn on a canvas with d3-geo (orthographic), from the same marks as the flat maps. Inside a page that
-// scrolls (`contained`), scrolling and vertical swipes move the page; a pinch or Ctrl-scroll zooms.
+// scrolls (`contained`), scrolling and vertical swipes move the page; a pinch or Ctrl-scroll zooms. A flight's globe
+// in a page leaves a finger to the page unless it lands on the track, and turns and zooms with two (`fingerScrolls`).
 
 import { forwardRef, useContext, useEffect, useImperativeHandle, useRef } from "react";
 import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
@@ -58,6 +59,11 @@ interface Props {
    * a short flight's too, rather than stopping when the globe fills the stage (docs/31, "Globe").
    */
   closeUp?: boolean;
+  /**
+   * In a page, a finger scrolls the page unless it lands on the track, as a flight's flat map did, and two fingers turn
+   * and zoom the globe. Expanded, one finger turns it again (docs/31, "Globe").
+   */
+  fingerScrolls?: boolean;
 }
 
 type Hover =
@@ -214,7 +220,7 @@ function zoomAbout(st: View, factor: number, x = st.width / 2, y = st.height / 2
   }
 }
 
-export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false }, handle) {
+export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, fingerScrolls = false }, handle) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({
@@ -250,8 +256,8 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     state.current.dirty = true;
   }
   const loading = useContext(TrackLoading);
-  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp });
-  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp };
+  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, fingerScrolls });
+  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, fingerScrolls };
 
   const fit = () => {
     const st = state.current;
@@ -727,7 +733,8 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     const cv = canvas.current!;
     const st = state.current;
     const pointers = new Map<number, { x: number; y: number }>();
-    let drag: { x: number; y: number; rot: [number, number]; moved: number; t: number; coasting: boolean } | null = null;
+    // A drag that `turns` the globe, or a finger's that leaves the page to scroll and may still be a tap (fingerScrolls).
+    let drag: { x: number; y: number; rot: [number, number]; moved: number; t: number; coasting: boolean; turns: boolean } | null = null;
     // A touch screen's pinch: the fingers' distance, the scale and the place between them as it began.
     let pinch: { dist: number; scale: number; at: LonLat | null } | null = null;
     // Safari's trackpad pinch under way: the scale it started from, and where the pointer was.
@@ -738,6 +745,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     // The last moments of a drag, for its speed when it ends: one move alone is too uneven to go by.
     let trail: { x: number; y: number; t: number }[] = [];
     let still: ReturnType<typeof setTimeout> | undefined;
+
+    /** Whether a finger here leaves the page to scroll rather than turning the globe (fingerScrolls, in a page). */
+    const scrolls = (e: PointerEvent) => data.current.fingerScrolls && data.current.contained && e.pointerType === "touch";
 
     const local = (e: { clientX: number; clientY: number }) => {
       const r = cv.getBoundingClientRect();
@@ -878,7 +888,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         drag = null;
         setHover(trackAt(p.x, p.y, 12 + FINGER), e);
       } else {
-        drag = { x: p.x, y: p.y, rot: [...st.rot] as [number, number], moved: 0, t: performance.now(), coasting: false };
+        drag = { x: p.x, y: p.y, rot: [...st.rot] as [number, number], moved: 0, t: performance.now(), coasting: false, turns: !scrolls(e) };
         last = { x: p.x, y: p.y, t: performance.now() };
         trail = [last];
       }
@@ -898,6 +908,11 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       if (e.pointerId === following) {
         const h = trackAt(p.x, p.y, 64);
         if (h) setHover(h, e);
+        return;
+      }
+      // A finger the page scrolls under: the browser takes it once it moves (cancel, below), and until then it may be a tap.
+      if (drag && !drag.turns) {
+        drag.moved = Math.max(drag.moved, Math.hypot(p.x - drag.x, p.y - drag.y));
         return;
       }
       if (drag) {
@@ -956,7 +971,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       } else if (drag) {
         const p = local(e);
         const clicked = drag.moved < 5;
-        const recent = performance.now() - last.t < 60;
+        const recent = drag.turns && performance.now() - last.t < 60;
         drag = null;
         if (clicked) {
           const finger = e.pointerType !== "mouse";
@@ -987,6 +1002,18 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       st.inertia = 0;
       hideTip();
       cv.style.cursor = "grab";
+    };
+
+    // The page scrolls under a finger unless it lands on the track, and two fingers are the globe's (fingerScrolls): the
+    // browser leaves a gesture to the page's script only when its touchstart says so.
+    const touchStart = (e: TouchEvent) => {
+      if (!data.current.fingerScrolls || !data.current.contained) return;
+      const f = e.touches[0];
+      if (e.touches.length > 1) e.preventDefault();
+      else if (f) {
+        const p = local(f);
+        if (trackAt(p.x, p.y, 12 + FINGER)) e.preventDefault();
+      }
     };
 
     // A mouse leaving puts away what it pointed at. A finger leaves as it lifts, straight after the tap, so what the tap
@@ -1050,6 +1077,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     cv.addEventListener("pointercancel", cancel);
     cv.addEventListener("pointerleave", leave);
     cv.addEventListener("wheel", wheel, { passive: false });
+    cv.addEventListener("touchstart", touchStart, { passive: false });
     const outside = whenTouchedOutside(cv, () => st.hover && setHover(null));
     cv.addEventListener("gesturestart", gestureStart);
     cv.addEventListener("gesturechange", gestureChange);
@@ -1062,6 +1090,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       cv.removeEventListener("pointercancel", cancel);
       cv.removeEventListener("pointerleave", leave);
       cv.removeEventListener("wheel", wheel);
+      cv.removeEventListener("touchstart", touchStart);
       outside();
       cv.removeEventListener("gesturestart", gestureStart);
       cv.removeEventListener("gesturechange", gestureChange);
@@ -1074,7 +1103,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
 
   return (
     <div className={`globe${contained ? " globe--contained" : ""}`} ref={wrap}>
-      <canvas ref={canvas} className="globe__canvas" tabIndex={0} role="img" aria-label={label} />
+      <canvas ref={canvas} className={`globe__canvas${fingerScrolls && contained ? " globe__canvas--scrolls" : ""}`} tabIndex={0} role="img" aria-label={label} />
     </div>
   );
 });

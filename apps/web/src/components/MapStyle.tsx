@@ -1,5 +1,5 @@
-// Flat map or globe, on the pages that show one flight or one airport (docs/31-ui.md, "Globe"). The choice is
-// kept in this browser, like the theme, so every flight and airport page opens the way the user last left it.
+// Flat map or globe, on an airport's page (docs/31-ui.md, "Globe"). The choice is kept in this browser, like the
+// theme, so every airport page opens the way the user last left it. A flight's page shows only the globe.
 
 import { useRef, useState } from "react";
 import { t } from "@touchdown/i18n";

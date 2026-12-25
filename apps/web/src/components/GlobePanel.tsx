@@ -36,10 +36,12 @@ interface Props {
   height?: number;
   /** A flight's own globe, framed as close as its route or track fits (Globe). */
   closeUp?: boolean;
+  /** In the page, a finger scrolls the page unless it lands on the track, and two fingers turn and zoom (Globe). */
+  fingerScrolls?: boolean;
   className?: string;
 }
 
-export function GlobePanel({ flights, spots, label, head, note, onFlightClick, onAirportClick, greatCircles, samples, takeoff, marker, airportMark, height, closeUp, className = "" }: Props) {
+export function GlobePanel({ flights, spots, label, head, note, onFlightClick, onAirportClick, greatCircles, samples, takeoff, marker, airportMark, height, closeUp, fingerScrolls, className = "" }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const globe = useRef<GlobeHandle>(null);
   const [full, setFull] = useState(false);
@@ -71,11 +73,13 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
 
   const opens = onFlightClick && onAirportClick ? "both" : onAirportClick ? "airport" : onFlightClick ? "route" : "none";
   const zoom = full ? "full" : "page";
+  // A touch screen's hint names the two fingers when one finger is the page's.
+  const fingers = fingerScrolls && !full && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   return (
     <div className={`map-wrap globe-panel${full ? " is-full" : ""}${className ? ` ${className}` : ""}`} ref={panel}>
       {head && <div className="legend globe-panel__head">{head}</div>}
       <div className="globe-stage" style={height && !full ? { height } : undefined}>
-        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} closeUp={closeUp} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
+        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} closeUp={closeUp} fingerScrolls={fingerScrolls} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
         <button type="button" className="globe-expand" onClick={toggle} aria-label={full ? t("maps.globe.collapseLabel") : t("maps.globe.expandLabel")}>
           <Icon name={full ? "minimize-2" : "maximize-2"} />
           {full ? t("maps.globe.collapse") : t("maps.globe.expand")}
@@ -108,7 +112,7 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
           </p>
         )}
         <p className="globe-hint">
-          {t("maps.globe.hint", { zoom, opens })}
+          {fingers ? t("maps.globe.hintFingers", { opens }) : t("maps.globe.hint", { zoom, opens })}
           {note && ` · ${note}`}
         </p>
       </div>

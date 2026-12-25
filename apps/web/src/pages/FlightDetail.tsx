@@ -16,11 +16,9 @@ import { trackSamples } from "../lib/trackStatus.ts";
 import { useTypeInfo } from "../lib/typeInfo.ts";
 import { airlineLabel, CABIN_LABEL, cityOf, clock, dateOnly, dayLong, dayMonthYear, dayShort, distance, durLong, localDay, modelLabel, offsetLabel, REASON_LABEL, shortAirport, TRACK_SOURCE, typeName } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
-import { FlightMap } from "../components/maps.tsx";
 import { ShareButton } from "../components/ShareDialog.tsx";
 import { linkFor, useShares } from "../data/shares.ts";
 import { GlobePanel } from "../components/GlobePanel.tsx";
-import { MapStyleSwitch, useMapStyle } from "../components/MapStyle.tsx";
 import { AltitudeChart } from "../components/charts.tsx";
 import { Duration } from "../components/Duration.tsx";
 import { HelpTip, Hint } from "../components/HelpTip.tsx";
@@ -63,7 +61,6 @@ export function FlightDetail() {
   const [showTicket, setShowTicket] = useState(false);
   const [picked, setPicked] = useState<PickedTrack | null>(null);
   const trackInput = useRef<HTMLInputElement>(null);
-  const mapStyle = useMapStyle();
   const shareList = useShares(app.connection?.mode === "standard");
   const info = useTypeInfo();
 
@@ -260,11 +257,10 @@ export function FlightDetail() {
   const t0 = altitude[0]?.t ?? 0;
   const fromOffset = f.takeoffAt ? parseDateTime(f.takeoffAt)!.offsetMin : 0;
 
-  // The route on a flat map or a globe, under the same legend row, in a box of the same height (430px, 280px when
-  // narrow), so switching between them moves nothing. Both draw the great circle dashed beside a recorded track.
+  // The route on a globe, under its legend row, in a box 430px high (280px when narrow), with the great circle dashed
+  // beside a recorded track.
   const mapHead = (
-    <>
-      <span className="legend__keys">
+    <span className="legend__keys">
         {track ? (
           <>
             {/* What the legend's items mean, and where the track comes from, on hover or a tap (components/HelpTip.tsx). */}
@@ -299,19 +295,18 @@ export function FlightDetail() {
             {trackRow ? t("flights.detail.legend.loading") : t("flights.detail.legend.none")}
           </span>
         )}
-      </span>
-      <MapStyleSwitch value={mapStyle.style} onChange={mapStyle.set} />
-    </>
+    </span>
   );
   // The airports as the route's heading reads them out, or nothing for an unknown one.
   const heroFrom = shortAirport(f.fromAirportId, ref) || f.fromRaw || "";
   const heroTo = shortAirport(f.toAirportId, ref) || f.toRaw || "";
   const routeWhat = { numbered: subject.numbered, flight: subject.flight, from: A ? shortAirport(A.id, ref) : "", to: B ? shortAirport(B.id, ref) : "" };
   const routeMap =
-    !A || !B ? null : mapStyle.style === "globe" ? (
+    !A || !B ? null : (
       <GlobePanel
         className="globe-panel--route"
         closeUp
+        fingerScrolls
         flights={mark ? [mark] : []}
         spots={[]}
         greatCircles={track && !turnedBack(f) ? [[[A.lon, A.lat], [B.lon, B.lat]]] : undefined}
@@ -326,11 +321,6 @@ export function FlightDetail() {
         label={t("flights.detail.map.globe", routeWhat)}
         onAirportClick={reachable("/airports/$id", undefined) ? (airport) => navigate({ to: "/airports/$id", params: { id: airport } }) : undefined}
       />
-    ) : (
-      <div className="map-wrap">
-        <div className="legend">{mapHead}</div>
-        <FlightMap from={[A.lon, A.lat]} to={[B.lon, B.lat]} fromCode={primaryCode(A)} toCode={primaryCode(B)} line={mark?.line ?? []} gaps={mark?.gaps} lone={mark?.lone} recorded={!!track} pending={!!trackRow && !track} samples={samples} takeoff={takeoff} marker={marker} onAirportClick={reachable("/airports/$id", undefined) ? (which) => navigate({ to: "/airports/$id", params: { id: which === "from" ? A.id : B.id } }) : undefined} label={t("flights.detail.map.flat", routeWhat)} />
-      </div>
     );
 
   return (
