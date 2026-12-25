@@ -182,19 +182,33 @@ function writeNames(tag: string, names: Names, built: string) {
  */
 async function siteNames(out: Record<string, Names>) {
   const history = JSON.parse(readFileSync(join(root, "data/airport_history.json"), "utf8")) as Table;
-  const [hId, hUntil, hName, hItem] = ["airportId", "until", "name", "wikidata"].map((c) => history.columns.indexOf(c)) as [number, number, number, number];
-  const rows = history.rows.filter((r) => r[hItem]);
+  const airports = JSON.parse(readFileSync(join(root, "data/airports.json"), "utf8")) as Table;
+  const [hId, hUntil, hName, hItem, hCity, hCountry, hClosed] = ["airportId", "until", "name", "wikidata", "city", "country", "closed"].map((c) => history.columns.indexOf(c)) as [number, number, number, number, number, number, number];
+  const [aId, aName, aCity, aCountry] = ["id", "name", "city", "country"].map((c) => airports.columns.indexOf(c)) as [number, number, number, number];
+  const nameNow = new Map(airports.rows.map((r) => [String(r[aId]), String(r[aName])]));
+  for (const tag of Object.keys(out)) for (const key of Object.keys(out[tag]!.airports)) if (key.includes("@")) delete out[tag]!.airports[key];
+  // A code the airport had before, under its own name: the airport's names as they are.
+  const own = history.rows.filter((r) => nameNow.get(String(r[hId])) === String(r[hName]));
+  for (const r of own) for (const tag of TAGS) {
+    const names = out[tag]?.airports[String(r[hId])];
+    if (names) out[tag]!.airports[`${r[hId]}@${r[hUntil]}`] = names;
+  }
+  const rows = history.rows.filter((r) => r[hItem] && !own.includes(r));
   if (!rows.length) return;
   console.log(`Asking Wikidata for the names of ${rows.length} earlier sites…`);
   const labels = await labelsWhere(`VALUES ?item { ${rows.map((r) => `wd:${r[hItem]}`).join(" ")} }`);
-  for (const tag of Object.keys(out)) for (const key of Object.keys(out[tag]!.airports)) if (key.includes("@")) delete out[tag]!.airports[key];
+  // A closed airport in no other table has no place of its own in the files: the place of an airport in its city.
+  const placeOf = (tag: string, city: unknown, country: unknown) => {
+    const same = airports.rows.find((a) => a[aCity] === city && a[aCountry] === country && out[tag]?.airports[String(a[aId])]?.[1]);
+    return same ? out[tag]!.airports[String(same[aId])]![1] : null;
+  };
   for (const r of rows) {
     const ours = String(r[hName]);
     const found = namesIn(labels.get(`http://www.wikidata.org/entity/${r[hItem]}`) ?? {}, ours, {}, CIVIL.test(ours) ? [CIVIL_ZH, AIRFIELD] : [AIRFIELD]);
     for (const tag of TAGS) {
       // "广州白云国际机场 (1933－2004年)": the years only tell it apart from the airport now.
       const name = found[tag]?.replace(/\s*[(（][^)）]*\d{4}[^)）]*[)）]\s*$/u, "").trim();
-      if (name && out[tag]) out[tag].airports[`${r[hId]}@${r[hUntil]}`] = [name, null];
+      if (name && out[tag]) out[tag].airports[`${r[hId]}@${r[hUntil]}`] = [name, r[hClosed] ? placeOf(tag, r[hCity], r[hCountry]) : null];
     }
   }
 }

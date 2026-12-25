@@ -35,7 +35,7 @@ const expectedColumns: [RefTableFile, string, string[]][] = [
   [modelPatternsFile, "model_patterns", ["designator", "pattern", "example"]],
   [registrationPrefixesFile, "registration_prefixes", ["prefix", "country", "pattern"]],
   [runwaysFile as RefTableFile, "runways", ["airportId", "leIdent", "leLat", "leLon", "heIdent", "heLat", "heLon", "widthFt"]],
-  [airportHistoryFile as RefTableFile, "airport_history", ["airportId", "until", "icao", "iata", "name", "city", "country", "lat", "lon", "elevationFt", "tz", "wikidata", "ourairports"]],
+  [airportHistoryFile as RefTableFile, "airport_history", ["airportId", "until", "icao", "iata", "name", "city", "country", "lat", "lon", "elevationFt", "tz", "wikidata", "ourairports", "closed"]],
 ];
 
 describe("table files", () => {
@@ -430,10 +430,11 @@ describe("airfields", () => {
 });
 
 describe("runways", () => {
-  it("belong to an airport or an airfield, near its position", async () => {
+  it("belong to an airport, an airfield or a closed airport, near its position", async () => {
     const runways = await loadRunways();
     expect(runways.length).toBeGreaterThan(10000);
-    const places = new Map([...ref.airports, ...(await loadAirfields())].map((a) => [a.id, a]));
+    const closed = (ref.airportHistory ?? []).filter((h) => h.closed).map((h) => ({ ...h, id: h.airportId }));
+    const places = new Map([...ref.airports, ...(await loadAirfields()), ...closed].map((a) => [a.id, a]));
     const km = (lat1: number, lon1: number, lat2: number, lon2: number) => {
       const r = Math.PI / 180;
       const h = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
@@ -460,18 +461,35 @@ describe("runways", () => {
 describe("airport history", () => {
   const history = ref.airportHistory ?? [];
 
-  it("gives earlier sites of airports in the tables, each with a last day, a name and a position", async () => {
+  it("gives rows of airports in the tables, or of closed airports in no other table, each with a last day, a name and a position", async () => {
     const places = new Map([...ref.airports, ...(await loadAirfields())].map((a) => [a.id, a]));
     expect(history.length).toBeGreaterThan(20);
     for (const h of history) {
       const a = places.get(h.airportId);
-      expect(a, h.airportId).toBeDefined();
+      // A closed airport's last row stands for it, so it is in no other table, and has one row for each id.
+      if (h.closed) expect(a, h.airportId).toBeUndefined();
+      else expect(a, h.airportId).toBeDefined();
       expect(h.until, h.airportId).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(h.name.length).toBeGreaterThan(0);
       expect(Math.abs(h.lat)).toBeLessThanOrEqual(90);
       expect(Math.abs(h.lon)).toBeLessThanOrEqual(180);
-      expect(h.tz).toBe(a!.tz);
+      if (a) expect(h.tz).toBe(a.tz);
+      else expect(h.tz).toMatch(/^[A-Z][A-Za-z_]+\/[A-Za-z_/-]+$/);
     }
+    const closedIds = history.filter((h) => h.closed).map((h) => h.airportId);
+    expect(new Set(closedIds).size).toBe(closedIds.length);
+  });
+
+  it("knows the codes that moved to another airport, and closed airports with codes of their own", () => {
+    const row = (id: string) => history.filter((h) => h.airportId === id).map((h) => `${h.until} ${h.iata} ${h.name}`);
+    expect(row("ap_ltba")).toEqual(["2019-04-05 IST İstanbul Atatürk Airport"]);
+    expect(row("ap_vtbd")).toEqual(["2006-09-27 BKK Don Mueang International Airport"]);
+    expect(row("ap_otbd")).toEqual(["2014-05-26 DOH Doha International Airport"]);
+    expect(row("ap_lgav")).toEqual(["2001-03-27 ATH Ellinikon International Airport"]);
+    expect(row("ap_rjna")).toEqual(["2005-02-16 NGO Nagoya Airport / JASDF Komaki Air Base"]);
+    // A code the new airport had only for a while (Istanbul Airport's ISL) is left out.
+    expect(row("ap_ltfm")).toEqual([]);
+    expect(history.filter((h) => h.closed).map((h) => `${h.airportId} ${h.until} ${h.iata}`)).toContain("ap_eddt 2020-11-08 TXL");
   });
 
   it("knows the airports that moved under their codes", () => {
@@ -488,6 +506,20 @@ describe("airport history", () => {
     const index = new RefIndex(ref);
     expect(index.airportOn("ap_vhhh", "1998-07-05")?.name).toBe("Kai Tak Airport");
     expect(index.airportOn("ap_vhhh", "1998-07-06")?.name).toBe(index.airport("ap_vhhh")?.name);
+  });
+
+  it("reads a code as it was on the day, by the reference index", () => {
+    const index = new RefIndex(ref);
+    expect(index.airportByCode("BKK", "2006-09-27")?.id).toBe("ap_vtbd");
+    expect(index.airportByCode("BKK", "2006-09-28")?.id).toBe("ap_vtbs");
+    expect(index.airportByCode("IST", "2015-05-01")?.id).toBe("ap_ltba");
+    expect(index.airportByCode("IST", "2020-05-01")?.id).toBe("ap_ltfm");
+    // The code Atatürk has now, as a source written later gives it for an old flight.
+    expect(index.airportByCode("ISL", "2015-05-01")?.id).toBe("ap_ltba");
+    expect(index.airportByCode("ATH", "1999-05-01")).toMatchObject({ id: "ap_lgav", name: "Ellinikon International Airport" });
+    expect(index.airportByCode("TXL", "2015-05-01")).toMatchObject({ id: "ap_eddt", name: "Berlin Tegel Airport" });
+    expect(index.airportByCode("TXL")?.id).toBe("ap_eddt");
+    expect(index.airport("ap_eddt")?.country).toBe("DE");
   });
 });
 

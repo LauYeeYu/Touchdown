@@ -129,15 +129,16 @@ Built by `packages/refdata` from the sources in [13](13-reference-data.md), vers
 | `elevationFt` | integer | `83` | |
 | `tz` | text | `Europe/London` | IANA time zone. Needed for every date-time at this airport. |
 
-**airport_history**: the earlier sites of airports whose code moved to a new airport ([13](13-reference-data.md), "Airport history"). A record keeps its airport's id, and is shown where the airport was on its day: a flight by its flight day, through `RefIndex.airportOn` and `flightAirport`.
+**airport_history**: airports as they were until a day ([13](13-reference-data.md), "Airport history"): the earlier sites of airports whose code moved to a new airport, the codes airports had before their code moved to another, and closed airports in no other table. A record keeps its airport's id, and is shown where the airport was on its day, with its codes then: a flight by its flight day, through `RefIndex.airportOn` and `flightAirport`. A code is read as it was on a record's day (`RefIndex.airportByCode`).
 
 | Column | Type | Example | Notes |
 |--------|------|---------|-------|
-| `airportId` | ref airports | `ap_vhhh` | The airport as the tables have it now. |
-| `until` | date | `1998-07-05` | The last day (local) at this site. A day on or before it is this site's. |
-| `icao`, `iata`, `name`, `city`, `country`, `lat`, `lon`, `elevationFt`, `tz` | | `Kai Tak Airport`, `22.31788`, `114.20211` | As the airport was at this site. |
+| `airportId` | ref airports | `ap_vhhh` | The airport as the tables have it now, or a closed airport's own id (`ap_eddt`) when `closed`. |
+| `until` | date | `1998-07-05` | The last day (local) as this row has it. A day on or before it is this row's. |
+| `icao`, `iata`, `name`, `city`, `country`, `lat`, `lon`, `elevationFt`, `tz` | | `Kai Tak Airport`, `22.31788`, `114.20211` | As the airport was until then: at an earlier site, or under an earlier code (`ap_vtbd`, `BKK`). |
 | `wikidata` | text | `Q673202` | The old airport's item, for its names in other languages. |
 | `ourairports` | text | `HK-0099` | The old airport's ident at OurAirports, a closed airport there, for its runways. |
+| `closed` | boolean | `false` | A closed airport in no other table: this, its last row, stands for it after its last day too. |
 
 **registration_prefixes**
 
