@@ -15,6 +15,7 @@ import { loadTypeSpecs, loadTypeWikidata, loadTypeWikipedia, typeWikidataSource,
 import airportsFile from "../data/airports.json" with { type: "json" };
 import airfieldsFile from "../data/airfields.json" with { type: "json" };
 import runwaysFile from "../data/runways.json" with { type: "json" };
+import airportHistoryFile from "../data/airport_history.json" with { type: "json" };
 import operatorsFile from "../data/operators.json" with { type: "json" };
 import aircraftTypesFile from "../data/aircraft_types.json" with { type: "json" };
 import familiesFile from "../data/families.json" with { type: "json" };
@@ -34,6 +35,7 @@ const expectedColumns: [RefTableFile, string, string[]][] = [
   [modelPatternsFile, "model_patterns", ["designator", "pattern", "example"]],
   [registrationPrefixesFile, "registration_prefixes", ["prefix", "country", "pattern"]],
   [runwaysFile as RefTableFile, "runways", ["airportId", "leIdent", "leLat", "leLon", "heIdent", "heLat", "heLon", "widthFt"]],
+  [airportHistoryFile as RefTableFile, "airport_history", ["airportId", "until", "icao", "iata", "name", "city", "country", "lat", "lon", "elevationFt", "tz", "wikidata", "ourairports"]],
 ];
 
 describe("table files", () => {
@@ -451,6 +453,40 @@ describe("runways", () => {
     const jfk = (await loadRunways()).filter((r) => r.airportId === "ap_kjfk");
     expect(jfk.map((r) => `${r.leIdent}/${r.heIdent}`).sort()).toEqual(["04L/22R", "04R/22L", "13L/31R", "13R/31L"]);
     for (const r of jfk) expect(r.widthFt).toBeGreaterThanOrEqual(150);
+  });
+});
+
+describe("airport history", () => {
+  const history = ref.airportHistory ?? [];
+
+  it("gives earlier sites of airports in the tables, each with a last day, a name and a position", async () => {
+    const places = new Map([...ref.airports, ...(await loadAirfields())].map((a) => [a.id, a]));
+    expect(history.length).toBeGreaterThan(20);
+    for (const h of history) {
+      const a = places.get(h.airportId);
+      expect(a, h.airportId).toBeDefined();
+      expect(h.until, h.airportId).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(h.name.length).toBeGreaterThan(0);
+      expect(Math.abs(h.lat)).toBeLessThanOrEqual(90);
+      expect(Math.abs(h.lon)).toBeLessThanOrEqual(180);
+      expect(h.tz).toBe(a!.tz);
+    }
+  });
+
+  it("knows the airports that moved under their codes", () => {
+    const site = (id: string) => history.filter((h) => h.airportId === id).map((h) => `${h.until} ${h.name}`);
+    expect(site("ap_vhhh")).toEqual(["1998-07-05 Kai Tak Airport"]);
+    expect(site("ap_kden")).toEqual(["1995-02-27 Stapleton International Airport"]);
+    expect(site("ap_zbhh")).toEqual(["2026-11-25 Hohhot Baita International Airport"]);
+    // Nanjing Lukou opened in 1997, but Wikidata knows it only to the year, and Dajiaochang closed for good years
+    // later: no day to move on, so none.
+    expect(site("ap_zsnj")).toEqual([]);
+  });
+
+  it("places a flight before the move at the earlier site, by the reference index", () => {
+    const index = new RefIndex(ref);
+    expect(index.airportOn("ap_vhhh", "1998-07-05")?.name).toBe("Kai Tak Airport");
+    expect(index.airportOn("ap_vhhh", "1998-07-06")?.name).toBe(index.airport("ap_vhhh")?.name);
   });
 });
 

@@ -1,6 +1,6 @@
 // Data shaped for the pages and the CLI, derived from the stored rows. Nothing here is stored.
 
-import { flightDay, flightDistanceKm, flightDurationMin, routeKey } from "../derive.ts";
+import { flightAirport, flightDay, flightDistanceKm, flightDurationMin, routeKey } from "../derive.ts";
 import { flownDistances, type FlownDistance } from "../flown.ts";
 import { flightStatus, type FlightStatus } from "../planned.ts";
 import type { RefIndex } from "../ref/index.ts";
@@ -25,8 +25,8 @@ export interface FlightView {
 }
 
 export function viewFlight(f: Flight, ref: RefIndex, style: CodeStyle = "iata", flown?: ReadonlyMap<string, FlownDistance>, now = Date.now()): FlightView {
-  const from = ref.airport(f.fromAirportId);
-  const to = ref.airport(f.divertedToAirportId ?? f.toAirportId);
+  const from = flightAirport(ref, f, f.fromAirportId);
+  const to = flightAirport(ref, f, f.divertedToAirportId ?? f.toAirportId);
   return {
     f,
     day: flightDay(f),

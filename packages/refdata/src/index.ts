@@ -5,6 +5,7 @@
 // Switch to "@touchdown/core" once it re-exports the ref types.
 import { rowsToObjects, type RefTableFile, type RefTables } from "../../core/src/ref/types.ts";
 import airports from "../data/airports.json" with { type: "json" };
+import airportHistory from "../data/airport_history.json" with { type: "json" };
 import operators from "../data/operators.json" with { type: "json" };
 import aircraftTypes from "../data/aircraft_types.json" with { type: "json" };
 import families from "../data/families.json" with { type: "json" };
@@ -19,12 +20,13 @@ export function loadRefTables(): RefTables {
     families: rowsToObjects(families as RefTableFile),
     modelPatterns: rowsToObjects(modelPatterns as RefTableFile),
     registrationPrefixes: rowsToObjects(registrationPrefixes as RefTableFile),
+    airportHistory: rowsToObjects(airportHistory as RefTableFile),
   };
 }
 
 /** Attribution lines of every table, for the About page and for exports that contain derived data. */
 export function refSources(): string[] {
-  const files = [airports, operators, aircraftTypes, families, modelPatterns, registrationPrefixes] as RefTableFile[];
+  const files = [airports, airportHistory, operators, aircraftTypes, families, modelPatterns, registrationPrefixes] as RefTableFile[];
   return [...new Set(files.flatMap((f) => f.sources))];
 }
 

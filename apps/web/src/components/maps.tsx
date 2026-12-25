@@ -588,7 +588,7 @@ export function WorldMap({ flights, spots = [], mode = "auto", className = "", o
       drawn.current = flights.map((f, i) => ({ f, lines: drawnLines(proj, routes[i]!) }));
 
       const spotR = new Map<string, number>();
-      // Each place's tooltip by its code, for its label too.
+      // Each place's tooltip by its key (a spotting place's code, an airport's code and position), for its label too.
       const tips = new Map<string, string>();
       if (spots.length) {
         const max = Math.max(...spots.map((s) => s.aircraft), 1);
@@ -618,17 +618,20 @@ export function WorldMap({ flights, spots = [], mode = "auto", className = "", o
         }
       }
 
-      // Airports flown through, labelled greedily: no overlaps, nothing outside the frame.
+      // Airports flown through, labelled greedily: no overlaps, nothing outside the frame. Each is a place, by its code
+      // and position: an airport's earlier site (docs/13, "Airport history") is another place under the same code.
       const visits = new Map<string, { n: number; at: LonLat; code: string; name: string; id: string }>();
       for (const f of flights) {
         for (const [code, at, id, name] of [[f.fromCode, f.from, f.fromId, f.fromName], [f.toCode, f.to, f.toId, f.toName]] as const) {
-          const v = visits.get(code) ?? { n: 0, at, code, name, id };
+          const key = `${code} ${at[0]} ${at[1]}`;
+          const v = visits.get(key) ?? { n: 0, at, code, name, id };
           v.n++;
-          visits.set(code, v);
+          visits.set(key, v);
         }
       }
       const apG = el(svg, "g", {});
-      for (const [code, v] of visits) {
+      for (const [key, v] of visits) {
+        const code = v.code;
         if (spotR.has(code)) continue;
         const xy = proj(v.at);
         if (!xy) continue;
@@ -636,22 +639,23 @@ export function WorldMap({ flights, spots = [], mode = "auto", className = "", o
         // A larger invisible target, so the small dot is easy to point at and tap.
         const hit = el(apG, "circle", { class: "airport-hit", cx: xy[0], cy: xy[1], r: 12, tabindex: 0, role: "link", "aria-label": t("maps.airport.label", { name: v.name, count: v.n }) });
         const tip = (touch: boolean) => `<strong>${esc(t("format.nameWithCode", { name: v.name, code }))}</strong><br><span class="muted">${esc(airportTip(flights, v.id, v.n, touch))}</span>`;
-        tips.set(code, tip(true));
+        tips.set(key, tip(true));
         hoverTip(
           hit,
           tip(false),
           () => dot.classList.add("is-hover"),
           () => dot.classList.remove("is-hover"),
         );
-        tappable(hit, `place:${code}`, tip(true), v.id);
+        tappable(hit, `place:${key}`, tip(true), v.id);
       }
-      const spotIds = new Map(spots.map((s) => [s.code, s.airportId]));
-      const marks = [...new Set([...visits.keys(), ...spotR.keys()])]
-        .map((code) => {
-          const at = visits.get(code)?.at ?? spots.find((s) => s.code === code)!.at;
-          return { code, id: visits.get(code)?.id ?? spotIds.get(code) ?? "", xy: proj(at), r: spotR.get(code) ?? 4, weight: (visits.get(code)?.n ?? 0) * 2 + (spotR.get(code) ?? 0) };
-        })
-        .filter((d): d is { code: string; id: string; xy: [number, number]; r: number; weight: number } => !!d.xy);
+      // A spotting place with flights too is labelled once, where the flights are.
+      const flown = new Set([...visits.values()].map((v) => v.code));
+      const marks = [
+        ...[...visits].map(([key, v]) => ({ key, code: v.code, id: v.id, at: v.at, r: spotR.get(v.code) ?? 4, weight: v.n * 2 + (spotR.get(v.code) ?? 0) })),
+        ...spots.filter((s) => spotR.has(s.code) && !flown.has(s.code)).map((s) => ({ key: s.code, code: s.code, id: s.airportId, at: s.at, r: spotR.get(s.code)!, weight: spotR.get(s.code)! })),
+      ]
+        .map((d) => ({ ...d, xy: proj(d.at) }))
+        .filter((d): d is typeof d & { xy: [number, number] } => !!d.xy);
       const boxes = marks.map((d) => [d.xy[0] - d.r - 1, d.xy[1] - d.r - 1, d.xy[0] + d.r + 1, d.xy[1] + d.r + 1]);
       const frame = [vb[0] + 2, vb[1] + 2, vb[0] + vb[2] - 2, vb[1] + vb[3] - 2];
       const blocked = (b: number[], self: number) =>
@@ -675,7 +679,7 @@ export function WorldMap({ flights, spots = [], mode = "auto", className = "", o
           boxes.push(pick[3]);
           const t = el(apG, "text", { class: "airport-label is-link", "data-code": d.code, x: pick[0], y: pick[1], "text-anchor": pick[2] });
           t.textContent = d.code;
-          if (d.id) tappable(t, `place:${d.code}`, tips.get(d.code) ?? "", d.id);
+          if (d.id) tappable(t, `place:${d.key}`, tips.get(d.key) ?? tips.get(d.code) ?? "", d.id);
         });
       apply(svg);
       const now: View = { proj, vb, width };

@@ -6,7 +6,7 @@ import { sentenceGap, t } from "@touchdown/i18n";
 import { Link, useReachable } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { extensionPercent, routeExtension } from "@touchdown/core/view";
-import { airportName, cityName, turnedBack, daysBetween, fitTrackFile, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor, type RefIndex } from "@touchdown/core";
+import { airportName, cityName, turnedBack, daysBetween, fitTrackFile, flightAirport, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor, type RefIndex } from "@touchdown/core";
 import { download } from "../lib/download.ts";
 import { useApp } from "../data/context.tsx";
 import { sortedFlights } from "../lib/views.ts";
@@ -74,8 +74,9 @@ export function FlightDetail() {
   const { ticketNumber } = privateOf(store, f.id);
   const prev = all[idx - 1];
   const next = all[idx + 1];
-  const A = ref.airport(f.fromAirportId);
-  const B = ref.airport(f.divertedToAirportId ?? f.toAirportId);
+  // Each airport as it was on the flight's day: a flight before its airport moved is shown where it flew (docs/13).
+  const A = flightAirport(ref, f, f.fromAirportId);
+  const B = flightAirport(ref, f, f.divertedToAirportId ?? f.toAirportId);
   // Landed somewhere other than where it was going: diverted, or turned back to where it left (docs/10, "Diversions").
   const diverted = !!f.divertedToAirportId && f.divertedToAirportId !== f.toAirportId;
   const airframe = store.get("airframes", f.airframeId);
@@ -298,9 +299,9 @@ export function FlightDetail() {
     </span>
   );
   // The airports as the route's heading reads them out, or nothing for an unknown one.
-  const heroFrom = shortAirport(f.fromAirportId, ref) || f.fromRaw || "";
-  const heroTo = shortAirport(f.toAirportId, ref) || f.toRaw || "";
-  const routeWhat = { numbered: subject.numbered, flight: subject.flight, from: A ? shortAirport(A.id, ref) : "", to: B ? shortAirport(B.id, ref) : "" };
+  const heroFrom = shortAirport(A, ref) || f.fromRaw || "";
+  const heroTo = shortAirport(flightAirport(ref, f, f.toAirportId), ref) || f.toRaw || "";
+  const routeWhat = { numbered: subject.numbered, flight: subject.flight, from: A ? shortAirport(A, ref) : "", to: B ? shortAirport(B, ref) : "" };
   const routeMap =
     !A || !B ? null : (
       <GlobePanel
@@ -314,7 +315,7 @@ export function FlightDetail() {
         takeoff={takeoff}
         marker={marker}
         airportMark={(id) => {
-          const a = ref.airport(id);
+          const a = flightAirport(ref, f, id);
           return a ? { code: primaryCode(a), at: [a.lon, a.lat] } : null;
         }}
         head={mapHead}
@@ -381,7 +382,7 @@ export function FlightDetail() {
             {/* Landed somewhere other than where it was going: said under where it landed, in the flown ink. */}
             {diverted && (
               <span className="route-hero__diverted">
-                {tx("flights.detail.hero.diverted", { back: turnedBack(f) ? "yes" : "no", code: primaryCode(ref.airport(f.toAirportId), f.toRaw) }, { part: (text) => <span className="route-hero__diverted-part">{text}</span> })}
+                {tx("flights.detail.hero.diverted", { back: turnedBack(f) ? "yes" : "no", code: primaryCode(flightAirport(ref, f, f.toAirportId), f.toRaw) }, { part: (text) => <span className="route-hero__diverted-part">{text}</span> })}
               </span>
             )}
           </p>
@@ -879,12 +880,12 @@ export function FlightDetail() {
  * city ("Shanghai Hongqiao", "Shanghai Pudong").
  */
 function divertedWords(f: Flight, landed: Airport | null, ref: RefIndex) {
-  const going = ref.airport(f.toAirportId);
+  const going = flightAirport(ref, f, f.toAirportId);
   const oneCity = !!landed && !!going && cityName(landed) === cityName(going);
   return {
     back: turnedBack(f) ? "yes" : "no",
-    city: !landed ? "" : oneCity ? shortAirport(landed.id, ref) : (cityName(landed) ?? airportName(landed)),
-    planned: oneCity ? shortAirport(going!.id, ref) : cityOf(f.toAirportId, ref) || (f.toRaw ?? ""),
+    city: !landed ? "" : oneCity ? shortAirport(landed, ref) : (cityName(landed) ?? airportName(landed)),
+    planned: oneCity ? shortAirport(going, ref) : cityOf(f.toAirportId, ref) || (f.toRaw ?? ""),
   };
 }
 

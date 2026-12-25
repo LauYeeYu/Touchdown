@@ -129,6 +129,16 @@ Built by `packages/refdata` from the sources in [13](13-reference-data.md), vers
 | `elevationFt` | integer | `83` | |
 | `tz` | text | `Europe/London` | IANA time zone. Needed for every date-time at this airport. |
 
+**airport_history**: the earlier sites of airports whose code moved to a new airport ([13](13-reference-data.md), "Airport history"). A record keeps its airport's id, and is shown where the airport was on its day: a flight by its flight day, through `RefIndex.airportOn` and `flightAirport`.
+
+| Column | Type | Example | Notes |
+|--------|------|---------|-------|
+| `airportId` | ref airports | `ap_vhhh` | The airport as the tables have it now. |
+| `until` | date | `1998-07-05` | The last day (local) at this site. A day on or before it is this site's. |
+| `icao`, `iata`, `name`, `city`, `country`, `lat`, `lon`, `elevationFt`, `tz` | | `Kai Tak Airport`, `22.31788`, `114.20211` | As the airport was at this site. |
+| `wikidata` | text | `Q673202` | The old airport's item, for its names in other languages. |
+| `ourairports` | text | `HK-0099` | The old airport's ident at OurAirports, a closed airport there, for its runways. |
+
 **registration_prefixes**
 
 | Column | Type | Example | Notes |

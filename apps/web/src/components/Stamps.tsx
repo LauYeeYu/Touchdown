@@ -3,7 +3,7 @@
 // stamps the site's owner gave from the account (or the link). A hidden stamp is pressed onto the page the first time.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { flightName, flownDistances, markStampsSeen, type Flight } from "@touchdown/core";
+import { flightAirport, flightName, flownDistances, markStampsSeen, type Flight } from "@touchdown/core";
 import { stampLevel, stampName, stampRule, stamps as allStamps, STAMP_GROUPS, stampsOf, stampsToPress, dayMonthYear, shownStamps, type Stamp, type StampPart } from "@touchdown/core/view";
 import { t, tDynamic } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
@@ -79,7 +79,7 @@ function EarnedBy({ stamp }: { stamp: Stamp }) {
   if (by.table === "flights") {
     const f = app.store.get("flights", by.id);
     if (!f) return null;
-    const route = [primaryCode(app.ref.airport(f.fromAirportId), f.fromRaw), primaryCode(app.ref.airport(f.divertedToAirportId ?? f.toAirportId), f.toRaw)].filter(Boolean).join(" → ");
+    const route = [primaryCode(flightAirport(app.ref, f, f.fromAirportId), f.fromRaw), primaryCode(flightAirport(app.ref, f, f.divertedToAirportId ?? f.toAirportId), f.toRaw)].filter(Boolean).join(" → ");
     return (
       <Link to="/flights/$id" params={{ id: f.id }}>
         {[flightName(f), route].filter(Boolean).join(" · ")}

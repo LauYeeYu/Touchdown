@@ -9,7 +9,7 @@ import type { RefIndex } from "../ref/index.ts";
 import type { Airport } from "../ref/types.ts";
 import type { Airframe, Flight, Sighting } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
-import { arrivalAirportId, flightDay, flightDistanceKm, greatCircleKm, turnedBack } from "../derive.ts";
+import { arrivalAirportId, flightAirport, flightDay, flightDistanceKm, greatCircleKm, turnedBack } from "../derive.ts";
 import { parseFlightNumber } from "../normalise/flight.ts";
 import { daysBetween, instant, localDateOf, parseDateTime } from "../time/index.ts";
 import { continentOf, SIX_CONTINENTS } from "../stamps/continents.ts";
@@ -224,8 +224,8 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
       const leaves = f.takeoffAt ?? f.departureScheduledAt ?? null;
       const lands = f.landingAt ?? f.arrivalScheduledAt ?? null;
       const day = flightDay(f);
-      const from = ref.airport(f.fromAirportId);
-      const to = ref.airport(arrivalAirportId(f));
+      const from = flightAirport(ref, f, f.fromAirportId);
+      const to = flightAirport(ref, f, arrivalAirportId(f));
       return {
         f,
         rec: { table: "flights" as const, id: f.id, day },

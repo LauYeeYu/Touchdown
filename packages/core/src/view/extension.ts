@@ -3,7 +3,7 @@
 // (a flight's page, Statistics) and the CLI. Nothing here is stored.
 
 import { locale, t } from "@touchdown/i18n";
-import { arrivalAirportId, routeKey } from "../derive.ts";
+import { arrivalAirportId, flightAirport, routeKey } from "../derive.ts";
 import { flownDistances } from "../flown.ts";
 import { haversineKm } from "../geo/index.ts";
 import type { RefIndex } from "../ref/index.ts";
@@ -37,8 +37,8 @@ export function routeExtensions(store: Store, ref: RefIndex, flights?: Flight[])
   const out = new Map<string, RouteExtension>();
   for (const f of flights ?? store.all("flights")) {
     const d = flown.get(f.id);
-    const a = ref.airport(f.fromAirportId);
-    const b = ref.airport(arrivalAirportId(f));
+    const a = flightAirport(ref, f, f.fromAirportId);
+    const b = flightAirport(ref, f, arrivalAirportId(f));
     if (!d || !a || !b) continue;
     const greatCircleKm = haversineKm(a, b);
     if (greatCircleKm < 1) continue;

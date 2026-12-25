@@ -6,10 +6,11 @@ import { dateTimeLabel, durShort, modelLabel, routeExtension, typeName, type Fli
 import { t } from "@touchdown/i18n/cli";
 import { privateFields, type OpenedLog } from "./read.ts";
 
-export function airportJson(log: OpenedLog, id: string | null, raw: string | null) {
-  const a = log.ref.airport(id);
+/** An airport, as it was on `day` when given (a flight's day): an earlier site says its last day (docs/13). */
+export function airportJson(log: OpenedLog, id: string | null, raw: string | null, day?: string | null) {
+  const a = log.ref.airportOn(id, day);
   if (!a) return raw ? { raw } : null;
-  return { id: a.id, iata: a.iata, icao: a.icao, name: a.name, city: a.city, country: a.country };
+  return { id: a.id, iata: a.iata, icao: a.icao, name: a.name, city: a.city, country: a.country, ...(a.until && { until: a.until }) };
 }
 
 export function operatorJson(log: OpenedLog, id: string | null, raw: string | null) {
@@ -44,9 +45,9 @@ export function flightJson(log: OpenedLog, v: FlightView) {
     flightNumber: f.flightNumber,
     airline: operatorJson(log, f.airlineId, f.airlineRaw),
     operatedBy: f.operatingAirlineId ? operatorJson(log, f.operatingAirlineId, null) : null,
-    from: airportJson(log, f.fromAirportId, f.fromRaw),
-    to: airportJson(log, f.toAirportId, f.toRaw),
-    divertedTo: f.divertedToAirportId ? airportJson(log, f.divertedToAirportId, null) : null,
+    from: airportJson(log, f.fromAirportId, f.fromRaw, flightDay(f)),
+    to: airportJson(log, f.toAirportId, f.toRaw, flightDay(f)),
+    divertedTo: f.divertedToAirportId ? airportJson(log, f.divertedToAirportId, null, flightDay(f)) : null,
     turnedBack: turnedBack(f),
     boarding: f.boardingAt,
     departureScheduled: f.departureScheduledAt,

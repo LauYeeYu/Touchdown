@@ -5,11 +5,12 @@
 //
 // Output: one RefTableFile per table, rows sorted, one row per line.
 
-import type { Airport, AircraftType, Family, ModelPattern, Operator, RegistrationPrefix } from "../../core/src/ref/types.ts";
+import type { Airport, AirportHistory, AircraftType, Family, ModelPattern, Operator, RegistrationPrefix } from "../../core/src/ref/types.ts";
 import { families } from "../src/curated/families.ts";
 import { modelPatterns } from "../src/curated/model-patterns.ts";
 import { registrationPrefixes } from "../src/curated/registration-prefixes.ts";
 import { buildAircraftTypes } from "./aircraft-types.ts";
+import { AIRPORT_HISTORY_QUERY, buildAirportHistory } from "./airport-history.ts";
 import { buildAirports } from "./airports.ts";
 import { cached, compare, unzip, writeTable } from "./lib.ts";
 import { WIKIDATA_QUERY, buildOperators } from "./operators.ts";
@@ -35,6 +36,7 @@ const VRS_MODEL_TYPE_FILES = ["-", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
 const columns = {
   airports: ["id", "icao", "iata", "name", "city", "country", "lat", "lon", "elevationFt", "tz"],
+  airportHistory: ["airportId", "until", "icao", "iata", "name", "city", "country", "lat", "lon", "elevationFt", "tz", "wikidata", "ourairports"],
   operators: ["id", "icao", "iata", "name", "callsign", "country", "kind", "validFrom", "validTo"],
   aircraftTypes: ["designator", "manufacturer", "name", "familyId", "engineType", "engineCount", "wtc", "kind"],
   families: ["id", "name", "manufacturer"],
@@ -42,6 +44,7 @@ const columns = {
   registrationPrefixes: ["prefix", "country", "pattern"],
 } as const satisfies {
   airports: readonly (keyof Airport)[];
+  airportHistory: readonly (keyof AirportHistory)[];
   operators: readonly (keyof Operator)[];
   aircraftTypes: readonly (keyof AircraftType)[];
   families: readonly (keyof Family)[];
@@ -67,6 +70,21 @@ async function wikidataAirlines(refresh: boolean): Promise<string | null> {
   }
 }
 
+/** The airports Wikidata says replaced others (scripts/airport-history.ts); the cached answer when it fails. */
+async function wikidataAirportHistory(refresh: boolean): Promise<string | null> {
+  const url = `${URLS.wikidata}?query=${encodeURIComponent(AIRPORT_HISTORY_QUERY)}`;
+  try {
+    return await text("wikidata-airport-history.csv", url, refresh, { headers: { Accept: "text/csv" } });
+  } catch (err) {
+    console.warn(`Wikidata query failed (${(err as Error).message}); using the earlier answer if there is one`);
+    try {
+      return await text("wikidata-airport-history.csv", url, false);
+    } catch {
+      return null;
+    }
+  }
+}
+
 async function main() {
   const refresh = process.argv.includes("--refresh");
   const version = new Date().toISOString().slice(0, 10); // build date, UTC
@@ -86,6 +104,10 @@ async function main() {
   notes.push(...airports.notes);
   writeTable("airports", version, [ATTRIBUTION.ourAirports, ATTRIBUTION.airportsData, ATTRIBUTION.touchdown], columns.airports, airports.rows);
   writeTable("airfields", version, [ATTRIBUTION.ourAirports, ATTRIBUTION.airportsData, ATTRIBUTION.touchdown], columns.airports, airports.airfields);
+
+  const history = buildAirportHistory(await wikidataAirportHistory(refresh), [...airports.rows, ...airports.airfields], ourAirports);
+  notes.push(...history.notes);
+  writeTable("airport_history", version, [ATTRIBUTION.wikidata, ATTRIBUTION.ourAirports, ATTRIBUTION.touchdown], columns.airportHistory, history.rows);
 
   const operators = buildOperators(mictronics.get("operators.json")!.toString("utf8"), wikidata, vrsAirlines);
   notes.push(...operators.notes);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyFix, checkAll, logNeedsMoreAirports, nearestAirport, parsePosition, refOverridesOf, RefIndex, saveFlight, saveOwnAirport, saveSighting, type Airport } from "../src/index.ts";
+import { airportName, applyFix, checkAll, cityName, flightAirport, greatCircleKm, logNeedsMoreAirports, nearestAirport, normaliseFlight, parsePosition, refOverridesOf, RefIndex, saveFlight, saveOwnAirport, saveSighting, showRefNames, fitTrack, type Airport, type Flight } from "../src/index.ts";
+import { shortAirport } from "../src/view/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 
 // Airfields as the small-airfield table has them (real public facts); every flight and sighting here is made up.
@@ -148,5 +149,66 @@ describe("unknown airport codes", () => {
     expect(store.get("flights", a.id)?.fromAirportId).toBe("ap_egtf");
     expect(store.get("flights", b.id)?.toAirportId).toBe("ap_egtf");
     expect(checkAll(store, ref).filter((f) => f.ruleId === "V-AIRPORT-KNOWN")).toEqual([]);
+  });
+});
+
+// Made up: Boston's airport moved from an older field, under the same ICAO code, with another IATA code there.
+describe("airport history", () => {
+  const oldField = { airportId: "ap_kbos", until: "2001-06-30", icao: "KBOS", iata: "BOX", name: "Old Example Field", city: "Boston", country: "US", lat: 42.0, lon: -71.6, elevationFt: 50, tz: "America/New_York", wikidata: null, ourairports: null };
+  const history = new RefIndex({ ...refTables, airportHistory: [oldField] });
+  const flight = (day: string) => ({ fromAirportId: "ap_kjfk", toAirportId: "ap_kbos", divertedToAirportId: null, takeoffAt: null, scheduledDate: day });
+
+  it("gives an airport as it was on a day, its last day at the earlier site included", () => {
+    expect(history.airportOn("ap_kbos", "2001-06-30")).toMatchObject({ id: "ap_kbos", name: "Old Example Field", iata: "BOX", lat: 42.0, until: "2001-06-30" });
+    expect(history.airportOn("ap_kbos", "2001-07-01")).toBe(history.airport("ap_kbos"));
+    expect(history.airportOn("ap_kbos", null)).toBe(history.airport("ap_kbos"));
+    expect(history.earlierSites("ap_kbos")).toEqual([oldField]);
+  });
+
+  it("finds an airport by a code on a day: the earlier site's own code, its code then, and a code no airport has now", () => {
+    expect(history.airportByCode("BOX", "1999-05-01")).toMatchObject({ id: "ap_kbos", name: "Old Example Field" });
+    expect(history.airportByCode("KBOS", "1999-05-01")).toMatchObject({ id: "ap_kbos", name: "Old Example Field" });
+    expect(history.airportByCode("BOS", "2010-05-01")).toBe(history.airport("ap_kbos"));
+    expect(history.airportByCode("BOX")).toMatchObject({ id: "ap_kbos", until: "2001-06-30" });
+    expect(history.airportByCode("BOS")).toBe(history.airport("ap_kbos"));
+  });
+
+  it("places, names and measures a flight before the move at the earlier site", () => {
+    const before = greatCircleKm(flight("2000-01-01"), history)!;
+    const after = greatCircleKm(flight("2002-01-01"), history)!;
+    expect(Math.round(before)).not.toBe(Math.round(after));
+    expect(flightAirport(history, flight("2000-01-01"), "ap_kbos")?.name).toBe("Old Example Field");
+    expect(shortAirport(flightAirport(history, flight("2000-01-01"), "ap_kbos"), history)).toBe("Boston Old Example Field");
+  });
+
+  it("counts a track that lands at the earlier site as reaching the airport", () => {
+    const start = Date.UTC(2000, 0, 1, 15) / 1000;
+    const [a, b] = [refTables.airports.find((x) => x.id === "ap_kjfk")!, oldField];
+    const points = Array.from({ length: 30 }, (_, i) => ({ t: start + i * 300, lat: a.lat + ((b.lat - a.lat) * i) / 29, lon: a.lon + ((b.lon - a.lon) * i) / 29, altitudeFt: 20000, groundSpeedKt: 300, headingDeg: 45 }));
+    const f = { ...flight("2000-01-01"), landingAt: null, departureScheduledAt: null, arrivalScheduledAt: null } as unknown as Flight;
+    expect(fitTrack(points, f, history)).toMatchObject({ coverage: "complete" });
+    expect(fitTrack(points, f, new RefIndex(refTables))).toMatchObject({ coverage: "partial" });
+  });
+
+  it("matches an imported code to the airport that had it on the flight's date", () => {
+    expect(normaliseFlight({ scheduledDate: "2000-01-01", fromRaw: "JFK", toRaw: "BOX" }, history).toAirportId).toBe("ap_kbos");
+  });
+
+  it("shows an earlier site's own names in another language, and the airport's place", () => {
+    showRefNames({ airports: { ap_kbos: ["波士顿洛根国际机场", "波士顿"], "ap_kbos@2001-06-30": ["旧示例机场", null] }, operators: {} });
+    try {
+      const site = history.airportOn("ap_kbos", "2000-01-01")!;
+      expect(airportName(site)).toBe("旧示例机场");
+      expect(cityName(site)).toBe("波士顿");
+      expect(airportName(history.airport("ap_kbos")!)).toBe("波士顿洛根国际机场");
+    } finally {
+      showRefNames(null);
+    }
+  });
+
+  it("leaves the user's own airport as they gave it", () => {
+    const own = new RefIndex({ ...refTables, airportHistory: [oldField] }, { airports: [{ ...refTables.airports.find((a) => a.id === "ap_kbos")!, name: "My Boston" }] });
+    expect(own.airportOn("ap_kbos", "2000-01-01")?.name).toBe("My Boston");
+    expect(own.earlierSites("ap_kbos")).toEqual([]);
   });
 });

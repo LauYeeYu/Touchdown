@@ -5,7 +5,7 @@
 // own (vite.render.config.ts), served only on this computer and never part of the site.
 
 import "../styles/app.css";
-import { flightName, logNeedsMoreAirports, refOverridesOf, RefIndex, settingsOf, showRefNames, Store, trackFileName, type TableName } from "@touchdown/core";
+import { flightAirport, flightName, logNeedsMoreAirports, refOverridesOf, RefIndex, settingsOf, showRefNames, Store, trackFileName, type TableName } from "@touchdown/core";
 import type { RenderError, RenderJob, RenderStart } from "@touchdown/core/render";
 import { LOCALES, locale, setDateStyle, setLocale, type Locale } from "@touchdown/i18n";
 import { loadRefNames } from "@touchdown/refdata/names";
@@ -54,8 +54,8 @@ function contentOf(job: RenderJob, d: LogData): { content: VideoContent; name: s
   const s = job.subject;
   if (s.kind === "flight") {
     const v = sortedFlights(d.store, d.ref, { planned: true }).find((x) => x.f.id === s.id);
-    const a = v && d.ref.airport(v.f.fromAirportId);
-    const b = v && d.ref.airport(v.f.divertedToAirportId ?? v.f.toAirportId);
+    const a = v && flightAirport(d.ref, v.f, v.f.fromAirportId);
+    const b = v && flightAirport(d.ref, v.f, v.f.divertedToAirportId ?? v.f.toAirportId);
     if (!v || !a || !b) throw new NothingToShow();
     const words = flightWords(d, v);
     return { content: flightVideo(log, v, words), name: trackFileName(flightName(v.f), a.iata ?? a.icao ?? v.fromCode, b.iata ?? b.icao ?? v.toCode, v.day, "mp4") };

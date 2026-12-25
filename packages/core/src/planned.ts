@@ -50,7 +50,7 @@ export function dueAt(f: Timed, ref: RefIndex): number | null {
   if (arrival !== null) return arrival;
   const dep = departureInstant(f);
   if (dep !== null) {
-    const km = greatCircleKm({ fromAirportId: f.fromAirportId ?? null, toAirportId: f.toAirportId ?? null, divertedToAirportId: f.divertedToAirportId ?? null }, ref);
+    const km = greatCircleKm({ fromAirportId: f.fromAirportId ?? null, toAirportId: f.toAirportId ?? null, divertedToAirportId: f.divertedToAirportId ?? null, takeoffAt: f.takeoffAt ?? null, scheduledDate: f.scheduledDate ?? null }, ref);
     return dep + (km === null ? 60 : (km / CRUISE_KMH) * 60 + TAXI_MIN) * 60_000;
   }
   if (!f.scheduledDate) return null;

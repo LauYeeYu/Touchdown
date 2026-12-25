@@ -2,7 +2,7 @@
 // wherever its track's positions are in the store, and what route extension measures against the great circle. The
 // same in the web app, the share page and the CLI. Nothing here is stored.
 
-import { arrivalAirportId } from "./derive.ts";
+import { arrivalAirportId, flightAirport } from "./derive.ts";
 import { haversineKm } from "./geo/index.ts";
 import type { RefIndex } from "./ref/index.ts";
 import type { Flight, TrackPoint } from "./schema/tables.ts";
@@ -36,8 +36,8 @@ export function flownDistance(f: Flight, points: TrackPoint[], ref: RefIndex): F
   let last = points.findLastIndex(airborne);
   if (first < 0 || last <= first) [first, last] = [0, points.length - 1];
   const path = points.slice(first, last + 1);
-  const a = ref.airport(f.fromAirportId);
-  const b = ref.airport(arrivalAirportId(f));
+  const a = flightAirport(ref, f, f.fromAirportId);
+  const b = flightAirport(ref, f, arrivalAirportId(f));
   const km = (a ? haversineKm(a, path[0]!) : 0) + trackDistanceKm(path) + (b ? haversineKm(path[path.length - 1]!, b) : 0);
   // An airport not known cannot be joined: the stretch to it is not counted.
   const short = !a || !b || haversineKm(a, points[0]!) > AIRPORT_KM || haversineKm(points[points.length - 1]!, b) > AIRPORT_KM;

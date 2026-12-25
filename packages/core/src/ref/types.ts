@@ -12,6 +12,19 @@ export interface Airport {
   lon: number;
   elevationFt: number | null;
   tz: string; // IANA time zone
+  /** An earlier site's last day (YYYY-MM-DD, local), from RefIndex.airportOn; none on the airport as it is. */
+  until?: string;
+}
+
+/**
+ * An airport as it was until a day (docs/13, "Airport history"): the earlier site of a code that moved to a new
+ * airport, with its name, place and codes then. The airport as it is comes from the airports table.
+ */
+export interface AirportHistory extends Omit<Airport, "id" | "until"> {
+  airportId: string;
+  until: string; // YYYY-MM-DD, the last day (local) at this site
+  wikidata: string | null; // the old airport's Wikidata item, for its names in other languages
+  ourairports: string | null; // its OurAirports ident (a closed airport), for its runways
 }
 
 /** A runway of a reference airport (OurAirports' runways.csv): its two ends, low and high, and its width. */
@@ -291,6 +304,8 @@ export interface RefTables {
   families: Family[];
   modelPatterns: ModelPattern[];
   registrationPrefixes: RegistrationPrefix[];
+  /** The airports' earlier sites; none in tables built without them. */
+  airportHistory?: AirportHistory[];
 }
 
 // On-disk layout of one reference table: column names once, then one array per row.

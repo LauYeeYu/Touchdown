@@ -84,15 +84,19 @@ interface AirportMark {
 
 /** Airports of the marks: every route end, and every spotting location. */
 function airportMarks(flights: MapFlight[], spots: MapSpot[]): AirportMark[] {
+  // By airport and position: an airport's earlier site (docs/13, "Airport history") is a mark of its own.
   const m = new Map<string, AirportMark>();
+  const seen = new Set<string>();
   for (const f of flights) {
     for (const [id, code, name, at] of [[f.fromId, f.fromCode, f.fromName, f.from], [f.toId, f.toCode, f.toName, f.to]] as const) {
-      const a = m.get(id) ?? { id, code, name, at, flights: 0 };
+      const key = `${id} ${at[0]} ${at[1]}`;
+      const a = m.get(key) ?? { id, code, name, at, flights: 0 };
       a.flights++;
-      m.set(id, a);
+      m.set(key, a);
+      seen.add(id);
     }
   }
-  for (const s of spots) if (!m.has(s.airportId)) m.set(s.airportId, { id: s.airportId, code: s.code, name: s.name, at: s.at, flights: 0 });
+  for (const s of spots) if (!seen.has(s.airportId)) m.set(s.airportId, { id: s.airportId, code: s.code, name: s.name, at: s.at, flights: 0 });
   return [...m.values()];
 }
 

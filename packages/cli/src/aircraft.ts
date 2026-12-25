@@ -136,7 +136,7 @@ function oneAircraft(log: OpenedLog, json: boolean, text: string) {
       },
       timeline: events.map((e) =>
         e.kind === "flight"
-          ? { kind: "flight", id: e.id, date: e.date, status: flightStatus(e.f, log.ref), flightNumber: e.f.flightNumber, from: airportJson(log, e.f.fromAirportId, e.f.fromRaw), to: airportJson(log, e.f.toAirportId, e.f.toRaw), registration: e.f.registration }
+          ? { kind: "flight", id: e.id, date: e.date, status: flightStatus(e.f, log.ref), flightNumber: e.f.flightNumber, from: airportJson(log, e.f.fromAirportId, e.f.fromRaw, flightDay(e.f)), to: airportJson(log, e.f.toAirportId, e.f.toRaw, flightDay(e.f)), registration: e.f.registration }
           : { kind: "sighting", id: e.id, date: e.date, airport: airportJson(log, e.s.airportId, e.s.airportRaw), phases: phasesOf(log.store, e.s.id), registration: e.s.registration, specialLivery: e.s.specialLivery },
       ),
       findings: findings.map(findingJson),

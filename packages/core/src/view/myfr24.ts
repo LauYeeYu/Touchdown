@@ -2,7 +2,7 @@
 // of its own export, laid out as that export is (a blank first line, LF line ends, a value with a space in quotes), so
 // its import reads it as it reads its own. The web app (Settings) and the CLI (`export myfr24`) write the same file.
 
-import { arrivalAirportId, flightDay } from "../derive.ts";
+import { arrivalAirportId, flightAirport, flightDay } from "../derive.ts";
 import { FR24_EXPORTED_KEY } from "../edit.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Airport } from "../ref/types.ts";
@@ -106,8 +106,8 @@ export function myFr24Csv(store: Store, ref: RefIndex, flights: Flight[]): strin
     return [
       f.scheduledDate ?? flightDay(f) ?? "",
       f.flightNumber ?? "",
-      airportText(ref.airport(f.fromAirportId), f.fromRaw),
-      airportText(ref.airport(arrivalAirportId(f)), f.toRaw),
+      airportText(flightAirport(ref, f, f.fromAirportId), f.fromRaw),
+      airportText(flightAirport(ref, f, arrivalAirportId(f)), f.toRaw),
       clock(f.takeoffAt),
       clock(f.landingAt),
       duration(f),

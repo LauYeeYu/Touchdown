@@ -1,6 +1,6 @@
 // Turning flights and sightings into map marks.
 
-import { flightName, haversineKm, simplifyTrack, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
+import { flightAirport, flightName, haversineKm, simplifyTrack, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
 import type { MapFlight, MapSpot } from "../components/maps.tsx";
 import { esc } from "../components/overlay.tsx";
@@ -66,8 +66,9 @@ export function mapFlights(views: FlightView[], ref: RefIndex, unit: Settings["d
   // Flights with a recorded track whose positions are not in this browser yet: they come after the rest of the log.
   const recorded = new Set(store?.all("tracks").map((t) => t.flightId));
   for (const v of views) {
-    const a = ref.airport(v.f.fromAirportId);
-    const b = ref.airport(v.f.divertedToAirportId ?? v.f.toAirportId);
+    // Each airport where it was on the flight's day (docs/13, "Airport history").
+    const a = flightAirport(ref, v.f, v.f.fromAirportId);
+    const b = flightAirport(ref, v.f, v.f.divertedToAirportId ?? v.f.toAirportId);
     if (!a || !b) continue;
     out.push({
       id: v.f.id,
@@ -78,8 +79,8 @@ export function mapFlights(views: FlightView[], ref: RefIndex, unit: Settings["d
       toCode: primaryCode(b),
       fromId: a.id,
       toId: b.id,
-      fromName: shortAirport(a.id, ref),
-      toName: shortAirport(b.id, ref),
+      fromName: shortAirport(a, ref),
+      toName: shortAirport(b, ref),
       route: v.route ?? "",
       both: !!v.f.airframeId && bothAirframes.has(v.f.airframeId),
       tip: `<strong>${esc(flightName(v.f) ?? t("data.map.flight"))} · ${esc(v.fromCode)} → ${esc(v.toCode)}</strong><br><span class="muted">${v.status === "upcoming" ? `${t("data.map.planned")} · ` : ""}${v.day ? `${dayShort(v.day)} ${v.day.slice(0, 4)}` : t("data.map.noDate")}${v.km ? ` · ${distance(v.km, unit)}` : ""}</span>`,

@@ -35,8 +35,9 @@ export function normaliseFlight(v: Partial<FlightValues>, ref: RefIndex): Partia
   const airlineRaw = clean(v.airlineRaw);
   const fromRaw = clean(v.fromRaw);
   const toRaw = clean(v.toRaw);
-  const fromAirportId = v.fromAirportId ?? ref.airportByCode(fromRaw)?.id ?? null;
-  const toAirportId = v.toAirportId ?? ref.airportByCode(toRaw)?.id ?? null;
+  // A code is the airport's that had it on the flight's date: an earlier site's code finds its airport (docs/13).
+  const fromAirportId = v.fromAirportId ?? ref.airportByCode(fromRaw, date)?.id ?? null;
+  const toAirportId = v.toAirportId ?? ref.airportByCode(toRaw, date)?.id ?? null;
   return {
     ...v,
     flightNumber: normaliseFlightNumber(v.flightNumber),
@@ -57,7 +58,7 @@ export function normaliseFlight(v: Partial<FlightValues>, ref: RefIndex): Partia
 export function normaliseSighting(v: Partial<SightingValues>, ref: RefIndex): Partial<SightingValues> {
   const operatorRaw = clean(v.operatorRaw);
   const airportRaw = clean(v.airportRaw);
-  const airportId = v.airportId ?? ref.airportByCode(airportRaw)?.id ?? null;
+  const airportId = v.airportId ?? ref.airportByCode(airportRaw, v.seenOn ?? null)?.id ?? null;
   return {
     ...v,
     operatorRaw,

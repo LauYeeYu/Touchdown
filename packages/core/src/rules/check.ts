@@ -7,7 +7,7 @@ import type { Airframe, Flight, Sighting, Track } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import type { Finding, RecordRef, Severity, SuggestedFix } from "./types.ts";
 import { fnv1a } from "../ids.ts";
-import { arrivalAirportId, flightDay, flightDistanceKm, flightDurationMin, flightName, greatCircleKm, nextLegOf } from "../derive.ts";
+import { arrivalAirportId, flightAirport, flightDay, flightDistanceKm, flightDurationMin, flightName, greatCircleKm, nextLegOf } from "../derive.ts";
 import { normaliseRegistration, registrationMatchForm } from "../normalise/registration.ts";
 import { liveryAround } from "../livery.ts";
 import { privateIndex, type FlightPrivateValues } from "../private.ts";
@@ -94,9 +94,10 @@ function flightLabel(f: Flight): string {
  * An airport code as typed with no airport linked. A code known now was saved before its airport was (a small
  * airfield, or one the user added since): the fix links every record with it.
  */
-function checkAirportCode(out: Collector, r: RecordRef, field: string, raw: string | null, linked: boolean, ref: RefIndex, label: string) {
+function checkAirportCode(out: Collector, r: RecordRef, field: string, raw: string | null, linked: boolean, ref: RefIndex, label: string, day: string | null) {
   if (!raw || linked) return;
-  const known = ref.airportByCode(raw);
+  // The airport that had the code on the record's day (docs/13, "Airport history").
+  const known = ref.airportByCode(raw, day);
   if (!known) {
     out.add("V-AIRPORT-KNOWN", "error", [r], [field], t("rules.airportKnown", { label, code: raw }), [raw]);
     return;
@@ -197,10 +198,10 @@ function checkFlight(out: Collector, f: Flight, ref: RefIndex, today: TodayAt, n
   const day = flightDay(f);
   checkDate(out, r, "scheduledDate", f.scheduledDate ?? day, today(ref.airport(f.fromAirportId)?.tz), label, !!f.planned);
 
-  const from = ref.airport(f.fromAirportId);
-  const to = ref.airport(f.toAirportId);
-  checkAirportCode(out, r, "fromAirportId", f.fromRaw, !!from, ref, label);
-  checkAirportCode(out, r, "toAirportId", f.toRaw, !!to, ref, label);
+  const from = flightAirport(ref, f, f.fromAirportId);
+  const to = flightAirport(ref, f, f.toAirportId);
+  checkAirportCode(out, r, "fromAirportId", f.fromRaw, !!from, ref, label, day);
+  checkAirportCode(out, r, "toAirportId", f.toRaw, !!to, ref, label, day);
   if (from && to && from.id === to.id && !f.divertedToAirportId) {
     out.add("V-AIRPORT-SAME", "warning", [r], ["fromAirportId", "toAirportId"], t("rules.airportSame", { label, airport: from.iata ?? from.icao ?? "" }), [from.id]);
   }
@@ -226,7 +227,7 @@ function checkFlight(out: Collector, f: Flight, ref: RefIndex, today: TodayAt, n
 
   // Times.
   // A diverted flight lands, and arrives, at the airport it was diverted to.
-  const landed = ref.airport(arrivalAirportId(f)) ?? to;
+  const landed = flightAirport(ref, f, arrivalAirportId(f)) ?? to;
   const seq = FLIGHT_TIME_FIELDS.map((k) => [k, instant(f[k])] as const).filter(([, t]) => t !== null) as [string, number][];
   for (let i = 1; i < seq.length; i++) {
     const [ka, ta] = seq[i - 1]!;
@@ -341,7 +342,7 @@ function checkSighting(out: Collector, s: Sighting, ref: RefIndex, today: TodayA
   if (s.seenAt && s.seenOn && localDateOf(s.seenAt) !== s.seenOn) {
     out.add("V-TIMES-ORDER", "error", [r], ["seenAt"], t("rules.seenAt", { label, time: s.seenAt, date: s.seenOn }), [s.seenAt, s.seenOn]);
   }
-  checkAirportCode(out, r, "airportId", s.airportRaw, !!ref.airport(s.airportId), ref, label);
+  checkAirportCode(out, r, "airportId", s.airportRaw, !!ref.airport(s.airportId), ref, label, s.seenOn ?? null);
   const op = ref.operator(s.operatorId);
   if (s.operatorRaw && !op) out.add("V-OPERATOR-KNOWN", "error", [r], ["operatorId"], t("rules.operatorKnown", { label, code: s.operatorRaw }), [s.operatorRaw], namedOperatorFix(r, "operatorId", s.operatorRaw));
   checkAircraftFields(out, r, s, ref, op && op.kind !== "private" ? op.country : null, label);

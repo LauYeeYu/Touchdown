@@ -1,7 +1,7 @@
 // What a video shows (lib/video.ts), from the log in this browser: its flights with their recorded tracks, and for a
 // period its sightings. The pages give the words (the title, the figures at the end), as they do for an image.
 
-import { haversineKm, simplifyTrack, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
+import { flightAirport, haversineKm, simplifyTrack, type RefIndex, type Settings, type Sighting, type Store } from "@touchdown/core";
 import type { FlightView } from "@touchdown/core/view";
 import type { FigureStat } from "./figure.ts";
 import { primaryCode } from "./codes.ts";
@@ -51,8 +51,8 @@ function route(from: LonLat, to: LonLat, full: TrackPoint[] | undefined, points:
 
 function legOf(app: VideoLog, v: FlightView, tracks: Map<string, TrackPoint[]>, points: number): VideoLeg | null {
   const { ref } = app;
-  const a = ref.airport(v.f.fromAirportId);
-  const b = ref.airport(v.f.divertedToAirportId ?? v.f.toAirportId);
+  const a = flightAirport(ref, v.f, v.f.fromAirportId);
+  const b = flightAirport(ref, v.f, v.f.divertedToAirportId ?? v.f.toAirportId);
   if (!a || !b) return null;
   const from: LonLat = [a.lon, a.lat];
   const to: LonLat = [b.lon, b.lat];

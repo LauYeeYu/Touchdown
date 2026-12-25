@@ -5,6 +5,7 @@
 
 import { airportName, cityName, type RefIndex } from "../ref/index.ts";
 import { airlineLabel, typeName } from "./format.ts";
+import { flightAirport } from "../derive.ts";
 import type { FlightView } from "./views.ts";
 import { withoutAccents } from "../normalise/text.ts";
 
@@ -103,8 +104,8 @@ export function flightSearch(q: string, ref: RefIndex): (v: FlightView) => boole
       const arr = (side: Side) => side(f.toAirportId, f.toRaw) || (!!f.divertedToAirportId && side(f.divertedToAirportId, null));
       if ((dep(from) && arr(to)) || (!route!.oneWay && dep(to) && arr(from))) return true;
     }
-    const a = ref.airport(f.fromAirportId);
-    const b = ref.airport(f.toAirportId);
+    const a = flightAirport(ref, f, f.fromAirportId);
+    const b = flightAirport(ref, f, f.toAirportId);
     return matches(searchText([f.flightNumber, v.fromCode, v.toCode, a?.icao, b?.icao, a?.city, b?.city, cityName(a), cityName(b), f.registration, ref.operator(f.airlineId)?.name, airlineLabel(f.airlineId, ref), f.typeCode, f.typeCode && typeName(f.typeCode, ref)]));
   };
 }

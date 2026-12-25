@@ -1,7 +1,7 @@
 // Lookups over the reference tables, with the user's overrides applied on top
 // (docs/10-domain-model.md, "Reference tables").
 
-import type { Airport, AircraftType, Family, ModelPattern, Operator, RefTables, RegistrationPrefix } from "./types.ts";
+import type { Airport, AirportHistory, AircraftType, Family, ModelPattern, Operator, RefTables, RegistrationPrefix } from "./types.ts";
 
 export * from "./types.ts";
 export * from "./popular.ts";
@@ -48,9 +48,14 @@ export function showRefNames(names: RefNames | null): void {
   shownNames = names;
 }
 
-/** An airport's name as shown: in the interface's language where there is one. */
-export function airportName(a: Pick<Airport, "id" | "name">): string {
-  return shownNames?.airports[a.id]?.[0] ?? a.name;
+/** The key of an airport's names: its id, or for an earlier site (RefIndex.airportOn) its id and last day. */
+function namesKey(a: Pick<Airport, "id" | "until">): string {
+  return a.until ? `${a.id}@${a.until}` : a.id;
+}
+
+/** An airport's name as shown: in the interface's language where there is one. An earlier site has its own name. */
+export function airportName(a: Pick<Airport, "id" | "name" | "until">): string {
+  return shownNames?.airports[namesKey(a)]?.[0] ?? a.name;
 }
 
 /** An airline's or other operator's name as shown: in the interface's language where there is one. */
@@ -59,8 +64,9 @@ export function operatorName(o: Pick<Operator, "id" | "name">): string {
 }
 
 /** The place an airport serves, as shown: in the interface's language where there is a name in it, else the data's. */
-export function cityName(a: (Pick<Airport, "city"> & { id?: string }) | null | undefined): string | null {
-  const shown = a?.id ? shownNames?.airports[a.id]?.[1] : null;
+export function cityName(a: (Pick<Airport, "city"> & { id?: string; until?: string }) | null | undefined): string | null {
+  // An earlier site serves the place the airport does now, unless its names say otherwise.
+  const shown = a?.id ? (shownNames?.airports[namesKey({ id: a.id, until: a.until })]?.[1] ?? shownNames?.airports[a.id]?.[1]) : null;
   if (shown) return shown;
   return a?.city?.replace(/\s*\(.*\)\s*$/, "").replace(/,.*$/, "").replace(/\s+/g, " ").trim() || null;
 }
@@ -77,6 +83,10 @@ export class RefIndex {
   readonly families = new Map<string, Family>();
   private airportsByIata = new Map<string, Airport[]>();
   private airportsByIcao = new Map<string, Airport>();
+  /** Each airport's earlier sites, the earliest first (docs/13, "Airport history"). */
+  private history = new Map<string, AirportHistory[]>();
+  /** The earlier sites by the codes they had then. */
+  private historyByCode = new Map<string, AirportHistory[]>();
   private operatorsByIata = new Map<string, Operator[]>();
   private operatorsByIcao = new Map<string, Operator[]>();
   private operatorsByName = new Map<string, Operator>();
@@ -92,6 +102,10 @@ export class RefIndex {
   constructor(tables: RefTables, overrides: RefOverrides = {}) {
     this.referenceOperators = tables.operators;
     this.referenceAirports = [...tables.airports];
+    for (const h of [...(tables.airportHistory ?? [])].sort((a, b) => (a.until < b.until ? -1 : a.until > b.until ? 1 : 0))) {
+      this.history.set(h.airportId, [...(this.history.get(h.airportId) ?? []), h]);
+      for (const code of [h.iata, h.icao]) if (code) this.historyByCode.set(code, [...(this.historyByCode.get(code) ?? []), h]);
+    }
     this.setAirports(overrides.airports ?? []);
     for (const o of [...tables.operators, ...(overrides.operators ?? [])]) this.addOperator(o);
     for (const t of [...tables.aircraftTypes, ...(overrides.aircraftTypes ?? [])]) this.types.set(t.designator, t);
@@ -179,21 +193,51 @@ export class RefIndex {
     for (const o of overrides.familyOverrides ?? []) this.familyOverride.set(o.designator, o.familyId);
   }
 
-  /** Airport by IATA (3 letters) or ICAO (4 characters) code, any case. */
-  airportByCode(code: string | null | undefined): Airport | null {
+  /**
+   * Airport by IATA (3 letters) or ICAO (4 characters) code, any case. Given a day, the airport that had the code then,
+   * as it was then (airportOn): a code an earlier site had, such as Berlin Schönefeld's SXF, finds its airport. A code
+   * no airport has now finds the one that had it last.
+   */
+  airportByCode(code: string | null | undefined, day?: string | null): Airport | null {
     if (!code) return null;
     const c = code.trim().toUpperCase();
-    if (c.length === 4) return this.airportsByIcao.get(c) ?? null;
-    if (c.length === 3) {
-      const list = this.airportsByIata.get(c) ?? [];
-      // An IATA code can sit on a closed field and its replacement; prefer the one with an ICAO code.
-      return list.find((a) => a.icao) ?? list[0] ?? null;
-    }
-    return null;
+    const earlier = (this.historyByCode.get(c) ?? []).filter((h) => !this.ownAirports.has(h.airportId));
+    // The earlier site that had the code on that day: the first whose last day is not before it.
+    const then = day ? earlier.find((h) => day <= h.until) : undefined;
+    if (then) return this.airportOn(then.airportId, day);
+    const now = c.length === 4 ? this.airportsByIcao.get(c) : c.length === 3 ? this.byIata(c) : undefined;
+    if (now) return now;
+    const last = earlier.at(-1);
+    return last ? this.airportOn(last.airportId, last.until) : null;
+  }
+
+  /** An IATA code can sit on a closed field and its replacement; prefer the one with an ICAO code. */
+  private byIata(c: string): Airport | undefined {
+    const list = this.airportsByIata.get(c) ?? [];
+    return list.find((a) => a.icao) ?? list[0];
   }
 
   airport(id: string | null | undefined): Airport | null {
     return id ? (this.airports.get(id) ?? null) : null;
+  }
+
+  /**
+   * The airport as it was on a day (docs/13, "Airport history"): for a day on or before an earlier site's last day,
+   * that site, with its name, position and codes then; else the airport as it is. A flight is placed by its day
+   * (flightDay), so a flight before an airport moved is shown where it flew. The user's own airport has no history.
+   */
+  airportOn(id: string | null | undefined, day: string | null | undefined): Airport | null {
+    const now = this.airport(id);
+    if (!now || !day || this.ownAirports.has(now.id)) return now;
+    const h = this.history.get(now.id)?.find((x) => day <= x.until);
+    if (!h) return now;
+    const { airportId, wikidata: _wikidata, ourairports: _ourairports, ...site } = h;
+    return { ...site, id: airportId };
+  }
+
+  /** An airport's earlier sites, the earliest first: for its page, which names them. */
+  earlierSites(id: string | null | undefined): AirportHistory[] {
+    return (id && !this.ownAirports.has(id) && this.history.get(id)) || [];
   }
 
   /**

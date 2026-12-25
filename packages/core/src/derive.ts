@@ -1,7 +1,7 @@
 // Values derived from stored fields, never stored themselves (docs/10-domain-model.md, flights "Derived").
 
 import type { FlownDistance } from "./flown.ts";
-import type { RefIndex } from "./ref/index.ts";
+import type { Airport, RefIndex } from "./ref/index.ts";
 import type { Flight, Sighting } from "./schema/tables.ts";
 import { haversineKm } from "./geo/index.ts";
 import { addDays, instant, localDateOf, minutesBetween } from "./time/index.ts";
@@ -9,6 +9,14 @@ import { addDays, instant, localDateOf, minutesBetween } from "./time/index.ts";
 /** Flight day: local date of takeoff, else of gate departure, else the scheduled date. */
 export function flightDay(f: Pick<Flight, "takeoffAt" | "scheduledDate">): string | null {
   return localDateOf(f.takeoffAt) ?? f.scheduledDate ?? null;
+}
+
+/**
+ * One of a flight's airports as it was on the flight's day (RefIndex.airportOn, docs/13, "Airport history"): a flight
+ * before its airport moved is placed, named and measured at the site it used.
+ */
+export function flightAirport(ref: RefIndex, f: Pick<Flight, "takeoffAt" | "scheduledDate">, id: string | null | undefined): Airport | null {
+  return ref.airportOn(id, flightDay(f));
 }
 
 /**
@@ -47,10 +55,10 @@ export function nextLegOf(a: Flight, b: Flight): boolean {
 }
 
 /** The great circle from the departure to where the flight landed; none for a flight that turned back. */
-export function greatCircleKm(f: Pick<Flight, "fromAirportId" | "toAirportId" | "divertedToAirportId">, ref: RefIndex): number | null {
+export function greatCircleKm(f: Pick<Flight, "fromAirportId" | "toAirportId" | "divertedToAirportId" | "takeoffAt" | "scheduledDate">, ref: RefIndex): number | null {
   if (turnedBack(f)) return null;
-  const a = ref.airport(f.fromAirportId);
-  const b = ref.airport(arrivalAirportId(f));
+  const a = flightAirport(ref, f, f.fromAirportId);
+  const b = flightAirport(ref, f, arrivalAirportId(f));
   if (!a || !b) return null;
   return haversineKm(a, b);
 }

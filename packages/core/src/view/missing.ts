@@ -3,7 +3,7 @@
 // web app (Flights) and the CLI (`export missing-tracks`).
 
 import { csvCell } from "../backup.ts";
-import { arrivalAirportId, flightDay } from "../derive.ts";
+import { arrivalAirportId, flightAirport, flightDay } from "../derive.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Store } from "../store.ts";
 import { instant, toUtcIso } from "../time/index.ts";
@@ -37,8 +37,8 @@ export function flightsWithoutTrack(store: Store, ref: RefIndex): MissingTrack[]
       id: f.id,
       date: flightDay(f),
       flight: f.flightNumber,
-      from: textCode(ref.airport(f.fromAirportId), f.fromRaw),
-      to: textCode(ref.airport(arrivalAirportId(f)), f.toRaw),
+      from: textCode(flightAirport(ref, f, f.fromAirportId), f.fromRaw),
+      to: textCode(flightAirport(ref, f, arrivalAirportId(f)), f.toRaw),
       registration: f.registration,
       type: f.typeCode,
       takeoff: utc(f.takeoffAt),

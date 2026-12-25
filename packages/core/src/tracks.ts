@@ -9,7 +9,7 @@ import type { Store } from "./store.ts";
 import { readCsv } from "./import/read.ts";
 import { haversineKm, type LatLon } from "./geo/index.ts";
 import { addDays, instant, toUtcIso } from "./time/index.ts";
-import { flightDay, arrivalAirportId } from "./derive.ts";
+import { flightAirport, flightDay, arrivalAirportId } from "./derive.ts";
 import { parseFlightNumber } from "./normalise/flight.ts";
 
 export interface TrackPointInput extends LatLon {
@@ -340,8 +340,8 @@ export function matchTrack(points: TrackPointInput[], flights: Flight[], ref: Re
   const named = fileName ? parseTrackFileName(fileName) : null;
   const scored: { f: Flight; score: number }[] = [];
   for (const f of flights) {
-    const a = ref.airport(f.fromAirportId);
-    const b = ref.airport(arrivalAirportId(f));
+    const a = flightAirport(ref, f, f.fromAirportId);
+    const b = flightAirport(ref, f, arrivalAirportId(f));
     const day = f.scheduledDate ?? flightDay(f);
     let score = 0;
     if (named) {
@@ -362,8 +362,8 @@ export function matchTrack(points: TrackPointInput[], flights: Flight[], ref: Re
   scored.sort((x, y) => y.score - x.score);
   const best = scored[0];
   if (!best) return null;
-  const a = ref.airport(best.f.fromAirportId);
-  const b = ref.airport(arrivalAirportId(best.f));
+  const a = flightAirport(ref, best.f, best.f.fromAirportId);
+  const b = flightAirport(ref, best.f, arrivalAirportId(best.f));
   const startKm = a ? haversineKm(a, first) : null;
   const endKm = b ? haversineKm(b, last) : null;
   const coverage = startKm !== null && endKm !== null && startKm < NEAR_KM && endKm < NEAR_KM ? "complete" : "partial";
@@ -427,8 +427,8 @@ const ROUTE_MAX_EXTRA_KM = 300;
  * than three times the route and 300 km. Only the length is kept with a track, so a route of a similar length passes.
  */
 export function trackRouteProblem(track: { coverage: string | null; distanceKm: number | null }, flight: Flight, ref: RefIndex): string | null {
-  const a = ref.airport(flight.fromAirportId);
-  const b = ref.airport(arrivalAirportId(flight));
+  const a = flightAirport(ref, flight, flight.fromAirportId);
+  const b = flightAirport(ref, flight, arrivalAirportId(flight));
   if (!a || !b || a.id === b.id || track.distanceKm === null) return null;
   const code = (x: typeof a) => x.iata ?? x.icao ?? x.name;
   const gc = haversineKm(a, b);
@@ -448,8 +448,8 @@ export function fitTrack(points: TrackPointInput[], flight: Flight, ref: RefInde
   const last = points[points.length - 1]!;
   const late = trackTimeProblem(first.t, last.t, flight, slackMs);
   if (late) return { problem: late };
-  const a = ref.airport(flight.fromAirportId);
-  const b = ref.airport(arrivalAirportId(flight));
+  const a = flightAirport(ref, flight, flight.fromAirportId);
+  const b = flightAirport(ref, flight, arrivalAirportId(flight));
   if (!a || !b) return { coverage: "partial", startKm: null, endKm: null };
   const code = (x: typeof a) => x.iata ?? x.icao ?? x.name;
   const startKm = haversineKm(a, first);

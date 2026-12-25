@@ -2,7 +2,7 @@
 // from the stored text, never converted through the viewer's time zone.
 
 import { getDateStyle, has, locale, numberFormat, t, tDynamic, type DateStyle } from "@touchdown/i18n";
-import { airportName, cityName, operatorName, type RefIndex } from "../ref/index.ts";
+import { airportName, cityName, operatorName, type Airport, type RefIndex } from "../ref/index.ts";
 import { parseDateTime } from "../time/index.ts";
 import { formatModel } from "../normalise/model.ts";
 import type { Settings } from "../schema/tables.ts";
@@ -181,8 +181,9 @@ function placeWords(s: string): Set<string> {
  * Short airport name for sentences: "Boston Logan" rather than "Boston Logan International Airport". The city goes
  * first unless the name already gives it, in any spelling: "Frankfurt Main", not "Frankfurt am Main Frankfurt Main".
  */
-export function shortAirport(id: string | null | undefined, ref: RefIndex): string {
-  const a = ref.airport(id);
+export function shortAirport(airport: string | Airport | null | undefined, ref: RefIndex): string {
+  // An airport as it was on a flight's day (flightAirport) is given as it is: its id would give the airport now.
+  const a = typeof airport === "object" && airport ? airport : ref.airport(airport);
   if (!a) return "";
   const shown = airportName(a);
   if (shown !== a.name) return shortShown(shown, cityName(a));
