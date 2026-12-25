@@ -6,7 +6,7 @@ import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { sentenceGap, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { airportName, cityName } from "@touchdown/core";
-import { airportSummary } from "@touchdown/core/view";
+import { airportSummary, earlierSiteLines } from "@touchdown/core/view";
 import { useApp } from "../data/context.tsx";
 import { usePeriod } from "../lib/period.ts";
 import { airportWithCode, codeStyle, primaryCode, secondaryCode } from "../lib/codes.ts";
@@ -127,6 +127,12 @@ export function AirportPage() {
           )}
         </p>
       </div>
+      {/* Where its code was before the airport moved, where its flights from then are shown (docs/13, "Airport history"). */}
+      {earlierSiteLines(ref, ap.id, unit).map((line) => (
+        <p key={line} className="airport-earlier">
+          {line}
+        </p>
+      ))}
       {ref.isOwnAirport(ap.id) && (
         <p className="airport-own">
           {t("airport.own.note")}

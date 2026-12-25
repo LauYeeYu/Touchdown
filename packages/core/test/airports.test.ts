@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { airportName, applyFix, checkAll, cityName, flightAirport, greatCircleKm, logNeedsMoreAirports, nearestAirport, normaliseFlight, parsePosition, refOverridesOf, RefIndex, saveFlight, saveOwnAirport, saveSighting, showRefNames, fitTrack, type Airport, type Flight } from "../src/index.ts";
-import { shortAirport } from "../src/view/index.ts";
+import { earlierSiteLines, shortAirport } from "../src/view/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 
 // Airfields as the small-airfield table has them (real public facts); every flight and sighting here is made up.
@@ -204,6 +204,11 @@ describe("airport history", () => {
     } finally {
       showRefNames(null);
     }
+  });
+
+  it("says on the airport's page where it was", () => {
+    expect(earlierSiteLines(history, "ap_kbos")).toEqual([expect.stringMatching(/^Until 30 Jun 2001, the airport was Old Example Field, \d+\s*km from here\.$/)]);
+    expect(earlierSiteLines(history, "ap_kjfk")).toEqual([]);
   });
 
   it("leaves the user's own airport as they gave it", () => {

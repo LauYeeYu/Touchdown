@@ -12,8 +12,9 @@
   margin: 0 0 4px;
 }
 
-/* Under the header of an airport the user added: saying so, and Edit. */
-.airport-own {
+/* Under the header of an airport the user added: saying so, and Edit. Of an airport that moved: where it was. */
+.airport-own,
+.airport-earlier {
   margin: 10px 0 0;
   font-size: 0.875rem;
   color: var(--ink-2);

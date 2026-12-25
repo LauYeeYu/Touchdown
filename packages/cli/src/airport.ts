@@ -2,7 +2,7 @@
 // and changed planes there, the flights, and the aircraft photographed there.
 
 import { cityName, flightName, todayIn } from "@touchdown/core";
-import { airlineLabel, airportSummary, airportWithCode, countryName, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
+import { airlineLabel, airportSummary, airportWithCode, countryName, earlierSiteLines, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
 import { list, t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, duration, flightJson, statusMark } from "./shape.ts";
 import { argsOrHelp, fail, findAirport, openOrFail, optionLines, periodOf, plain, printJson, readFrom, readOptions, section, table, usage, EXIT } from "./read.ts";
@@ -41,6 +41,8 @@ export async function airportCommand(args: string[]) {
       from: log.from,
       year,
       airport: airportJson(log, ap.id, null),
+      // Where its code was before the airport moved (docs/13, "Airport history").
+      earlierSites: log.ref.earlierSites(ap.id).map((h) => ({ ...airportJson(log, ap.id, null, h.until), lat: h.lat, lon: h.lon })),
       departures: dep,
       landings: land,
       transits: trans,
@@ -54,6 +56,7 @@ export async function airportCommand(args: string[]) {
   const name = shortAirport(ap.id, log.ref);
   const other = secondaryCode(ap, log.codes);
   console.log(bold(`${primaryCode(ap, null, log.codes)} · ${cityName(ap) ?? ap.name}`) + dim(` · ${ap.name}${ap.country ? `, ${countryName(ap.country)}` : ""}${other ? ` · ${other}` : ""}`));
+  for (const line of earlierSiteLines(log.ref, ap.id, log.unit)) console.log(dim(line));
   const thisYear = todayIn().slice(0, 4);
   const period = year === "all" ? "all" : year === thisYear ? "current" : "past";
   const parts: string[] = [];

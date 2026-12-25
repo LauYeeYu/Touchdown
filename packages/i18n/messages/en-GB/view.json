@@ -1,4 +1,5 @@
 {
+  "airport.earlier": "{near, select, yes {Until {date}, the airport was called {name}.} other {Until {date}, the airport was {name}, {distance} from here.}}",
   "dimension.airline": "Airline",
   "dimension.manufacturer": "Manufacturer",
   "dimension.family": "Family",

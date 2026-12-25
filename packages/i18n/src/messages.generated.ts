@@ -3724,6 +3724,7 @@ export interface MessageArgs {
   "ui.select.find": {};
   "ui.select.findAirline": {};
   "ui.select.findAirport": {};
+  "view.airport.earlier": { date: "text"; distance: "text"; name: "text"; near: "choice" };
   "view.dimension.airline": {};
   "view.dimension.manufacturer": {};
   "view.dimension.family": {};

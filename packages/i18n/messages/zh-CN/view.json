@@ -1,4 +1,5 @@
 {
+  "airport.earlier": "{near, select, yes {截至{date}，机场名为{name}。} other {截至{date}，机场原址为{name}，距此{distance}。}}",
   "dimension.airline": "航空公司",
   "dimension.manufacturer": "制造商",
   "dimension.family": "系列",

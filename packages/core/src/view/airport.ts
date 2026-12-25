@@ -1,9 +1,12 @@
 // One airport in the user's log (docs/31-ui.md, "Airport page"), for the web app's airport page and
 // `touchdown airport`: the flights that left or landed there, the transits, the aircraft photographed there.
 
+import { t } from "@touchdown/i18n";
 import { arrivalAirportId } from "../derive.ts";
-import type { RefIndex } from "../ref/index.ts";
-import type { Flight, Sighting } from "../schema/tables.ts";
+import { haversineKm } from "../geo/index.ts";
+import { airportName, type RefIndex } from "../ref/index.ts";
+import type { Flight, Settings, Sighting } from "../schema/tables.ts";
+import { dateOnly, distance } from "./format.ts";
 import { airportVisits, type AirportVisits } from "../stats/index.ts";
 import type { Store } from "../store.ts";
 import type { CodeStyle } from "./codes.ts";
@@ -109,4 +112,19 @@ export function airportSummary(store: Store, ref: RefIndex, id: string, year: st
   const topOther = [...others].sort((a, b) => b[1] - a[1])[0] ?? null;
   const firstDay = [...counted.map((v) => v.day), ...sightings.map((s) => s.seenOn)].filter((d): d is string => !!d).sort()[0] ?? null;
   return { here, counted, visits, transitIds, sightings, spotted, days, flownOn, topOther, firstDay, everFlight, everSpotted: allSightings.length > 0 };
+}
+
+/**
+ * The airport's earlier sites (docs/13, "Airport history"), one sentence each, the earliest first, for its page: the
+ * last day its code was at another site, that site's name, and how far it is from where the airport is now.
+ */
+export function earlierSiteLines(ref: RefIndex, id: string, unit: Settings["distanceUnit"] = "km"): string[] {
+  const now = ref.airport(id);
+  if (!now) return [];
+  return ref.earlierSites(id).map((h) => {
+    const site = ref.airportOn(id, h.until)!;
+    const km = haversineKm(now, site);
+    // Under half a kilometre the distance reads "0 km": the same place, under another name.
+    return t("view.airport.earlier", { date: dateOnly(h.until, { day: "numeric", month: "short", year: "numeric" }), name: airportName(site), near: km < 0.5 ? "yes" : "no", distance: distance(km, unit) });
+  });
 }
