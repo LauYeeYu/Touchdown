@@ -2723,6 +2723,7 @@ export interface MessageArgs {
   "rules.title.V-DATE-SANE": {};
   "rules.title.V-AIRPORT-KNOWN": {};
   "rules.title.V-AIRPORT-SAME": {};
+  "rules.title.V-AIRPORT-DAY": {};
   "rules.title.V-OPERATOR-KNOWN": {};
   "rules.title.V-TYPE-KNOWN": {};
   "rules.title.V-MODEL-TYPE": {};
@@ -2788,6 +2789,7 @@ export interface MessageArgs {
   "rules.airportKnown": { code: "text"; label: "text" };
   "rules.airportNotLinked": { code: "text"; label: "text" };
   "rules.airportSame": { airport: "text"; label: "text" };
+  "rules.airportDay": { airport: "text"; code: "text"; label: "text"; linked: "text" };
   "rules.operatorKnown": { code: "text"; label: "text" };
   "rules.flightNumberFormat": { flightNumber: "text" };
   "rules.flightNumberAirline": { airline: "text"; codes: "text"; flightNumber: "text" };

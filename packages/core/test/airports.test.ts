@@ -251,4 +251,34 @@ describe("codes that moved, and closed airports", () => {
     const own = new RefIndex({ ...tables, airportHistory: [hadSea, closed] }, { airports: [{ ...field, id: "01OWNFIELD", icao: null, iata: "ZCF", name: "My Field" }] });
     expect(own.airportByCode("ZCF", "2005-01-01")?.name).toBe("My Field");
   });
+
+  it("offers to link the airport that had the code on the record's day, on that record only", () => {
+    // Saved before the table knew the move: SEA linked to the airport that has it now.
+    const store = newStore();
+    const before = new RefIndex(tables);
+    const old = saveFlight(store, before, { scheduledDate: "1999-06-01", fromRaw: "SEA", toRaw: "JFK" }).row;
+    const later = saveFlight(store, before, { scheduledDate: "2005-06-01", fromRaw: "SEA", toRaw: "JFK" }).row;
+    saveFlight(store, before, { scheduledDate: "1999-07-01", fromRaw: "XOF", toRaw: "JFK" });
+    expect(old.fromAirportId).toBe("ap_ksea");
+
+    const found = checkAll(store, ref).filter((f) => f.ruleId === "V-AIRPORT-DAY");
+    expect(found).toHaveLength(1);
+    expect(found[0]!.records).toEqual([{ table: "flights", id: old.id }]);
+    expect(found[0]!.message).toContain("is linked to Seattle-Tacoma International, but SEA was the code of Example Old Field that day");
+    const fix = found[0]!.fixes[0]!;
+    expect(fix).toMatchObject({ field: "fromAirportId", value: "ap_kxof", label: "Use Example Old Field (KXOF)" });
+    expect(fix.airportCode).toBeUndefined();
+
+    applyFix(store, ref, fix);
+    expect(store.get("flights", old.id)?.fromAirportId).toBe("ap_kxof");
+    expect(store.get("flights", later.id)?.fromAirportId).toBe("ap_ksea");
+    expect(checkAll(store, ref).filter((f) => f.ruleId === "V-AIRPORT-DAY")).toEqual([]);
+  });
+
+  it("leaves a record linked to another airport, or to the user's own", () => {
+    const store = newStore();
+    const f = saveFlight(store, new RefIndex(tables), { scheduledDate: "1999-06-01", fromRaw: "SEA", toRaw: "JFK" }).row;
+    store.update("flights", f.id, { fromAirportId: "ap_kbos" });
+    expect(checkAll(store, ref).filter((x) => x.ruleId === "V-AIRPORT-DAY")).toEqual([]);
+  });
 });

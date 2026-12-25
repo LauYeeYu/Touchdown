@@ -55,6 +55,7 @@ export const RULES: Record<string, { title: string; severity: Severity | "varies
   "V-DATE-SANE": rule("V-DATE-SANE", "error"),
   "V-AIRPORT-KNOWN": rule("V-AIRPORT-KNOWN", "error"),
   "V-AIRPORT-SAME": rule("V-AIRPORT-SAME", "warning"),
+  "V-AIRPORT-DAY": rule("V-AIRPORT-DAY", "warning"),
   "V-OPERATOR-KNOWN": rule("V-OPERATOR-KNOWN", "error"),
   "V-TYPE-KNOWN": rule("V-TYPE-KNOWN", "error"),
   "V-MODEL-TYPE": rule("V-MODEL-TYPE", "warning"),

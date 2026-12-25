@@ -106,6 +106,23 @@ function checkAirportCode(out: Collector, r: RecordRef, field: string, raw: stri
   out.add("V-AIRPORT-KNOWN", "error", [r], [field], t("rules.airportNotLinked", { label, code: raw }), [raw], [{ ...r, field, value: known.id, airportCode: raw, label: t("rules.fix.use", { value }) }]);
 }
 
+/**
+ * An airport code as typed, linked to the airport that has it now, when on the record's day another airport had it
+ * (docs/13, "Airport history"): a flight from Bangkok in 2005 saved as BKK and linked to Suvarnabhumi, which opened in
+ * 2006, when BKK was Don Mueang's code. The fix links the airport that had the code then, on this record only, as the
+ * same code on another day can be the other airport's. An airport linked otherwise, or the user's own, is left as it is.
+ */
+function checkAirportDay(out: Collector, r: RecordRef, field: string, raw: string | null, linkedId: string | null, ref: RefIndex, label: string, day: string | null) {
+  if (!raw || !linkedId || !day || ref.isOwnAirport(linkedId)) return;
+  const then = ref.airportByCode(raw, day);
+  if (!then || then.id === linkedId || ref.airportByCode(raw)?.id !== linkedId) return;
+  const linked = ref.airport(linkedId)!;
+  const value = t("format.nameWithCode", { name: airportName(then), code: then.icao ?? then.iata ?? raw });
+  out.add("V-AIRPORT-DAY", "warning", [r], [field], t("rules.airportDay", { label, linked: airportName(linked), code: raw.trim().toUpperCase(), airport: airportName(then) }), [raw, linkedId, then.id], [
+    { ...r, field, value: then.id, label: t("rules.fix.use", { value }) },
+  ]);
+}
+
 /** For a company's name in the airline field ("Hyundai"): add it as the user's own operator. */
 function namedOperatorFix(r: RecordRef, field: string, raw: string): SuggestedFix[] {
   if (!looksLikeOperatorName(raw)) return [];
@@ -202,6 +219,8 @@ function checkFlight(out: Collector, f: Flight, ref: RefIndex, today: TodayAt, n
   const to = flightAirport(ref, f, f.toAirportId);
   checkAirportCode(out, r, "fromAirportId", f.fromRaw, !!from, ref, label, day);
   checkAirportCode(out, r, "toAirportId", f.toRaw, !!to, ref, label, day);
+  checkAirportDay(out, r, "fromAirportId", f.fromRaw, f.fromAirportId, ref, label, day);
+  checkAirportDay(out, r, "toAirportId", f.toRaw, f.toAirportId, ref, label, day);
   if (from && to && from.id === to.id && !f.divertedToAirportId) {
     out.add("V-AIRPORT-SAME", "warning", [r], ["fromAirportId", "toAirportId"], t("rules.airportSame", { label, airport: from.iata ?? from.icao ?? "" }), [from.id]);
   }
@@ -343,6 +362,7 @@ function checkSighting(out: Collector, s: Sighting, ref: RefIndex, today: TodayA
     out.add("V-TIMES-ORDER", "error", [r], ["seenAt"], t("rules.seenAt", { label, time: s.seenAt, date: s.seenOn }), [s.seenAt, s.seenOn]);
   }
   checkAirportCode(out, r, "airportId", s.airportRaw, !!ref.airport(s.airportId), ref, label, s.seenOn ?? null);
+  checkAirportDay(out, r, "airportId", s.airportRaw, s.airportId, ref, label, s.seenOn ?? null);
   const op = ref.operator(s.operatorId);
   if (s.operatorRaw && !op) out.add("V-OPERATOR-KNOWN", "error", [r], ["operatorId"], t("rules.operatorKnown", { label, code: s.operatorRaw }), [s.operatorRaw], namedOperatorFix(r, "operatorId", s.operatorRaw));
   checkAircraftFields(out, r, s, ref, op && op.kind !== "private" ? op.country : null, label);
