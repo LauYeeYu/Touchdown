@@ -1733,7 +1733,9 @@ export interface MessageArgs {
   "flightForm.backToFlight": {};
   "flightForm.title.edit": {};
   "flightForm.title.add": {};
+  "flightForm.title.onward": {};
   "flightForm.intro": {};
+  "flightForm.onward.intro": { back: "choice"; city: "text"; date: "text"; dated: "choice"; flight: "text"; from: "text"; numbered: "choice"; planned: "text" };
   "flightForm.field.flightNumber": {};
   "flightForm.field.scheduledDate": {};
   "flightForm.field.from": {};
@@ -1909,6 +1911,11 @@ export interface MessageArgs {
   "flights.detail.map.globe": { flight: "text"; from: "text"; numbered: "choice"; to: "text" };
   "flights.detail.lead": { "<phrase>": "tag"; airborne: "choice"; aircraft: "choice"; article: "choice"; built: "choice"; city: "text"; days: "number"; duration: "text"; kind: "choice"; landing: "choice"; landingPart: "choice"; livery: "choice"; liveryName: "text"; reg: "text"; type: "text"; year: "text" };
   "flights.detail.diverted": { back: "choice"; city: "text"; planned: "text" };
+  "flights.detail.onward": { "<link>": "tag"; date: "text"; dated: "choice"; flight: "text"; numbered: "choice"; planned: "text" };
+  "flights.detail.completes": { "<link>": "tag"; back: "choice"; city: "text"; date: "text"; dated: "choice"; flight: "text"; numbered: "choice"; planned: "text" };
+  "flights.detail.onward.add.label": {};
+  "flights.detail.onward.add.title": { city: "text"; planned: "text" };
+  "flights.detail.onward.add.about": {};
   "flights.detail.planned.lead": { from: "text"; name: "text"; to: "text"; voice: "choice" };
   "flights.detail.planned.leadDue": { from: "text"; to: "text" };
   "flights.list.planned": {};

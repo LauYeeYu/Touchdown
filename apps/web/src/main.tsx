@@ -51,7 +51,8 @@ const root = createRootRoute({ component: Shell, notFoundComponent: () => <NotFo
 
 const home = createRoute({ getParentRoute: () => root, path: "/", component: Home });
 const flights = createRoute({ getParentRoute: () => root, path: "/flights", component: Flights });
-const flightNew = createRoute({ getParentRoute: () => root, path: "/flights/new", component: () => <FlightForm /> });
+// `after`: the flight that diverted or turned back, whose onward flight the form adds, filled in from it.
+const flightNew = createRoute({ getParentRoute: () => root, path: "/flights/new", component: () => <FlightForm />, validateSearch: (s: Record<string, unknown>): { after?: string } => (typeof s.after === "string" ? { after: s.after } : {}) });
 const flight = createRoute({ getParentRoute: () => root, path: "/flights/$id", component: FlightDetail, params: slugParams("flights") });
 const flightEdit = createRoute({ getParentRoute: () => root, path: "/flights/$id/edit", component: () => <FlightForm edit />, params: slugParams("flights") });
 const spotting = createRoute({ getParentRoute: () => root, path: "/spotting", component: Spotting });

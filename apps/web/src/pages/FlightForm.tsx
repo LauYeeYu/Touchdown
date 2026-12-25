@@ -2,14 +2,14 @@
 // suggestions; everything else under "More". Every time is a date and a time, in the airport's local time.
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { sentenceGap, t } from "@touchdown/i18n";
-import { airportName, cityName, looksLikeOperatorName, parseDateTime, parseFlightNumber, stillToCome, todayIn, withPrivate, zonedDateTime, type Flight, type FlightValues, type RefIndex } from "@touchdown/core";
+import { airportName, cityName, divertedOrBack, flightAirport, flightDay, looksLikeOperatorName, onwardBooking, parseDateTime, parseFlightNumber, stillToCome, todayIn, turnedBack, withPrivate, zonedDateTime, type Flight, type FlightValues, type RefIndex, type Store } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { textCode } from "../lib/codes.ts";
 import { draftFindings } from "../data/draft.ts";
-import { CABIN_LABEL, REASON_LABEL, typeName } from "../lib/format.ts";
+import { CABIN_LABEL, dayMonthYear, REASON_LABEL, typeName } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { DateTimeField, Field, operatorOptions, Picker, Segmented, TextInput } from "../components/form.tsx";
 import { AirportField } from "../components/AirportField.tsx";
@@ -83,15 +83,30 @@ function fromFlight(f: Flight | null, ref: RefIndex): Draft {
   };
 }
 
+/**
+ * The form of the flight that took the user on after `after` diverted or turned back: its booking (onwardBooking) from
+ * where it landed, the airports by their codes as the form shows them, and nothing of the aircraft, times or seat.
+ */
+function onwardDraft(after: Flight, store: Store, ref: RefIndex): Draft {
+  const booking = onwardBooking(withPrivate(store, after));
+  const code = (id: string | null | undefined, raw: string | null | undefined) => (id ? textCode(ref.airport(id), null) : "") || raw || "";
+  return { ...fromFlight(booking as Flight, ref), fromRaw: code(booking.fromAirportId, booking.fromRaw), toRaw: code(booking.toAirportId, booking.toRaw) };
+}
+
 export function FlightForm({ edit = false }: { edit?: boolean }) {
   const params = useParams({ strict: false }) as { id?: string };
+  const search = useSearch({ strict: false }) as { after?: string };
   const { app } = useApp();
   const { ref } = app;
   const navigate = useNavigate();
   const settings = app.settings();
   const existing = edit && params.id ? app.store.get("flights", params.id) : null;
+  // A new flight that took the user on after one diverted or turned back (docs/10, "Diversions"): filled in with that
+  // flight's booking, from where it landed.
+  const afterFlight = !edit && search.after ? app.store.get("flights", search.after) : null;
+  const after = afterFlight && divertedOrBack(afterFlight) ? afterFlight : null;
   // The ticket number and booking reference are in the flight's private row (docs/32, "Private data").
-  const [d, setD] = useState<Draft>(() => fromFlight(existing && withPrivate(app.store, existing), ref));
+  const [d, setD] = useState<Draft>(() => (after ? onwardDraft(after, app.store, ref) : fromFlight(existing && withPrivate(app.store, existing), ref)));
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   const setTime = (k: TimeKey, part: "date" | "time", v: string) => setD((x) => ({ ...x, times: { ...x.times, [k]: { ...x.times[k], [part]: v } } }));
@@ -195,12 +210,12 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
   return (
     <div className="page page--form">
       <nav className="crumbs" aria-label={t("common.back")}>
-        <BackLink to={existing ? "/flights/$id" : "/flights"} params={existing ? { id: existing.id } : undefined}>
-          <Icon name="arrow-left" /> {existing ? t("flightForm.backToFlight") : t("flights.allFlights")}
+        <BackLink to={existing || after ? "/flights/$id" : "/flights"} params={existing ? { id: existing.id } : after ? { id: after.id } : undefined}>
+          <Icon name="arrow-left" /> {existing || after ? t("flightForm.backToFlight") : t("flights.allFlights")}
         </BackLink>
       </nav>
-      <h1 className="form-title">{existing ? t("flightForm.title.edit") : t("flightForm.title.add")}</h1>
-      <p className="form-sub">{t("flightForm.intro")}</p>
+      <h1 className="form-title">{existing ? t("flightForm.title.edit") : after ? t("flightForm.title.onward") : t("flightForm.title.add")}</h1>
+      <p className="form-sub">{after ? t("flightForm.onward.intro", onwardIntro(after, ref)) : t("flightForm.intro")}</p>
       <form className="form" onSubmit={save}>
         <div className="form-grid">
           <Field label={t("flightForm.field.flightNumber")}>
@@ -354,4 +369,23 @@ export function FlightForm({ edit = false }: { edit?: boolean }) {
 
 function dt(d: Draft, k: TimeKey, setTime: (k: TimeKey, part: "date" | "time", v: string) => void) {
   return { date: d.times[k].date, time: d.times[k].time, onDate: (v: string) => setTime(k, "date", v), onTime: (v: string) => setTime(k, "time", v) };
+}
+
+/** The flight the onward flight follows, and its places, in the form's opening (flightForm.onward.intro). */
+function onwardIntro(after: Flight, ref: RefIndex) {
+  const day = flightDay(after);
+  const place = (id: string | null) => {
+    const a = flightAirport(ref, after, id);
+    return a ? (cityName(a) ?? airportName(a)) : "";
+  };
+  return {
+    numbered: after.flightNumber ? "yes" : "no",
+    flight: after.flightNumber ?? "",
+    dated: day ? "yes" : "no",
+    date: day ? dayMonthYear(day) : "",
+    back: turnedBack(after) ? "yes" : "no",
+    city: place(after.divertedToAirportId),
+    from: place(after.fromAirportId),
+    planned: place(after.toAirportId) || (after.toRaw ?? ""),
+  };
 }

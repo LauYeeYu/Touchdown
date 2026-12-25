@@ -6,7 +6,7 @@ import { sentenceGap, t } from "@touchdown/i18n";
 import { Link, useReachable } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { extensionPercent, routeExtension } from "@touchdown/core/view";
-import { airportName, cityName, turnedBack, daysBetween, fitTrackFile, flightAirport, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor, type RefIndex } from "@touchdown/core";
+import { airportName, cityName, completingFlights, divertedOrBack, turnedBack, daysBetween, fitTrackFile, flightAirport, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor, type RefIndex } from "@touchdown/core";
 import { download } from "../lib/download.ts";
 import { useApp } from "../data/context.tsx";
 import { sortedFlights } from "../lib/views.ts";
@@ -78,7 +78,13 @@ export function FlightDetail() {
   const A = flightAirport(ref, f, f.fromAirportId);
   const B = flightAirport(ref, f, f.divertedToAirportId ?? f.toAirportId);
   // Landed somewhere other than where it was going: diverted, or turned back to where it left (docs/10, "Diversions").
-  const diverted = !!f.divertedToAirportId && f.divertedToAirportId !== f.toAirportId;
+  const diverted = divertedOrBack(f);
+  // The flight that took the user on after this one landed elsewhere, and the one this flight took them on after: the
+  // pairs Routes counts once, worked out from the flights (completingFlights), never stored.
+  const completes = completingFlights(all.map((o) => o.f));
+  const onward = [...completes].find(([, c]) => c.after.id === f.id)?.[0];
+  const onwardFlight = onward ? store.get("flights", onward) : null;
+  const completed = completes.get(f.id)?.after ?? null;
   const airframe = store.get("airframes", f.airframeId);
   const track = trackIndex(store).get(f.id) ?? null;
   // The recorded positions with what was recorded at each, for the map's and the globe's hover.
@@ -139,7 +145,9 @@ export function FlightDetail() {
   };
 
   // The flight in a sentence: its number, else "the flight", and its date when known.
-  const subject = { numbered: f.flightNumber ? "yes" : "no", flight: f.flightNumber ?? "", dated: day ? "yes" : "no", date: day ? dayMonthYear(day) : "" };
+  const subject = subjectWords(f);
+  // Where the flight that took the user on would leave from and go: where this one landed, and where it was going.
+  const onwardWords = divertedWords(f, B, ref);
   const remove = () => {
     const linked = linkFor(shareList, "flight", f.id) ? "yes" : "no";
     if (!window.confirm(t("flights.detail.delete.confirm", { ...subject, linked }))) return;
@@ -437,6 +445,16 @@ export function FlightDetail() {
                 <HelpTip touch label={t("flights.detail.track.add.about")} text={t("flights.detail.track.add.title")} />
               </>
             )}
+            {/* Landed elsewhere, and no flight after it took the user on yet: the form for that flight, filled in. */}
+            {diverted && !upcoming && !onwardFlight && (
+              <>
+                <Link className="btn btn--quiet btn--small" to="/flights/new" search={{ after: f.id }} title={t("flights.detail.onward.add.title", onwardWords)}>
+                  <Icon name="tickets-plane" />
+                  {t("flights.detail.onward.add.label")}
+                </Link>
+                <HelpTip touch label={t("flights.detail.onward.add.about")} text={t("flights.detail.onward.add.title", onwardWords)} />
+              </>
+            )}
             <button type="button" className="btn btn--quiet btn--small" onClick={remove}>
               <Icon name="trash" />
               {t("common.delete")}
@@ -503,6 +521,22 @@ export function FlightDetail() {
           <>
             {sentenceGap()}
             {t("flights.detail.diverted", divertedWords(f, B, ref))}
+            {onwardFlight && (
+              <>
+                {sentenceGap()}
+                {tx("flights.detail.onward", { ...subjectWords(onwardFlight), planned: divertedWords(f, B, ref).planned }, { link: (text) => <Link to="/flights/$id" params={{ id: onwardFlight.id }}>{text}</Link> })}
+              </>
+            )}
+          </>
+        )}
+        {completed && (
+          <>
+            {sentenceGap()}
+            {tx(
+              "flights.detail.completes",
+              { ...subjectWords(completed), ...divertedWords(completed, flightAirport(ref, completed, completed.divertedToAirportId), ref) },
+              { link: (text) => <Link to="/flights/$id" params={{ id: completed.id }}>{text}</Link> },
+            )}
           </>
         )}
         {onThis.length > 1 && (
@@ -873,6 +907,12 @@ export function FlightDetail() {
       </nav>
     </div>
   );
+}
+
+/** A flight in a sentence: its number, else "the flight", and its date when known. */
+function subjectWords(f: Flight) {
+  const day = flightDay(f);
+  return { numbered: f.flightNumber ? "yes" : "no", flight: f.flightNumber ?? "", dated: day ? "yes" : "no", date: day ? dayMonthYear(day) : "" };
 }
 
 /**
