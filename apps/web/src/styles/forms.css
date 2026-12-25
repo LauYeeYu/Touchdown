@@ -313,8 +313,10 @@
   gap: 8px 16px;
 }
 
+/* A page's buttons: on a phone they go on to another line rather than past the page's edge. */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
