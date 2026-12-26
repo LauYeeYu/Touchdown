@@ -1,12 +1,12 @@
 // The globe inside a page (docs/31-ui.md, "Globe"): a head row with the page's legend or switches, then the globe
-// with Expand in its top corner, zoom buttons and a hint. The head row is the same as the flat map's, so switching
+// with Expand in its top corner, zoom buttons and a hint. An airport's globe has Routes and Layout in the other corner. The head row is the same as the flat map's, so switching
 // between them moves nothing. Expand shows the whole panel full screen; Esc, Back on Android or Collapse return it
 // to the page. Without the Fullscreen API it covers the window instead.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@touchdown/i18n";
 import { tx } from "../lib/i18n.tsx";
-import { Globe, type GlobeHandle } from "./Globe.tsx";
+import { Globe, type GlobeHandle, type GlobeView } from "./Globe.tsx";
 import type { MapFlight, MapSpot } from "./maps.tsx";
 import { Icon } from "../lib/icons.tsx";
 import type { TrackMarker, TrackSample } from "../lib/trackStatus.ts";
@@ -36,7 +36,10 @@ interface Props {
   height?: number;
   /** A flight's own globe, framed as close as its route or track fits (Globe). */
   closeUp?: boolean;
-  /** An airport's layout: the points framed first, and the globe zooms on to its gates (Globe). */
+  /**
+   * An airport's layout: the globe zooms on to its gates, and Routes and Layout glide to its flights' routes, its
+   * first view, and to its layout (Globe).
+   */
   frame?: [number, number][];
   /** In the page, a finger scrolls the page unless it lands on the track, and two fingers turn and zoom (Globe). */
   fingerScrolls?: boolean;
@@ -51,6 +54,8 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
   const [full, setFull] = useState(false);
   // Whether the globe draws OpenStreetMap's airport maps, which then need its credit on the globe (ODbL).
   const [osm, setOsm] = useState(false);
+  // An airport's view the globe shows, its routes or its layout, or neither once turned or zoomed away.
+  const [view, setView] = useState<GlobeView | null>(null);
 
   useEffect(() => {
     const sync = () => setFull(!!panel.current && document.fullscreenElement === panel.current);
@@ -83,7 +88,19 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
     <div className={`map-wrap globe-panel${full ? " is-full" : ""}${className ? ` ${className}` : ""}`} ref={panel}>
       {head && <div className="legend globe-panel__head">{head}</div>}
       <div className="globe-stage" style={height && !full ? { height } : undefined}>
-        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} closeUp={closeUp} frame={frame} fingerScrolls={fingerScrolls} deep={deep} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
+        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} closeUp={closeUp} frame={frame} fingerScrolls={fingerScrolls} deep={deep} onView={setView} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
+        {frame && frame.length > 0 && flights.length > 0 && (
+          <div className="globe-views" role="group" aria-label={t("maps.globe.views")}>
+            <button type="button" className="globe-view" aria-pressed={view === "routes"} onClick={() => globe.current?.show("routes")} aria-label={t("maps.globe.routesLabel")}>
+              <Icon name="route" />
+              <span className="globe-view__text">{t("maps.globe.routes")}</span>
+            </button>
+            <button type="button" className="globe-view" aria-pressed={view === "layout"} onClick={() => globe.current?.show("layout")} aria-label={t("maps.globe.layoutLabel")}>
+              <Icon name="map" />
+              <span className="globe-view__text">{t("maps.globe.layout")}</span>
+            </button>
+          </div>
+        )}
         <button type="button" className="globe-expand" onClick={toggle} aria-label={full ? t("maps.globe.collapseLabel") : t("maps.globe.expandLabel")}>
           <Icon name={full ? "minimize-2" : "maximize-2"} />
           {full ? t("maps.globe.collapse") : t("maps.globe.expand")}

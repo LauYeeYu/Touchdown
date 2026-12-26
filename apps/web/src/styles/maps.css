@@ -435,6 +435,83 @@
   height: 15px;
 }
 
+/*
+ * An airport's two views, its routes and its layout, in the stage's other top corner: Material 3's connected button
+ * group, which replaced its segmented button. Two of Expand's tonal buttons 2px apart, round at the group's ends and
+ * 8px round inside (4px while pressed). The view the globe shows is filled as the primary button is, so it reads as
+ * chosen in either theme, and keeps its shape, unlike Material's, which turns fully round. Neither is filled once the
+ * globe is turned or zoomed away from both.
+ */
+.globe-views {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 2px;
+}
+
+.globe-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px 8px 8px 18px;
+  background: var(--globe-control);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-radius 160ms var(--ease);
+}
+
+.globe-view + .globe-view {
+  border-radius: 8px 18px 18px 8px;
+}
+
+.globe-view:hover {
+  background: color-mix(in srgb, var(--globe-control), var(--ink) 8%);
+}
+
+.globe-view:active {
+  background: color-mix(in srgb, var(--globe-control), var(--ink) 12%);
+  border-radius: 18px 4px 4px 18px;
+}
+
+.globe-view + .globe-view:active {
+  border-radius: 4px 18px 18px 4px;
+}
+
+.globe-view[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.globe-view[aria-pressed="true"]:hover {
+  background: var(--btn-hover);
+}
+
+.globe-view .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/*
+ * A stage too narrow for the two views and Expand with their words keeps the views' icons, so they do not run into
+ * Expand: German's, the widest, need 350px with the stage's 16px edges and 8px between them (English's and Chinese's 306px).
+ */
+@container (max-width: 349px) {
+  .globe-view__text {
+    display: none;
+  }
+
+  .globe-view {
+    padding: 0 12px;
+  }
+}
+
 .globe-panel.is-full .globe-stage {
   flex: 1;
   height: auto;

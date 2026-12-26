@@ -2728,6 +2728,11 @@ export interface MessageArgs {
   "maps.globe.zoomIn": {};
   "maps.globe.zoomOut": {};
   "maps.globe.reset": {};
+  "maps.globe.views": {};
+  "maps.globe.routes": {};
+  "maps.globe.routesLabel": {};
+  "maps.globe.layout": {};
+  "maps.globe.layoutLabel": {};
   "maps.globe.terminal": { ref: "text" };
   "maps.globe.osmCredit": { "<link>": "tag" };
   "maps.globe.hint": { opens: "choice"; zoom: "choice" };

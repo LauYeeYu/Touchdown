@@ -15,7 +15,7 @@ import { AIRLINER_MARKER, gapTip, MARKER_DISC, pointOnTrack, sampleAt, sampleTip
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
-import { closeFrame, EDGE, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
+import { closeFrame, EDGE, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
 import { eased } from "../lib/motion.ts";
 import { loadRunways, type PlacedRunway } from "../lib/runways.ts";
 import { airportPartsNear } from "../lib/airportMaps.ts";
@@ -35,6 +35,8 @@ const RAD = Math.PI / 180;
 export interface GlobeHandle {
   zoomBy: (factor: number) => void;
   reset: () => void;
+  /** An airport's globe glides to its routes, its first view, or to its layout, framed as large as the stage holds. */
+  show: (view: GlobeView) => void;
 }
 
 interface Props {
@@ -62,8 +64,9 @@ interface Props {
    */
   closeUp?: boolean;
   /**
-   * An airport's layout (docs/31, "Airports"): the first view frames these points, its grounds or its runways, as large
-   * as the stage holds, and the globe zooms on to a metre a pixel, as a flight's does with its track.
+   * An airport's layout (docs/31, "Airports"), its grounds or its runways: the globe zooms on to a metre a pixel, as a
+   * flight's does with its track, and `show("layout")` frames these points as large as the stage holds. With flights,
+   * the first view frames their routes, and without them the layout.
    */
   frame?: LonLat[];
   /**
@@ -76,7 +79,12 @@ interface Props {
    * airports, and each track in view with every stored point (MapFlight.detail), its taxiing included.
    */
   deep?: boolean;
+  /** Told which of an airport's two views the globe shows, its routes or its layout, or neither once turned or zoomed away. */
+  onView?: (view: GlobeView | null) => void;
 }
+
+/** An airport's globe's two views (`GlobeHandle.show`). */
+export type GlobeView = "routes" | "layout";
 
 type Hover =
   | { kind: "flight"; f: MapFlight }
@@ -186,14 +194,26 @@ interface Zooming {
  */
 const SMOOTH = 0.09;
 
-/** A move to a new view drawn over GLIDE_MS: a flight's globe going to frame its track once it comes. */
+/**
+ * A move to a new view drawn over GLIDE_MS: a flight's globe going to frame its track once it comes, or an airport's
+ * between its routes and its layout. With `about`, the place `at` moves on the screen from `from` to `to`, its offsets
+ * in pixels from the stage's centre, upwards positive, while the scale changes, so a zoom of thousands of times keeps
+ * the airport in view.
+ */
 interface Glide {
   from: { rot: [number, number]; scale: number };
   to: { rot: [number, number]; scale: number };
   t: number;
+  ms: number;
+  about?: { at: LonLat; from: [number, number]; to: [number, number] } | null;
 }
 /** As long as a flat map takes to frame a track that comes (maps.tsx). */
 const GLIDE_MS = 450;
+/**
+ * A glide between an airport's views takes this long for each STEP of its zoom, as long as the wheel's notch takes to
+ * ease (SMOOTH), so the zoom of thousands of times from its routes to its gates runs at the wheel's pace, in about 2s.
+ */
+const GLIDE_STEP_MS = 200;
 
 interface View {
   rot: [number, number];
@@ -207,6 +227,20 @@ interface View {
   dirty: boolean;
   inertia: number;
   zoom: Zooming | null;
+}
+
+/**
+ * The fit of `pts` in a stage: their middle, their spread from it in radians, and the scale that shows them all, but
+ * no larger than a globe as wide as the stage, so its edge stays in view at the sides and one short flight still sits
+ * on a round globe.
+ */
+function fitOf(pts: LonLat[], width: number, height: number): { c: LonLat; maxD: number; scale: number } {
+  const min = Math.min(width, height);
+  const c = centreOf(pts);
+  const maxD = Math.max(...pts.map((p) => geoDistance(p, c)));
+  const whole = (min / 2) * 0.9;
+  const edge = Math.max(whole, Math.max(width, height) * EDGE);
+  return { c, maxD, scale: maxD >= Math.PI / 2 - 0.05 ? whole : Math.min(edge, Math.max(whole, ((min / 2) * 0.82) / Math.sin(Math.max(maxD, 0.05)))) };
 }
 
 /**
@@ -246,6 +280,19 @@ function tracksInView(flights: MapFlight[], centre: LonLat, view: number): Map<s
   return out;
 }
 
+/** Where `p` shows in the view, in pixels from the stage's centre, upwards positive, or null on the globe's far side. */
+function offsetIn(view: { rot: [number, number]; scale: number }, p: LonLat): [number, number] | null {
+  if (geoDistance(p, [-view.rot[0], -view.rot[1]]) > Math.PI / 2 - 0.01) return null;
+  const xy = geoOrthographic().rotate([view.rot[0], view.rot[1], 0]).scale(view.scale).translate([0, 0])(p);
+  return xy ? [xy[0], -xy[1]] : null;
+}
+
+/** Whether the globe shows `view`, as set: the same turn, in whole turns, and the same scale. */
+function sameView(st: { rot: [number, number]; scale: number }, view: { rot: [number, number]; scale: number }): boolean {
+  const dl = ((((st.rot[0] - view.rot[0]) % 360) + 540) % 360) - 180;
+  return Math.abs(dl) < 1e-6 && Math.abs(st.rot[1] - view.rot[1]) < 1e-6 && Math.abs(st.scale / view.scale - 1) < 1e-6;
+}
+
 /** The place on the globe at (x, y) in the stage, or null off its edge. */
 function placeAt(st: View, x: number, y: number): LonLat | null {
   const q = geoOrthographic().rotate([st.rot[0], st.rot[1], 0]).scale(st.scale).translate([st.width / 2, st.height / 2]).invert!([x, y]);
@@ -273,7 +320,7 @@ function zoomAbout(st: View, factor: number, x = st.width / 2, y = st.height / 2
   }
 }
 
-export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, frame = NO_FRAME, fingerScrolls = false, deep: zoomsIn = false }, handle) {
+export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, frame = NO_FRAME, fingerScrolls = false, deep: zoomsIn = false, onView }, handle) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({
@@ -283,6 +330,10 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     fitRot: [0, 0] as [number, number],
     // The first view's scale: fitScale, or nearer on a flight's own globe. And the view fit() last set, as set.
     homeScale: 300,
+    // An airport's layout framed as large as the stage holds, where show("layout") goes.
+    layoutView: null as { rot: [number, number]; scale: number } | null,
+    // The airport's view the globe shows, routes or layout, until it is turned or zoomed away from it.
+    named: null as GlobeView | null,
     // Zoomed in past the land: the tracks in view with every point, by flight id, as last drawn.
     lines: null as Map<string, LonLat[][]> | null,
     homeView: { rot: [0, 0] as [number, number], scale: 300 },
@@ -315,46 +366,96 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     state.current.dirty = true;
   }
   const loading = useContext(TrackLoading);
-  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, frame, fingerScrolls });
-  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, frame, fingerScrolls };
+  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, frame, fingerScrolls, onView });
+  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, frame, fingerScrolls, onView };
 
   const fit = () => {
     const st = state.current;
-    const { flights, spots, frame } = data.current;
-    const pts = frame.length ? frame : [...flights.flatMap(routePoints), ...spots.map((s) => s.at)];
+    const { flights, spots, frame, closeUp } = data.current;
+    const marks = [...flights.flatMap(routePoints), ...spots.map((s) => s.at)];
     const min = Math.min(st.width, st.height);
-    if (!pts.length || !min) {
+    st.layoutView = null;
+    if ((!marks.length && !frame.length) || !min) {
       st.fitRot = [0, -20];
       st.fitScale = min / 2.2 || 300;
+      st.homeScale = st.fitScale;
     } else {
-      const c = centreOf(pts);
-      const maxD = Math.max(...pts.map((p) => geoDistance(p, c)));
-      const whole = (min / 2) * 0.9;
-      st.fitRot = [-c[0], -c[1]];
-      // Zoom in on routes close together, but only until the globe is as wide as the stage: its edge stays in view
-      // at the sides, so one short flight still sits on a round globe.
-      const edge = Math.max(whole, Math.max(st.width, st.height) * EDGE);
-      st.fitScale = maxD >= Math.PI / 2 - 0.05 ? whole : Math.min(edge, Math.max(whole, ((min / 2) * 0.82) / Math.sin(Math.max(maxD, 0.05))));
-      // A flight's own globe frames it as large as the stage holds, however short it is. The zoom is still measured
-      // from fitScale, so the land fades and the zoom stops where they do on every globe.
-      const close = frame.length ? closeFrame(pts, st.width, st.height, c, LAYOUT_MIN) : data.current.closeUp && maxD < Math.PI / 2 - 0.05 ? closeFrame(pts, st.width, st.height, c) : null;
-      if (close && close.scale > st.fitScale) {
-        st.fitRot = close.rot;
-        st.homeScale = close.scale;
-      } else st.homeScale = st.fitScale;
+      // The zoom is measured from the scale that fits the routes, or an airport's grounds on its globe, so the land
+      // fades and the zoom stops where they do on every globe, wherever its first view is.
+      const measure = fitOf(frame.length ? frame : marks, st.width, st.height);
+      st.fitScale = measure.scale;
+      if (frame.length) {
+        const close = closeFrame(frame, st.width, st.height, measure.c, LAYOUT_MIN);
+        st.layoutView = { rot: close.rot, scale: Math.max(close.scale, st.fitScale) };
+      }
+      if (st.layoutView && !flights.length) {
+        // An airport with no flights to show opens on its layout.
+        st.fitRot = [...st.layoutView.rot];
+        st.homeScale = st.layoutView.scale;
+      } else {
+        // The routes, framed as large as the stage holds on a flight's own globe and an airport's, however short.
+        const routes = frame.length ? fitOf(marks, st.width, st.height) : measure;
+        const close = (closeUp || frame.length > 0) && routes.maxD < Math.PI / 2 - 0.05 ? closeFrame(marks, st.width, st.height, routes.c) : null;
+        const [rot, scale]: [[number, number], number] = close && close.scale > routes.scale ? [close.rot, close.scale] : [[-routes.c[0], -routes.c[1]], routes.scale];
+        st.fitRot = rot;
+        // An airport's routes all show at first: its globe opens no nearer than where the land, and the great
+        // circles with it, start to fade (`lift`).
+        st.homeScale = frame.length ? Math.min(scale, st.fitScale * NEAREST) : scale;
+      }
     }
-    if (!pts.length || !min) st.homeScale = st.fitScale;
     st.rot = [...st.fitRot];
     st.scale = within(st, st.homeScale);
     st.homeView = { rot: [...st.rot], scale: st.scale };
     st.zoom = null;
     st.glide = null;
     st.dirty = true;
+    name(st.layoutView ? (flights.length ? "routes" : "layout") : null);
+  };
+
+  const name = (view: GlobeView | null) => {
+    if (state.current.named === view) return;
+    state.current.named = view;
+    data.current.onView?.(view);
+  };
+
+  /** Where an airport's view lies: its routes, the first view, or its layout, within the zoom's limits. */
+  const viewOf = (view: GlobeView) => {
+    const st = state.current;
+    const to = view === "layout" ? st.layoutView : { rot: st.fitRot, scale: st.homeScale };
+    return to && { rot: to.rot, scale: within(st, to.scale) };
+  };
+
+  // Glides to a view, keeping the airport's layout in sight as the scale changes by thousands of times.
+  const glideTo = (to: { rot: [number, number]; scale: number }) => {
+    const st = state.current;
+    const target = { rot: [...to.rot] as [number, number], scale: within(st, to.scale) };
+    st.zoom = null;
+    st.inertia = 0;
+    if (reducedMotion()) {
+      st.glide = null;
+      st.rot = target.rot;
+      st.scale = target.scale;
+      st.dirty = true;
+      return;
+    }
+    const from = { rot: [...st.rot] as [number, number], scale: st.scale };
+    const at = st.layoutView ? ([-st.layoutView.rot[0], -st.layoutView.rot[1]] as LonLat) : null;
+    const a = at && offsetIn(from, at);
+    const b = at && offsetIn(target, at);
+    const ms = Math.max(GLIDE_MS, (GLIDE_STEP_MS * Math.abs(Math.log(target.scale / from.scale))) / Math.log(STEP));
+    st.glide = { from, to: target, t: performance.now(), ms, about: at && a && b ? { at, from: a, to: b } : null };
+    st.dirty = true;
   };
 
   useImperativeHandle(handle, () => ({
     zoomBy: (factor) => zoomAbout(state.current, factor),
     reset: () => fit(),
+    show: (view) => {
+      const to = viewOf(view);
+      if (!to) return;
+      glideTo(to);
+      name(view);
+    },
   }));
 
   // Size, colours, and the drawing loop.
@@ -387,6 +488,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         st.scale *= after / before;
         st.fitScale *= after / before;
         st.homeScale *= after / before;
+        if (st.layoutView) st.layoutView.scale *= after / before;
       }
     });
     ro.observe(el);
@@ -628,7 +730,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       for (const s of sp) if (!airports.has(s.code)) airports.set(s.code, { at: s.at, n: 0 });
       // What lies over the globe in its stage (the credit, the hint, the buttons): no label goes under it.
       const at = cv.getBoundingClientRect();
-      const boxes: number[][] = [...(el.closest(".globe-stage")?.querySelectorAll(".globe-credit, .globe-hint, .globe-controls, .globe-expand") ?? [])]
+      const boxes: number[][] = [...(el.closest(".globe-stage")?.querySelectorAll(".globe-credit, .globe-hint, .globe-controls, .globe-expand, .globe-views") ?? [])]
         .map((o) => o.getBoundingClientRect())
         .filter((r) => r.width && r.height)
         .map((r) => [r.left - at.left, r.top - at.top, r.right - at.left, r.bottom - at.top]);
@@ -705,11 +807,16 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       // Moving to a new view: the turn and the scale's logarithm eased together.
       if (st.glide) {
         const g = st.glide;
-        const k = eased(Math.min(1, (performance.now() - g.t) / GLIDE_MS));
+        const k = eased(Math.min(1, (performance.now() - g.t) / g.ms));
         const dl = ((((g.to.rot[0] - g.from.rot[0]) % 360) + 540) % 360) - 180;
-        st.rot = [g.from.rot[0] + dl * k, g.from.rot[1] + (g.to.rot[1] - g.from.rot[1]) * k];
+        const straight: [number, number] = [g.from.rot[0] + dl * k, g.from.rot[1] + (g.to.rot[1] - g.from.rot[1]) * k];
         st.scale = g.from.scale * (g.to.scale / g.from.scale) ** k;
-        if (k >= 1) st.glide = null;
+        const a = g.about;
+        st.rot = a ? (turnFor(a.at, (a.from[0] + (a.to[0] - a.from[0]) * k) / st.scale, (a.from[1] + (a.to[1] - a.from[1]) * k) / st.scale, st.rot) ?? straight) : straight;
+        if (k >= 1) {
+          st.rot = [...g.to.rot];
+          st.glide = null;
+        }
         st.dirty = true;
       }
       // Draw every frame while a track is arriving, until its fade is over.
@@ -743,6 +850,13 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       }
       if (st.dirty) {
         st.dirty = false;
+        // An airport's globe shows a view while it is exactly there, however it came: its button, Turn back or the 0
+        // key. Turned or zoomed away by hand, it shows neither. Gliding, the view it goes to.
+        if (st.layoutView && !st.glide) {
+          const routes = viewOf("routes");
+          const layout = viewOf("layout");
+          name(routes && sameView(st, routes) ? "routes" : layout && sameView(st, layout) ? "layout" : null);
+        }
         draw();
       }
       raf = requestAnimationFrame(loop);
@@ -797,7 +911,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     const from = { rot: [...st.rot] as [number, number], scale: st.scale };
     fit();
     if (reducedMotion()) return;
-    st.glide = { from, to: { rot: [...st.rot] as [number, number], scale: st.scale }, t: performance.now() };
+    st.glide = { from, to: { rot: [...st.rot] as [number, number], scale: st.scale }, t: performance.now(), ms: GLIDE_MS };
     st.rot = [...from.rot];
     st.scale = from.scale;
     // eslint-disable-next-line react-hooks/exhaustive-deps
