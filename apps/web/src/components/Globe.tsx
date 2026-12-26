@@ -204,6 +204,43 @@ interface View {
   zoom: Zooming | null;
 }
 
+/**
+ * Where a route's drawn line lies, to find the tracks in a view: its points' middle, the farthest of them from it, and
+ * half its longest segment, as far as a point of the line lies from the nearest of its points. Kept with the route.
+ */
+const reaches = new WeakMap<MapFlight, { c: LonLat; r: number; half: number }>();
+function reachOf(f: MapFlight): { c: LonLat; r: number; half: number } {
+  let got = reaches.get(f);
+  if (!got) {
+    const pts = f.line.flat();
+    const c = centreOf(pts);
+    let r = 0;
+    let half = 0;
+    for (const p of pts) r = Math.max(r, geoDistance(p, c));
+    for (const run of f.line) for (let i = 1; i < run.length; i++) half = Math.max(half, geoDistance(run[i - 1]!, run[i]!) / 2);
+    got = { c, r, half };
+    reaches.set(f, got);
+  }
+  return got;
+}
+
+/**
+ * The tracks in a view zoomed in past the land, with every stored point: those whose line comes within `view` of its
+ * centre, by their id. A track's overview line is cut short (mapdata.ts), so it would cross an airport's taxiways.
+ */
+function tracksInView(flights: MapFlight[], centre: LonLat, view: number): Map<string, LonLat[][]> {
+  const out = new Map<string, LonLat[][]>();
+  for (const f of flights) {
+    if (!f.detail || !f.track) continue;
+    const { c, r, half } = reachOf(f);
+    if (geoDistance(c, centre) > r + half + view) continue;
+    if (!f.line.some((run) => run.some((p) => geoDistance(p, centre) <= view + half))) continue;
+    const full = f.detail();
+    if (full) out.set(f.id, full);
+  }
+  return out;
+}
+
 /** The place on the globe at (x, y) in the stage, or null off its edge. */
 function placeAt(st: View, x: number, y: number): LonLat | null {
   const q = geoOrthographic().rotate([st.rot[0], st.rot[1], 0]).scale(st.scale).translate([st.width / 2, st.height / 2]).invert!([x, y]);
@@ -241,11 +278,15 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     fitRot: [0, 0] as [number, number],
     // The first view's scale: fitScale, or nearer on a flight's own globe. And the view fit() last set, as set.
     homeScale: 300,
+    // Zoomed in past the land: the tracks in view with every point, by flight id, as last drawn.
+    lines: null as Map<string, LonLat[][]> | null,
     homeView: { rot: [0, 0] as [number, number], scale: 300 },
     glide: null as Glide | null,
     width: 0,
     height: 0,
     deep: false,
+    // How strongly an airport's globe draws what stands at one point of an airport (the land's strength), and 1 elsewhere.
+    lift: 1,
     osm: false,
     hover: null as Hover,
     dirty: true,
@@ -377,6 +418,12 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
 
       // Zoomed in nearer than other globes go, the land and the grid fade out, and are left out once gone.
       const fade = mapAlpha(zoom);
+      // On a globe of many flights, what stands at one point of an airport, as if it began there, comes and goes with
+      // the land: the great circles and what a track does not record, the spotting dots, and the airports' dots and
+      // codes. Zoomed in on an airport they would cross its buildings from its middle. A recorded track stays, as it is
+      // where the aircraft went. A flight's own globe keeps its great circle and gaps, as references beside its track.
+      const lift = data.current.closeUp ? 1 : fade;
+      st.lift = lift;
       if (fade > 0) {
         ctx.globalAlpha = fade;
         ctx.beginPath();
@@ -399,6 +446,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       // and terminals at their size, under the track (globeAirports.ts), their words placed with the airports' codes.
       let groundLabels: GroundLabel[] = [];
       let osm = false;
+      st.lines = null;
       if (st.deep && fade < 1) {
         const rw = runways.current;
         if (!rw.asked) {
@@ -412,6 +460,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           );
         }
         const view = Math.asin(Math.min(1, Math.hypot(st.width, st.height) / 2 / st.scale));
+        st.lines = tracksInView(fl, centre, view);
         const parts = airportPartsNear(centre, view, () => (st.dirty = true));
         osm = parts.length > 0;
         const ground = { ground: c.airportGround, edge: c.airportEdge, pavement: c.pavement, terminal: c.terminal, runway: c.runway };
@@ -450,7 +499,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           const t = Math.min(1, (performance.now() - a.at) / ARRIVE_MS);
           const k = 1 - Math.pow(1 - t, 3);
           // The great circle it had was waiting, so it fades from faint.
-          ctx.globalAlpha = alpha * PENDING_ALPHA * (1 - k);
+          ctx.globalAlpha = alpha * PENDING_ALPHA * (1 - k) * lift;
           ctx.strokeStyle = c.flown;
           ctx.lineWidth = width;
           ctx.setLineDash([]);
@@ -461,18 +510,20 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         }
         // A planned flight still to come: its great circle dashed, and on a globe of many flights thinner and fainter.
         const planned = !!f.planned && !single;
-        ctx.globalAlpha = planned && fl.length > 1 ? alpha * 0.7 : alpha;
+        const base = planned && fl.length > 1 ? alpha * 0.7 : alpha;
+        ctx.globalAlpha = f.track ? base : base * lift;
         ctx.strokeStyle = c.flown;
         ctx.lineWidth = planned && fl.length > 1 ? width * 0.75 : width;
         ctx.lineCap = f.planned ? "butt" : "round";
         ctx.lineJoin = "round";
         ctx.setLineDash(f.planned ? [6, 5] : []);
         ctx.beginPath();
-        path({ type: "MultiLineString", coordinates: f.line });
+        path({ type: "MultiLineString", coordinates: st.lines?.get(f.id) ?? f.line });
         ctx.stroke();
         ctx.setLineDash([]);
         // What the track does not record: grey dots, since gold means the aircraft was there.
-        if (f.gaps?.length) {
+        if (f.gaps?.length && lift > 0) {
+          ctx.globalAlpha = base * lift;
           ctx.strokeStyle = c.ink3;
           ctx.lineWidth = single ? 2 : width;
           ctx.setLineDash(single ? [0.1, 5] : [0.1, 4]);
@@ -483,6 +534,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         }
         // A lone position between two gaps, which no line passes through, as a dot, as on the flat maps.
         if (f.lone?.length) {
+          ctx.globalAlpha = base;
           ctx.fillStyle = c.flown;
           ctx.strokeStyle = c.paper;
           ctx.lineWidth = single ? 1.5 : 1;
@@ -543,19 +595,20 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       // Spotting locations, sized by aircraft seen; far side hidden.
       const maxAircraft = Math.max(1, ...sp.map((s) => s.aircraft));
       for (const s of [...sp].sort((a, b) => b.aircraft - a.aircraft)) {
-        if (geoDistance(s.at, centre) > Math.PI / 2 - 0.02) continue;
+        if (lift === 0 || geoDistance(s.at, centre) > Math.PI / 2 - 0.02) continue;
         const xy = proj(s.at);
         if (!xy) continue;
         const r = 4 + 9 * Math.sqrt(s.aircraft / maxAircraft);
         ctx.beginPath();
         ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
         ctx.fillStyle = c.spotted;
-        ctx.globalAlpha = hoverId ? 0.35 : 1;
+        ctx.globalAlpha = (hoverId ? 0.35 : 1) * lift;
         ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.globalAlpha = lift;
         ctx.lineWidth = 2;
         ctx.strokeStyle = c.paper;
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       // Airports flown through, with labels placed greedily without overlaps.
@@ -576,11 +629,12 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         .map((r) => [r.left - at.left, r.top - at.top, r.right - at.left, r.bottom - at.top]);
       const labels: { code: string; x: number; y: number; n: number }[] = [];
       for (const [code, a] of airports) {
-        if (geoDistance(a.at, centre) > Math.PI / 2 - 0.02) continue;
+        if (lift === 0 || geoDistance(a.at, centre) > Math.PI / 2 - 0.02) continue;
         const xy = proj(a.at);
         if (!xy) continue;
         const hoverAirport = st.hover?.kind === "airport" && st.hover.a.code === code;
         if (a.n) {
+          ctx.globalAlpha = lift;
           ctx.beginPath();
           ctx.arc(xy[0], xy[1], hoverAirport ? 5.5 : 3.5, 0, Math.PI * 2);
           ctx.fillStyle = c.ink;
@@ -588,6 +642,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = c.paper;
           ctx.stroke();
+          ctx.globalAlpha = 1;
         }
         labels.push({ code, x: xy[0], y: xy[1], n: a.n });
         boxes.push([xy[0] - 5, xy[1] - 5, xy[0] + 5, xy[1] + 5]);
@@ -608,12 +663,14 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           if (box[0]! < 2 || box[2]! > st.width - 2 || box[1]! < 2 || box[3]! > st.height - 2) continue;
           if (boxes.some((b) => box[0]! < b[2]! && box[2]! > b[0]! && box[1]! < b[3]! && box[3]! > b[1]!)) continue;
           boxes.push(box);
+          ctx.globalAlpha = lift;
           ctx.textAlign = align;
           ctx.lineWidth = 3;
           ctx.strokeStyle = c.paper;
           ctx.strokeText(l.code, x, y);
           ctx.fillStyle = c.ink2;
           ctx.fillText(l.code, x, y);
+          ctx.globalAlpha = 1;
           break;
         }
       }
@@ -797,13 +854,15 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       const { proj, centre } = view();
       const { flights: fl, spots: sp } = data.current;
       const maxAircraft = Math.max(1, ...sp.map((s) => s.aircraft));
+      // What an airport's globe has faded out with the land cannot be pointed at.
+      const gone = state.current.lift === 0;
       for (const s of sp) {
-        if (geoDistance(s.at, centre) > Math.PI / 2) continue;
+        if (gone || geoDistance(s.at, centre) > Math.PI / 2) continue;
         const xy = proj(s.at);
         if (xy && Math.hypot(xy[0] - x, xy[1] - y) < 4 + 9 * Math.sqrt(s.aircraft / maxAircraft) + 3 + slack) return { kind: "spot" as const, s };
       }
       for (const a of airportMarks(fl, sp)) {
-        if (!a.flights || geoDistance(a.at, centre) > Math.PI / 2) continue;
+        if (gone || !a.flights || geoDistance(a.at, centre) > Math.PI / 2) continue;
         const xy = proj(a.at);
         if (xy && Math.hypot(xy[0] - x, xy[1] - y) < 9 + slack) return { kind: "airport" as const, a };
       }
@@ -812,22 +871,29 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       let best: MapFlight | null = null;
       let bestD = 8 + slack;
       for (const f of fl) {
-        const pts = routePoints(f);
-        const step = Math.max(1, Math.floor(pts.length / 120));
-        let prev: [number, number] | null = null;
-        for (let i = 0; i < pts.length; i += step) {
-          const p = pts[i]!;
-          if (geoDistance(p, centre) > Math.PI / 2) {
-            prev = null;
-            continue;
+        if (gone && !f.track) continue;
+        // Zoomed in past the land, every point of a recorded track counts, as it is drawn there in full; elsewhere a
+        // sample of a route's points is near enough.
+        const lines = state.current.lines;
+        const deep = !!lines && !!f.track;
+        const parts = deep ? [...(lines.get(f.id) ?? f.line), ...(gone ? [] : [routeSamplesOf({ ...f, line: [] })])] : [routePoints(f)];
+        for (const pts of parts) {
+          const step = deep ? 1 : Math.max(1, Math.floor(pts.length / 120));
+          let prev: [number, number] | null = null;
+          for (let i = 0; i < pts.length; i += step) {
+            const p = pts[i]!;
+            if (geoDistance(p, centre) > Math.PI / 2) {
+              prev = null;
+              continue;
+            }
+            const xy = proj(p) as [number, number] | null;
+            if (!xy) continue;
+            if (prev) {
+              const d = segmentDistance(x, y, prev[0], prev[1], xy[0], xy[1]);
+              if (d < bestD) [bestD, best] = [d, f];
+            }
+            prev = xy;
           }
-          const xy = proj(p) as [number, number] | null;
-          if (!xy) continue;
-          if (prev) {
-            const d = segmentDistance(x, y, prev[0], prev[1], xy[0], xy[1]);
-            if (d < bestD) [bestD, best] = [d, f];
-          }
-          prev = xy;
         }
       }
       return best ? { kind: "flight" as const, f: best } : null;

@@ -107,7 +107,7 @@ Where it shows: a flight's page (the times strip's last cell, with how much furt
   | Terminals | Between the two | OpenStreetMap |
   | Words | Each other airport's code at its position (the flight's own have their dot), terminals' names in their middle ("T5", and "T4" for a bare number), runways' designators beyond each end once a runway is 60px long, taxiways' letters on a stretch 80px long, and gates' numbers once a pixel is at most 2 m, best first, each left out where it would cover another | |
 
-  While OpenStreetMap's data shows, the globe credits it in its bottom corner ("Airports © OpenStreetMap contributors", ODbL), as the footer's credits do. Overview globes draw tracks cut to 400 points.
+  While OpenStreetMap's data shows, the globe credits it in its bottom corner ("Airports © OpenStreetMap contributors", ODbL), as the footer's credits do. Overview globes draw tracks cut to 400 points. Zoomed in past the land, an airport's globe draws each track in view with every stored point instead, read from the log's track points the first time they are needed and then kept (`detail` on a map's flight, `apps/web/src/lib/mapdata.ts`), so the taxiing shows there while the overview stays as quick to draw ([31](31-ui.md), "Globe").
 - Labels are placed so they never overlap each other, a marker, the frame edge, or what lies over a globe (its credit, hint and buttons); a label that does not fit is dropped and stays available on hover.
 
 - Drawn with d3-geo on Natural Earth land (world-atlas) as SVG, no map tiles.
