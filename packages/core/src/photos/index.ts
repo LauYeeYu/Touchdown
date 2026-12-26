@@ -6,23 +6,36 @@ import type { RefIndex } from "../ref/index.ts";
 import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import { addDays, toZoned } from "../time/index.ts";
+import { aircraftPhotosIn, aircraftPictureIn, photosIn, pictureChoicesIn, pictureIn, type PictureRows } from "./picture.ts";
 import { fixKey, flightPhotoDay, photoCandidates, photoDay, photoMatches, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoMatch, type PhotoPick } from "./inbox.ts";
 
 export { photoTakenAt, readPhotoFacts, type PhotoFacts } from "./exif.ts";
 export * from "./inbox.ts";
 export * from "./names.ts";
 export * from "./unused.ts";
+export { sortPhotos, type PicturePhoto, type PictureRows, type ShownPicture } from "./picture.ts";
 
 export type PhotoOwner = "flights" | "sightings";
 export type Photo = Row<"photos">;
 
+/** The store's rows as the picture's functions read them (photos/picture.ts). */
+const pictureRows = (store: Store): PictureRows<Photo> => ({
+  get photos() {
+    return store.all("photos");
+  },
+  get flights() {
+    return store.all("flights");
+  },
+  get sightings() {
+    return store.all("sightings");
+  },
+  flight: (id) => store.get("flights", id),
+  airframe: (id) => store.get("airframes", id),
+});
+
 /** A record's photos in their order: by position, then by when they were taken. */
 export function photosOf(store: Store, ownerTable: PhotoOwner, ownerId: string): Photo[] {
-  return sortPhotos(store.all("photos").filter((p) => p.ownerTable === ownerTable && p.ownerId === ownerId));
-}
-
-export function sortPhotos(photos: Photo[]): Photo[] {
-  return photos.sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || String(a.takenAt ?? "").localeCompare(String(b.takenAt ?? "")) || a.id.localeCompare(b.id));
+  return photosIn(pictureRows(store), ownerTable, ownerId);
 }
 
 /** The rows of one photo, one for each record it goes with: the aircraft on it. */
@@ -57,29 +70,12 @@ export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: str
  * own order. The one chosen as its picture keeps its place (docs/25, "The aircraft's photo").
  */
 export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
-  const records: { table: PhotoOwner; id: string; day: string }[] = [
-    ...store.all("sightings").filter((s) => s.airframeId === airframeId).map((s) => ({ table: "sightings" as const, id: s.id, day: s.seenAt ?? s.seenOn ?? "" })),
-    ...store.all("flights").filter((f) => f.airframeId === airframeId).map((f) => ({ table: "flights" as const, id: f.id, day: f.scheduledDate ?? "" })),
-  ];
-  const by = new Map<string, Photo[]>();
-  for (const p of store.all("photos")) {
-    const k = `${p.ownerTable}/${p.ownerId}`;
-    by.set(k, [...(by.get(k) ?? []), p]);
-  }
-  // A photo with two of its records (seen landing and logged again at the gate) shows once.
-  const seen = new Set<string>();
-  return records
-    .filter((r) => by.has(`${r.table}/${r.id}`))
-    .sort((a, b) => b.day.localeCompare(a.day))
-    .flatMap((r) => sortPhotos(by.get(`${r.table}/${r.id}`)!))
-    .filter((p) => !seen.has(p.file) && !!seen.add(p.file));
+  return aircraftPhotosIn(pictureRows(store), airframeId);
 }
 
 /** An aircraft's picture (docs/25, "The aircraft's photo"): the photo chosen, while it is one of its photos, else its newest. */
 export function aircraftPicture(store: Store, airframeId: string): Photo | null {
-  const photos = aircraftPhotos(store, airframeId);
-  const chosen = store.get("airframes", airframeId)?.picture;
-  return (chosen ? photos.find((p) => p.file === chosen) : undefined) ?? photos[0] ?? null;
+  return aircraftPictureIn(pictureRows(store), airframeId);
 }
 
 /**
@@ -87,12 +83,7 @@ export function aircraftPicture(store: Store, airframeId: string): Photo | null 
  * aircraft's; else the record's own first photo, else its aircraft's picture.
  */
 export function pictureFor(store: Store, ownerTable: PhotoOwner, ownerId: string, airframeId?: string | null): Photo | null {
-  if (ownerTable === "flights") {
-    const chosen = store.get("flights", ownerId)?.picture;
-    const hit = chosen ? pictureChoices(store, "flights", ownerId).find((p) => p.file === chosen) : null;
-    if (hit) return hit;
-  }
-  return recordPicture(store, ownerTable, ownerId) ?? (airframeId ? aircraftPicture(store, airframeId) : null);
+  return pictureIn(pictureRows(store), ownerTable, ownerId, airframeId);
 }
 
 /** What has a picture chosen: an aircraft, or a flight that shows another of its aircraft's photos. */
@@ -103,10 +94,7 @@ export type PictureOwner = "airframes" | "flights";
  * or its own when it has no aircraft.
  */
 export function pictureChoices(store: Store, table: PictureOwner, id: string): Photo[] {
-  if (table === "airframes") return aircraftPhotos(store, id);
-  const f = store.get("flights", id);
-  if (!f) return [];
-  return f.airframeId ? aircraftPhotos(store, f.airframeId) : photosOf(store, "flights", id);
+  return pictureChoicesIn(pictureRows(store), table, id);
 }
 
 /**
