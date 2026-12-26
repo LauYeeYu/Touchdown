@@ -9,7 +9,7 @@ import type { RefIndex } from "../ref/index.ts";
 import type { Airport } from "../ref/types.ts";
 import type { Airframe, Flight, Sighting } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
-import { arrivalAirportId, flightAirport, flightDay, flightDistanceKm, greatCircleKm, turnedBack } from "../derive.ts";
+import { arrivalAirportId, flightAirport, flightDay, flightDistanceKm, greatCircleKm, redEye, turnedBack } from "../derive.ts";
 import { parseFlightNumber } from "../normalise/flight.ts";
 import { daysBetween, instant, localDateOf, parseDateTime } from "../time/index.ts";
 import { continentOf, SIX_CONTINENTS } from "../stamps/continents.ts";
@@ -170,7 +170,6 @@ const byTime = (a: Hit, b: Hit) => a.at - b.at || (a.rec.id < b.rec.id ? -1 : a.
 const earlier = (a: Hit | null, b: Hit | null) => (!a ? b : !b ? a : byTime(b, a) < 0 ? b : a);
 const later = (a: Hit | null, b: Hit | null) => (!a || !b ? null : byTime(b, a) > 0 ? b : a);
 const first = <T extends Hit>(xs: readonly T[], ok: (x: T) => boolean): T | null => xs.find(ok) ?? null;
-const hourOf = (s: string | null) => (s ? Number(parseDateTime(s)?.time.slice(0, 2) ?? NaN) : NaN);
 
 /** The northernmost latitude of the great circle between two places, in degrees. */
 export function greatCircleMaxLat(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -424,11 +423,7 @@ export function stamps(store: Store, ref: RefIndex, opts: StampOptions = {}): St
   flightStamp("kaiTak", "places", { kind: "glyph", glyph: "checkerboard" }, (x) => !!x.rec.day && x.rec.day < "1998-07-06" && x.airports.some((a) => a.icao === "VHHH"), true);
 
   // ---------- Flights ----------
-  flightStamp("redEye", "flights", { kind: "glyph", glyph: "redEye" }, (x) => {
-    const [h0, h1] = [hourOf(x.leaves), hourOf(x.lands)];
-    const [t0, t1] = [instant(x.leaves), instant(x.lands)];
-    return (h0 >= 21 || h0 <= 1) && h1 >= 5 && h1 <= 9 && t0 !== null && t1 !== null && t1 - t0 >= 3 * HOUR;
-  });
+  flightStamp("redEye", "flights", { kind: "glyph", glyph: "redEye" }, (x) => redEye(x.leaves, x.lands));
   flightStamp("newYear", "flights", { kind: "glyph", glyph: "newYear" }, (x) => inAirAtNewYear(x.leaves, x.lands));
   // Diverted to another airport is Plan B. Back where it left is Back to square one (docs/10, "Diversions").
   flightStamp("planB", "flights", { kind: "glyph", glyph: "diverted" }, (x) => !!x.f.divertedToAirportId && !turnedBack(x.f));

@@ -4,7 +4,7 @@ import type { FlownDistance } from "./flown.ts";
 import type { Airport, RefIndex } from "./ref/index.ts";
 import type { Flight, Sighting } from "./schema/tables.ts";
 import { haversineKm } from "./geo/index.ts";
-import { addDays, instant, localDateOf, minutesBetween } from "./time/index.ts";
+import { addDays, instant, localDateOf, minutesBetween, parseDateTime } from "./time/index.ts";
 
 /** Flight day: local date of takeoff, else of gate departure, else the scheduled date. */
 export function flightDay(f: Pick<Flight, "takeoffAt" | "scheduledDate">): string | null {
@@ -38,6 +38,25 @@ export function arrivalAirportId(f: Pick<Flight, "toAirportId" | "divertedToAirp
  */
 export function turnedBack(f: Pick<Flight, "fromAirportId" | "divertedToAirportId">): boolean {
   return !!f.divertedToAirportId && f.divertedToAirportId === f.fromAirportId;
+}
+
+/** From this many minutes in the air a flight is long-haul in its sentence, and too long to be a red-eye. */
+export const LONG_HAUL_MINUTES = 600;
+
+/**
+ * Whether a flight is a red-eye: it takes off late in the evening or soon after midnight (21:00 to 01:59) at the
+ * departure's time or at the arrival's, and lands before 10:00 at the arrival's, at least 3 hours later, long enough to
+ * take the night's sleep, and less than `LONG_HAUL_MINUTES`, as a long-haul flight overnight is not one. The night it
+ * takes can be the one where it lands: a flight east across the Atlantic leaves in the afternoon, when it is already
+ * late in the evening in Europe. The Red-eye stamp and a flight's sentence both use it (docs/24, "Stamps").
+ */
+export function redEye(leaves: string | null, lands: string | null): boolean {
+  const [p0, p1] = [leaves ? parseDateTime(leaves) : null, lands ? parseDateTime(lands) : null];
+  if (!p0 || !p1) return false;
+  const late = (h: number) => h >= 21 || h <= 1;
+  const leavesThere = Math.floor((p0.epochMs / 60_000 + p1.offsetMin) / 60) % 24;
+  const minutes = (p1.epochMs - p0.epochMs) / 60_000;
+  return (late(Number(p0.time.slice(0, 2))) || late((leavesThere + 24) % 24)) && Number(p1.time.slice(0, 2)) < 10 && minutes >= 180 && minutes < LONG_HAUL_MINUTES;
 }
 
 /**

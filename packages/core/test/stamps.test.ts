@@ -164,10 +164,16 @@ describe("stamps earned by one flight", () => {
 
   it("finds the red-eye and the flight in the air at New Year at either airport's time", () => {
     const store = newStore();
-    flight(store, { fromAirportId: "ap_kjfk", toAirportId: "ap_egll", takeoffAt: "2025-06-01T23:00-04:00", landingAt: "2025-06-02T01:30+01:00" });
+    // Lands at 10:20, too late, after 2 hours 30 minutes, too soon, and after 13 hours 30 minutes, long-haul.
+    flight(store, { fromAirportId: "ap_kjfk", toAirportId: "ap_egll", takeoffAt: "2025-06-01T22:10-04:00", landingAt: "2025-06-02T10:20+01:00" });
+    flight(store, { fromAirportId: "ap_kjfk", toAirportId: "ap_kord", takeoffAt: "2025-06-02T23:00-04:00", landingAt: "2025-06-03T00:30-05:00" });
+    flight(store, { fromAirportId: "ap_rjaa", toAirportId: "ap_egll", takeoffAt: "2025-06-02T23:40+09:00", landingAt: "2025-06-03T05:10+01:00" });
     expect(earned(of(store).get("redEye"))).toBeNull();
-    const red = flight(store, { fromAirportId: "ap_kjfk", toAirportId: "ap_egll", takeoffAt: "2025-06-03T22:10-04:00", landingAt: "2025-06-04T09:55+01:00" });
+    const red = flight(store, { fromAirportId: "ap_kjfk", toAirportId: "ap_egll", takeoffAt: "2025-06-05T22:10-04:00", landingAt: "2025-06-06T09:55+01:00" });
     expect(earned(of(store).get("redEye"))).toBe(red.id);
+    // A red-eye that lands before five in the morning.
+    const early = flight(store, { fromAirportId: "ap_ksfo", toAirportId: "ap_kjfk", takeoffAt: "2025-06-03T21:20-07:00", landingAt: "2025-06-04T04:40-04:00" });
+    expect(earned(of(store).get("redEye"))).toBe(early.id);
     // Lands at 23:40 in London, but it is already the new year in Frankfurt, where it took off, at 23:00 London time.
     const ny = flight(store, { fromAirportId: "ap_eddf", toAirportId: "ap_egll", takeoffAt: "2025-12-31T23:50+01:00", landingAt: "2025-12-31T23:40+00:00" });
     flight(store, { fromAirportId: "ap_eddf", toAirportId: "ap_egll", takeoffAt: "2025-12-31T21:00+01:00", landingAt: "2025-12-31T21:30+00:00" });
