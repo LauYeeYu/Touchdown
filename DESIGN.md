@@ -489,7 +489,7 @@ The system refuses the KPI-tile grid and the flight-tracker wall of panels. A st
 
 ## Colors
 
-Paper and ink with two data inks; neutrals are warm (hue around 85-95 in OKLCH) in both themes. The data inks are tones from Material You tonal palettes (HCT): a gold near hue 76 and a navy blue near hue 276, chosen by the owner after comparing six pairs. Every value passes the colour-vision, lightness and 3:1 contrast checks on its own ground.
+Paper and ink with two data inks; neutrals are warm (hue around 85-95 in OKLCH) in both themes. The data inks are tones from Material You tonal palettes (HCT): a gold near hue 76 and a navy blue near hue 276, chosen by the owner after comparing six pairs. Every value passes the colour-vision, lightness and 3:1 contrast checks on its own ground. The values are CSS custom properties in `apps/web/src/styles/base.css`, under names of their own there (`paper-band` is `--paper-2`).
 
 ### Primary
 - **Flown Gold** (light `flown` #c48400, dark `flown-dark` #c48400): everything about flights flown. Great-circle arcs, recorded tracks, route arrows, flown dots, routes on the globe, the flights bar chart, the cumulative line and its wash. Also the checkbox accent.
