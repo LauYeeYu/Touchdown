@@ -1,7 +1,7 @@
 // One fact in a fact list (<dl className="facts">): a label, the value, and an optional detail line.
 
 import type { ReactNode } from "react";
-import { t } from "@touchdown/i18n";
+import { locale, t } from "@touchdown/i18n";
 
 export function Fact({ label, value, detail }: { label: ReactNode; value: ReactNode; detail?: ReactNode }) {
   return (
@@ -27,6 +27,20 @@ export function Keep({ text }: { text: string }) {
         ) : (
           part
         ),
+      )}
+    </>
+  );
+}
+
+/**
+ * A list in the language's words ("E-pier, F-pier and G-pier", "E-pier、F-pier和G-pier"), broken between its items and
+ * at spaces but not at an item's hyphens, as `Keep` keeps a model name.
+ */
+export function KeepList({ items }: { items: readonly string[] }) {
+  return (
+    <>
+      {new Intl.ListFormat(locale(), { style: "long", type: "conjunction" }).formatToParts(items).map((part, i) =>
+        part.type === "element" ? <Keep key={i} text={part.value} /> : part.value,
       )}
     </>
   );

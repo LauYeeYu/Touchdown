@@ -1,7 +1,4 @@
 {
-  "style.label": "Show as",
-  "style.map": "Map",
-  "style.globe": "Globe",
   "globe.label": "{label}. Drag or use the arrow keys to turn it. Pinch, {zoom, select, full {scroll} other {Ctrl-scroll}} or use plus and minus to zoom.",
   "globe.expand": "Expand",
   "globe.expandLabel": "Show the globe full screen",

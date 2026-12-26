@@ -6,7 +6,7 @@ import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { sentenceGap, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { airportName, cityName } from "@touchdown/core";
-import { airportSummary, earlierSiteLines } from "@touchdown/core/view";
+import { airportLayout, airportSummary, earlierSiteLines } from "@touchdown/core/view";
 import { useApp } from "../data/context.tsx";
 import { usePeriod } from "../lib/period.ts";
 import { airportWithCode, codeStyle, primaryCode, secondaryCode } from "../lib/codes.ts";
@@ -14,18 +14,19 @@ import { mapFlights, mapSpots, trackInfo } from "../lib/mapdata.ts";
 import { airlineLabel, countryName, dateOnly, distance, shortAirport } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { PeriodControl } from "../components/PeriodControl.tsx";
-import { WorldMap } from "../components/maps.tsx";
 import { GlobePanel } from "../components/GlobePanel.tsx";
-import { MapStyleSwitch, useMapStyle } from "../components/MapStyle.tsx";
 import { Fig } from "../components/Phrase.tsx";
 import { FlightRow } from "../components/FlightRow.tsx";
 import { Pager, usePaging } from "../components/Pager.tsx";
 import { NotFound } from "./NotFound.tsx";
 import { AirportDialog } from "../components/AirportDialog.tsx";
 import { TypeCell } from "../components/TypeCell.tsx";
-import { Fact } from "../components/Facts.tsx";
+import { Fact, KeepList } from "../components/Facts.tsx";
 import { Name, voiceOf } from "../lib/voice.tsx";
 import { headline, tx } from "../lib/i18n.tsx";
+import { useAirportLayout, type AirportLayout } from "../lib/airportLayout.ts";
+import type { MapFlight, MapSpot } from "../components/maps.tsx";
+import type { Settings } from "@touchdown/core";
 
 const FLIGHT_PAGE = 20;
 const AIRCRAFT_PAGE = 30;
@@ -40,7 +41,6 @@ export function AirportPage() {
   const { year, setYear, years, thisYear } = usePeriod(store, version);
   const unit = app.settings().distanceUnit ?? "km";
   const ap = ref.airport(id);
-  const mapStyle = useMapStyle();
   const [editing, setEditing] = useState(false);
 
   const data = useMemo(() => {
@@ -57,6 +57,8 @@ export function AirportPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const marks = useMemo(() => mapFlights(here, ref, unit, new Set(), store), [hereKey, version, unit]);
   const spots = useMemo(() => mapSpots(sightings, ref), [sightings, ref]);
+  // The airport seen from above, once its runways and map are read (docs/31, "Airports").
+  const layout = useAirportLayout(ref, ap);
 
   // About "you", a shared whole log's owner by name, or nobody on a link to one record: "Left from LHR 3 times"
   // (lib/voice.tsx).
@@ -93,7 +95,6 @@ export function AirportPage() {
         )}
         <span className="legend__item">{t("airport.legend.click")}</span>
       </span>
-      <MapStyleSwitch value={mapStyle.style} onChange={mapStyle.set} />
     </>
   );
   // The sentence opens with the period, if one is chosen: "So far in 2026", "In 2025".
@@ -208,30 +209,7 @@ export function AirportPage() {
         </dl>
       )}
 
-      {!nothing &&
-        (mapStyle.style === "globe" ? (
-          <GlobePanel
-            flights={marks}
-            spots={spots}
-            height={mapStyle.height}
-            head={mapHead}
-            label={t("airport.globeLabel", { count: here.length, airport: name })}
-            onFlightClick={(f) => navigate({ to: "/flights/$id", params: { id: f.id } })}
-            onAirportClick={(other) => other !== id && navigate({ to: "/airports/$id", params: { id: other } })}
-          />
-        ) : (
-          <div className="map-wrap" ref={mapStyle.box}>
-            <div className="legend">{mapHead}</div>
-            <WorldMap
-              flights={marks}
-              spots={spots}
-              mode="fit"
-              onArcClick={(f) => navigate({ to: "/flights/$id", params: { id: f.id } })}
-              onAirportClick={(other) => other !== id && navigate({ to: "/airports/$id", params: { id: other } })}
-              label={t("airport.mapLabel", { count: here.length, airport: name })}
-            />
-          </div>
-        ))}
+      <AirportGlobe id={id} name={name} layout={layout} flights={marks} spots={spots} unit={unit} head={mapHead} />
 
       {here.length > 0 && (
         <section className="section" aria-labelledby="airport-flights">
@@ -319,3 +297,54 @@ export function AirportPage() {
   );
 }
 
+/**
+ * The airport's globe (docs/31, "Airports"): it opens on the airport seen from above, framed on its grounds, else its
+ * runways, as a flight's opens on its flight, and zooms on to its gates. The flights to and from it go out from there,
+ * and zoomed out it shows where they went. Under it, its runways and passenger buildings in words, which the globe
+ * cannot give a screen reader. Without a layout it frames the flights, as other globes do.
+ */
+function AirportGlobe({ id, name, layout, flights, spots, unit, head }: { id: string; name: string; layout: AirportLayout | null | undefined; flights: MapFlight[]; spots: MapSpot[]; unit: Settings["distanceUnit"]; head?: ReactNode }) {
+  const { app } = useApp();
+  const { ref } = app;
+  const navigate = useNavigate();
+  const facts = useMemo(() => (layout ? airportLayout(ref, id, layout.runways, layout.parts, unit) : null), [ref, id, layout, unit]);
+  // While the airport's files are read, the stage holds its place, so the globe opens on the airport at once.
+  if (layout === undefined)
+    return (
+      <div className="map-wrap globe-panel globe-panel--route">
+        {head && <div className="legend globe-panel__head">{head}</div>}
+        <div className="globe-stage" />
+      </div>
+    );
+  if (!layout && !flights.length && !spots.length) return <p className="airport-earlier">{t("airport.layout.none")}</p>;
+  const buildings = facts ? (["terminal", "satellite", "pier"] as const).map((kind) => ({ kind, names: facts[kind === "terminal" ? "terminals" : kind === "satellite" ? "satellites" : "piers"] })).filter((b) => b.names.length) : [];
+  return (
+    <>
+      <GlobePanel
+        className="globe-panel--route"
+        flights={flights}
+        spots={spots}
+        frame={layout?.frame}
+        fingerScrolls
+        head={head}
+        airportMark={(other) => {
+          const a = other === id ? null : ref.airport(other);
+          return a ? { code: primaryCode(a), at: [a.lon, a.lat] } : null;
+        }}
+        label={flights.length ? t("airport.globeLabel", { count: flights.length, airport: name }) : t("airport.layout.label", { airport: name })}
+        onFlightClick={flights.length ? (f) => navigate({ to: "/flights/$id", params: { id: f.id } }) : undefined}
+        onAirportClick={(other) => other !== id && navigate({ to: "/airports/$id", params: { id: other } })}
+      />
+      {facts && (facts.runways.length > 0 || buildings.length > 0) && (
+        <dl className="facts facts--layout">
+          {facts.runways.map((r) => (
+            <Fact key={r.name} label={t("airport.layout.runway", { name: r.name })} value={r.length} detail={r.width ? t("airport.layout.width", { width: r.width }) : undefined} />
+          ))}
+          {buildings.map((b) => (
+            <Fact key={b.kind} label={t("airport.layout.buildings", { kind: b.kind, count: b.names.length })} value={<KeepList items={b.names} />} />
+          ))}
+        </dl>
+      )}
+    </>
+  );
+}

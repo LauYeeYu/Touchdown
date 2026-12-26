@@ -1010,7 +1010,7 @@ a.btn--primary {
   background: color-mix(in srgb, var(--surface-low), var(--ink) 9%);
 }
 
-/* Flat map or globe, at the end of a legend row (components/MapStyle.tsx); Expand follows it. */
+/* A small segmented control: a drawing's poses, a picture's theme, a ranked list's order. */
 .segmented--small .seg {
   display: inline-flex;
   align-items: center;

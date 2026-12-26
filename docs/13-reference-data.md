@@ -72,7 +72,7 @@ A code can also move to an airport with an ICAO code of its own, while the old a
 
 ### Runways
 
-Built. A flight's globe, zoomed in on an airport, draws its runways under the track's taxiing, with its map (below, "Airport maps") ([23](23-tracks-and-maps.md), "Maps in the app"). `npm run build-runways -w @touchdown/refdata` (`scripts/runways.ts`, after `build-data`, since it reads the airports file that downloads and the tables it writes) writes `data/runways.json`:
+Built. A flight's globe, zoomed in on an airport, draws its runways under the track's taxiing, with its map (below, "Airport maps") ([23](23-tracks-and-maps.md), "Maps in the app"), and an airport's page draws them on its globe and lists them, with their lengths and widths ([31](31-ui.md), "Airports"). `npm run build-runways -w @touchdown/refdata` (`scripts/runways.ts`, after `build-data`, since it reads the airports file that downloads and the tables it writes) writes `data/runways.json`:
 
 | Part | Rule |
 |---|---|
@@ -81,11 +81,11 @@ Built. A flight's globe, zoomed in on an airport, draws its runways under the tr
 | Columns | `airportId`, each end's designator and position (`leIdent`, `leLat`, `leLon`, `heIdent`, `heLat`, `heLon`), `widthFt` (null when unknown). |
 | Earlier sites | The runways of an airport's earlier site or of a closed airport (above, "Airport history") that OurAirports keeps as a closed airport, closed ones included, where they were, under the airport's id: Kai Tak's, Baita's, Berlin Tegel's. |
 | Left out | A runway whose middle lies over 10 km from its airport's position, or its earlier site's, as the longest runways are about 5.5 km: OurAirports places a handful far away (one 1,349 km). |
-| In the app | Loaded only when a flight's globe is first zoomed in on an airport (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. |
+| In the app | Loaded only when a flight's globe is first zoomed in on an airport, or an airport's page opens (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. |
 
 ### Airport maps
 
-Built. Zoomed in on an airport, a flight's globe draws its grounds, aprons, terminals, satellites, piers, taxiways and gates under the track ([23](23-tracks-and-maps.md), "Maps in the app"), so the runways read as their airports', and the taxiing as the way it went. `npm run build-airport-maps -w @touchdown/refdata` (`scripts/airport-maps.ts`, after `build-data`) asks a public Overpass API server for OpenStreetMap's (ODbL) and writes `data/airport-maps/<cell>.json` (`airport_maps`):
+Built. Zoomed in on an airport, a flight's globe draws its grounds, aprons, terminals, satellites, piers, taxiways and gates under the track ([23](23-tracks-and-maps.md), "Maps in the app"), so the runways read as their airports', and the taxiing as the way it went. An airport's page opens its globe on its own ([31](31-ui.md), "Airports"). `npm run build-airport-maps -w @touchdown/refdata` (`scripts/airport-maps.ts`, after `build-data`) asks a public Overpass API server for OpenStreetMap's (ODbL) and writes `data/airport-maps/<cell>.json` (`airport_maps`):
 
 | Part | Rule |
 |---|---|

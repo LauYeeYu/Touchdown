@@ -301,12 +301,16 @@ export interface MessageArgs {
   "airport.photographed.detail": { days: "number"; sightings: "number" };
   "airport.firstTime": { period: "choice"; year: "text" };
   "airport.globeLabel": { airport: "text"; count: "number" };
-  "airport.mapLabel": { airport: "text"; count: "number" };
   "airport.flights": {};
   "airport.transit": {};
   "airport.spotted": {};
   "airport.cols.here": {};
   "airport.cols.lastHere": {};
+  "airport.layout.label": { airport: "text" };
+  "airport.layout.runway": { name: "text" };
+  "airport.layout.buildings": { count: "number"; kind: "choice" };
+  "airport.layout.none": {};
+  "airport.layout.width": { width: "text" };
   "airport.unknownOperator": {};
   "airport.seenHere": { count: "number" };
   "airport.flownOn": { where: "choice" };
@@ -2711,9 +2715,6 @@ export interface MessageArgs {
   "labels.maker.grumman": {};
   "labels.maker.robinson": {};
   "labels.maker.learjet": {};
-  "maps.style.label": {};
-  "maps.style.map": {};
-  "maps.style.globe": {};
   "maps.globe.label": { label: "text"; zoom: "choice" };
   "maps.globe.expand": {};
   "maps.globe.expandLabel": {};

@@ -1,7 +1,4 @@
 {
-  "style.label": "Anzeigen als",
-  "style.map": "Karte",
-  "style.globe": "Globus",
   "globe.label": "{label}. Zum Drehen ziehen oder die Pfeiltasten nutzen. Zum Zoomen zwei Finger, {zoom, select, full {Scrollen} other {Strg + Scrollen}} oder Plus und Minus nutzen.",
   "globe.expand": "Vergrößern",
   "globe.expandLabel": "Globus im Vollbild zeigen",

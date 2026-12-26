@@ -1,7 +1,4 @@
 {
-  "style.label": "显示方式",
-  "style.map": "地图",
-  "style.globe": "地球仪",
   "globe.label": "{label}。拖动或按方向键可旋转，双指捏合、{zoom, select, full {滚动} other {按住Ctrl滚动}}或按加号、减号键可缩放。",
   "globe.expand": "展开",
   "globe.expandLabel": "全屏显示地球仪",

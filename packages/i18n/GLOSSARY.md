@@ -157,6 +157,9 @@ translated word for word.
 | turned back, returned (a flight that came back to the airport it left) | zurückgekehrt | 返航 | 返航 |
 | onward flight (the flight that took the user on after one diverted or turned back) | Weiterflug | 后续航班 | 後續航班 |
 | gate, terminal | Gate, Terminal | 登机口, 航站楼 | 登機門, 航廈 |
+| runway, taxiway | Start- und Landebahn, Rollweg | 跑道, 滑行道 | 跑道, 滑行道 |
+| satellite, pier (an airport's buildings of gates reached from a terminal; a concourse is a pier) | Satellit, Flugsteig | 卫星厅, 指廊 | 衛星廳, 指廊 |
+| layout (an airport's: its grounds, runways, terminals and gates, drawn from above) | Lageplan | 机场平面图 | 機場平面圖 |
 | seat | Sitzplatz | 座位 | 座位 |
 | cabin (class) | Klasse | 舱位 | 艙等 |
 | booking class | Buchungsklasse | 订座舱位 | 訂位艙等 |
