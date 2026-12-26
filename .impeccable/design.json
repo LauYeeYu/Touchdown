@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-21T12:00:00+00:00",
+  "generatedAt": "2026-12-26T00:37:43+00:00",
   "title": "Design System: Touchdown",
   "extensions": {
     "colorMeta": {
@@ -459,6 +459,91 @@
       "great-circle": {
         "role": "neutral",
         "displayName": "Great circle",
+        "theme": "light",
+        "canonical": "#b0a99b",
+        "oklch": "oklch(73.7% 0.021 85)",
+        "tonalRamp": [
+          "#0f0a03",
+          "#2a2419",
+          "#474135",
+          "#676154",
+          "#888274",
+          "#aba496",
+          "#cfc8ba",
+          "#f5eedf"
+        ]
+      },
+      "airport-ground": {
+        "role": "neutral",
+        "displayName": "Airport grounds",
+        "theme": "light",
+        "canonical": "#e6e0d1",
+        "oklch": "oklch(90.7% 0.021 89)",
+        "tonalRamp": [
+          "#0f0b03",
+          "#292519",
+          "#474235",
+          "#666154",
+          "#878274",
+          "#aaa596",
+          "#cfc9ba",
+          "#f4eedf"
+        ]
+      },
+      "airport-edge": {
+        "role": "neutral",
+        "displayName": "Airport boundary",
+        "theme": "light",
+        "canonical": "#b0a99b",
+        "oklch": "oklch(73.7% 0.021 85)",
+        "tonalRamp": [
+          "#0f0a03",
+          "#2a2419",
+          "#474135",
+          "#676154",
+          "#888274",
+          "#aba496",
+          "#cfc8ba",
+          "#f5eedf"
+        ]
+      },
+      "pavement": {
+        "role": "neutral",
+        "displayName": "Pavement",
+        "theme": "light",
+        "canonical": "#d3ccbc",
+        "oklch": "oklch(84.6% 0.023 87)",
+        "tonalRamp": [
+          "#0f0a02",
+          "#2a2418",
+          "#474134",
+          "#676153",
+          "#888273",
+          "#aba495",
+          "#d0c9b9",
+          "#f5eedd"
+        ]
+      },
+      "terminal": {
+        "role": "neutral",
+        "displayName": "Terminal",
+        "theme": "light",
+        "canonical": "#bdb5a3",
+        "oklch": "oklch(77.5% 0.027 87)",
+        "tonalRamp": [
+          "#100a01",
+          "#2b2416",
+          "#484132",
+          "#686150",
+          "#898271",
+          "#aca493",
+          "#d1c8b6",
+          "#f6eedb"
+        ]
+      },
+      "runway": {
+        "role": "neutral",
+        "displayName": "Runway",
         "theme": "light",
         "canonical": "#b0a99b",
         "oklch": "oklch(73.7% 0.021 85)",
@@ -1152,6 +1237,91 @@
           "#f3eee2"
         ]
       },
+      "airport-ground-dark": {
+        "role": "neutral",
+        "displayName": "Airport grounds (dark)",
+        "theme": "dark",
+        "canonical": "#2a2823",
+        "oklch": "oklch(27.7% 0.009 89)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#272520",
+          "#44423c",
+          "#63615b",
+          "#84827c",
+          "#a7a59e",
+          "#cbc9c2",
+          "#f1eee7"
+        ]
+      },
+      "airport-edge-dark": {
+        "role": "neutral",
+        "displayName": "Airport boundary (dark)",
+        "theme": "dark",
+        "canonical": "#656157",
+        "oklch": "oklch(49.3% 0.016 89)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#28251c",
+          "#464239",
+          "#656157",
+          "#868277",
+          "#a9a59a",
+          "#cdc9bd",
+          "#f3eee2"
+        ]
+      },
+      "pavement-dark": {
+        "role": "neutral",
+        "displayName": "Pavement (dark)",
+        "theme": "dark",
+        "canonical": "#45423a",
+        "oklch": "oklch(37.9% 0.014 90)",
+        "tonalRamp": [
+          "#0d0b05",
+          "#28251d",
+          "#45423a",
+          "#646158",
+          "#858279",
+          "#a8a59b",
+          "#ccc9bf",
+          "#f2eee4"
+        ]
+      },
+      "terminal-dark": {
+        "role": "neutral",
+        "displayName": "Terminal (dark)",
+        "theme": "dark",
+        "canonical": "#5b574d",
+        "oklch": "oklch(45.7% 0.017 89)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#28251c",
+          "#464238",
+          "#656157",
+          "#868277",
+          "#a9a59a",
+          "#cdc9bd",
+          "#f3eee2"
+        ]
+      },
+      "runway-dark": {
+        "role": "neutral",
+        "displayName": "Runway (dark)",
+        "theme": "dark",
+        "canonical": "#656157",
+        "oklch": "oklch(49.3% 0.016 89)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#28251c",
+          "#464239",
+          "#656157",
+          "#868277",
+          "#a9a59a",
+          "#cdc9bd",
+          "#f3eee2"
+        ]
+      },
       "sphere-dark": {
         "role": "neutral",
         "displayName": "Globe Disc (dark)",
@@ -1401,15 +1571,15 @@
       },
       "headline-flight": {
         "displayName": "Headline, flight",
-        "purpose": "The lead sentence on a flight, max 34em; 1.25rem on phones."
+        "purpose": "The lead sentence under a flight's date line, max 34em; 1.25rem on phones."
       },
       "route": {
         "displayName": "Route",
-        "purpose": "Route codes in the most-recent block; 1.875rem on phones."
+        "purpose": "Route codes in the most-recent block; 1.875rem on phones. Session titles use the same voice at 1.625rem."
       },
       "clock": {
         "displayName": "Clock",
-        "purpose": "Times in the times strip; 1.5rem on phones."
+        "purpose": "Times in the times strip; 1.5rem on phones. A size down under the airports of a flight's route hero: 1.5rem, 1.125rem on phones."
       },
       "title": {
         "displayName": "Title",
@@ -1433,7 +1603,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Column heads, time labels, definition terms, legends, tooltips, the globe hint line, footer."
+        "purpose": "Column heads, time labels, definition terms, legends, tooltips, the globe's hint line, footer. Credits drop to 0.75rem (0.6875rem under thumbnails)."
       },
       "chart-label": {
         "displayName": "Chart label",
@@ -1441,7 +1611,7 @@
       },
       "wordmark": {
         "displayName": "Wordmark",
-        "purpose": "The product name in the header only, in capitals."
+        "purpose": "\"Touchdown\" after its mark in the top bar; 1.0625rem at 840px and below. The loading screen sets the name alone in the same voice."
       }
     },
     "shadows": [
@@ -1484,22 +1654,22 @@
       {
         "name": "ease",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The only easing; used by every transition."
+        "purpose": "The one easing, for every transition."
       },
       {
         "name": "duration-tooltip",
         "value": "120ms",
-        "purpose": "Tooltip fade and 4px rise."
+        "purpose": "Tooltip fade and 4px rise, and a select's list."
       },
       {
         "name": "duration-hover",
-        "value": "160ms",
-        "purpose": "Hover colour and background changes on buttons, links, inputs, chips, pager numbers (rows 140ms)."
+        "value": "140ms / 160ms",
+        "purpose": "Hover and colour changes (rows 140ms)."
       },
       {
         "name": "duration-control",
         "value": "180ms",
-        "purpose": "Segment selection and check scale, phrase wash, phone tab pill, toast."
+        "purpose": "Segments, lead-sentence phrases, the phone tab pill and toasts."
       },
       {
         "name": "duration-layer",
@@ -1509,7 +1679,22 @@
       {
         "name": "duration-disclosure",
         "value": "220ms / 280ms",
-        "purpose": "Disclosure chevron turn and content fade (220ms); content height (280ms)."
+        "purpose": "Disclosure chevron and content fade (220ms); disclosure height and the rows a list opens to (280ms, 220ms to close)."
+      },
+      {
+        "name": "duration-dialog",
+        "value": "200ms / 260ms / 160ms",
+        "purpose": "A dialog's fade in (200ms) and its 12px rise from 98% (260ms), its backdrop 220ms; leaving, both fade and the card drops back 6px over 160ms."
+      },
+      {
+        "name": "duration-container-transform",
+        "value": "460ms / 300ms",
+        "purpose": "A dialog opening out of the part that opened it with Material's emphasised deceleration (460ms), and back into it with the emphasised acceleration (300ms)."
+      },
+      {
+        "name": "duration-theme",
+        "value": "320ms",
+        "purpose": "Light and dark cross-fading with a view transition."
       },
       {
         "name": "duration-photo",
@@ -1524,7 +1709,22 @@
       {
         "name": "duration-tab-indicator",
         "value": "300ms",
-        "purpose": "The tab indicator sliding and resizing (transform and width); no slide on first paint."
+        "purpose": "The tab indicator sliding and resizing; no slide on first paint."
+      },
+      {
+        "name": "duration-track-arrive",
+        "value": "400ms",
+        "purpose": "A recorded track fading in as its great circle fades out, on the flat maps and the globes."
+      },
+      {
+        "name": "duration-map-move",
+        "value": "450ms",
+        "purpose": "The flat map moving and zooming to take in a track that came later, and a flight's globe framing it."
+      },
+      {
+        "name": "duration-preview",
+        "value": "400ms / 200ms",
+        "purpose": "The image preview's map moving as its statistics come or go (400ms); the preview fading to another theme or to its airport codes (200ms)."
       },
       {
         "name": "duration-ranked-width",
@@ -1534,7 +1734,12 @@
       {
         "name": "duration-ranked-grow",
         "value": "600ms",
-        "purpose": "Ranked bars growing from their start (scaleX from 0) when they appear."
+        "purpose": "Ranked bars growing in."
+      },
+      {
+        "name": "duration-boot-open",
+        "value": "220ms / 520ms",
+        "purpose": "The loading screen's runway turning gold and running out to the screen's edges (220ms), then the screen parting along it (520ms, from 160ms)."
       },
       {
         "name": "duration-flash",
@@ -1547,6 +1752,11 @@
         "purpose": "Loading shimmer on photo placeholders."
       },
       {
+        "name": "type-motion",
+        "value": "exponential ease",
+        "purpose": "An aircraft type's drawing moving its own parts while hovered or focused: rotors spin up in about 0.9s, swing wings sweep in about half a second, folding wings fold, tiltrotor nacelles turn in about three quarters of a second. The rotors are the only loop on the site."
+      },
+      {
         "name": "globe-inertia",
         "value": "per-frame decay",
         "purpose": "The globe keeps turning after a quick drag release and slows to a stop."
@@ -1554,7 +1764,7 @@
       {
         "name": "reduced-motion",
         "value": "1ms",
-        "purpose": "All transitions and animations under prefers-reduced-motion; the tab slide, ranked bars and disclosure are switched off."
+        "purpose": "Effectively instant transitions; the tab slide, ranked bars, disclosure, arriving tracks, growing lists, dialogs, the image preview's changes and the types' moving parts turn off entirely."
       }
     ],
     "breakpoints": [
@@ -1569,6 +1779,11 @@
         "purpose": "max-width: flight list drops aircraft and distance columns; first-run items stack."
       },
       {
+        "name": "stats-grids",
+        "value": "860px",
+        "purpose": "max-width: the Route extension and Aircraft age sections on Statistics go to one column, 28px apart."
+      },
+      {
         "name": "compact-nav",
         "value": "840px",
         "purpose": "max-width: 56px header, bottom navigation bar with icon pills, 120px main bottom padding, edge-to-edge globe stage."
@@ -1579,9 +1794,24 @@
         "purpose": "max-width: 16px gutter, single-column grids, two-column fact list, gallery strip, two-line rows, 2x2 times strip, 24px map corners, centred pager."
       },
       {
+        "name": "small-phone",
+        "value": "600px",
+        "purpose": "max-width: a dialog's three buttons or more stand one above another, the image and video previews shorten, the custom view's filter panels open across the filter row, column mapping rows stack, fixed tables drop their first and registration columns, two manufacturer cards a row."
+      },
+      {
         "name": "map-disc",
         "value": "600px",
         "purpose": "Map container width below which Flights and flight maps become a disc (orthographic or azimuthal equal-area)."
+      },
+      {
+        "name": "pick-rows",
+        "value": "560px",
+        "purpose": "max-width: the pick list's rows rearrange onto two lines."
+      },
+      {
+        "name": "share-dialog",
+        "value": "520px",
+        "purpose": "max-width: the Share dialog's padding closes up to 20px 18px 16px."
       },
       {
         "name": "top-bar-narrow",
@@ -1620,7 +1850,7 @@
       "refersTo": "button-primary",
       "description": "The one filled action in a view: an ink pill with paper text.",
       "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add</button>",
-      "css": ".ds-btn { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn .ds-icon { width: 16px; height: 16px; } .ds-btn-primary { background: var(--ink, #1f1d1a); color: var(--paper, #faf8f1); } .ds-btn-primary:hover { background: var(--btn-hover, #3a3631); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
+      "css": ".ds-btn { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn .ds-icon { width: 16px; height: 16px; } .ds-btn-primary { background: var(--ink, #1f1d1a); color: var(--paper, #faf8f1); } .ds-btn-primary:hover { background: var(--btn-hover, #3a3631); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
     },
     {
       "name": "Quiet Button",
@@ -1628,7 +1858,7 @@
       "refersTo": "button-quiet",
       "description": "Secondary action: a transparent pill with a hairline outline and Material state layers; a small 34px size exists.",
       "html": "<div style=\"display:flex;gap:8px;align-items:center\"><button class=\"ds-btn-quiet\" type=\"button\">Clear filters</button><button class=\"ds-btn-quiet ds-btn-quiet--small\" type=\"button\">Edit</button></div>",
-      "css": ".ds-btn-quiet { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--rule-hover, #bdb5a3); background: transparent; color: var(--ink, #1f1d1a); font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-quiet--small { height: 34px; padding: 0 14px; font-size: 0.875rem; } .ds-btn-quiet:hover { background: var(--state-hover, rgba(31,29,26,0.08)); } .ds-btn-quiet:active { background: var(--state-press, rgba(31,29,26,0.12)); transform: translateY(1px); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
+      "css": ".ds-btn-quiet { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--rule-hover, #bdb5a3); background: transparent; color: var(--ink, #1f1d1a); font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-quiet--small { height: 34px; padding: 0 14px; font-size: 0.875rem; } .ds-btn-quiet:hover { background: var(--state-hover, rgba(31,29,26,0.08)); } .ds-btn-quiet:active { background: var(--state-press, rgba(31,29,26,0.12)); transform: translateY(1px); } .ds-btn-quiet:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
     },
     {
       "name": "Segmented Period Control",
@@ -1636,7 +1866,7 @@
       "refersTo": "segment",
       "description": "Outlined pill of equal-width 40px segments; the selected one fills with the selection container and shows a check; width never changes.",
       "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Period\"><button class=\"ds-seg__b\" aria-pressed=\"false\"><svg class=\"ds-seg__check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Earlier</button><button class=\"ds-seg__b\" aria-pressed=\"false\"><svg class=\"ds-seg__check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>2024</button><button class=\"ds-seg__b\" aria-pressed=\"true\"><svg class=\"ds-seg__check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>2025</button><button class=\"ds-seg__b\" aria-pressed=\"false\"><svg class=\"ds-seg__check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>All time</button></div>",
-      "css": ".ds-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule-strong, #d3ccbc); border-radius: 999px; overflow: hidden; } .ds-seg__b { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); position: relative; height: 40px; padding: 0 30px; border: 0; border-left: 1px solid var(--rule-strong, #d3ccbc); background: transparent; font-size: 0.875rem; font-weight: 500; color: var(--ink-2, #534e46); white-space: nowrap; cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg__b:first-child { border-left: 0; } .ds-seg__b:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-seg__b[aria-pressed=\"true\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-seg__check { position: absolute; left: 11px; top: 50%; width: 15px; height: 15px; stroke-width: 2.25; opacity: 0; transform: translateY(-50%) scale(0.6); transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg__b[aria-pressed=\"true\"] .ds-seg__check { opacity: 1; transform: translateY(-50%) scale(1); } .ds-seg__b:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: -3px; border-radius: 999px; }"
+      "css": ".ds-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule-strong, #d3ccbc); border-radius: 999px; overflow: hidden; } .ds-seg__b { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); position: relative; height: 40px; padding: 0 30px; border: 0; border-left: 1px solid var(--rule-strong, #d3ccbc); background: transparent; font-size: 0.875rem; font-weight: 500; color: var(--ink-2, #534e46); white-space: nowrap; cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg__b:first-child { border-left: 0; } .ds-seg__b:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-seg__b[aria-pressed=\"true\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-seg__check { position: absolute; left: 11px; top: 50%; width: 15px; height: 15px; stroke-width: 2.25; opacity: 0; transform: translateY(-50%) scale(0.6); transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-seg__b[aria-pressed=\"true\"] .ds-seg__check { opacity: 1; transform: translateY(-50%) scale(1); } .ds-seg__b:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: -3px; border-radius: 999px; }"
     },
     {
       "name": "Layer Chips",
@@ -1644,7 +1874,7 @@
       "refersTo": "chip",
       "description": "8px-cornered toggles with their legend swatch; on fills with the selection container and drops the outline.",
       "html": "<div class=\"ds-chips\" role=\"group\" aria-label=\"Show\"><button class=\"ds-chip\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-swatch-line\"></span>Flights (12)</button><button class=\"ds-chip\" type=\"button\" aria-pressed=\"false\"><span class=\"ds-swatch-dot\"></span>Spotting (8)</button></div>",
-      "css": ".ds-chips { display: flex; gap: 8px; flex-wrap: wrap; } .ds-chip { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid var(--rule-strong, #d3ccbc); border-radius: 8px; background: transparent; font-size: 0.875rem; font-weight: 500; color: var(--ink-2, #534e46); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-chip:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-chip[aria-pressed=\"true\"] { background: var(--selected-container, #eee1c5); border-color: transparent; color: var(--on-selected-container, #211b0a); } .ds-chip:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-swatch-line { width: 18px; border-top: 2px solid var(--flown, #c48400); } .ds-swatch-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--spotted, #4559a9); }"
+      "css": ".ds-chips { display: flex; gap: 8px; flex-wrap: wrap; } .ds-chip { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid var(--rule-strong, #d3ccbc); border-radius: 8px; background: transparent; font-size: 0.875rem; font-weight: 500; color: var(--ink-2, #534e46); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-chip:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-chip[aria-pressed=\"true\"] { background: var(--selected-container, #eee1c5); border-color: transparent; color: var(--on-selected-container, #211b0a); } .ds-chip:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-swatch-line { width: 18px; border-top: 2px solid var(--flown, #c48400); } .ds-swatch-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--spotted, #4559a9); }"
     },
     {
       "name": "Search Field and Filter Select",
@@ -1652,7 +1882,7 @@
       "refersTo": "input-search",
       "description": "The search is a filled pill on surface-high, lighter on hover, surface-lowest with the focus border and halo on focus. Filter selects are filled pills with their own 12px chevron inset 18px from the rounded end.",
       "html": "<div class=\"ds-filters\"><label class=\"ds-search\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-input\" type=\"search\" placeholder=\"Search route, flight, aircraft\"></label><select class=\"ds-select\" aria-label=\"Airline\"><option>All airlines</option><option>Example Air</option></select></div>",
-      "css": ".ds-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; } .ds-search { position: relative; display: block; flex: 1 1 280px; max-width: 380px; } .ds-search .ds-icon { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--ink-3, #6e685e); } .ds-input { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); width: 100%; height: 46px; padding: 0 12px 0 44px; border: 1px solid transparent; border-radius: 999px; background: var(--surface-high, #ede8dd); color: var(--ink, #1f1d1a); font-size: 0.9375rem; transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-input::placeholder { color: var(--ink-3, #6e685e); } .ds-input:hover { background: var(--surface-highest, #e7e2d7); } .ds-input:focus { outline: none; border-color: var(--focus, #b58a00); background: var(--surface-lowest, #fffdf8); box-shadow: 0 0 0 3px var(--focus-wash, rgba(247,190,2,0.3)); } .ds-select { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); appearance: none; -webkit-appearance: none; height: 42px; max-width: 280px; padding: 0 42px 0 16px; border: 1px solid transparent; border-radius: 999px; background-color: var(--surface-high, #ede8dd); background-image: var(--select-chevron, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23534e46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")); background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 12px; color: var(--ink, #1f1d1a); font-size: 0.9375rem; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-select:hover { background-color: var(--surface-highest, #e7e2d7); } .ds-select:focus { outline: none; border-color: var(--focus, #b58a00); box-shadow: 0 0 0 3px var(--focus-wash, rgba(247,190,2,0.3)); }"
+      "css": ".ds-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; } .ds-search { position: relative; display: block; flex: 1 1 280px; max-width: 380px; } .ds-search .ds-icon { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--ink-3, #6e685e); } .ds-input { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); width: 100%; height: 46px; padding: 0 12px 0 44px; border: 1px solid transparent; border-radius: 999px; background: var(--surface-high, #ede8dd); color: var(--ink, #1f1d1a); font-size: 0.9375rem; transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-input::placeholder { color: var(--ink-3, #6e685e); } .ds-input:hover { background: var(--surface-highest, #e7e2d7); } .ds-input:focus { outline: none; border-color: var(--focus, #b58a00); background: var(--surface-lowest, #fffdf8); box-shadow: 0 0 0 3px var(--focus-wash, rgba(247,190,2,0.3)); } .ds-select { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); appearance: none; -webkit-appearance: none; height: 42px; max-width: 280px; padding: 0 42px 0 16px; border: 1px solid transparent; border-radius: 999px; background-color: var(--surface-high, #ede8dd); background-image: var(--select-chevron, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23534e46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")); background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 12px; color: var(--ink, #1f1d1a); font-size: 0.9375rem; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-select:hover { background-color: var(--surface-highest, #e7e2d7); } .ds-select:focus { outline: none; border-color: var(--focus, #b58a00); box-shadow: 0 0 0 3px var(--focus-wash, rgba(247,190,2,0.3)); }"
     },
     {
       "name": "Top Bar and Navigation",
@@ -1660,7 +1890,7 @@
       "refersTo": "nav-link-current",
       "description": "Above 840px: sticky surface-mid band (64px, no hairline), tracked wordmark, pill links in ink-2 with the state layer on hover; the current page sits in a selection-container pill at 600, its label reserving its bold width. From 1180px down links tighten to 8px 12px.",
       "html": "<header class=\"ds-head\"><a class=\"ds-word\" href=\"#\">TOUCHDOWN</a><nav class=\"ds-nav\"><a class=\"ds-nav__a\" href=\"#\" aria-current=\"page\"><span class=\"ds-stable\" data-label=\"Home\">Home</span></a><a class=\"ds-nav__a\" href=\"#\"><span class=\"ds-stable\" data-label=\"Flights\">Flights</span></a><a class=\"ds-nav__a\" href=\"#\"><span class=\"ds-stable\" data-label=\"Spotting\">Spotting</span></a><a class=\"ds-nav__a\" href=\"#\"><span class=\"ds-stable\" data-label=\"Stats\">Stats</span></a></nav><button class=\"ds-addbtn\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add</button></header>",
-      "css": ".ds-head { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; gap: 32px; height: 64px; padding: 0 32px; background: var(--surface-mid, #f2ede2); color: var(--ink, #1f1d1a); } .ds-word { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.16em; color: inherit; text-decoration: none; } .ds-nav { display: flex; gap: 4px; margin-right: auto; } .ds-nav__a { padding: 8px 16px; border-radius: 999px; font-size: 0.9375rem; color: var(--ink-2, #534e46); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav__a:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-nav__a[aria-current=\"page\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); font-weight: 600; } .ds-nav__a:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-addbtn { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink, #1f1d1a); color: var(--paper, #faf8f1); font-size: 0.9375rem; font-weight: 600; cursor: pointer; } .ds-addbtn:hover { background: var(--btn-hover, #3a3631); } .ds-addbtn .ds-icon { width: 16px; height: 16px; } .ds-stable { display: inline-flex; flex-direction: column; align-items: center; } .ds-stable::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 650; } .ds-addbtn:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
+      "css": ".ds-head { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; gap: 32px; height: 64px; padding: 0 32px; background: var(--surface-mid, #f2ede2); color: var(--ink, #1f1d1a); } .ds-word { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.16em; color: inherit; text-decoration: none; } .ds-nav { display: flex; gap: 4px; margin-right: auto; } .ds-nav__a { padding: 8px 16px; border-radius: 999px; font-size: 0.9375rem; color: var(--ink-2, #534e46); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav__a:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-nav__a[aria-current=\"page\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); font-weight: 600; } .ds-nav__a:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-addbtn { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink, #1f1d1a); color: var(--paper, #faf8f1); font-size: 0.9375rem; font-weight: 600; cursor: pointer; } .ds-addbtn:hover { background: var(--btn-hover, #3a3631); } .ds-addbtn .ds-icon { width: 16px; height: 16px; } .ds-stable { display: inline-flex; flex-direction: column; align-items: center; } .ds-stable::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 650; } .ds-addbtn:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
     },
     {
       "name": "Bottom Navigation Bar",
@@ -1668,7 +1898,7 @@
       "refersTo": "nav-tab-current-phone",
       "description": "840px and below, whatever the device: a fixed surface-mid bar, 22px icons above 0.75rem labels; the current tab gets a selection-container pill behind its icon and an ink label at 650.",
       "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Home</span></a><a class=\"ds-tab\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/></svg><span>Flights</span></a><a class=\"ds-tab\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/></svg><span>Spotting</span></a><a class=\"ds-tab\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg><span>Stats</span></a></nav>",
-      "css": ".ds-tabs { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: repeat(4, 1fr); max-width: 400px; padding: 10px 0 8px; background: var(--surface-mid, #f2ede2); } .ds-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px 6px; font-size: 0.75rem; font-weight: 500; color: var(--ink-2, #534e46); text-decoration: none; } .ds-tab .ds-icon { box-sizing: content-box; width: 22px; height: 22px; padding: 5px 20px; border-radius: 999px; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab:hover { color: var(--ink, #1f1d1a); } .ds-tab[aria-current=\"page\"] { color: var(--ink, #1f1d1a); font-weight: 650; } .ds-tab[aria-current=\"page\"] .ds-icon { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-tab:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
+      "css": ".ds-tabs { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: repeat(4, 1fr); max-width: 400px; padding: 10px 0 8px; background: var(--surface-mid, #f2ede2); } .ds-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px 6px; font-size: 0.75rem; font-weight: 500; color: var(--ink-2, #534e46); text-decoration: none; } .ds-tab .ds-icon { box-sizing: content-box; width: 22px; height: 22px; padding: 5px 20px; border-radius: 999px; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab:hover { color: var(--ink, #1f1d1a); } .ds-tab[aria-current=\"page\"] { color: var(--ink, #1f1d1a); font-weight: 650; } .ds-tab[aria-current=\"page\"] .ds-icon { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-tab:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
     },
     {
       "name": "Sliding Tabs",
@@ -1676,7 +1906,7 @@
       "refersTo": "tab-selected",
       "description": "Text tabs over a hairline; one 3px ink indicator with rounded top corners slides and resizes to the selected label (transform and width, 300ms). Labels reserve their bold width; arrow keys, Home and End move the selection; the focus ring is drawn 3px inside.",
       "html": "<div class=\"ds-tabs-row\" role=\"tablist\" aria-label=\"Statistics\"><button class=\"ds-tab-b\" role=\"tab\" aria-selected=\"true\"><span class=\"ds-stable\" data-label=\"Overview\">Overview</span></button><button class=\"ds-tab-b\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\"><span class=\"ds-stable\" data-label=\"Airports\">Airports</span></button><button class=\"ds-tab-b\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\"><span class=\"ds-stable\" data-label=\"Aircraft\">Aircraft</span></button><span class=\"ds-tabs-ind\" aria-hidden=\"true\" style=\"width: 66px; transform: translateX(14px)\"></span></div>",
-      "css": ".ds-tabs-row { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); position: relative; display: flex; gap: 4px; border-bottom: 1px solid var(--rule, #e4dfd3); overflow-x: auto; } .ds-tab-b { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); position: relative; padding: 10px 14px; border: 0; background: transparent; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2, #534e46); white-space: nowrap; cursor: pointer; } .ds-tab-b:hover { color: var(--ink, #1f1d1a); } .ds-tab-b[aria-selected=\"true\"] { color: var(--ink, #1f1d1a); font-weight: 600; } .ds-tab-b:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: -3px; border-radius: 10px; } .ds-stable { display: inline-flex; flex-direction: column; align-items: center; } .ds-stable::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 650; } .ds-tabs-ind { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--ink, #1f1d1a); pointer-events: none; transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), width 300ms cubic-bezier(0.16, 1, 0.3, 1); }"
+      "css": ".ds-tabs-row { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); position: relative; display: flex; gap: 4px; border-bottom: 1px solid var(--rule, #e4dfd3); overflow-x: auto; } .ds-tab-b { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); position: relative; padding: 10px 14px; border: 0; background: transparent; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2, #534e46); white-space: nowrap; cursor: pointer; } .ds-tab-b:hover { color: var(--ink, #1f1d1a); } .ds-tab-b[aria-selected=\"true\"] { color: var(--ink, #1f1d1a); font-weight: 600; } .ds-tab-b:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: -3px; border-radius: 10px; } .ds-stable { display: inline-flex; flex-direction: column; align-items: center; } .ds-stable::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 650; } .ds-tabs-ind { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--ink, #1f1d1a); pointer-events: none; transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), width 300ms cubic-bezier(0.16, 1, 0.3, 1); }"
     },
     {
       "name": "Ranked List",
@@ -1684,7 +1914,7 @@
       "refersTo": "ranked-bar",
       "description": "Label, bar, number. The bar is the count against the largest: 8px tall, 2px corners, in the list's data ink, no track; it grows in over 600ms and moves to new lengths over 400ms. Labels wrap to two lines.",
       "html": "<section class=\"ds-ranked\"><h3 class=\"ds-ranked__title\">Airports</h3><ol class=\"ds-ranked__list\"><li><span class=\"ds-ranked__label\">London Heathrow (LHR)</span><span class=\"ds-ranked__bar\" aria-hidden=\"true\"><span style=\"width: 100%\"></span></span><span class=\"ds-ranked__num\">9</span></li><li><span class=\"ds-ranked__label\">Amsterdam Schiphol (AMS)</span><span class=\"ds-ranked__bar\" aria-hidden=\"true\"><span style=\"width: 67%\"></span></span><span class=\"ds-ranked__num\">6</span></li><li><span class=\"ds-ranked__label\">Paris Charles de Gaulle (CDG)</span><span class=\"ds-ranked__bar\" aria-hidden=\"true\"><span style=\"width: 44%\"></span></span><span class=\"ds-ranked__num\">4</span></li><li><span class=\"ds-ranked__label\">Madrid (MAD)</span><span class=\"ds-ranked__bar\" aria-hidden=\"true\"><span style=\"width: 22%\"></span></span><span class=\"ds-ranked__num\">2</span></li></ol></section>",
-      "css": ".ds-ranked { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); max-width: 420px; color: var(--ink, #1f1d1a); } .ds-ranked__title { margin: 0 0 10px; font-size: 1rem; font-weight: 650; } .ds-ranked__list { list-style: none; margin: 0; padding: 0; } .ds-ranked__list li { display: grid; grid-template-columns: minmax(0, 1fr) 72px 44px; gap: 12px; align-items: center; padding: 5px 0; font-size: 0.9375rem; } .ds-ranked__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; } .ds-ranked__bar { height: 8px; border-radius: 2px; overflow: hidden; } .ds-ranked__bar span { display: block; height: 100%; border-radius: 2px; background: var(--flown, #c48400); transform-origin: left center; animation: ds-bar-grow 600ms cubic-bezier(0.16, 1, 0.3, 1) both; transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-ranked__num { text-align: right; font-variant-numeric: tabular-nums; } @keyframes ds-bar-grow { from { transform: scaleX(0); } } @media (prefers-reduced-motion: reduce) { .ds-ranked__bar span { animation: none; transition: none; } }"
+      "css": ".ds-ranked { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); max-width: 420px; color: var(--ink, #1f1d1a); } .ds-ranked__title { margin: 0 0 10px; font-size: 1rem; font-weight: 650; } .ds-ranked__list { list-style: none; margin: 0; padding: 0; } .ds-ranked__list li { display: grid; grid-template-columns: minmax(0, 1fr) 72px 44px; gap: 12px; align-items: center; padding: 5px 0; font-size: 0.9375rem; } .ds-ranked__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; } .ds-ranked__bar { height: 8px; border-radius: 2px; overflow: hidden; } .ds-ranked__bar span { display: block; height: 100%; border-radius: 2px; background: var(--flown, #c48400); transform-origin: left center; animation: ds-bar-grow 600ms cubic-bezier(0.16, 1, 0.3, 1) both; transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-ranked__num { text-align: right; font-variant-numeric: tabular-nums; } @keyframes ds-bar-grow { from { transform: scaleX(0); } } @media (prefers-reduced-motion: reduce) { .ds-ranked__bar span { animation: none; transition: none; } }"
     },
     {
       "name": "Lead Sentence",
@@ -1692,7 +1922,7 @@
       "refersTo": "headline",
       "description": "Signature: the view's point as one sentence, figures at 650, data phrases underlined 2px in their ink.",
       "html": "<p class=\"ds-lead\">This year you took <span class=\"ds-fig\">12 flights</span> over <span class=\"ds-fig\">18,400 km</span>, on <span class=\"ds-phrase ds-phrase--flown\" tabindex=\"0\">7 routes</span>, and photographed <span class=\"ds-phrase ds-phrase--spotted\" tabindex=\"0\">40 aircraft</span>, <span class=\"ds-phrase ds-phrase--both\" tabindex=\"0\">3 of them</span> ones you also flew on.</p>",
-      "css": ".ds-lead { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); font-weight: 400; font-size: 2rem; line-height: 1.32; letter-spacing: -0.02em; max-width: 31em; margin: 0; text-wrap: balance; color: var(--ink, #1f1d1a); } .ds-fig { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; } .ds-phrase { cursor: pointer; border-radius: 2px; background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 calc(100% - 0.04em); transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); box-decoration-break: clone; -webkit-box-decoration-break: clone; } .ds-phrase--flown { background-image: linear-gradient(var(--flown, #c48400), var(--flown, #c48400)); } .ds-phrase--spotted { background-image: linear-gradient(var(--spotted, #4559a9), var(--spotted, #4559a9)); } .ds-phrase--both { background-image: linear-gradient(90deg, var(--flown, #c48400) 0 50%, var(--spotted, #4559a9) 50% 100%); } .ds-phrase--flown:hover { background-color: var(--flown-wash, rgba(196,132,0,0.1)); } .ds-phrase--spotted:hover { background-color: var(--spotted-wash, rgba(69,89,169,0.12)); } .ds-phrase--both:hover { background-color: var(--hover, rgba(31,29,26,0.05)); } .ds-phrase:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
+      "css": ".ds-lead { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); font-weight: 400; font-size: 2rem; line-height: 1.32; letter-spacing: -0.02em; max-width: 31em; margin: 0; text-wrap: balance; color: var(--ink, #1f1d1a); } .ds-fig { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; } .ds-phrase { cursor: pointer; border-radius: 2px; background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 calc(100% - 0.04em); transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); box-decoration-break: clone; -webkit-box-decoration-break: clone; } .ds-phrase--flown { background-image: linear-gradient(var(--flown, #c48400), var(--flown, #c48400)); } .ds-phrase--spotted { background-image: linear-gradient(var(--spotted, #4559a9), var(--spotted, #4559a9)); } .ds-phrase--both { background-image: linear-gradient(90deg, var(--flown, #c48400) 0 50%, var(--spotted, #4559a9) 50% 100%); } .ds-phrase--flown:hover { background-color: var(--flown-wash, rgba(196,132,0,0.1)); } .ds-phrase--spotted:hover { background-color: var(--spotted-wash, rgba(69,89,169,0.12)); } .ds-phrase--both:hover { background-color: var(--hover, rgba(31,29,26,0.05)); } .ds-phrase:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
     },
     {
       "name": "Fact List",
@@ -1700,7 +1930,7 @@
       "refersTo": "stat",
       "description": "Stacked stats under the lead sentence: label above, large value with smaller units, muted detail line below. Auto-fill grid so columns stay put; two columns on phones. Statuses go on their own line, not in the grid.",
       "html": "<dl class=\"ds-facts\"><div><dt>Longest flight</dt><dd><span class=\"ds-facts-value\">LHR → MAD</span><span class=\"ds-facts-detail\">1,250 km · XY 123</span></dd></div><div><dt>Time in the air</dt><dd><span class=\"ds-facts-value\">38<span class=\"ds-facts-unit\">h</span> 15<span class=\"ds-facts-unit\">m</span></span><span class=\"ds-facts-detail\">across 12 flights</span></dd></div><div><dt>Most flown airline</dt><dd><span class=\"ds-facts-value\">Example Air</span><span class=\"ds-facts-detail\">5 flights</span></dd></div><div><dt>Most spotted type</dt><dd><span class=\"ds-facts-value\"><span class=\"ds-facts-keep\">Boeing 737-800</span></span><span class=\"ds-facts-detail\">9 aircraft</span></dd></div></dl>",
-      "css": ".ds-facts { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 32px; margin: 0; } .ds-facts > div { min-width: 0; } .ds-facts dt { font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-facts dd { margin: 4px 0 0; } .ds-facts-value { display: block; font-size: 1.25rem; line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; color: var(--ink, #1f1d1a); font-variant-numeric: tabular-nums; } .ds-facts-unit { margin-left: 1px; font-size: 0.72em; font-weight: 500; letter-spacing: 0; color: var(--ink-2, #534e46); } .ds-facts-keep { white-space: nowrap; } .ds-facts-detail { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--ink-3, #6e685e); } @media (max-width: 720px) { .ds-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; } .ds-facts-value { font-size: 1.125rem; } .ds-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; } } .ds-facts a { color: inherit; text-decoration: none; } .ds-facts a:hover { text-decoration: underline; text-underline-offset: 3px; } .ds-facts a:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
+      "css": ".ds-facts { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px 32px; margin: 0; } .ds-facts > div { min-width: 0; } .ds-facts dt { font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-facts dd { margin: 4px 0 0; } .ds-facts-value { display: block; font-size: 1.25rem; line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; color: var(--ink, #1f1d1a); font-variant-numeric: tabular-nums; } .ds-facts-unit { margin-left: 1px; font-size: 0.72em; font-weight: 500; letter-spacing: 0; color: var(--ink-2, #534e46); } .ds-facts-keep { white-space: nowrap; } .ds-facts-detail { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--ink-3, #6e685e); } @media (max-width: 720px) { .ds-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; } .ds-facts-value { font-size: 1.125rem; } .ds-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; } } .ds-facts a { color: inherit; text-decoration: none; } .ds-facts a:hover { text-decoration: underline; text-underline-offset: 3px; } .ds-facts a:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; }"
     },
     {
       "name": "Flight List Row",
@@ -1708,7 +1938,7 @@
       "refersTo": "flight-row",
       "description": "Grid row aligned on the first baseline. The divider under it is a straight hairline drawn by the list item; the 14px corners show only in the surface-mid hover fill, which hides the dividers above and below it; route codes with a gold arc arrow, cities in ink-3, durations as \"1h 15m\" with small units, outlined Review pill when a check needs a look.",
       "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row__date\"><b>Tue 4 Mar</b>2025</span><span class=\"ds-row__route-wrap\"><span class=\"ds-row__route\">LHR<svg class=\"ds-arrow\" viewBox=\"0 0 56 20\" fill=\"none\" aria-hidden=\"true\"><path d=\"M2 16 C 16 2, 40 2, 54 16\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"54\" cy=\"16\" r=\"2.5\" fill=\"currentColor\"/></svg>CDG<span class=\"ds-chip\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>Review</span></span><span class=\"ds-row__cities\">London to Paris</span></span><span class=\"ds-row__cell\"><b>XY 123</b>Example Air</span><span class=\"ds-row__num\"><span class=\"ds-dur\">1<span class=\"ds-dur__u\">h</span> 15<span class=\"ds-dur__u\">m</span></span></span></a>",
-      "css": ".ds-row { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: 92px minmax(190px, 1.4fr) minmax(120px, 1fr) 80px; gap: 16px; align-items: first baseline; padding: 14px 12px; border-radius: 14px; color: var(--ink, #1f1d1a); text-decoration: none; transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-row:hover { background: var(--surface-mid, #f2ede2); } .ds-row:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-row__date, .ds-row__cell { font-size: 0.9375rem; color: var(--ink-2, #534e46); line-height: 1.35; } .ds-row__date b { display: block; color: var(--ink, #1f1d1a); font-weight: 600; } .ds-row__cell b { display: block; color: var(--ink, #1f1d1a); font-weight: 500; } .ds-row__route { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: 600; } .ds-arrow { width: 22px; height: 10px; color: var(--flown, #c48400); } .ds-row__cities { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-row__num { font-size: 0.9375rem; text-align: right; font-variant-numeric: tabular-nums; } .ds-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-strong, #d3ccbc); font-size: 0.75rem; font-weight: 600; } .ds-chip .ds-icon { width: 13px; height: 13px; } .ds-dur { white-space: nowrap; } .ds-dur__u { margin-left: 1px; font-size: 0.72em; font-weight: 500; letter-spacing: 0; color: var(--ink-2, #534e46); }"
+      "css": ".ds-row { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: 92px minmax(190px, 1.4fr) minmax(120px, 1fr) 80px; gap: 16px; align-items: first baseline; padding: 14px 12px; border-radius: 14px; color: var(--ink, #1f1d1a); text-decoration: none; transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-row:hover { background: var(--surface-mid, #f2ede2); } .ds-row:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-row__date, .ds-row__cell { font-size: 0.9375rem; color: var(--ink-2, #534e46); line-height: 1.35; } .ds-row__date b { display: block; color: var(--ink, #1f1d1a); font-weight: 600; } .ds-row__cell b { display: block; color: var(--ink, #1f1d1a); font-weight: 500; } .ds-row__route { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.0625rem; font-weight: 600; } .ds-arrow { width: 22px; height: 10px; color: var(--flown, #c48400); } .ds-row__cities { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-row__num { font-size: 0.9375rem; text-align: right; font-variant-numeric: tabular-nums; } .ds-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-strong, #d3ccbc); font-size: 0.75rem; font-weight: 600; } .ds-chip .ds-icon { width: 13px; height: 13px; } .ds-dur { white-space: nowrap; } .ds-dur__u { margin-left: 1px; font-size: 0.72em; font-weight: 500; letter-spacing: 0; color: var(--ink-2, #534e46); }"
     },
     {
       "name": "Pager",
@@ -1716,15 +1946,15 @@
       "refersTo": "pager-number-current",
       "description": "Below a long list: range and total on the left in ink-3, 40px pill page numbers on the right with the state layer on hover; the current page fills with the selection container at 650; previous and next are round icon buttons, faded to 38% when disabled.",
       "html": "<nav class=\"ds-pager\" aria-label=\"Pages\"><span class=\"ds-pager__count\">31–60 of 120 aircraft</span><span class=\"ds-pager__pages\"><button class=\"ds-pager__icon\" type=\"button\" aria-label=\"Previous page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg></button><button class=\"ds-pager__num\" type=\"button\">1</button><button class=\"ds-pager__num\" type=\"button\" aria-current=\"page\">2</button><button class=\"ds-pager__num\" type=\"button\">3</button><span class=\"ds-pager__gap\">…</span><button class=\"ds-pager__num\" type=\"button\">4</button><button class=\"ds-pager__icon\" type=\"button\" aria-label=\"Next page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></span></nav>",
-      "css": ".ds-pager { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; max-width: 640px; } .ds-pager__count { font-size: 0.875rem; color: var(--ink-3, #6e685e); font-variant-numeric: tabular-nums; } .ds-pager__pages { display: flex; align-items: center; gap: 4px; } .ds-pager__num, .ds-pager__icon { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); min-width: 40px; height: 40px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--ink-2, #534e46); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pager__icon { display: inline-grid; place-items: center; width: 40px; padding: 0; } .ds-pager__icon .ds-icon { width: 18px; height: 18px; } .ds-pager__num:hover, .ds-pager__icon:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-pager__num:active, .ds-pager__icon:active { background: var(--state-press, rgba(31,29,26,0.12)); } .ds-pager__num[aria-current=\"page\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); font-weight: 650; } .ds-pager__num:focus-visible, .ds-pager__icon:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-pager__icon:disabled { opacity: 0.38; background: transparent; cursor: default; } .ds-pager__gap { min-width: 24px; text-align: center; color: var(--ink-3, #6e685e); }"
+      "css": ".ds-pager { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; max-width: 640px; } .ds-pager__count { font-size: 0.875rem; color: var(--ink-3, #6e685e); font-variant-numeric: tabular-nums; } .ds-pager__pages { display: flex; align-items: center; gap: 4px; } .ds-pager__num, .ds-pager__icon { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); min-width: 40px; height: 40px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--ink-2, #534e46); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pager__icon { display: inline-grid; place-items: center; width: 40px; padding: 0; } .ds-pager__icon .ds-icon { width: 18px; height: 18px; } .ds-pager__num:hover, .ds-pager__icon:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-pager__num:active, .ds-pager__icon:active { background: var(--state-press, rgba(31,29,26,0.12)); } .ds-pager__num[aria-current=\"page\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); font-weight: 650; } .ds-pager__num:focus-visible, .ds-pager__icon:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-pager__icon:disabled { opacity: 0.38; background: transparent; cursor: default; } .ds-pager__gap { min-width: 24px; text-align: center; color: var(--ink-3, #6e685e); }"
     },
     {
       "name": "Loading Screen",
       "kind": "custom",
       "refersTo": "loading-aircraft",
-      "description": "Wordmark, the progress bar and one ink-3 line saying what is being done, centred a third of the way down, over the page. The progress bar is a final approach seen from the side: a Boeing 747 in ink, gear down and 3 degrees nose up, follows a 9 degree glide path to a runway; the path is dashed in rule-strong as far as the threshold and solid flown gold where the aircraft has been. 100% is touchdown, where it flares to 6 degrees. Styled by its own stylesheet so it shows before the app's code; the aircraft creeps towards 30% while the code loads, moves on as each step of opening the log finishes, lands, and the screen fades to show the first page.",
+      "description": "The name, the progress bar and one ink-3 line saying what is being done, centred a third of the way down, over the page. The progress bar is a final approach seen from the side: a Boeing 747 in ink, gear down and 3 degrees nose up, follows a 9 degree glide path to a runway; the path is dashed in rule-strong as far as the threshold and solid flown gold where the aircraft has been. 100% is touchdown, where it flares to 6 degrees. Styled by its own stylesheet so it shows before the app's code; the aircraft creeps on while the code loads, flies on in legs as each step finishes, and lands. Then the runway turns gold and runs out to the screen's edges, and the screen parts along it over the first page.",
       "html": "<div class=\"ds-boot\" aria-busy=\"true\"><p class=\"ds-boot__mark\">TOUCHDOWN</p><div class=\"ds-boot__bar\" role=\"progressbar\" aria-label=\"Opening Touchdown\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"75\" style=\"--p: 75%\"><span class=\"ds-boot__ground\"></span><span class=\"ds-boot__runway\"></span><span class=\"ds-boot__glide\"><span class=\"ds-boot__fill\"></span><svg class=\"ds-boot__plane\" viewBox=\"0 0 48 15.8\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M1.2 7.2 3.8 6.5 2.6.6h2.8L12.4 6.6H28.6C30.6 6.6 31.6 5 33.8 5H42.2C45 5 47.4 7 47.7 9.2C47.9 10.3 46.9 10.9 45.4 11.05 44.8 11.1 44.4 11.1 44 11.1H31L29.4 11.5H20.6L19 11.1H12.6C9.6 11.1 5.6 9.2 1.2 7.6ZM1.6 7.1 8.6 7.2 9.6 7.9 2.4 8.1ZM18.8 9.35 30.6 10.55 25 11.35 17.6 9.85ZM25.6 11.6H30.2A1 1 0 0 1 30.2 13.6H25.6A1 1 0 0 1 25.6 11.6ZM27.4 10.8H29.4V11.8H27.4ZM19.4 10.9H23A.9.9 0 0 1 23 12.7H19.4A.9.9 0 0 1 19.4 10.9ZM20.6 10.3H22.4V11.1H20.6ZM23 11.2H23.7V14.2H23ZM42.2 11H42.85V14.3H42.2Z\"/><circle fill=\"currentColor\" cx=\"22.45\" cy=\"14.85\" r=\"0.95\"/><circle fill=\"currentColor\" cx=\"24.25\" cy=\"14.85\" r=\"0.95\"/><circle fill=\"currentColor\" cx=\"42.5\" cy=\"14.95\" r=\"0.85\"/></svg></span></div><p class=\"ds-boot__text\">Preparing 2,740 records…</p></div>",
-      "css": ".ds-boot { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 16px; color: var(--ink, #1f1d1a); } .ds-boot__mark { margin: 0 0 4px; font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.16em; } .ds-boot__bar { position: relative; width: 240px; height: 52px; } .ds-boot__ground { position: absolute; left: 0; right: 0; top: 45px; height: 1px; background: var(--rule-strong, #d3ccbc); } .ds-boot__runway { position: absolute; left: 176px; right: 0; top: 44px; height: 3px; border-radius: 1.5px; background: var(--ink-3, #6e685e); } .ds-boot__glide { position: absolute; left: 6px; top: 15px; width: 186px; height: 2px; transform: rotate(9deg); transform-origin: 0 50%; background: repeating-linear-gradient(90deg, var(--rule-strong, #d3ccbc) 0 4px, transparent 4px 8px) 0 0 / 92.5% 100% no-repeat; } .ds-boot__fill { display: block; width: var(--p); height: 100%; border-radius: 1px; background: var(--flown, #c48400); } .ds-boot__plane { position: absolute; left: var(--p); top: 0; width: 46px; height: 15.14px; color: var(--ink, #1f1d1a); transform: translate(-48.6%, -100%) rotate(-12deg); transform-origin: 48.6% 100%; } .ds-boot__text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-3, #6e685e); }"
+      "css": ".ds-boot { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 16px; color: var(--ink, #1f1d1a); } .ds-boot__mark { margin: 0 0 4px; font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.16em; } .ds-boot__bar { position: relative; width: 240px; height: 52px; } .ds-boot__ground { position: absolute; left: 0; right: 0; top: 45px; height: 1px; background: var(--rule-strong, #d3ccbc); } .ds-boot__runway { position: absolute; left: 176px; right: 0; top: 44px; height: 3px; border-radius: 1.5px; background: var(--ink-3, #6e685e); } .ds-boot__glide { position: absolute; left: 6px; top: 15px; width: 186px; height: 2px; transform: rotate(9deg); transform-origin: 0 50%; background: repeating-linear-gradient(90deg, var(--rule-strong, #d3ccbc) 0 4px, transparent 4px 8px) 0 0 / 92.5% 100% no-repeat; } .ds-boot__fill { display: block; width: var(--p); height: 100%; border-radius: 1px; background: var(--flown, #c48400); } .ds-boot__plane { position: absolute; left: var(--p); top: 0; width: 46px; height: 15.14px; color: var(--ink, #1f1d1a); transform: translate(-48.6%, -100%) rotate(-12deg); transform-origin: 48.6% 100%; } .ds-boot__text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-3, #6e685e); }"
     },
     {
       "name": "Aircraft Card",
@@ -1732,7 +1962,7 @@
       "refersTo": "card",
       "description": "Gallery-style photo card with 20px corners: photo flush on top, tonal caption block, events with data-ink dots, photographer credit pinned to the bottom. The card is not itself a link: its registration is, stretched over the whole card, and the credit's link sits above it, so links never nest. On hover a linked card only changes shade (9% ink mixed into its fill over 300ms); no rise, no shadow.",
       "html": "<article class=\"ds-card\"><div class=\"ds-card__photo\">N1001X</div><div class=\"ds-card__body\"><a class=\"ds-card__reg\" href=\"#\">N1001X</a><span class=\"ds-card__type\">Airbus A320neo</span><ul class=\"ds-card__events\"><li><span class=\"ds-dot ds-dot--flown\"></span>Flown twice</li><li><span class=\"ds-dot ds-dot--spotted\"></span>Spotted 3 May</li></ul><p class=\"ds-credit\">Photo: A. Photographer · <a href=\"#\">planespotters.net</a></p></div></article>",
-      "css": ".ds-card { position: relative; font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; width: 260px; border-radius: var(--radius, 20px); background: var(--surface-low, #f5f0e5); overflow: hidden; color: var(--ink, #1f1d1a); text-decoration: none; transition: background-color 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-card:hover { background: color-mix(in srgb, var(--surface-low, #f5f0e5), var(--ink, #1f1d1a) 9%); } .ds-card:has(.ds-card__reg:focus-visible) { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-card__reg:focus-visible { outline: none; } .ds-card__reg::after { content: \"\"; position: absolute; inset: 0; z-index: 1; border-radius: inherit; } .ds-credit a { position: relative; z-index: 2; } .ds-card__photo { aspect-ratio: 3 / 2; display: grid; place-items: center; background: var(--paper-3, #e8e3d6); color: var(--ink-3, #6e685e); font-size: 1.25rem; font-weight: 600; letter-spacing: 0.04em; } .ds-card__body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; } .ds-card__reg { color: inherit; text-decoration: none; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0.01em; } .ds-card__type { font-size: 0.875rem; color: var(--ink-2, #534e46); } .ds-card__events { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.875rem; color: var(--ink-2, #534e46); } .ds-card__events li { display: flex; align-items: center; gap: 8px; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; } .ds-dot--flown { background: var(--flown, #c48400); } .ds-dot--spotted { background: var(--spotted, #4559a9); } .ds-credit { margin: 0; padding-top: 10px; font-size: 0.75rem; color: var(--ink-3, #6e685e); } .ds-credit a { color: inherit; }"
+      "css": ".ds-card { position: relative; font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; flex-direction: column; width: 260px; border-radius: var(--radius, 20px); background: var(--surface-low, #f5f0e5); overflow: hidden; color: var(--ink, #1f1d1a); text-decoration: none; transition: background-color 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-card:hover { background: color-mix(in srgb, var(--surface-low, #f5f0e5), var(--ink, #1f1d1a) 9%); } .ds-card:has(.ds-card__reg:focus-visible) { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-card__reg:focus-visible { outline: none; } .ds-card__reg::after { content: \"\"; position: absolute; inset: 0; z-index: 1; border-radius: inherit; } .ds-credit a { position: relative; z-index: 2; } .ds-card__photo { aspect-ratio: 3 / 2; display: grid; place-items: center; background: var(--paper-3, #e8e3d6); color: var(--ink-3, #6e685e); font-size: 1.25rem; font-weight: 600; letter-spacing: 0.04em; } .ds-card__body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; } .ds-card__reg { color: inherit; text-decoration: none; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0.01em; } .ds-card__type { font-size: 0.875rem; color: var(--ink-2, #534e46); } .ds-card__events { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.875rem; color: var(--ink-2, #534e46); } .ds-card__events li { display: flex; align-items: center; gap: 8px; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; } .ds-dot--flown { background: var(--flown, #c48400); } .ds-dot--spotted { background: var(--spotted, #4559a9); } .ds-credit { margin: 0; padding-top: 10px; font-size: 0.75rem; color: var(--ink-3, #6e685e); } .ds-credit a { color: inherit; }"
     },
     {
       "name": "Times Strip Cell",
@@ -1740,7 +1970,7 @@
       "refersTo": "clock",
       "description": "A dated local time: label, clock in tabular figures, then date and UTC offset, with a +1 day chip when the date changes.",
       "html": "<div class=\"ds-times\"><div class=\"ds-time\"><p class=\"ds-time__label\">Takeoff</p><p class=\"ds-time__clock\">21:40</p><p class=\"ds-time__date\">Tue 4 Mar · UTC+0</p></div><div class=\"ds-time\"><p class=\"ds-time__label\">Landing</p><p class=\"ds-time__clock\">00:55</p><p class=\"ds-time__date\">Wed 5 Mar · UTC+1<span class=\"ds-plus\">+1 day</span></p></div></div>",
-      "css": ".ds-times { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule, #e4dfd3); border-bottom: 1px solid var(--rule, #e4dfd3); color: var(--ink, #1f1d1a); } .ds-time { padding: 18px 20px 18px 0; } .ds-time + .ds-time { padding-left: 20px; border-left: 1px solid var(--rule, #e4dfd3); } .ds-time p { margin: 0; } .ds-time__label { font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-time__clock { margin-top: 4px !important; font-size: 1.75rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-time__date { margin-top: 4px !important; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.875rem; color: var(--ink-2, #534e46); } .ds-plus { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule-strong, #d3ccbc); font-size: 0.75rem; font-weight: 600; color: var(--ink, #1f1d1a); white-space: nowrap; }"
+      "css": ".ds-times { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule, #e4dfd3); border-bottom: 1px solid var(--rule, #e4dfd3); color: var(--ink, #1f1d1a); } .ds-time { padding: 18px 20px 18px 0; } .ds-time + .ds-time { padding-left: 20px; border-left: 1px solid var(--rule, #e4dfd3); } .ds-time p { margin: 0; } .ds-time__label { font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-time__clock { margin-top: 4px !important; font-size: 1.75rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-time__date { margin-top: 4px !important; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.875rem; color: var(--ink-2, #534e46); } .ds-plus { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule-strong, #d3ccbc); font-size: 0.75rem; font-weight: 600; color: var(--ink, #1f1d1a); white-space: nowrap; }"
     },
     {
       "name": "Agent Check Panel",
@@ -1748,7 +1978,7 @@
       "refersTo": "agent-panel",
       "description": "On the Import page: a surface-low panel with 20px corners and three numbered steps (save the request, run the command, load the result). Numbers sit in 28px surface-highest discs; the command is in a 12px-cornered surface-highest box in the sans face with a copy button. A muted line says what is sent and what never is.",
       "html": "<section class=\"ds-agent\"><h2 class=\"ds-agent__title\">Check with an agent</h2><p class=\"ds-agent__lead\">Claude Code on your computer looks for values that are well-formed but wrong and suggests corrections. Nothing changes until you use one.</p><ol class=\"ds-steps\"><li><span>Save the request.</span><button class=\"ds-btn\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/></svg>Save the request</button></li><li><span>In a terminal, in the Touchdown folder, run:</span><span class=\"ds-cmd\"><code>npm run touchdown -- check ~/Downloads/touchdown-check-chk-0123456789abcdef.json</code><button class=\"ds-cmd__copy\" type=\"button\" aria-label=\"Copy the command\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg></button></span></li></ol><p class=\"ds-agent__note\">Sent: dates, airports, registrations, types, models, operators, liveries and phases. Never ticket numbers, booking references, seats or photo links.</p></section>",
-      "css": ".ds-agent { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); max-width: 640px; padding: 18px 20px 20px; border-radius: 20px; background: var(--surface-low, #f5f0e5); color: var(--ink, #1f1d1a); } .ds-agent__title { margin: 0; font-size: 1rem; font-weight: 650; } .ds-agent__lead { margin: 6px 0 0; font-size: 0.9375rem; color: var(--ink-2, #534e46); } .ds-agent__note { margin: 14px 0 0; font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-steps { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; } .ds-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 6px 12px; counter-increment: step; font-size: 0.9375rem; } .ds-steps li::before { content: counter(step); grid-row: span 2; align-self: start; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--surface-highest, #e7e2d7); font-size: 0.8125rem; font-weight: 650; color: var(--ink-2, #534e46); } .ds-steps li > .ds-btn, .ds-cmd { grid-column: 2; justify-self: start; } .ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--rule-hover, #bdb5a3); border-radius: 999px; background: transparent; color: var(--ink, #1f1d1a); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-cmd { display: flex; align-items: center; gap: 4px; max-width: 100%; padding: 4px 4px 4px 14px; border-radius: 12px; background: var(--surface-highest, #e7e2d7); } .ds-cmd code { overflow-x: auto; font-family: inherit; font-size: 0.875rem; white-space: nowrap; } .ds-cmd__copy { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2, #534e46); cursor: pointer; } .ds-icon { width: 16px; height: 16px; }"
+      "css": ".ds-agent { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); max-width: 640px; padding: 18px 20px 20px; border-radius: 20px; background: var(--surface-low, #f5f0e5); color: var(--ink, #1f1d1a); } .ds-agent__title { margin: 0; font-size: 1rem; font-weight: 650; } .ds-agent__lead { margin: 6px 0 0; font-size: 0.9375rem; color: var(--ink-2, #534e46); } .ds-agent__note { margin: 14px 0 0; font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-steps { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; } .ds-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 6px 12px; counter-increment: step; font-size: 0.9375rem; } .ds-steps li::before { content: counter(step); grid-row: span 2; align-self: start; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--surface-highest, #e7e2d7); font-size: 0.8125rem; font-weight: 650; color: var(--ink-2, #534e46); } .ds-steps li > .ds-btn, .ds-cmd { grid-column: 2; justify-self: start; } .ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--rule-hover, #bdb5a3); border-radius: 999px; background: transparent; color: var(--ink, #1f1d1a); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-cmd { display: flex; align-items: center; gap: 4px; max-width: 100%; padding: 4px 4px 4px 14px; border-radius: 12px; background: var(--surface-highest, #e7e2d7); } .ds-cmd code { overflow-x: auto; font-family: inherit; font-size: 0.875rem; white-space: nowrap; } .ds-cmd__copy { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2, #534e46); cursor: pointer; } .ds-icon { width: 16px; height: 16px; }"
     },
     {
       "name": "Agent Suggestion",
@@ -1756,7 +1986,7 @@
       "refersTo": "suggestion",
       "description": "Under a review row's findings: a surface-low box with 12px corners. The field label, the current value struck through, an arrow and the suggested value at 650; below, the reason with the confidence and source in ink-3. Use and Dismiss at the right; a used suggestion takes the selection container, a dismissed one fades.",
       "html": "<ul class=\"ds-suggestions\"><li class=\"ds-suggestion\"><div><p class=\"ds-suggestion__change\"><span class=\"ds-suggestion__field\">Type code</span> <s>B738</s> <svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg> <b>B752</b></p><p class=\"ds-suggestion__reason\">The model 757-224 is a 757-200. <span>High confidence, from the reference data.</span></p></div><div class=\"ds-suggestion__actions\"><button class=\"ds-btn\" type=\"button\">Use</button><button class=\"ds-btn ds-btn--ghost\" type=\"button\">Dismiss</button></div></li><li class=\"ds-suggestion is-used\"><div><p class=\"ds-suggestion__change\"><span class=\"ds-suggestion__field\">Special livery</span> <s>retro livery</s> <svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg> <b>Retro Livery</b></p><p class=\"ds-suggestion__reason\">Spelled as in the other rows. <span>Medium confidence, from your other rows.</span></p></div><div class=\"ds-suggestion__actions\"><span class=\"ds-suggestion__state\">Used</span><button class=\"ds-btn ds-btn--ghost\" type=\"button\">Undo</button></div></li></ul>",
-      "css": ".ds-suggestions { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: grid; gap: 6px; max-width: 720px; margin: 0; padding: 0; list-style: none; } .ds-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--surface-low, #f5f0e5); color: var(--ink, #1f1d1a); } .ds-suggestion.is-used { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-suggestion__change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 0.9375rem; } .ds-suggestion__change s { color: var(--ink-3, #6e685e); text-decoration-color: var(--rule-hover, #bdb5a3); } .ds-suggestion__change b { font-weight: 650; } .ds-suggestion__change .ds-icon { width: 14px; height: 14px; color: var(--ink-3, #6e685e); } .ds-suggestion__field { font-size: 0.8125rem; font-weight: 600; color: var(--ink-3, #6e685e); } .ds-suggestion__reason { margin: 2px 0 0; font-size: 0.8125rem; color: var(--ink-2, #534e46); } .ds-suggestion__reason span { color: var(--ink-3, #6e685e); } .ds-suggestion__actions { display: flex; flex: none; align-items: center; gap: 6px; } .ds-suggestion__state { padding: 0 6px; font-size: 0.8125rem; font-weight: 600; } .ds-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--rule-hover, #bdb5a3); border-radius: 999px; background: transparent; color: var(--ink, #1f1d1a); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-btn--ghost { border-color: transparent; color: var(--ink-2, #534e46); }"
+      "css": ".ds-suggestions { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: grid; gap: 6px; max-width: 720px; margin: 0; padding: 0; list-style: none; } .ds-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--surface-low, #f5f0e5); color: var(--ink, #1f1d1a); } .ds-suggestion.is-used { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-suggestion__change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 0.9375rem; } .ds-suggestion__change s { color: var(--ink-3, #6e685e); text-decoration-color: var(--rule-hover, #bdb5a3); } .ds-suggestion__change b { font-weight: 650; } .ds-suggestion__change .ds-icon { width: 14px; height: 14px; color: var(--ink-3, #6e685e); } .ds-suggestion__field { font-size: 0.8125rem; font-weight: 600; color: var(--ink-3, #6e685e); } .ds-suggestion__reason { margin: 2px 0 0; font-size: 0.8125rem; color: var(--ink-2, #534e46); } .ds-suggestion__reason span { color: var(--ink-3, #6e685e); } .ds-suggestion__actions { display: flex; flex: none; align-items: center; gap: 6px; } .ds-suggestion__state { padding: 0 6px; font-size: 0.8125rem; font-weight: 600; } .ds-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--rule-hover, #bdb5a3); border-radius: 999px; background: transparent; color: var(--ink, #1f1d1a); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-btn--ghost { border-color: transparent; color: var(--ink-2, #534e46); }"
     },
     {
       "name": "Finding",
@@ -1764,7 +1994,7 @@
       "refersTo": "finding",
       "description": "Check result as a 16px tonal box without a border; an error sits on the alert wash with its icon in alert red and a written word.",
       "html": "<div class=\"ds-findings\"><div class=\"ds-finding\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg><p><b>Needs a look.</b> The landing time is earlier than the takeoff time.</p></div><div class=\"ds-finding ds-finding--error\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/></svg><p><b>Problem.</b> The arrival airport code is not known.</p></div></div>",
-      "css": ".ds-findings { display: grid; gap: 8px; max-width: 520px; } .ds-finding { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface-low, #f5f0e5); font-size: 0.9375rem; color: var(--ink, #1f1d1a); } .ds-finding p { margin: 0; } .ds-finding .ds-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--ink-3, #6e685e); } .ds-finding--error { background: var(--alert-wash, rgba(186,26,26,0.08)); } .ds-finding--error .ds-icon { color: var(--alert, #ba1a1a); }"
+      "css": ".ds-findings { display: grid; gap: 8px; max-width: 520px; } .ds-finding { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface-low, #f5f0e5); font-size: 0.9375rem; color: var(--ink, #1f1d1a); } .ds-finding p { margin: 0; } .ds-finding .ds-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--ink-3, #6e685e); } .ds-finding--error { background: var(--alert-wash, rgba(186,26,26,0.08)); } .ds-finding--error .ds-icon { color: var(--alert, #ba1a1a); }"
     },
     {
       "name": "Status Line",
@@ -1772,7 +2002,7 @@
       "refersTo": "",
       "description": "Icon plus words; only the passed-checks icon carries the green.",
       "html": "<div><p class=\"ds-status ds-status--good\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg><span>All checks passed: aircraft type matches the registration, times are in order.</span></p><p class=\"ds-status ds-status--check\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg><span><b>Needs a look.</b> The registration was reused on another airframe in 2019.</span></p></div>",
-      "css": ".ds-status { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; font-size: 0.9375rem; color: var(--ink-2, #534e46); } .ds-status .ds-icon { width: 1em; height: 1em; flex: none; margin-top: 3px; } .ds-status--good .ds-icon { color: var(--good, #2e7d4f); } .ds-status--check { color: var(--ink, #1f1d1a); } .ds-status b { font-weight: 600; }"
+      "css": ".ds-status { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; font-size: 0.9375rem; color: var(--ink-2, #534e46); } .ds-status .ds-icon { width: 1em; height: 1em; flex: none; margin-top: 3px; } .ds-status--good .ds-icon { color: var(--good, #2e7d4f); } .ds-status--check { color: var(--ink, #1f1d1a); } .ds-status b { font-weight: 600; }"
     },
     {
       "name": "Map Container and Legend",
@@ -1780,23 +2010,23 @@
       "refersTo": "map-container",
       "description": "Every map sits in a 28px rounded tonal container. The Home and Flights legends end with the \"Explore on a globe\" pill (to Statistics); flight and airport pages end with the Map / Globe switch.",
       "html": "<div class=\"ds-mapwrap\"><div class=\"ds-legend\"><span class=\"ds-legend__item\"><span class=\"ds-swatch-line\"></span>Flights</span><span class=\"ds-legend__item\"><span class=\"ds-swatch-line ds-swatch-line--gap\"></span>Not recorded</span><span class=\"ds-legend__item\"><span class=\"ds-swatch-dot\"></span>Spotting</span><a class=\"ds-legend__action\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg>Explore on a globe</a></div><svg class=\"ds-map\" viewBox=\"0 0 600 260\" aria-hidden=\"true\"><path d=\"M90 170 Q 250 40 420 120\" fill=\"none\" stroke=\"var(--flown, #c48400)\" stroke-width=\"1.75\" stroke-linecap=\"round\" opacity=\"0.85\"/><path d=\"M420 120 Q 470 140 510 180\" fill=\"none\" stroke=\"var(--flown, #c48400)\" stroke-width=\"1.75\" stroke-dasharray=\"2 4\" stroke-linecap=\"round\"/><circle cx=\"300\" cy=\"190\" r=\"7\" fill=\"var(--spotted, #4559a9)\" stroke=\"var(--paper, #faf8f1)\" stroke-width=\"2\"/></svg></div>",
-      "css": ".ds-mapwrap { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: grid; gap: 12px; max-width: 640px; } .ds-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-inline: 4px; font-size: 0.8125rem; color: var(--ink-2, #534e46); } .ds-legend__item { display: inline-flex; align-items: center; gap: 8px; } .ds-swatch-line { width: 18px; border-top: 2px solid var(--flown, #c48400); } .ds-swatch-line--gap { border-top-style: dashed; } .ds-swatch-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--spotted, #4559a9); } .ds-legend__action { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 12px; border-radius: 999px; background: var(--surface-high, #ede8dd); color: var(--ink, #1f1d1a); font-weight: 500; text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-legend__action:hover { background: var(--surface-highest, #e7e2d7); } .ds-legend__action:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-legend__action .ds-icon { width: 15px; height: 15px; } .ds-map { display: block; width: 100%; height: auto; border-radius: 28px; background: var(--surface-low, #f5f0e5); }"
+      "css": ".ds-mapwrap { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: grid; gap: 12px; max-width: 640px; } .ds-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-inline: 4px; font-size: 0.8125rem; color: var(--ink-2, #534e46); } .ds-legend__item { display: inline-flex; align-items: center; gap: 8px; } .ds-swatch-line { width: 18px; border-top: 2px solid var(--flown, #c48400); } .ds-swatch-line--gap { border-top-style: dashed; } .ds-swatch-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--spotted, #4559a9); } .ds-legend__action { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 12px; border-radius: 999px; background: var(--surface-high, #ede8dd); color: var(--ink, #1f1d1a); font-weight: 500; text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-legend__action:hover { background: var(--surface-highest, #e7e2d7); } .ds-legend__action:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-legend__action .ds-icon { width: 15px; height: 15px; } .ds-map { display: block; width: 100%; height: auto; border-radius: 28px; background: var(--surface-low, #f5f0e5); }"
     },
     {
       "name": "Globe Panel",
       "kind": "custom",
       "refersTo": "globe-stage",
-      "description": "The interactive globe (GlobePanel): the page's legend row above, then a canvas in a 28px rounded stage with an Expand pill in its top right, 44px round zoom buttons (Material's filled tonal icon buttons: no outline, no shadow) bottom right and the hint line bottom left. In a page it leaves scrolling to the page (pinch or Ctrl-scroll zooms); Expand shows it full screen. On flight and airport pages the stage takes the flat map's height, so the Map / Globe switch moves nothing.",
+      "description": "The interactive globe (GlobePanel): the page's legend row above, then a canvas in a 28px rounded stage with an Expand pill in its top right, 44px round zoom buttons (Material's filled tonal icon buttons: no outline, no shadow) bottom right and the hint line bottom left. In a page it leaves scrolling to the page (pinch or Ctrl-scroll zooms); Expand shows it full screen. It is a flight page's map, framing the route or track as large as the stage holds, and on airport pages it takes the flat map's height, so the Map / Globe switch moves nothing.",
       "html": "<div class=\"ds-globe\"><div class=\"ds-globe__sphere\"></div><button class=\"ds-globe-expand\" type=\"button\" aria-label=\"Show the globe full screen\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/></svg>Expand</button><div class=\"ds-globe-controls\"><button class=\"ds-globe-btn\" type=\"button\" aria-label=\"Zoom in\" title=\"Zoom in\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button><button class=\"ds-globe-btn\" type=\"button\" aria-label=\"Zoom out\" title=\"Zoom out\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button class=\"ds-globe-btn\" type=\"button\" aria-label=\"Turn back to show everything\" title=\"Turn back to show everything\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg></button></div><p class=\"ds-globe-hint\">Drag to turn · pinch or Ctrl-scroll to zoom · click a route or an airport to open it</p></div>",
-      "css": ".ds-globe { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); position: relative; height: 380px; max-width: 720px; border-radius: 28px; background: var(--globe-stage, #ede8dd); overflow: hidden; } .ds-globe__sphere { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--globe-sphere, #fffdf8); border: 1px solid var(--rule-strong, #d3ccbc); } .ds-globe-controls { position: absolute; right: 16px; bottom: 16px; display: grid; gap: 8px; } .ds-globe-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--globe-control, #d6d1c6); color: var(--ink, #1f1d1a); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-globe-btn:hover { background: color-mix(in srgb, var(--globe-control, #d6d1c6), var(--ink, #1f1d1a) 8%); } .ds-globe-btn:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-globe-btn .ds-icon { width: 18px; height: 18px; } .ds-globe-hint { position: absolute; left: 20px; bottom: 16px; margin: 0; max-width: calc(100% - 100px); font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-globe-expand { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--globe-control, #d6d1c6); color: var(--ink, #1f1d1a); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; } .ds-globe-expand:hover { background: color-mix(in srgb, var(--globe-control, #d6d1c6), var(--ink, #1f1d1a) 8%); } .ds-globe-expand:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-globe-expand .ds-icon { width: 15px; height: 15px; }"
+      "css": ".ds-globe { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); position: relative; height: 380px; max-width: 720px; border-radius: 28px; background: var(--globe-stage, #ede8dd); overflow: hidden; } .ds-globe__sphere { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--globe-sphere, #fffdf8); border: 1px solid var(--rule-strong, #d3ccbc); } .ds-globe-controls { position: absolute; right: 16px; bottom: 16px; display: grid; gap: 8px; } .ds-globe-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--globe-control, #d6d1c6); color: var(--ink, #1f1d1a); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-globe-btn:hover { background: color-mix(in srgb, var(--globe-control, #d6d1c6), var(--ink, #1f1d1a) 8%); } .ds-globe-btn:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-globe-btn .ds-icon { width: 18px; height: 18px; } .ds-globe-hint { position: absolute; left: 20px; bottom: 16px; margin: 0; max-width: calc(100% - 100px); font-size: 0.8125rem; color: var(--ink-3, #6e685e); } .ds-globe-expand { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--globe-control, #d6d1c6); color: var(--ink, #1f1d1a); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; } .ds-globe-expand:hover { background: color-mix(in srgb, var(--globe-control, #d6d1c6), var(--ink, #1f1d1a) 8%); } .ds-globe-expand:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; } .ds-globe-expand .ds-icon { width: 15px; height: 15px; }"
     },
     {
       "name": "Map / Globe Switch",
       "kind": "custom",
       "refersTo": "map-style-switch",
-      "description": "A small two-segment control at the end of the legend row on flight and airport pages: 32px segments with a 15px icon and the word, the selected one in the selection container. The choice is kept in the browser.",
+      "description": "A small two-segment control at the right end of the legend row on airport pages (under the legend on phones): 32px segments with a 15px icon and the word, the selected one in the selection container. The choice is kept in the browser.",
       "html": "<div class=\"ds-switch\" role=\"group\" aria-label=\"Show as\"><button class=\"ds-switch__seg\" type=\"button\" aria-pressed=\"false\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/></svg>Map</button><button class=\"ds-switch__seg\" type=\"button\" aria-pressed=\"true\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg>Globe</button></div>",
-      "css": ".ds-switch { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule-strong, #d3ccbc); border-radius: 999px; overflow: hidden; } .ds-switch__seg { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-left: 1px solid var(--rule-strong, #d3ccbc); background: transparent; color: var(--ink-2, #534e46); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch__seg:first-child { border-left: 0; } .ds-switch__seg:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-switch__seg[aria-pressed=\"true\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-switch__seg:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: -3px; border-radius: 999px; } .ds-switch .ds-icon { width: 15px; height: 15px; }"
+      "css": ".ds-switch { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--rule-strong, #d3ccbc); border-radius: 999px; overflow: hidden; } .ds-switch__seg { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-left: 1px solid var(--rule-strong, #d3ccbc); background: transparent; color: var(--ink-2, #534e46); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch__seg:first-child { border-left: 0; } .ds-switch__seg:hover { background: var(--state-hover, rgba(31,29,26,0.08)); color: var(--ink, #1f1d1a); } .ds-switch__seg[aria-pressed=\"true\"] { background: var(--selected-container, #eee1c5); color: var(--on-selected-container, #211b0a); } .ds-switch__seg:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: -3px; border-radius: 999px; } .ds-switch .ds-icon { width: 15px; height: 15px; }"
     },
     {
       "name": "Tooltip",
@@ -1804,15 +2034,15 @@
       "refersTo": "tooltip",
       "description": "Inverted (ink fill, paper text) on the light theme; a raised dark surface (#3d3b33) with a 1px 10% edge on the dark theme. 0.8125rem, 8px 10px padding, 10px corners, max 280px, muted lines in tip-muted; rises 4px into place over 120ms and never takes the pointer.",
       "html": "<div class=\"ds-tip-demo\"><span class=\"ds-tip-anchor\" tabindex=\"0\">LHR → CDG</span><div class=\"ds-tip\" role=\"tooltip\"><strong>XY 123 · London to Paris</strong><br><span class=\"ds-tip__muted\">Recorded track</span></div></div>",
-      "css": ".ds-tip-demo { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); position: relative; display: inline-block; padding-bottom: 72px; } .ds-tip-anchor { font-weight: 600; color: var(--ink, #1f1d1a); border-bottom: 2px solid var(--flown, #c48400); cursor: default; } .ds-tip-anchor:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; border-radius: 4px; } .ds-tip { position: absolute; left: 0; top: 32px; width: max-content; max-width: 280px; padding: 8px 10px; border-radius: 10px; background: var(--tip-bg, #1f1d1a); color: var(--tip-ink, #faf8f1); font-size: 0.8125rem; line-height: 1.4; box-shadow: 0 0 0 1px var(--tip-edge, transparent), var(--shadow-pop, 0 6px 18px rgba(31,29,26,0.14), 0 1px 3px rgba(31,29,26,0.08)); pointer-events: none; opacity: 0.0; transform: translateY(4px); transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tip-anchor:hover + .ds-tip, .ds-tip-anchor:focus-visible + .ds-tip { opacity: 1; transform: translateY(0); } .ds-tip strong { font-weight: 600; } .ds-tip__muted { color: var(--tip-muted, #cfc9bd); }"
+      "css": ".ds-tip-demo { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); position: relative; display: inline-block; padding-bottom: 72px; } .ds-tip-anchor { font-weight: 600; color: var(--ink, #1f1d1a); border-bottom: 2px solid var(--flown, #c48400); cursor: default; } .ds-tip-anchor:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; border-radius: 4px; } .ds-tip { position: absolute; left: 0; top: 32px; width: max-content; max-width: 280px; padding: 8px 10px; border-radius: 10px; background: var(--tip-bg, #1f1d1a); color: var(--tip-ink, #faf8f1); font-size: 0.8125rem; line-height: 1.4; box-shadow: 0 0 0 1px var(--tip-edge, transparent), var(--shadow-pop, 0 6px 18px rgba(31,29,26,0.14), 0 1px 3px rgba(31,29,26,0.08)); pointer-events: none; opacity: 0.0; transform: translateY(4px); transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1), transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tip-anchor:hover + .ds-tip, .ds-tip-anchor:focus-visible + .ds-tip { opacity: 1; transform: translateY(0); } .ds-tip strong { font-weight: 600; } .ds-tip__muted { color: var(--tip-muted, #cfc9bd); }"
     },
     {
       "name": "Toast",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "Inverted ink notice centred near the bottom edge, announced politely.",
+      "description": "Inverted ink notice centred 28px above the bottom edge, announced politely. A toast raised while a modal dialog is open shows in it.",
       "html": "<div class=\"ds-toast\" role=\"status\">Theme: follows your device</div>",
-      "css": ".ds-toast { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: inline-block; padding: 14px 20px; border-radius: 12px; background: var(--ink, #1f1d1a); color: var(--paper, #faf8f1); font-size: 0.875rem; box-shadow: var(--shadow-pop, 0 6px 18px rgba(31,29,26,0.14), 0 1px 3px rgba(31,29,26,0.08)); animation: ds-toast-in 180ms cubic-bezier(0.16, 1, 0.3, 1); } @keyframes ds-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }"
+      "css": ".ds-toast { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: inline-block; padding: 14px 20px; border-radius: 12px; background: var(--ink, #1f1d1a); color: var(--paper, #faf8f1); font-size: 0.875rem; box-shadow: var(--shadow-pop, 0 6px 18px rgba(31,29,26,0.14), 0 1px 3px rgba(31,29,26,0.08)); animation: ds-toast-in 180ms cubic-bezier(0.16, 1, 0.3, 1); } @keyframes ds-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }"
     },
     {
       "name": "Disclosure",
@@ -1820,7 +2050,7 @@
       "refersTo": "",
       "description": "A native details element: the summary carries the select chevron, turned -90deg when closed and upright when open (220ms); the content slides open and fades in (280ms / 220ms). The form variant is 0.9375rem, 600, ink.",
       "html": "<details class=\"ds-disc\"><summary>Show the numbers</summary><p>Flights by month, distance and time in the air for the period.</p></details>",
-      "css": ".ds-disc { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); interpolate-size: allow-keywords; max-width: 520px; color: var(--ink, #1f1d1a); } .ds-disc summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; list-style: none; font-size: 0.875rem; color: var(--ink-3, #6e685e); cursor: pointer; } .ds-disc summary::-webkit-details-marker { display: none; } .ds-disc summary::before { content: \"\"; width: 12px; height: 12px; background: var(--select-chevron, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23534e46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")) no-repeat center / 12px 12px; transform: rotate(-90deg); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-disc[open] summary::before { transform: rotate(0deg); } .ds-disc summary:hover { color: var(--ink, #1f1d1a); } .ds-disc summary:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; border-radius: 4px; } .ds-disc::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), content-visibility 280ms allow-discrete; } .ds-disc[open]::details-content { block-size: auto; opacity: 1; } .ds-disc p { margin: 8px 0 0; font-size: 0.9375rem; }"
+      "css": ".ds-disc { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); interpolate-size: allow-keywords; max-width: 520px; color: var(--ink, #1f1d1a); } .ds-disc summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; list-style: none; font-size: 0.875rem; color: var(--ink-3, #6e685e); cursor: pointer; } .ds-disc summary::-webkit-details-marker { display: none; } .ds-disc summary::before { content: \"\"; width: 12px; height: 12px; background: var(--select-chevron, url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23534e46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")) no-repeat center / 12px 12px; transform: rotate(-90deg); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-disc[open] summary::before { transform: rotate(0deg); } .ds-disc summary:hover { color: var(--ink, #1f1d1a); } .ds-disc summary:focus-visible { outline: 2px solid var(--focus, #b58a00); outline-offset: 2px; border-radius: 4px; } .ds-disc::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), content-visibility 280ms allow-discrete; } .ds-disc[open]::details-content { block-size: auto; opacity: 1; } .ds-disc p { margin: 8px 0 0; font-size: 0.9375rem; }"
     },
     {
       "name": "Note Bar",
@@ -1828,7 +2058,7 @@
       "refersTo": "note-bar",
       "description": "A full-width band under the masthead for something waiting on the user, such as spotting sessions to import. surface-low ground, 0.875rem text in ink-2, an icon, the sentence, then a quiet button for the action and a ghost Not now. Wraps on phones with the buttons under the text.",
       "html": "<div class=\"ds-note-bar\" role=\"status\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/></svg><span>3 sightings from your spotting session of 23 Oct 2026 at 10:00 are waiting. They are not in your log until you import them.</span><button class=\"ds-note-bar__action\">Review and import</button><button class=\"ds-note-bar__later\">Not now</button></div>",
-      "css": ".ds-note-bar { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; background: var(--surface-low, #f5f0e5); color: var(--ink-2, #4a463f); font-size: 0.875rem; } .ds-note-bar > span { flex: 1 1 320px; } .ds-note-bar .ds-icon { width: 16px; height: 16px; flex: none; } .ds-note-bar button { height: 32px; padding: 0 14px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; } .ds-note-bar__action { border: 1px solid var(--rule-strong, #b9b1a1); background: transparent; color: var(--ink, #1f1d1a); } .ds-note-bar__later { border: 0; background: transparent; color: var(--ink-2, #4a463f); }"
+      "css": ".ds-note-bar { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; background: var(--surface-low, #f5f0e5); color: var(--ink-2, #4a463f); font-size: 0.875rem; } .ds-note-bar > span { flex: 1 1 320px; } .ds-note-bar .ds-icon { width: 16px; height: 16px; flex: none; } .ds-note-bar button { height: 32px; padding: 0 14px; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; } .ds-note-bar__action { border: 1px solid var(--rule-strong, #b9b1a1); background: transparent; color: var(--ink, #1f1d1a); } .ds-note-bar__later { border: 0; background: transparent; color: var(--ink-2, #4a463f); }"
     },
     {
       "name": "Column Mapping",
@@ -1836,15 +2066,15 @@
       "refersTo": "column-mapping",
       "description": "The Import page's column step. Each column of a spreadsheet: its header at 650 over three sample values in ink-3, and a select of what it holds at the right. An unclear column takes a surface-low band with 12px corners and a line saying why. On phones the select drops under the name.",
       "html": "<ul class=\"ds-colmap\"><li class=\"ds-colmap__row\"><span class=\"ds-colmap__name\"><b>Tail number</b><small>N1001X · D-ABCD · G-ABCD</small></span><select class=\"ds-colmap__select\"><option>Registration</option></select></li><li class=\"ds-colmap__row is-unclear\"><span class=\"ds-colmap__name\"><b>Gate</b><small>12</small><small class=\"ds-colmap__why\">Unclear: departure gate is not part of sightings</small></span><select class=\"ds-colmap__select\"><option>Not used</option></select></li></ul>",
-      "css": ".ds-colmap { font-family: var(--sans, ui-sans-serif, system-ui, sans-serif); list-style: none; margin: 0; padding: 0; max-width: 720px; color: var(--ink, #1f1d1a); } .ds-colmap__row { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: center; gap: 8px 16px; padding: 10px 0; border-bottom: 1px solid var(--rule, #e2dccf); } .ds-colmap__row.is-unclear { margin: 4px -12px; padding: 10px 12px; border-bottom: 0; border-radius: 12px; background: var(--surface-low, #f5f0e5); } .ds-colmap__name { display: grid; min-width: 0; } .ds-colmap__name b { font-weight: 650; } .ds-colmap__name small { font-size: 0.8125rem; color: var(--ink-3, #7a7468); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-colmap__why { color: var(--ink-2, #4a463f) !important; white-space: normal !important; } .ds-colmap__select { height: 38px; border: 1px solid var(--rule-strong, #b9b1a1); border-radius: 8px; background: var(--field, #fffdf8); padding: 0 12px; font: inherit; font-size: 0.9375rem; }"
+      "css": ".ds-colmap { font-family: var(--sans, \"Source Sans 3 Variable\", ui-sans-serif, system-ui, sans-serif); list-style: none; margin: 0; padding: 0; max-width: 720px; color: var(--ink, #1f1d1a); } .ds-colmap__row { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: center; gap: 8px 16px; padding: 10px 0; border-bottom: 1px solid var(--rule, #e2dccf); } .ds-colmap__row.is-unclear { margin: 4px -12px; padding: 10px 12px; border-bottom: 0; border-radius: 12px; background: var(--surface-low, #f5f0e5); } .ds-colmap__name { display: grid; min-width: 0; } .ds-colmap__name b { font-weight: 650; } .ds-colmap__name small { font-size: 0.8125rem; color: var(--ink-3, #7a7468); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-colmap__why { color: var(--ink-2, #4a463f) !important; white-space: normal !important; } .ds-colmap__select { height: 38px; border: 1px solid var(--rule-strong, #b9b1a1); border-radius: 8px; background: var(--field, #fffdf8); padding: 0 12px; font: inherit; font-size: 0.9375rem; }"
     }
   ],
   "narrative": {
     "northStar": "The Written Logbook",
-    "overview": "Each view states its main point as one plain sentence with the figures inside it, then shows one subject at full size underneath: the period's map on Home, the period's routes on Flights, the route on a flight, the whole period on the globe at the head of Statistics. Supporting context (most recent, aircraft cards, month by month, the flight list) sits below in quiet sections divided by hairline rules. The world comes from the owner's own lab site and photo gallery: warm paper ground, one sans family, a narrow reading measure, hairlines between sections, and rounded photo cards with a tinted caption block.\n\nOn that ground sits a layer borrowed from Material You, deliberately not exact Material: its shapes (pill buttons, round icon buttons, large rounded containers), its tonal surfaces (a warm neutral palette at the page's hue) and its state layers. Material's colour roles are not borrowed: buttons stay ink and neutral, and gold and blue stay data only. The one non-data tint is a muted gold container that marks what is selected. This document describes the shipped web app (`apps/web`); the prototype in `prototype/` is the earlier reference and does not have the Material layer.\n\nColour is reserved for data. Flown is gold, spotted is blue, and everything else is paper, tonal surface and ink. The page is flat and calm; depth appears only on things that float above it (menus, tooltips and toasts). Controls are flat, as Material's icon buttons are, the globe's included. A linked card under the pointer changes shade; it does not rise. Density is moderate: generous vertical spacing between sections, compact rows inside lists, and tabular figures wherever numbers line up.\n\nThe system refuses the KPI-tile grid and the flight-tracker wall of panels. A statistic belongs in a sentence or a chart with its own counted-what subtitle, not in a box of its own.",
+    "overview": "Each view states its main point as one plain sentence with the figures inside it, then shows one subject at full size underneath: the period's map on Home, the period's routes on Flights, the route on a flight, the whole period on the globe at the head of Statistics. Supporting context (most recent, aircraft cards, month by month, the flight list) sits below in quiet sections divided by hairline rules. The world comes from the owner's own lab site and photo gallery: warm paper ground, one sans family, a narrow reading measure, hairlines between sections, and rounded photo cards with a tinted caption block.\n\nOn that ground sits a layer borrowed from Material You, deliberately not exact Material: its shapes (pill buttons, round icon buttons, large rounded containers), its tonal surfaces (a warm neutral palette at the page's hue) and its state layers. Material's colour roles are not borrowed: buttons stay ink and neutral, and gold and blue stay data only. The one non-data tint is a muted gold container that marks what is selected. This document describes the shipped web app (`apps/web`).\n\nColour is reserved for data. Flown is gold, spotted is blue, and everything else is paper, tonal surface and ink. The page is flat and calm; depth appears only on things that float above it (menus, tooltips and toasts). Controls are flat, as Material's icon buttons are, the globe's included. A linked card under the pointer changes shade; it does not rise. Density is moderate: generous vertical spacing between sections, compact rows inside lists, and tabular figures wherever numbers line up.\n\nThe system refuses the KPI-tile grid and the flight-tracker wall of panels. A statistic belongs in a sentence or a chart with its own counted-what subtitle, not in a box of its own.",
     "keyCharacteristics": [
       "Warm paper ground in light, warm near-black in dark; both follow the device by default.",
-      "One system sans for every role; display weight 650 with tight negative tracking.",
+      "One sans, Source Sans 3, for every role; display weight 650 with tight negative tracking.",
       "Two data inks, flown gold and spotted blue, and no other decorative colour.",
       "Lead sentences with phrases underlined in their data ink that point at the map or the aircraft.",
       "Tonal surfaces and hairline rules instead of outlined boxes; pill-shaped controls and large rounded containers.",
@@ -1870,7 +2100,7 @@
       },
       {
         "name": "The One Family Rule",
-        "body": "Sans-serif only, from the system stack. No serif, no webfont, no monospace. Contrast comes from weight (400, 500, 600, 650, 700) and size.",
+        "body": "Sans-serif only: Source Sans 3, with the system sans standing in, and for Chinese characters Source Han Sans, its counterpart for the script. No serif, no other webfont, no monospace. Contrast comes from weight (400, 500, 600, 650, 700) and size.",
         "section": "typography"
       },
       {
@@ -1880,7 +2110,7 @@
       },
       {
         "name": "The Dated Time Rule",
-        "body": "Every precise time is shown with its date and its UTC offset (for example \"Tue 4 Mar · UTC+1\"), in 24-hour local time of the airport, with a \"+1 day\" chip when the landing date differs. A clock time never appears alone.",
+        "body": "Every precise time is shown with its date and its UTC offset (for example \"Tue 4 Mar · UTC+1\"), in 24-hour local time of the airport, with a \"+1 day\" chip when the landing date differs. A clock time never appears alone. A photo's time also carries its year (\"14:18 Sat, 13 Sept 2025 · UTC−4\"): it is read in the viewer and its details, away from a page that gives the year, and a photo of another year would read as one of this year.",
         "section": "typography"
       },
       {
@@ -1916,16 +2146,16 @@
       "Do align multi-line list rows on their first baseline.",
       "Do separate sections with hairlines and space, and use the `surface-*` steps for raised areas.",
       "Do make everything you press a pill (chips excepted, at 8px), and show selection with `selected-container` and its `on-selected-container` text.",
-      "Do put every map and globe in a 28px rounded tonal container (24px on phones), with the \"Explore on a globe\" link in the legend of the Home and Flights maps and the Map / Globe switch on flight and airport pages."
+      "Do put every map and globe in a 28px rounded tonal container (24px on phones), with the \"Explore on a globe\" link in the legend of the Home and Flights maps and the Map / Globe switch on airport pages."
     ],
     "donts": [
-      "Don't use a serif, a webfont or a monospace face; the system sans covers every role.",
+      "Don't use a serif, a second webfont or a monospace face; Source Sans 3 covers every role.",
       "Don't add a third data colour or use the data inks as decoration; gold outside data is limited to focus, caret, text selection, the checkbox accent and the muted selection container.",
       "Don't fill a button, tab or navigation item with flown gold or spotted blue; buttons stay ink or neutral.",
       "Don't build KPI tiles or a wall of side panels; a figure belongs in a sentence or a chart.",
       "Don't show a clock time without its date, or a status by colour alone.",
       "Don't put shadows on anything resting on the page, and don't lift a card on hover; a linked card only changes shade.",
-      "Don't add small uppercase labels above headings; the wordmark is the only tracked capitals in the interface."
+      "Don't add small uppercase labels above headings or set tracked capitals anywhere."
     ]
   }
 }
