@@ -11,6 +11,9 @@ import {
   mergeAirframes,
   conflictsToShow,
   phasesOf,
+  pictureFor,
+  type PhotoOwner,
+  type ShownPicture,
   setPhases,
   settleOlder,
   reconcile,
@@ -182,6 +185,14 @@ export class AppData {
   /** A photo file's address when it is served as it is (a share link's); null here, where it is read from the storage (lib/photos.ts). */
   photoLink(_name: string): string | null {
     return null;
+  }
+
+  /**
+   * The picture a record shows (docs/25, "The aircraft's photo"). A share link's page takes its record's from the link's
+   * content, which holds it even when it is a photo of a record the link does not show (src/share/data.ts).
+   */
+  pictureFor(table: PhotoOwner, id: string, airframeId?: string | null): ShownPicture | null {
+    return pictureFor(this.store, table, id, airframeId);
   }
 
   private constructor(store: Store, ref: RefIndex, tabs: Tabs, connection: Connection | null, epoch: unknown, outbox: OutboxRecord[]) {

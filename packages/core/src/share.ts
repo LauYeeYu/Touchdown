@@ -7,6 +7,7 @@
 import { PRIVATE_FIELDS, TABLES, type TableName } from "./schema/tables.ts";
 import type { GrantedStamp } from "./stamps/granted.ts";
 import { PHOTO_NAME_RE, photoFileNames } from "./photos/names.ts";
+import { pictureIn, type PicturePhoto, type PictureRows, type ShownPicture } from "./photos/picture.ts";
 
 // Reading the log's files as this version does, for the server.
 export { SCHEMA_VERSION } from "./schema/tables.ts";
@@ -26,10 +27,13 @@ const OWNERS = ["airport_overrides", "operator_overrides", "aircraft_type_overri
  */
 export const SHARE_SETTINGS = ["distanceUnit", "codeDisplay", "modelNaming"] as const;
 
-/** The tables the server reads for each kind (docs/32, "What the server reads"). */
+/**
+ * The tables the server reads for each kind (docs/32, "What the server reads"). A flight's and a sighting's read the
+ * other records too, for the picture of their aircraft, which may be a photo of one of them.
+ */
 export const SHARE_TABLES: Record<ShareKind, readonly TableName[]> = {
-  flight: ["flights", "airframes", "photo_links", "photos", "tracks", "settings", ...OWNERS],
-  sighting: ["sightings", "sighting_phases", "sighting_tags", "photo_links", "photos", "airframes", "settings", ...OWNERS],
+  flight: ["flights", "sightings", "airframes", "photo_links", "photos", "tracks", "settings", ...OWNERS],
+  sighting: ["sightings", "flights", "sighting_phases", "sighting_tags", "photo_links", "photos", "airframes", "settings", ...OWNERS],
   aircraft: ["airframes", "registration_periods", "operator_periods", "flights", "sightings", "sighting_phases", "photos", "tracks", "settings", ...OWNERS],
   log: ["flights", "sightings", "sighting_phases", "sighting_tags", "photo_links", "photos", "airframes", "registration_periods", "operator_periods", "tracks", "settings", ...OWNERS],
 };
@@ -46,6 +50,12 @@ export interface ShareContent {
   /** The record is no longer in the log (deleted, or not found). */
   gone: boolean;
   tables: ShareTables;
+  /**
+   * A flight's or a sighting's link: the picture the app shows for its record (docs/25, "The aircraft's photo"), which
+   * may be a photo of another of its aircraft's records, or null for none. Only the file and its size are sent, nothing
+   * of the record it belongs to.
+   */
+  picture?: ShownPicture | null;
   /** A whole log's owner, by their account's name as they wrote it, for the page's title. The server adds it. */
   owner?: string;
   /** The stamps the site's owner gave a whole log's owner, shown with the others. The server adds them. */
@@ -75,7 +85,8 @@ const live = (rows: ShareRow[] | undefined) => (rows ?? []).filter((r) => !r.del
 /**
  * Pick a link's content out of the tables read for it. `tables` holds the rows of the kind's tables as stored, deleted
  * ones included; a table not given is taken as empty. Only the kind's tables are ever used, whatever else is given.
- * The records' own photos come with them, but for a whole log whose owner turned its photos off (docs/25, "Share links").
+ * The records' own photos come with them, but for a whole log whose owner turned its photos off (docs/25, "Share links"),
+ * and a flight's or a sighting's picture, which may be a photo of another of its aircraft's records.
  */
 export function shareContent(kind: ShareKind, subject: string | null, anchor: ShareAnchor | null, tables: ShareTables, opts: { photos?: boolean } = {}): ShareContent {
   const allowed = new Set<TableName>(SHARE_TABLES[kind]);
@@ -91,6 +102,13 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
   const settings = rows("settings")[0];
   if (settings) out.settings = [{ id: settings.id, ...Object.fromEntries(SHARE_SETTINGS.map((k) => [k, settings[k] ?? null])) }];
   const done = (shown: string | null, gone = false): ShareContent => ({ format: "touchdown-share", version: 1, kind, subject: shown, gone, tables: gone ? {} : out });
+  // The picture of a flight or a sighting, chosen from every record's photos as the app chooses it.
+  const picture = (table: "flights" | "sightings", r: ShareRow): ShownPicture | null => {
+    // The rows as stored: the log's own files, which hold the columns the picture reads.
+    const source = { photos: rows("photos"), flights: rows("flights"), sightings: rows("sightings"), flight: (id: string) => byId("flights", id), airframe: (id: string) => byId("airframes", id) } as unknown as PictureRows<PicturePhoto & ShareRow>;
+    const p = pictureIn(source, table, r.id as string, r.airframeId as string | null);
+    return p ? { file: p.file, width: (p.width as number | null) ?? null, height: (p.height as number | null) ?? null, preview: (p.preview as string | null) ?? null } : null;
+  };
 
   switch (kind) {
     case "flight": {
@@ -101,7 +119,7 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       put("photo_links", rows("photo_links").filter((p) => p.ownerTable === "flights" && p.ownerId === f.id));
       put("photos", rows("photos").filter((p) => p.ownerTable === "flights" && p.ownerId === f.id));
       put("tracks", rows("tracks").filter((t) => t.flightId === f.id));
-      return done(subject);
+      return { ...done(subject), picture: picture("flights", f) };
     }
     case "sighting": {
       const s = byId("sightings", subject);
@@ -112,7 +130,7 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
       put("photo_links", rows("photo_links").filter((p) => p.ownerTable === "sightings" && p.ownerId === s.id));
       put("photos", rows("photos").filter((p) => p.ownerTable === "sightings" && p.ownerId === s.id));
       put("airframes", [byId("airframes", s.airframeId)].filter((r): r is ShareRow => !!r));
-      return done(subject);
+      return { ...done(subject), picture: picture("sightings", s) };
     }
     case "aircraft": {
       let a = byId("airframes", subject);
@@ -158,11 +176,12 @@ export function shareContent(kind: ShareKind, subject: string | null, anchor: Sh
 }
 
 /**
- * The photo files a link may send (docs/25, "Share links"): every file of each photo in its content, and no other.
+ * The photo files a link may send (docs/25, "Share links"): every file of each photo in its content and of its record's
+ * picture, and no other.
  */
 export function sharePhotos(content: ShareContent): Set<string> {
   const out = new Set<string>();
-  for (const p of content.tables.photos ?? []) if (typeof p.file === "string" && PHOTO_NAME_RE.test(p.file)) for (const n of photoFileNames(p.file)) out.add(n);
+  for (const file of [...(content.tables.photos ?? []).map((p) => p.file), content.picture?.file]) if (typeof file === "string" && PHOTO_NAME_RE.test(file)) for (const n of photoFileNames(file)) out.add(n);
   return out;
 }
 

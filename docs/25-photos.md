@@ -193,7 +193,7 @@ Choosing (core `setPicture`, `pictureChoices`, `pictureFor`, `aircraftPicture`):
 | Photos coming in | `touchdown photos` asks, or takes `--picture PHOTO`; the Import page's review and `touchdown review` (also `--picture PHOTO`) choose too ([`touchdown photos DIR…`](#touchdown-photos-dir), [The review](#the-review)). |
 | The command line | `touchdown photos picture PHOTO [REF]` (REF an aircraft, a flight, or a sighting for its aircraft; without it, the one aircraft on the photo) and `touchdown photos picture --clear REF`, written to the inbox as a `picture` change for a review. `photos list REF` names the photo each shows, and why. |
 
-A share link carries the photos of the records it shows, so a flight's link without photos of its own shows planespotters.net's picture, as before (Q-PHOTO-SHARE-PICTURE).
+A flight's or a sighting's share link shows the picture the app shows for its record, also when it is a photo of another of the aircraft's records ([Share links](#share-links)).
 
 ## Missing photos
 
@@ -205,8 +205,9 @@ Built. A sighting is without a photo when it has none of the user's own and no l
 
 Built:
 - **Content.** A link's content includes the photo rows of the records it shows: a flight's or a sighting's own, an aircraft's flights' and sightings', and every record's on a whole log's link while its photos are on (core `shareContent`). The server reads `photos` for every kind ([32](32-modes-and-sharing.md), "What the server reads").
+- **The record's picture.** A flight's or a sighting's link also carries the picture the app shows for its record (`picture`), chosen as the app chooses it ([The aircraft's photo](#the-aircrafts-photo), core `pictureIn`, shared by the app and the server). It may be a photo of another of the aircraft's flights or sightings, which the link does not show: only its file, its size and its blurred preview are sent, nothing of that record. To find it the server reads the log's flights and sightings for both kinds. An aircraft's link and a whole log's carry the records themselves, so their pages choose it from the photos they hold.
 - **The option.** A whole log's link shows its photos unless the owner turns them off in Share ("Show your photos on the link"); the server keeps the choice with the link (`shares.photos`).
-- **The files.** `GET /p/<id>/photos/<file>`, part of the link's content as its tracks are, and nothing else: the server sends a file only when a photo row in the link's content names it (core `sharePhotos`), reads it from the owner's storage with the owner's key, and passes it through without changing it, so the export keeps its metadata. A name not in the content answers as one that does not exist. `Cache-Control: public, max-age=31536000, immutable`, and the files are kept in Cloudflare's cache in each data centre, so a photo is read from the storage about once per data centre. What a link may send is kept a minute in each instance, so a page of thumbnails reads the log once.
+- **The files.** `GET /p/<id>/photos/<file>`, part of the link's content as its tracks are, and nothing else: the server sends a file only when a photo row in the link's content names it, or its record's picture (core `sharePhotos`), reads it from the owner's storage with the owner's key, and passes it through without changing it, so the export keeps its metadata. A name not in the content answers as one that does not exist. `Cache-Control: public, max-age=31536000, immutable`, and the files are kept in Cloudflare's cache in each data centre, so a photo is read from the storage about once per data centre. What a link may send is kept a minute in each instance, so a page of thumbnails reads the log once.
 - **Limits.** Photos have their own allowance per address, 600 a minute, beside the 120 for the rest of `/p/`. Each photo shown is one request to the Worker, against the free plan's 100,000 a day; the visitor's browser keeps it, so a second visit costs nothing. The Workers Paid plan (10 million requests a month) if needed. A request makes 2 or 3 calls (the Drive access, usually cached, and the file), far under 50.
 - **Private mode** has no links, so its photos never pass through the server.
 
@@ -222,7 +223,7 @@ Decided, built: a backup holds the photos' rows, and a downloaded backup their f
 
 ## Privacy
 
-Built, in `PRIVACY.md`: the photos are in the user's storage. The export is kept as it is, with its metadata, the place it was taken included when the file has one, and a link sends it as it is; the copies carry none. Touchdown's server only passes a shared record's photos to someone who opens its link, and Cloudflare's cache keeps them for a time. A photo is sent to the agent only when the user allows it, as a copy without metadata.
+Built, in `PRIVACY.md`: the photos are in the user's storage. The export is kept as it is, with its metadata, the place it was taken included when the file has one, and a link sends it as it is; the copies carry none. Touchdown's server only passes a shared record's photos, and the photo of its aircraft that a flight's or a sighting's link shows, to someone who opens its link, and Cloudflare's cache keeps them for a time. A photo is sent to the agent only when the user allows it, as a copy without metadata.
 
 ## Build order
 

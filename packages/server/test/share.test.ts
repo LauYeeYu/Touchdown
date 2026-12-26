@@ -471,9 +471,18 @@ describe("opening a share link", () => {
       const r = await open(t.s, `/p/${link.id}/${path}`);
       expect([path, r.status]).toEqual([path, 404]);
     }
-    // A link to another thing never sends this sighting's photo.
+    // A flight's link sends the aircraft's photo it shows, the sighting's as the newest, and none of its other photos.
     const flightLink = (await make(t, { kind: "flight", subject: t.shared.id })).json;
-    expect((await open(t.s, `/p/${flightLink.id}/photos/${shown}.jpg`)).status).toBe(404);
+    const flight = (await open(t.s, `/p/${flightLink.id}/content`)).json as { tables: { photos?: unknown[]; sightings?: unknown[] }; picture?: { file: string } | null };
+    expect([flight.tables.photos, flight.tables.sightings, flight.picture?.file]).toEqual([[], undefined, shown]);
+    expect((await open(t.s, `/p/${flightLink.id}/photos/${shown}-2048.jpg`)).status).toBe(200);
+    expect((await open(t.s, `/p/${flightLink.id}/photos/${other}.jpg`)).status).toBe(404);
+    // A link to another aircraft's flight never sends it.
+    const elsewhere = saveFlight(t.store, ref, { scheduledDate: "2026-06-02", flightNumber: "XY403", fromRaw: "EGLL", toRaw: "LFPG", registrationRaw: "G-ZZSD", typeCode: "A320" }).row;
+    writeLog(t.drive, t.store);
+    const elsewhereLink = (await make(t, { kind: "flight", subject: elsewhere.id })).json;
+    expect(((await open(t.s, `/p/${elsewhereLink.id}/content`)).json as { picture?: unknown }).picture).toBeNull();
+    expect((await open(t.s, `/p/${elsewhereLink.id}/photos/${shown}.jpg`)).status).toBe(404);
   });
 
   it("shows a whole log's photos unless its owner turns them off", async () => {

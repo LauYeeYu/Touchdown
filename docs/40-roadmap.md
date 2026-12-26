@@ -112,7 +112,7 @@ Built outside the phases: the aircraft types pages ([31](31-ui.md), "Aircraft ty
   - A full storage, Google Drive's or a local directory's, opens the dialog at the first refused write, keeps every edit in the browser and sends them after Try again once there is space (scripted test with a backend that refuses writes).
   - Exporting the same photos again adds no second copy (the same export is known by its name, and the same file name taken at the same moment), and an edited photo replaces its files.
   - A log with thousands of photos opens and syncs as fast as without them: sync never lists `photos/` (test).
-  - A link sends only the photos of the records it shows, a whole log's link none once its photos are off, and a file not named by its content gets the same "not found" as a guessed one (tests over every kind).
+  - A link sends only the photos of the records it shows and a flight's or a sighting's picture, a whole log's link none once its photos are off, and a file not named by its content gets the same "not found" as a guessed one (tests over every kind).
   - The copies carry no metadata, the export keeps what the photo software wrote (the user's choice), and no photo reaches the agent unless the user allowed it.
   - Daily backups hold the photos' rows, not their files. A downloaded backup holds the files too when asked ("Include the photo files", `touchdown backup --photos`).
 - Status: built, but for an edited photo replacing its files and the proposed parts of [25](25-photos.md)'s step 7 (a thumbnail in the Spotting list, a flight's own photos, removing a removed photo's files later, the photos' total in Settings).

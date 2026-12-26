@@ -31,8 +31,10 @@ export function SightingView() {
   const photos = store.all("photo_links").filter((p) => p.ownerTable === "sightings" && p.ownerId === s.id && p.url);
   const day = s.seenOn ? dateOnly(s.seenOn, { day: "numeric", month: "long", year: "numeric" }) : null;
   const reg = s.registration ?? s.registrationRaw ?? "";
-  // The owner's own photos of this sighting, which the link carries (docs/25, "Share links").
+  // The owner's own photos of this sighting, which the link carries (docs/25, "Share links"), and the picture it shows,
+  // which may be one of the aircraft's other photos.
   const own = photosOf(store, "sightings", s.id);
+  const picture = app.pictureFor("sightings", s.id, s.airframeId);
 
   return (
     <div className="page">
@@ -71,14 +73,14 @@ export function SightingView() {
         </div>
         {!livery && (
           <figure className="aircraft-hero__photo card">
-            <Photo reg={reg} own={own[0]} alt={`${reg}, ${typeText}`} />
+            <Photo reg={reg} own={picture} alt={`${reg}, ${typeText}`} />
             <figcaption className="card__body">
-              <Credit reg={reg} own={own[0]} />
+              <Credit reg={reg} own={picture} />
             </figcaption>
           </figure>
         )}
       </div>
-      {livery && <LiveryBand names={[livery]} reg={reg || null} own={own[0]} alt={`${reg}, ${typeText}`} about={typeText} facts={[{ label: t("share.sighting.photographedIn"), value: photographedIn([s.seenOn]) }]} />}
+      {livery && <LiveryBand names={[livery]} reg={reg || null} own={picture} alt={`${reg}, ${typeText}`} about={typeText} facts={[{ label: t("share.sighting.photographedIn"), value: photographedIn([s.seenOn]) }]} />}
       {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} />}
 
       <section className="section">

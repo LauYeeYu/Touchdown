@@ -2,7 +2,7 @@
 // they point to, never a private value, a deleted entry, a sync column or import bookkeeping, whatever the log holds.
 
 import { describe, expect, it } from "vitest";
-import { addPhotos, isPrivateTable, mergeAirframes, saveFlight, saveSighting, SHARE_KINDS, SHARE_TABLES, shareContent, sharePhotos, shareTracks, TABLES, updateSettings, type ShareTables, type Store, type TableName } from "../src/index.ts";
+import { addPhotos, isPrivateTable, pictureFor, setPicture, mergeAirframes, saveFlight, saveSighting, SHARE_KINDS, SHARE_TABLES, shareContent, sharePhotos, shareTracks, TABLES, updateSettings, type ShareTables, type Store, type TableName } from "../src/index.ts";
 import { newStore, ref } from "./fixtures.ts";
 
 // Made-up private values: none may appear in any link's content.
@@ -47,6 +47,44 @@ describe("a share link's photos", () => {
     expect(files("log", null, { photos: false })).toEqual([]);
     const sent = sharePhotos(shareContent("sighting", sighting.id, null, everything(store)));
     expect([...sent].sort()).toEqual([`${b}-2048.jpg`, `${b}-480.jpg`, `${b}.jpg`]);
+  });
+});
+
+describe("a share link's picture", () => {
+  it("is the picture the app shows for a flight or a sighting, a photo of another record of its aircraft included", () => {
+    const { store, shared, other, sighting } = log();
+    const [a, b, c] = ["a", "b", "c"].map((x) => x.repeat(32)) as [string, string, string];
+    const picture = (kind: "flight" | "sighting", id: string) => shareContent(kind, id, null, everything(store)).picture;
+    // No photos yet: none, and the page shows planespotters.net's.
+    expect(picture("flight", shared.id)).toBeNull();
+
+    // The sighting's photo is the aircraft's, so the flights show it, with no row of the sighting it belongs to.
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: sighting.id, file: b, width: 6000, height: 4000, preview: "data:image/jpeg;base64,AAAA", source: "IMG_0002.jpg", takenAt: "2026-05-01T10:12+01:00" }]);
+    const c1 = shareContent("flight", shared.id, null, everything(store));
+    expect(c1.picture).toEqual({ file: b, width: 6000, height: 4000, preview: "data:image/jpeg;base64,AAAA" });
+    expect([c1.tables.photos, c1.tables.sightings]).toEqual([[], undefined]);
+    expect(JSON.stringify(c1)).not.toContain(sighting.id);
+    expect(JSON.stringify(c1)).not.toContain("IMG_0002");
+    expect([...sharePhotos(c1)].sort()).toEqual([`${b}-2048.jpg`, `${b}-480.jpg`, `${b}.jpg`]);
+
+    // A flight's own photo comes first, and a photo chosen for it before that.
+    addPhotos(store, [{ ownerTable: "flights", ownerId: shared.id, file: a }]);
+    expect(picture("flight", shared.id)?.file).toBe(a);
+    expect(setPicture(store, "flights", shared.id, b)).toBe(true);
+    expect(picture("flight", shared.id)?.file).toBe(b);
+
+    // A sighting without a photo shows its aircraft's, chosen here from a flight's.
+    const bare = saveSighting(store, ref, { seenOn: "2026-06-01", airportRaw: "EGLL", registrationRaw: "G-ZZSA", typeCode: "A359" }).row;
+    addPhotos(store, [{ ownerTable: "flights", ownerId: other.id, file: c }]);
+    expect(setPicture(store, "airframes", store.get("flights", other.id)!.airframeId!, c)).toBe(true);
+    expect(picture("sighting", bare.id)?.file).toBe(c);
+
+    // Always the one the app shows.
+    for (const f of [shared, other]) expect(picture("flight", f.id)?.file).toBe(pictureFor(store, "flights", f.id, store.get("flights", f.id)!.airframeId)?.file);
+    for (const x of [sighting, bare]) expect(picture("sighting", x.id)?.file).toBe(pictureFor(store, "sightings", x.id, store.get("sightings", x.id)!.airframeId)?.file);
+    // An aircraft's link and a whole log's carry the records themselves, and so no picture of their own.
+    expect(shareContent("aircraft", store.get("flights", shared.id)!.airframeId!, null, everything(store)).picture).toBeUndefined();
+    expect(shareContent("log", null, null, everything(store), { photos: false }).picture).toBeUndefined();
   });
 });
 

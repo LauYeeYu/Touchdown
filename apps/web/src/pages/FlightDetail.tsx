@@ -6,7 +6,7 @@ import { sentenceGap, t } from "@touchdown/i18n";
 import { Link, useReachable } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
 import { extensionPercent, routeExtension } from "@touchdown/core/view";
-import { airportName, cityName, completingFlights, divertedOrBack, turnedBack, daysBetween, fitTrackFile, flightAirport, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, pictureFor, type RefIndex } from "@touchdown/core";
+import { airportName, cityName, completingFlights, divertedOrBack, turnedBack, daysBetween, fitTrackFile, flightAirport, flightDay, flightName, greatCircleKm, guessSeatPosition, liveryName, parseDateTime, privateOf, readTrackFile, sameLivery, toUtcIso, trackChangeFor, trackFileName, trackKml, type Airport, type Flight, type InboxChange, type RefIndex } from "@touchdown/core";
 import { download } from "../lib/download.ts";
 import { useApp } from "../data/context.tsx";
 import { sortedFlights } from "../lib/views.ts";
@@ -107,7 +107,7 @@ export function FlightDetail() {
   const day = v.day;
   // A special livery takes the stage: the band under the sentence shows the aircraft's photo, so its card does not.
   const livery = f.specialLivery?.trim() ? liveryName(f.specialLivery) : null;
-  const picture = pictureFor(store, "flights", f.id, f.airframeId);
+  const picture = app.pictureFor("flights", f.id, f.airframeId);
   // The aircraft's card needs one of these to show: a registration, the aircraft's record or a photo of the flight.
   // A planned flight often has none yet, so the page leaves the card out and lists the type with the seat.
   const hasCard = Boolean(f.registration || airframe || picture);
@@ -563,7 +563,7 @@ export function FlightDetail() {
         <LiveryBand
           names={[livery]}
           reg={f.registration}
-          own={pictureFor(store, "flights", f.id, f.airframeId)}
+          own={picture}
           alt={t("flights.detail.livery.alt", { registered: f.registration ? "yes" : "no", reg: f.registration ?? "", type: typeText })}
           linked={!!(airframe && f.registration)}
           about={

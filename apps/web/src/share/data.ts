@@ -2,7 +2,7 @@
 // sent, in a store of their own, behind the part of the app's data the pages read. Nothing here writes: the pages
 // leave out what changes the log when `readOnly` is set, and the store is never saved or synced.
 
-import { logNeedsMoreAirports, phasesOf, refOverridesOf, RefIndex, settingsOf, Store, tagsOf, type Finding, type Row, type Settings, type TableName } from "@touchdown/core";
+import { logNeedsMoreAirports, phasesOf, pictureFor, refOverridesOf, RefIndex, settingsOf, Store, tagsOf, type Finding, type PhotoOwner, type Row, type Settings, type ShownPicture, type TableName } from "@touchdown/core";
 import type { GrantedStamp, ShareContent } from "@touchdown/core/share";
 import { t } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
@@ -172,6 +172,17 @@ export class ShareData {
   /** A photo of the link's records, from the link itself (docs/25, "Share links"). */
   photoLink(name: string): string {
     return `/p/${encodeURIComponent(this.id)}/photos/${name}`;
+  }
+
+  /**
+   * A record's picture. A flight's or a sighting's link sends its record's (docs/25, "Share links"), which may be a
+   * photo of another of the aircraft's records, not in the link: the others are chosen from the link's own photos.
+   */
+  pictureFor(table: PhotoOwner, id: string, airframeId?: string | null): ShownPicture | null {
+    const { kind, subject, picture } = this.content;
+    const own = kind === "flight" ? "flights" : kind === "sighting" ? "sightings" : null;
+    if (picture !== undefined && table === own && id === subject) return picture;
+    return pictureFor(this.store, table, id, airframeId);
   }
 
   settings(): Settings {
