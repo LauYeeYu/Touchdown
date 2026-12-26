@@ -203,7 +203,7 @@ Decided (G13). Stamps mark things done in the log: a 747 flown, an aircraft phot
 
 | Stamp | Earned by | Ink |
 |---|---|---|
-| Red-eye | A flight that takes off between 21:00 and 01:59, at the departure's time or at the arrival's (a flight east across the Atlantic leaves in the afternoon, late in the evening in Europe), and lands before 10:00 at the arrival's, at least 3 hours and less than 10 hours later (`redEye` in core). | flown |
+| Red-eye | A flight that takes off between 21:00 and 01:59, at the departure's time or at the arrival's (a flight east across the Atlantic leaves in the afternoon, late in the evening in Europe), and lands before 10:00 at the arrival's, at least 3 hours and less than 10 hours later (from 10 hours its page calls it long-haul). Its page calls it "A red-eye flight" (`redEye` in core, used by both). | flown |
 | New Year in the air | A flight in the air at midnight on 1 January at its departure or its arrival airport's time. | flown |
 | Plan B | A flight that diverted to another airport than the one it was going to. | flown |
 | Back to square one | A flight that turned back to the airport it left ([10](10-domain-model.md), "Diversions"), with the whole journey still ahead. The emblem is an aircraft at the end of its track, out and round, heading back down to where it left. | flown |
