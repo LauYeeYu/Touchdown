@@ -10,6 +10,7 @@
     "./airfields": "./src/airfields.ts",
     "./runways": "./src/runways.ts",
     "./airport-maps": "./src/airportMaps.ts",
+    "./airport-map-files": "./src/airportMapFiles.ts",
     "./typeinfo": "./src/typeinfo.ts",
     "./data/*": "./data/*"
   },

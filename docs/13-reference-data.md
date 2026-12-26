@@ -81,7 +81,7 @@ Built. A flight's globe, zoomed in on an airport, draws its runways under the tr
 | Columns | `airportId`, each end's designator and position (`leIdent`, `leLat`, `leLon`, `heIdent`, `heLat`, `heLon`), `widthFt` (null when unknown). |
 | Earlier sites | The runways of an airport's earlier site or of a closed airport (above, "Airport history") that OurAirports keeps as a closed airport, closed ones included, where they were, under the airport's id: Kai Tak's, Baita's, Berlin Tegel's. |
 | Left out | A runway whose middle lies over 10 km from its airport's position, or its earlier site's, as the longest runways are about 5.5 km: OurAirports places a handful far away (one 1,349 km). |
-| In the app | Loaded only when a flight's globe is first zoomed in on an airport, or an airport's page opens (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. |
+| In the app | Loaded only when a flight's globe is first zoomed in on an airport, or an airport's page opens (`@touchdown/refdata/runways`, 0.7 MB, 250 KB compressed), then kept for the session. The share page loads it the same way. `touchdown airport` reads it too. |
 
 ### Airport maps
 

@@ -541,6 +541,9 @@ export interface MessageArgs {
   "cliRead.column.flown": {};
   "cliRead.column.seen": {};
   "cliRead.column.last": {};
+  "cliRead.column.runway": {};
+  "cliRead.column.length": {};
+  "cliRead.column.width": {};
   "cliRead.column.photos": {};
   "cliRead.column.noPhoto": {};
   "cliRead.dimension.none": { id: "text"; ids: "text" };
@@ -677,6 +680,8 @@ export interface MessageArgs {
   "cliRead.airport.spotted": { count: "text" };
   "cliRead.airport.transit": {};
   "cliRead.airport.flew": { count: "number" };
+  "cliRead.airport.runways": { count: "text" };
+  "cliRead.airport.buildings": { kind: "choice"; names: "text" };
   "cliRead.issues.help": {};
   "cliRead.issues.option.severity": {};
   "cliRead.issues.option.rule": {};

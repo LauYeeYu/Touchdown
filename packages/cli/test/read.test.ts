@@ -113,6 +113,10 @@ describe("reading the log from the command line", () => {
     const bos = (await run(airportCommand, "BOS", "--year", "all", "--json")).json();
     expect(bos).toMatchObject({ departures: 1, landings: 1, transits: 0 });
     expect(bos.spotted.map((s: { registration: string }) => s.registration).sort()).toEqual(["N9001Z", "N9002Z"]);
+    // Its runways and terminals, from the reference data, as the page's layout gives them.
+    expect(bos.runways.map((r: { name: string }) => r.name)).toContain("04R/22L");
+    expect(bos.runways.every((r: { lengthM: number }) => r.lengthM > 500)).toBe(true);
+    expect(bos.terminals).toContain("Terminal A");
     expect(await run(airportCommand, "EDDF", "--year", "all")).toMatchObject({ code: 1 });
   });
 

@@ -1,8 +1,11 @@
 // `touchdown airport CODE` (docs/34, "Reading"): an airport's page: how often the user left from it, landed at it
-// and changed planes there, the flights, and the aircraft photographed there.
+// and changed planes there, the flights, the aircraft photographed there, and its runways and passenger buildings,
+// which the page's globe draws (docs/31, "Airports").
 
 import { cityName, flightName, todayIn } from "@touchdown/core";
-import { airlineLabel, airportSummary, airportWithCode, countryName, earlierSiteLines, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
+import { airlineLabel, airportLayout, airportSummary, airportWithCode, countryName, earlierSiteLines, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
+import { readAirportParts } from "@touchdown/refdata/airport-map-files";
+import { loadRunways } from "@touchdown/refdata/runways";
 import { list, t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, duration, flightJson, statusMark } from "./shape.ts";
 import { argsOrHelp, fail, findAirport, openOrFail, optionLines, periodOf, plain, printJson, readFrom, readOptions, section, table, usage, EXIT } from "./read.ts";
@@ -34,6 +37,7 @@ export async function airportCommand(args: string[]) {
   const dep = s.visits.departures.length;
   const land = s.visits.landings.length;
   const trans = s.visits.transits.length;
+  const layout = airportLayout(log.ref, ap.id, await loadRunways(), readAirportParts(ap.id, ap), log.unit);
 
   if (json)
     return printJson({
@@ -51,6 +55,10 @@ export async function airportCommand(args: string[]) {
       mostFlownWith: s.topOther ? { airport: airportJson(log, s.topOther[0], null), flights: s.topOther[1] } : null,
       flights: [...s.here].reverse().map((v) => ({ ...flightJson(log, v), transit: s.transitIds.has(v.f.id) })),
       spotted: s.spotted.map((x) => ({ aircraftId: x.airframeId, registration: x.registration, typeCode: x.typeCode, type: aircraftLabel(log, x.typeCode, null) || null, airline: x.operatorId ? airlineLabel(x.operatorId, log.ref) : x.operatorRaw, sightings: x.count, days: x.days.size, last: x.last, flownOn: x.airframeId ? (s.flownOn.get(x.airframeId) ?? 0) : 0 })),
+      runways: layout.runways.map((r) => ({ name: r.name, lengthM: r.lengthM, widthM: r.widthM })),
+      terminals: layout.terminals,
+      satellites: layout.satellites,
+      piers: layout.piers,
     });
 
   const name = shortAirport(ap.id, log.ref);
@@ -82,5 +90,12 @@ export async function airportCommand(args: string[]) {
     const head = [{ head: t("cliRead.column.registration") }, { head: t("cliRead.column.aircraft"), flex: true }, { head: t("cliRead.column.airline") }, { head: t("cliRead.column.seen"), align: "right" as const }, { head: t("cliRead.column.last") }, { head: "" }];
     for (const line of section(t("cliRead.airport.spotted", { count: s.spotted.length }), table(head, rows))) console.log(line);
   }
+  if (layout.runways.length) {
+    const head = [{ head: t("cliRead.column.runway") }, { head: t("cliRead.column.length"), align: "right" as const }, { head: t("cliRead.column.width"), align: "right" as const }];
+    for (const line of section(t("cliRead.airport.runways", { count: layout.runways.length }), table(head, layout.runways.map((r) => [r.name, r.length, r.width ?? ""])))) console.log(line);
+  }
+  const buildings = [["terminal", layout.terminals], ["satellite", layout.satellites], ["pier", layout.piers]] as const;
+  if (buildings.some(([, names]) => names.length)) console.log("");
+  for (const [kind, names] of buildings) if (names.length) console.log(t("cliRead.airport.buildings", { kind, names: list(names) }));
   console.log(dim(`\n${readFrom(log)}`));
 }
