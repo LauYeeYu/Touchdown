@@ -15,7 +15,7 @@ import { AIRLINER_MARKER, gapTip, MARKER_DISC, pointOnTrack, sampleAt, sampleTip
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
-import { closeFrame, mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
+import { closeFrame, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
 import { eased } from "../lib/motion.ts";
 import { loadRunways, type PlacedRunway } from "../lib/runways.ts";
 import { airportPartsNear } from "../lib/airportMaps.ts";
@@ -23,6 +23,8 @@ import { drawAirports, type GroundLabel } from "./globeAirports.ts";
 
 /** While tracks load, a great circle waiting for its flight's track is drawn this much fainter, as on the flat maps. */
 const PENDING_ALPHA = 0.45;
+/** No airport to frame: one array, so a globe without one does not refit on every render. */
+const NO_FRAME: LonLat[] = [];
 
 type LonLat = [number, number];
 
@@ -59,6 +61,11 @@ interface Props {
    * a short flight's too, rather than stopping when the globe fills the stage (docs/31, "Globe").
    */
   closeUp?: boolean;
+  /**
+   * An airport's layout (docs/31, "Airports"): the first view frames these points, its grounds or its runways, as large
+   * as the stage holds, and the globe zooms on to a metre a pixel, as a flight's does with its track.
+   */
+  frame?: LonLat[];
   /**
    * In a page, a finger scrolls the page unless it lands on the track, as a flight's flat map did, and two fingers turn
    * and zoom the globe. Expanded, one finger turns it again (docs/31, "Globe").
@@ -224,7 +231,7 @@ function zoomAbout(st: View, factor: number, x = st.width / 2, y = st.height / 2
   }
 }
 
-export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, fingerScrolls = false }, handle) {
+export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, frame = NO_FRAME, fingerScrolls = false }, handle) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({
@@ -253,20 +260,22 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
   const runways = useRef<{ asked: boolean; all: PlacedRunway[] | null }>({ asked: false, all: null });
   const one = flights.length === 1 ? flights[0]! : null;
   if (gapsFor.current.samples !== samples) gapsFor.current = { samples, gaps: one && samples.length > 1 ? trackGaps(samples, one.from, one.to, one.fromCode, one.toCode) : [] };
-  // A flight's recorded positions let the globe zoom on to its taxiing. Without them it comes back within the usual zoom.
-  if (state.current.deep !== samples.length > 1) {
-    state.current.deep = samples.length > 1;
+  // A flight's recorded positions let the globe zoom on to its taxiing, and an airport's layout on to its gates.
+  // Without them it comes back within the usual zoom.
+  const deep = samples.length > 1 || frame.length > 0;
+  if (state.current.deep !== deep) {
+    state.current.deep = deep;
     state.current.scale = within(state.current, state.current.scale);
     state.current.dirty = true;
   }
   const loading = useContext(TrackLoading);
-  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, fingerScrolls });
-  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, fingerScrolls };
+  const data = useRef({ flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, frame, fingerScrolls });
+  data.current = { flights, spots, onFlightClick, onAirportClick, contained, greatCircles, samples, takeoff, marker, airportMark, onAirportMaps, gaps: gapsFor.current.gaps, loading, closeUp, frame, fingerScrolls };
 
   const fit = () => {
     const st = state.current;
-    const { flights, spots } = data.current;
-    const pts = [...flights.flatMap(routePoints), ...spots.map((s) => s.at)];
+    const { flights, spots, frame } = data.current;
+    const pts = frame.length ? frame : [...flights.flatMap(routePoints), ...spots.map((s) => s.at)];
     const min = Math.min(st.width, st.height);
     if (!pts.length || !min) {
       st.fitRot = [0, -20];
@@ -282,7 +291,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       st.fitScale = maxD >= Math.PI / 2 - 0.05 ? whole : Math.min(edge, Math.max(whole, ((min / 2) * 0.82) / Math.sin(Math.max(maxD, 0.05))));
       // A flight's own globe frames it as large as the stage holds, however short it is. The zoom is still measured
       // from fitScale, so the land fades and the zoom stops where they do on every globe.
-      const close = data.current.closeUp && maxD < Math.PI / 2 - 0.05 ? closeFrame(pts, st.width, st.height, c) : null;
+      const close = frame.length ? closeFrame(pts, st.width, st.height, c, LAYOUT_MIN) : data.current.closeUp && maxD < Math.PI / 2 - 0.05 ? closeFrame(pts, st.width, st.height, c) : null;
       if (close && close.scale > st.fitScale) {
         st.fitRot = close.rot;
         st.homeScale = close.scale;
@@ -707,7 +716,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
   }, [loading]);
 
   // New data: redraw; refit when the set of marks changes.
-  const key = flights.map((f) => f.id).join(",") + "|" + spots.map((s) => s.code).join(",");
+  const key = flights.map((f) => f.id).join(",") + "|" + spots.map((s) => s.code).join(",") + "|" + frame.length + " " + (frame[0]?.join(" ") ?? "");
   useEffect(() => {
     if (state.current.width) fit();
     // eslint-disable-next-line react-hooks/exhaustive-deps

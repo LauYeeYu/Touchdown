@@ -84,13 +84,15 @@ export function mapAlpha(zoom: number): number {
 export const CLOSE_INSET = { x: 64, y: 56 };
 /** The least a flight's globe frames, from the middle to the nearer edge of the room, in radians: about 30 km, so one airport is not a blur of runways. */
 export const CLOSE_MIN = 0.005;
+/** The least an airport's layout frames, in radians: about 1 km, so an airfield's one short runway still has its surroundings. */
+export const LAYOUT_MIN = 0.00016;
 
 /**
- * A flight's first view (docs/31, "Globe"): the turn and scale that show its points as large as the stage holds,
- * centred on their extent as the globe shows it, a short flight's too. The points are within a quarter of the globe
- * from `centre`, their middle.
+ * A flight's first view (docs/31, "Globe"), or an airport's layout's: the turn and scale that show its points as large
+ * as the stage holds, centred on their extent as the globe shows it, a short flight's too, and no nearer than `least`
+ * from the middle to the room's nearer edge. The points are within a quarter of the globe from `centre`, their middle.
  */
-export function closeFrame(points: LonLat[], width: number, height: number, centre: LonLat): { rot: [number, number]; scale: number } {
+export function closeFrame(points: LonLat[], width: number, height: number, centre: LonLat, least = CLOSE_MIN): { rot: [number, number]; scale: number } {
   let rot: [number, number] = [-centre[0], -centre[1]];
   let half: [number, number] = [0, 0];
   // Twice: the extent seen from the points' middle, then from the middle of that extent, which a lopsided track moves.
@@ -110,5 +112,5 @@ export function closeFrame(points: LonLat[], width: number, height: number, cent
   // The room from the middle to each edge, the insets taken off, but at least a quarter of the stage.
   const room: [number, number] = [Math.max(width / 4, width / 2 - CLOSE_INSET.x), Math.max(height / 4, height / 2 - CLOSE_INSET.y)];
   const fits = (r: number, h: number) => (h > 0 ? r / h : Infinity);
-  return { rot, scale: Math.min(fits(room[0], half[0]), fits(room[1], half[1]), fits(Math.min(...room), CLOSE_MIN)) };
+  return { rot, scale: Math.min(fits(room[0], half[0]), fits(room[1], half[1]), fits(Math.min(...room), least)) };
 }
