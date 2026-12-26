@@ -1,6 +1,6 @@
 // `touchdown airport CODE` (docs/34, "Reading"): an airport's page: how often the user left from it, landed at it
 // and changed planes there, the flights, the aircraft photographed there, and its runways and passenger buildings,
-// which the page's globe draws (docs/31, "Airports").
+// which the page's globe draws (docs/31, "Airports"). An airport the log has never been to shows those alone.
 
 import { cityName, flightName, todayIn } from "@touchdown/core";
 import { airlineLabel, airportLayout, airportSummary, airportWithCode, countryName, earlierSiteLines, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
@@ -33,7 +33,7 @@ export async function airportCommand(args: string[]) {
   const year = periodOf(log.store, a.values.get("--year"), "default");
   if (typeof year !== "string") return fail(json, year.error);
   const s = airportSummary(log.store, log.ref, ap.id, year, log.codes);
-  if (!s.everFlight && !s.everSpotted) return fail(json, t("cliRead.airport.notInLog", { airport: shortAirport(ap.id, log.ref) }), EXIT.notFound);
+  const logged = s.everFlight || s.everSpotted;
   const dep = s.visits.departures.length;
   const land = s.visits.landings.length;
   const trans = s.visits.transits.length;
@@ -55,6 +55,7 @@ export async function airportCommand(args: string[]) {
       mostFlownWith: s.topOther ? { airport: airportJson(log, s.topOther[0], null), flights: s.topOther[1] } : null,
       flights: [...s.here].reverse().map((v) => ({ ...flightJson(log, v), transit: s.transitIds.has(v.f.id) })),
       spotted: s.spotted.map((x) => ({ aircraftId: x.airframeId, registration: x.registration, typeCode: x.typeCode, type: aircraftLabel(log, x.typeCode, null) || null, airline: x.operatorId ? airlineLabel(x.operatorId, log.ref) : x.operatorRaw, sightings: x.count, days: x.days.size, last: x.last, flownOn: x.airframeId ? (s.flownOn.get(x.airframeId) ?? 0) : 0 })),
+      logged,
       runways: layout.runways.map((r) => ({ name: r.name, lengthM: r.lengthM, widthM: r.widthM })),
       terminals: layout.terminals,
       satellites: layout.satellites,
@@ -78,7 +79,7 @@ export async function airportCommand(args: string[]) {
   // A planned flight still to come is listed, marked, but counted nowhere (docs/31, "Planned flights").
   const planned = s.here.length - s.counted.length;
   if (!sentences.length && planned) sentences.push(t("cliRead.airport.planned", { airport: name, count: planned }));
-  console.log(sentences.length ? sentences.join(" ") : t("cliRead.airport.nothing", { airport: name, year }));
+  console.log(sentences.length ? sentences.join(" ") : t("cliRead.airport.nothing", { airport: name, year: logged ? year : "all" }));
 
   if (s.here.length) {
     const rows = [...s.here].reverse().map((v) => [v.day ?? "", `${v.fromCode} → ${v.toCode}${statusMark(v)}`, flightName(v.f) ?? "", airlineLabel(v.f.airlineId, log.ref) || v.f.airlineRaw || "", [aircraftLabel(log, v.f.typeCode, null), v.f.registration].filter(Boolean).join(" · "), duration(v.min), s.transitIds.has(v.f.id) ? t("cliRead.airport.transit") : ""]);

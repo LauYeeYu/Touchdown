@@ -65,8 +65,10 @@ export function AirportPage() {
   const shared = app.readOnly;
   const voice = voiceOf(app);
   const who = voice.kind === "named" ? <Name name={voice.name} /> : null;
-  if (!ap || (!data.everFlight && !data.everSpotted)) {
-    return <NotFound what={ap ? t("airport.notFound", { airport: shortAirport(id, ref), where: shared ? "link" : "log" }) : t("airport.notFound.reference")} back={{ to: "/stats", label: t("airport.notFound.back") }} />;
+  // An airport the log has never been to still has its page, its layout alone, in the app. A link shows only its own.
+  const logged = data.everFlight || data.everSpotted;
+  if (!ap || (shared && !logged)) {
+    return <NotFound what={ap ? t("airport.notFound", { airport: shortAirport(id, ref), where: "link" }) : t("airport.notFound.reference")} back={{ to: "/stats", label: t("airport.notFound.back") }} />;
   }
 
   const name = shortAirport(id, ref);
@@ -145,6 +147,8 @@ export function AirportPage() {
         </p>
       )}
       {editing && <AirportDialog airport={ap} onClose={() => setEditing(false)} />}
+      {logged && (
+      <>
       <div className="view-top view-top--airport">
         <PeriodControl year={year} years={years} onChange={setYear} />
       </div>
@@ -209,7 +213,10 @@ export function AirportPage() {
         </dl>
       )}
 
-      <AirportGlobe id={id} name={name} layout={layout} flights={marks} spots={spots} unit={unit} head={mapHead} />
+      </>
+      )}
+
+      <AirportGlobe id={id} name={name} layout={layout} flights={marks} spots={spots} unit={unit} head={logged ? mapHead : undefined} />
 
       {here.length > 0 && (
         <section className="section" aria-labelledby="airport-flights">

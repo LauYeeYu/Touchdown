@@ -117,7 +117,11 @@ describe("reading the log from the command line", () => {
     expect(bos.runways.map((r: { name: string }) => r.name)).toContain("04R/22L");
     expect(bos.runways.every((r: { lengthM: number }) => r.lengthM > 500)).toBe(true);
     expect(bos.terminals).toContain("Terminal A");
-    expect(await run(airportCommand, "EDDF", "--year", "all")).toMatchObject({ code: 1 });
+    // One the log has never been to shows its runways and buildings alone, and a code no airport has is an error.
+    const fra = (await run(airportCommand, "EDDF", "--json")).json();
+    expect(fra).toMatchObject({ logged: false, departures: 0, flights: [] });
+    expect(fra.runways.length).toBeGreaterThan(0);
+    expect(await run(airportCommand, "QQQQ")).toMatchObject({ code: 1 });
   });
 
   it("gives Home's sentence and the Statistics page's figures, and a pivot", async () => {

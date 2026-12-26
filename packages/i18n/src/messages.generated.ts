@@ -665,7 +665,6 @@ export interface MessageArgs {
   "cliRead.airport.help": {};
   "cliRead.airport.option.code": {};
   "cliRead.airport.exit": {};
-  "cliRead.airport.notInLog": { airport: "text" };
   "cliRead.airport.visits": { period: "choice"; visits: "text"; year: "text" };
   "cliRead.airport.visits.left": { airport: "text"; count: "number" };
   "cliRead.airport.visits.landed": { airport: "text"; count: "number" };
