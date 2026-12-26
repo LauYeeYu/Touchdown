@@ -71,6 +71,11 @@ interface Props {
    * and zoom the globe. Expanded, one finger turns it again (docs/31, "Globe").
    */
   fingerScrolls?: boolean;
+  /**
+   * A globe of many flights that zooms on to a metre a pixel, as Statistics' does: zoomed in past the land it draws the
+   * airports, and each track in view with every stored point (MapFlight.detail), its taxiing included.
+   */
+  deep?: boolean;
 }
 
 type Hover =
@@ -268,7 +273,7 @@ function zoomAbout(st: View, factor: number, x = st.width / 2, y = st.height / 2
   }
 }
 
-export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, frame = NO_FRAME, fingerScrolls = false }, handle) {
+export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, spots, onFlightClick, onAirportClick, label, contained = false, greatCircles = [], samples = [], takeoff = null, marker = AIRLINER_MARKER, airportMark, onAirportMaps, closeUp = false, frame = NO_FRAME, fingerScrolls = false, deep: zoomsIn = false }, handle) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({
@@ -301,9 +306,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
   const runways = useRef<{ asked: boolean; all: PlacedRunway[] | null }>({ asked: false, all: null });
   const one = flights.length === 1 ? flights[0]! : null;
   if (gapsFor.current.samples !== samples) gapsFor.current = { samples, gaps: one && samples.length > 1 ? trackGaps(samples, one.from, one.to, one.fromCode, one.toCode) : [] };
-  // A flight's recorded positions let the globe zoom on to its taxiing, and an airport's layout on to its gates.
-  // Without them it comes back within the usual zoom.
-  const deep = samples.length > 1 || frame.length > 0;
+  // A flight's recorded positions let the globe zoom on to its taxiing, an airport's layout on to its gates, and
+  // Statistics' globe on to any airport's. Without them it comes back within the usual zoom.
+  const deep = zoomsIn || samples.length > 1 || frame.length > 0;
   if (state.current.deep !== deep) {
     state.current.deep = deep;
     state.current.scale = within(state.current, state.current.scale);

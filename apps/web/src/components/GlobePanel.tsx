@@ -40,10 +40,12 @@ interface Props {
   frame?: [number, number][];
   /** In the page, a finger scrolls the page unless it lands on the track, and two fingers turn and zoom (Globe). */
   fingerScrolls?: boolean;
+  /** A globe of many flights that zooms on to any airport's grounds, as Statistics' does (Globe). */
+  deep?: boolean;
   className?: string;
 }
 
-export function GlobePanel({ flights, spots, label, head, note, onFlightClick, onAirportClick, greatCircles, samples, takeoff, marker, airportMark, height, closeUp, frame, fingerScrolls, className = "" }: Props) {
+export function GlobePanel({ flights, spots, label, head, note, onFlightClick, onAirportClick, greatCircles, samples, takeoff, marker, airportMark, height, closeUp, frame, fingerScrolls, deep, className = "" }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const globe = useRef<GlobeHandle>(null);
   const [full, setFull] = useState(false);
@@ -81,7 +83,7 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
     <div className={`map-wrap globe-panel${full ? " is-full" : ""}${className ? ` ${className}` : ""}`} ref={panel}>
       {head && <div className="legend globe-panel__head">{head}</div>}
       <div className="globe-stage" style={height && !full ? { height } : undefined}>
-        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} closeUp={closeUp} frame={frame} fingerScrolls={fingerScrolls} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
+        <Globe ref={globe} flights={flights} spots={spots} greatCircles={greatCircles} samples={samples} takeoff={takeoff} marker={marker} airportMark={airportMark} onAirportMaps={setOsm} closeUp={closeUp} frame={frame} fingerScrolls={fingerScrolls} deep={deep} contained={!full} onFlightClick={onFlightClick} onAirportClick={onAirportClick} label={t("maps.globe.label", { label, zoom })} />
         <button type="button" className="globe-expand" onClick={toggle} aria-label={full ? t("maps.globe.collapseLabel") : t("maps.globe.expandLabel")}>
           <Icon name={full ? "minimize-2" : "maximize-2"} />
           {full ? t("maps.globe.collapse") : t("maps.globe.expand")}

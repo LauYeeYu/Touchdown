@@ -112,6 +112,7 @@ export function Stats() {
         <PeriodControl year={year} years={years} onChange={setYear} />
       </div>
       <GlobePanel
+        deep
         flights={showFlights ? globe.marks : []}
         spots={showSpots ? globe.spots : []}
         label={t("stats.globe.label", { flights: showFlights ? globe.marks.length : 0, spots: showSpots ? globe.spots.length : 0 })}
