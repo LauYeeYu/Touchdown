@@ -219,18 +219,28 @@ function kmOutside(p: LatLon, box: Area["box"]): number {
   return Math.hypot(dLat * 110.54, dLon * 111.32 * Math.cos((p.lat * Math.PI) / 180));
 }
 
-/** A part's shape as rings or a line or a point, and the point it is placed by. */
+/** The middle of a ring's extent. */
+const middleOf = (ring: LatLon[]): LatLon => {
+  const [s, w, n, e] = boxOf([ring]);
+  return { lat: (s + n) / 2, lon: (w + e) / 2 };
+};
+
+/**
+ * A part's shape as rings or a line or a point, and the point it is placed by: a line's middle point, and the middle
+ * of an outline's extent, as a terminal whose landside face runs outside the grounds still has its middle in them.
+ */
 function shapeOf(e: OsmElement): { lines: LatLon[][]; at: LatLon } | null {
   if (e.type === "node") return { lines: [[{ lat: e.lat, lon: e.lon }]], at: { lat: e.lat, lon: e.lon } };
   if (e.type === "way") {
     const g = e.geometry ?? [];
     if (g.length < 2) return null;
-    return { lines: [g], at: g[Math.floor(g.length / 2)]! };
+    const closed = g.length > 3 && g[0]!.lat === g[g.length - 1]!.lat && g[0]!.lon === g[g.length - 1]!.lon;
+    return { lines: [g], at: closed ? middleOf(g) : g[Math.floor(g.length / 2)]! };
   }
   const outer = rings((e.members ?? []).filter((m) => m.type === "way" && m.role !== "inner").map((m) => m.geometry ?? []));
   const inner = rings((e.members ?? []).filter((m) => m.type === "way" && m.role === "inner").map((m) => m.geometry ?? []));
   if (!outer.length) return null;
-  return { lines: [...outer, ...inner], at: outer[0]![Math.floor(outer[0]!.length / 2)]! };
+  return { lines: [...outer, ...inner], at: middleOf(outer[0]!) };
 }
 
 async function main() {

@@ -13,7 +13,6 @@
   ],
   "rows": [
 ["ap_usmm","area",null,"masnK_tuzLi@eHDYzAuB`IgFvCzC@XnB|AzNkr@`Pe]_@mFw@gIeEjD}B}M_l@di@mAUuQdI{JxDqC|AkDpEqBxB{BpB_NbTiNd\\{DjF_SfS}JbNcG|IYp@Sx@yCxDJl@oPfVm@xG{AcCcEbExAfEpAlAbA~C~B|AbL|KlQaa@rEsI`@a@rEeAFUhBjFfHfLzAbBfBPlCQ`Bl@E|FhAfEnOy]i@iLdOiNr@jF~EcFeCyTbI}ITjA\\]@JQ`@Fj@TGBV^_@Gw@HIGe@IHEk@v@cABPFE`@vD]`@NxA`@e@DDHp@WTZbCEDr@|GlFqFm@_Gx@aAd@`GHL|B}B]mDJMg@eFjCgCs@sIRWCShIwH",null],
-["ap_usmm","terminal","Надым","s`tnK}ptzL^_@Gw@HIGe@IHEk@b@c@AIlBmBGs@oAlAEe@cBbBVnCQ`@Fj@TGBV",null],
 ["ap_usmm","taxiway",null,"_etnKgjuzL\\lDCl@IVg@f@MCSa@",null],
 ["ap_usmm","taxiway",null,"_wsnKaxuzLAg@Lo@",null],
 ["ap_usmm","taxiway",null,"_}snKcluzLAb@If@",null],
@@ -103,6 +102,7 @@
 ["ap_usmm","taxiway",null,"}{unKwntzLOv@An@rB~SPr@`@L",null],
 ["ap_usmm","taxiway",null,"}}snKequzLI]QI",null],
 ["ap_usmq","area",null,"i~|}Ke~liMi}BjxClL`wArpBqiCRTh@|HFpClAzN}AfBvAxPfC{C_Ci]nIeK^fElCwC_@wEhEaFwBkWsAkN{D|Eq@k@i@uBg@mHfb@od@eCk[wDfDi@gHgXp\\t@tG[tAqCvCiDyV",null],
+["ap_usmq","apron",null,"k{|}Ko`jiM~RwUsAkNyRjVlAvM",null],
 ["ap_usmq","terminal","Аэропорт Ямбург","mj|}KwnjiMOmBj@o@NlBk@n@",null],
 ["ap_usmq","taxiway",null,"gr|}K{|jiMoC{Z",null]
   ]

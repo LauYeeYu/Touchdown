@@ -14,6 +14,7 @@
   "rows": [
 ["ap_mmaa","area",null,"g{ieBvb}_ROJBHOr@PDWrA]I{@`EBVzMnDwB`\\nV~F|\\o~AFCnd@v[pBcCuZ_cAfd@{uBO]nUgfAIq@oUqFgLpXmb@fpBWD}KiCqZ`K|DdMcBb@t@xBdAgALAvBlHTIJVp@FTHd@`@`AvCUd@Pf@Or@DLKDUy@YJGR_@OPc@IEIRMDSGF[[GIXD@CLa@KET\\JABNBADFDj@PADZHCNSEI\\JDEXICMh@NDAJWJ_AfEd@HaB|Hf@Jg@x@aDu@eA|EG@ELDHqThdAHPI\\KCAD",null],
 ["ap_mmaa","apron",null,"mqheBbzy_R?NgIb`@lLpCfE}Rg@_BkA[hA_GaMwa@sC|@pIlY",null],
+["ap_mmaa","terminal",null,"w}heBrsz_RZ}Aq@OFUn@LR}@o@OFUl@L`@eBhBb@_BnHgBa@",null],
 ["ap_mmaa","taxiway",null,"_lheBl|y_R{Af@",null],
 ["ap_mmaa","taxiway",null,"_sheBzoy_Rg@ESD",null],
 ["ap_mmaa","taxiway",null,"_theBhgy_RsBr@",null],
@@ -241,6 +242,7 @@
 ["ap_mmmx","apron",null,"yzpuBp~w{QFCbBqDaDkBoAnEdCpA",null],
 ["ap_mmmx","apron",null,"{xsuBvsu{QeF{KsLqV{@`@P^iGjD_FiKfAo@}AiDx@c@a@}@FIyAuCrC}Lt@TzOd]TFvKnUD`@|AdD`@Uj@jAa@V~A`DeCvA",null],
 ["ap_mmmx","terminal","2","mgpuBvkv{QTe@hBdAFK`Af@PN@LJDPf@F`@?l@K\\uEdJYON[JFVg@MGR_@HFTa@IEP]HDTa@KGR]HDT_@IGP]HDVa@KGb@cA?QG[kFqC",null],
+["ap_mmmx","terminal","T1","yzruB~aw{QLINZOHDHNIR`@OH`@~@PIP`@OHDHNINZOHDHNI~@rBMHDFLGNZMHBFNGRb@OFXn@NIf@hAMFLXLIRb@MFj@nANGP^b@WACFEBD^SHPk@ZDF_@RjAhCYP{AgDeAp@ESUJEK[RAK]ABKUKDISODIQMDISODGSODGSODISMDISODGSOFIUODGSSBEOMBGSOFISODGSODISMBIQMDISODISMDISMDKSKDKQMDIED@GQKDISMDIQOBIQMDG_@w@JEuCgGq@Z|BfFBTITKUG?yBmFSLyBaFvAu@aDaHFCa@cAHCiAiCrDqB\\x@yC~AnDzHrBgA`AvBKFfF~Kv@a@DF^SHPcAh@BDGBd@bA_@RDH",null],
 ["ap_mmmx","terminal","T2","kipuBxiv{QyDdI\\|BnFkLhBdA\\q@IcA}@g@^w@gIiE_L|Fh@lAzGqDlFfD",null],
 ["ap_mmmx","taxiway",null,"_`quBvtw{QZBPLLZ@b@",null],
 ["ap_mmmx","taxiway",null,"_`ruBzgu{Q|GiD",null],
@@ -699,6 +701,7 @@
 ["ap_mmox","area",null,"ugwfBrximQCQxB`AEL`@TlKbM~j@xK`HnEZd@`@rAVTdSvD_FdYIFeHuAEN_f@mJCCN}@{TgCaj@oKBMuz@uPnFg[xk@`L|@{FzCh@P}@VFU~AhDt@GZ\\FPcAf@HCPhBb@C\\FBDWlCj@Jk@f@JBIt@Jv@?p@Mf@U`@ZBAEIb@e@b@u@Bu@",null],
 ["ap_mmox","apron",null,"afxfBtbjmQx@uEdGnA[pBHNl@LFCBG\\kB`G~@`BHpAIfA]`@WjAeAxBlC[^t@x@fATGX\\Hy@xEgYeGQYyEaAMDMb@yAY",null],
 ["ap_mmox","apron",null,"sfvfBjrjmQzCj@`@{B}Ck@_@zB",null],
+["ap_mmox","terminal","Aeropuerto internacional de Oaxaca","slwfBt`jmQx@SAGLGCIRKGMBA_@u@g@Tq@Lw@?u@KCHEA@FO~@jB^F_@l@CJZ",null],
 ["ap_mmox","taxiway",null,"aayfBxejmQg@LKLIV?XHTJLXL~Fw@",null],
 ["ap_mmox","taxiway",null,"g{wfB|cjmQTZCf@",null],
 ["ap_mmox","taxiway",null,"klwfBvkjmQE[BaA",null],

@@ -63,6 +63,7 @@
 ["ap_sjhg","taxiway",null,"|~{_Az{uyH\\^f@Z|@Z",null],
 ["ap_sndc","area",null,"fiap@`qapHQm@]YC@mKsH_@l@s@k@BGWSDGFDFIc@]GHFFEFUQCDe@W`@g@uEgDoFqDfDqF}E{C}DvFo@[cAo@wKeM_j@e`@kGxI^rFAjBS~Enh@`_@dNrEMXzThJpFz@jVlBX?w@eC",null],
 ["ap_sndc","apron",null,"xu`p@xiapH`A{AmE{CaA~AlEvC",null],
+["ap_sndc","terminal","Sede do Aeroporto de Redenção","lx`p@jeapHaAu@FITPDGGGFIb@\\GHGEEFVRGH",null],
 ["ap_sndc","taxiway",null,"jq`p@ngapHXG`@BpA|@HCb@g@",null],
 ["ap_sndc","taxiway",null,"jw~o@t_`pHg@K{@EGIAULY",null],
 ["ap_sndc","taxiway",null,"lq`p@dfapHt@_A",null],
@@ -86,10 +87,12 @@
 ["ap_swfx","taxiway",null,"vr~eA`mltH\\~@?VEHKBg@G",null],
 ["ap_swfx","taxiway",null,"zh_fApfjtHkGvHIxB~ArC",null],
 ["ap_swgi","area",null,"t{sfAhh_kHi`@bIJcBrI{gAUgB?UdBeVcB_Ct@o@W[N_CUA@UIA@SH@@SV@j@kHqCOtDkf@NoALOxGh@rGiz@LQJCd_@zC}Ddh@uYdiD",null],
+["ap_swgi","terminal",null,"nesfAz`|jHZ@D}@[AARIAARH@AT",null],
 ["ap_swgi","taxiway",null,"`xsfAp|{jHOg@UO",null],
 ["ap_swgi","taxiway",null,"bbtfAvwyjHGo@_@m@AODOJKXGR@",null],
 ["ap_swgi","taxiway",null,"fusfA|o|jHJv@T^?RILKD]A",null],
 ["ap_swgi","taxiway",null,"nxsfAty{jHQXa@H_E[",null],
-["ap_swvc","area",null,"hw{{@`kbwHlf@fiAvEgCkDqIkVak@|B_APIHSyBgGgBoEwD|@Yw@OD_BkEyFvA?TtAzC",null]
+["ap_swvc","area",null,"hw{{@`kbwHlf@fiAvEgCkDqIkVak@|B_APIHSyBgGgBoEwD|@Yw@OD_BkEyFvA?TtAzC",null],
+["ap_swvc","terminal",null,"~_|{@jjbwHPGSe@ODPf@",null]
   ]
 }

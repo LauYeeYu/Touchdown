@@ -15,6 +15,7 @@
 ["ap_sbps","area",null,"f{icBf{qmFbA_@pDNjB[xBf@|@qEm@_Cs@iAGs@@kFTi@lAsAWg@S}Ak@eCYsBPwDbAk@zAg@UyAFMUiDS{@iEp@K_@YoBRc@Ki@BAYuAg@UG@Im@IGmDEWG[SQ]CURcEwBj@k@{CxBg@_CeNyAZQeAEDEG{@FQOw@mY_AFKGKsBy@]IOIBS]H[Ey@q@d@qAtBw@fBm@hBSx@E|@D~BvIbf@vC`QX~D\\p\\rAp@Rh@F`B`@C|AtEh@nB`@rC",null],
 ["ap_sbps","apron","Pátio 1","d~icBtapmF_AeFpCg@|DbTuCl@yBcM",null],
 ["ap_sbps","apron","Pátio 2","fsicB~bomFu@mEfB]~@pEg@JGGE@{@R",null],
+["ap_sbps","terminal","Aeroporto de Porto Seguro","jajcBdzomFFCACl@Gf@TXtAC@Jh@Sb@RnAs@NiAkG",null],
 ["ap_sbps","taxiway",null,"``jcBzepmFl@bD",null],
 ["ap_sbps","taxiway",null,"`~icBx~omFCNIJPFHJ",null],
 ["ap_sbps","taxiway",null,"bajcBnipmFCXKHPBLP",null],
@@ -52,6 +53,7 @@
 ["ap_snmx","taxiway",null,"|pgqBztcrFRZ",null],
 ["ap_sntf","area",null,"`e}iBb{cqFjKdA?rGNR|GDNCFIj@_oA`@eBAkJAGOIaJ@MHKfn@iA??hC[??]e@??^G??H_@?@r@CDQzGc@xEo@pCsBpH",null],
 ["ap_sntf","apron",null,"tl}iBrbcqF@yDhB@AxDiBA",null],
+["ap_sntf","terminal","Aeroporto de Teixeira de Freitas","|l}iBn{bqF?IF??_@d@??\\L??J{@?",null],
 ["ap_sntf","taxiway",null,"bv}iB`}cqFCXINe@ZGJCR@JLJn@D",null],
 ["ap_sntf","taxiway",null,"pm}iBb`cqFHMXA",null],
 ["ap_sntf","taxiway",null,"rk}iB~hcqFrIH",null],
@@ -61,6 +63,7 @@
 ["ap_sntf","taxiway",null,"~t}iBr_cqFZMNU",null],
 ["ap_sscv","area",null,"rfvjBt_rnFxLkFb@BlWbP~LbIlBxAb@kKaImET_CBmAGg@Yg@kFaDcGwDBIrAs@tD_B~FeCdLoEj@Ot@m@d@OJS|@?xDmBDQCMo@iBIDiAwB{@NsKtDYIk@m@gAy@IAKfA?~AEPOPg@ZiLfEwJpEoF{DEGBUc@uAsAqA^}@wAy@HQa@UAB]S]f@{EoCeAn@o@DWEcOaISAcF`@c@?}@I_@KeIiEsCdF\\P~@bAbAv@vAf@zB`BrUfOeOzUyI~HoClBqAxAWPmAf@f@`@zAnBzA`CXJ`@?`@S`FcEd@W~@_@?Mb\\uM",null],
 ["ap_sscv","apron",null,"pnvjBhaqnFHsEmEwC}ArC`HvE",null],
+["ap_sscv","terminal",null,"dovjBrwpnFt@f@LUy@a@IN",null],
 ["ap_sscv","taxiway",null,"`kvjBn_qnFFWPG",null],
 ["ap_sscv","taxiway",null,"`pwjBhernF|@oAfAuBJg@Ke@MM}QeL",null],
 ["ap_sscv","taxiway",null,"bhvjBn}pnFN?HE",null],
@@ -88,6 +91,7 @@
 ["ap_sscv","taxiway",null,"~hvjBb~pnFAY",null],
 ["ap_ssdo","area",null,"z|feB|o~nF`Iqd@gC_AJ_@zGnAUzEgHt_@cDo@",null],
 ["ap_swfh","area",null,"buzbBpjcmFU`A{e@}LT_Aze@zL",null],
-["ap_swne","area",null,"zsdlBrphoFlFjAw_@gb@p@k@qAwAo@r@}GiHe@`@|d@rj@",null]
+["ap_swne","area",null,"zsdlBrphoFlFjAw_@gb@p@k@qAwAo@r@}GiHe@`@|d@rj@",null],
+["ap_swne","apron",null,"l`dlBvwgoFDzAnCdD`BNwFqG",null]
   ]
 }

@@ -14,7 +14,6 @@
   "rows": [
 ["ap_eeka","area",null,"ynagJimhjCoBqCsH~J_BuFnCuPn{@ajApGqFnCwDbDcAbZoa@jBMd@xAe@bCi@`BiAPoTr[[CuArBkAbFyMbQUnEeRjSgDxZ}HlOoBf@kB`Ew@uAViBHMa@cBkBzBsCtA",null],
 ["ap_eeka","apron",null,"ilagJorhjC`FkGn@L`@fBjBmCk@oCeB`Cw@Iq@cDuAnB`@dC]Z]CsAjB^dB",null],
-["ap_eeka","terminal","Kärdla lennujaam","uiagJsphjC^s@BHHKAIJO@FHIJ`@UXCGm@v@GY",null],
 ["ap_eeka","taxiway",null,"_nagJm`ijCCq@DUTi@",null],
 ["ap_eeka","taxiway",null,"eeagJokijCGi@S?",null],
 ["ap_eeka","taxiway",null,"gkagJgxhjCHr@Mp@",null],
@@ -253,6 +252,7 @@
 ["ap_evte","taxiway",null,"eim|I{ivhCq@`D",null],
 ["ap_evva","area",null,"_lb}Ie{nbCBIa@q@Od@mC{Dy@vC{@uAv@qCkHqKNo@}ImUdGuTzg@~t@~r@peAgG|K_v@ghAaH`Fs@cAN}@",null],
 ["ap_evva","apron",null,"mkb}Io|nbCl@{BmG{Iu@nCjG|IHU",null],
+["ap_evva","terminal","Ventspils lidosta VNT","}kb}ImxnbCQYN}@RNBNUv@",null],
 ["ap_evva","taxiway",null,"_mb}Iw`obC@b@b@p@PEPi@@QU{A?cA",null],
 ["ap_evva","taxiway",null,"ikb}IceobCYX}@MMFOd@@b@j@x@PKlD}LX_@`@A",null],
 ["ap_evva","taxiway",null,"qgb}IunobCD_AIu@",null],

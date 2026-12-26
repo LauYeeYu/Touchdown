@@ -73,6 +73,7 @@
 ["ap_hbbe","terminal",null,"jzzSysquDHDMZIEL[",null],
 ["ap_hryg","area",null,"lngIcgqqDH_AlTd@hF{L_BQe@tAcAOh@wAiWwBG`AwE]HiA]AK`AkBQHeAsMuA]~C}@KKr@OA?D_AMMdAmDc@VsDlD^KfAn@Db@uDaL}CaQpBsAjOld@xDlXfC",null],
 ["ap_hryg","apron",null,"vxfIirqqDWa@LoACSOMkAKUFKNKnAONYF`E^",null],
+["ap_hryg","terminal",null,"`pfIuxqqDm@CBQx@FDDAHSA",null],
 ["ap_hryg","taxiway",null,"fwfI}qqqD_@UM_@TqA",null],
 ["ap_hryg","taxiway",null,"xufI}sqqDIRQNi@F",null],
 ["ap_hryi","area",null,"h|yNerotDsDNlC~w@`AVb@KhAq@nAyBe@aAm@cBS{BqBmj@",null],
@@ -135,6 +136,7 @@
 ["ap_htge","taxiway",null,"tlvOi`p`Ed@y@`@{AVyBIw@k@uBQ]",null],
 ["ap_htkb","area",null,"rspT}`azDyC`Act@iTyC]v@uC`DzAbWpH|@_BbBz@J[^JK^VBd@I@TGJp@`BzU|GMD",null],
 ["ap_htnr","area",null,"lepNirjzDx@_Aiq@ylA_Ar@bZth@qEtBz@rB|Ao@b@~@|BoA`Sd^",null],
+["ap_htnr","apron",null,"bnoNipkzD_AkBc@k@`Bw@bBrCaBz@",null],
 ["ap_hukb","area",null,"zinFk}zuDiF_DeKtXiWrd@|E~FrEeDoD_ErOuZvH{EjHqS",null],
 ["ap_huki","area",null,"niyF}sktDhCWrH_Add@aEXbGcR|CgHlBcRbIQkB@wC_OYgc@vDi@qG|X{BxT{@z@I",null],
 ["ap_huki","apron",null,"hqyF}hktDM}AbFa@L|AcF`@",null],
@@ -142,7 +144,6 @@
 ["ap_huki","taxiway",null,"hsyFkrktD^|E",null],
 ["ap_huma","area",null,"h_kBcbvyDpUcyAlIEuYt{AiEkA",null],
 ["ap_humw","area",null,"bld@cunuDo@XnCvGt@xBf@pBx@`BbDrJzCpH`BdF|CxIxBpDn@@h@]uDmJcIqTgH_R_DqHiAiA",null],
-["ap_ug-0002","area",null,"haiCgnhtDlDsBnfBrn@cBrCgNyE}DiAmBu@uAxBkEiBx@_C}hAia@ ~pkCqigtD{CmA^aAzClA_@`A",null],
-["ap_ug-0002","apron",null,"~pkCqigtD{CmA^aAzClA_@`A",null]
+["ap_ug-0002","area",null,"haiCgnhtDlDsBnfBrn@cBrCgNyE}DiAmBu@uAxBkEiBx@_C}hAia@ ~pkCqigtD{CmA^aAzClA_@`A",null]
   ]
 }

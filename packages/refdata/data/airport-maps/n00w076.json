@@ -14,6 +14,7 @@
   "rows": [
 ["ap_skfl","area",null,"qztHr{dlM}@h@gArCAVqWvp@g@tAe@dBeBv@o@Jy@?kAm@nJeVfDaJbC_GpAuDBm@g@gCeCmA\\m@LDbAcCECFOB@\\}@CAFMB@Ri@JDTk@DBXs@s@Y|A_Df@Zd@oAlBcETLChC|AdBtBoDh@s@HId@RRnFw@t@w@|CBtB",null],
 ["ap_skfl","apron",null,"khuHzbelMcC}@~CgIt@Zx@gBPI`A@@d@}@dBcDlI",null],
+["ap_skfl","terminal",null,"kluHz~dlMQb@UOABOGb@eAECFOB@\\}@CAFMB@Ri@ZLO\\VJcAhCIC",null],
 ["ap_skfl","taxiway",null,"_buHl}dlMwAm@",null],
 ["ap_skfl","taxiway",null,"afuHrhelM?YMk@",null],
 ["ap_skfl","taxiway",null,"ahuHraelM?_@rDsJTIzB@",null],
@@ -33,6 +34,7 @@
 ["ap_skir","area",null,"i}uP|piwLa@wBn~@}Yp@pB__AbZ",null],
 ["ap_sknv","area",null,"wn}PfpqjMNCZ]Dm@]iMKw@[[w@]yBUoCg@RiCfDFG{BqZe@Et@sE[?D[CBm@kKMUlAqWeEaRsCGd@mAUwKuAcOjEm@zCfZdEnPfCtTtDtk@fJdLnBdC^j@C",null],
 ["ap_sknv","apron",null,"ox~PpxpjMzMtBh@eD}MqBg@`D",null],
+["ap_sknv","terminal","Terminal Benito Salas Vargas","mv~PlspjMFy@rEZ?NDBEd@{E[",null],
 ["ap_sknv","taxiway",null,"en~Pv`qjMPK?O",null],
 ["ap_sknv","taxiway",null,"es~Pp_qjMQI@S",null],
 ["ap_sknv","taxiway",null,"il~PxzpjMJEXcBHEt@LBDW`BMHsLgB",null],

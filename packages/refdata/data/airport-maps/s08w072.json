@@ -14,6 +14,7 @@
   "rows": [
 ["ap_sbtt","area",null,"ln}Xrc|iLj@qAJO^iAdE_KxAf@bD_EvA}DKG~Rki@lIiVbG{Oc@q@iH}CUEi@n@}@M[FiBdEQHa@GUNuUpo@MHcKwEQBiExJmApBo@`BoAxDYdA\\?n@Lv@XIRm@UUn@WIw@pBVHM`@D@Yr@YH]CQ^m@vCEn@hB`@|@c@jBv@fAlG^hAFdDH\\MtBB^DDnB^r@A",null],
 ["ap_sbtt","apron",null,"jj}Xxf{iLsDsAzBkGrDrA{BjG",null],
+["ap_sbtt","terminal",null,"nd}Xnc{iLxAeE{Ai@Un@WIw@pBVHM`@|Aj@",null],
 ["ap_sbtt","taxiway",null,"`w}Xdc{iLTBb@Eh@c@",null],
 ["ap_sbtt","taxiway",null,"fn}Xl~ziLc@nA^WZAfGvBJHDV\\_Ac@CkHkC",null],
 ["ap_sbtt","taxiway",null,"hh}Xja{iLUDKCIKCMdC]",null],
@@ -24,6 +25,7 @@
 ["ap_sklt","area",null,"dtoXpa{iLy@kASPQQ_I}EAMtBcHJAf@f@^V|@ZdLtAdC`A?X`AA@_@r@FjARfBmGnBl@BKf@NCF`@LOl@bATDQJBCFHB@Ej@NAHD@BIJBGRvErAyAhFdm@fObC^DYYIEKr@w@vDaChB_AUx@?NLRIX^JBIzGnBAD`@LELNDY`AQEENbBb@IXS^oA\\OPERF`@g@dBLn@nUlG^^\\FBH_BzFiBUcPkEaS{FOQESsLeDsd@cNi@p@eBA]`@}I{CwKqCGs@YEc@Do@b@",null],
 ["ap_sklt","apron",null,"pnrXxu{iLpBgHtJnCqBfHuJoC",null],
 ["ap_sklt","apron",null,"trpXvtziLw@rCUIGRcEiA~@eDxEpA",null],
+["ap_sklt","terminal","Aeropuerto Internacional Alfredo Vásquez Cobo","fsrX|k{iLADME\\mA^JBIzGnBAD`@LELNDY`A_@KIVmHuBJ]QE",null],
 ["ap_sklt","taxiway",null,"`npXzvziLJGF@v@V",null],
 ["ap_sklt","taxiway",null,"fvoXnyziL{APk@MMKE]HQPG\\@h@h@",null],
 ["ap_sklt","taxiway",null,"hxrXrx{iLcAqD]UAQBIbBS",null],

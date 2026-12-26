@@ -14,6 +14,7 @@
   "rows": [
 ["ap_sbgm","area",null,"pq{`AnemmKce@fJeB{LyLhBlAjJhFu@f@lDuo@|Jy]hGvDhHh`@sF~M_C|[}EtUsDNlAdRqCw@aR",null],
 ["ap_sbgm","apron",null,"p}y`A|ommKq@gEhHkAzBhNeAPgAcHeFz@",null],
+["ap_sbgm","terminal",null,"j_z`A~emmKl@KE[m@HD\\",null],
 ["ap_sbgm","taxiway",null,"daz`AtkmmKo@Iu@g@",null],
 ["ap_sbgm","taxiway",null,"dhz`ArvmmK?ROf@g@\\",null],
 ["ap_sbgm","taxiway",null,"l}y`ArlmmKzF}@zA|JVb@NHl@F",null],
@@ -53,6 +54,7 @@
 ["ap_sjcs","area",null,"bpiz@xfslK|@QyK}i@}@PxK|i@",null],
 ["ap_slgm","area",null,"volaAlxanKwLpFuRaRnb@uYtAzB~@m@HJbAo@@g@`@BJKB_@d@BfAE|BqA{@}A}CvBuA}BeF|DyAeCpr@ea@bH`Mrz@ue@hJ|R{PbKy@sAuEhDd@dA_jAvo@cM|F_OpG",null],
 ["ap_slgm","apron",null,"b}laAvy`nKvB{A}AoBsBvAxArB",null],
+["ap_slgm","terminal","Terminal de Guayaramerín","x~laAlr`nK`C{A]c@}BpAXl@",null],
 ["ap_slgm","taxiway",null,"fdmaA~~`nK@f@",null],
 ["ap_slgm","taxiway",null,"pemaAl_anKi@McDwE",null],
 ["ap_slri","area",null,"jofbAnofrKAfC}@lFuAjAsCbFqJvO{`@xm@wBrDKD{Gj@YqCDQlIsMJa@JqDAGa@s@FEa@q@UKCYm@_AOIUEoIh@c@qElD]u@kKxKaA\\bEtEeAHXd@KN|@hD}@E_@|BOE_ApEk@AER[`Aw@`@MjD{EH]B{@jCwEtAyAjGmJNMbFwA",null],

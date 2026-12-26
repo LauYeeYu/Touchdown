@@ -14,6 +14,7 @@
   "rows": [
 ["ap_wbak","area",null,"gui[ygdyT`CkH~i@z|@hJwBXfAREj@zBEPSHFTg@Lf@IFVg@LLf@PE@Fr@ODNSD@DTE@FKBBNYFNn@d@MNn@k@NXnAJI@DFANr@_B^Jj@xChCh@OpBtIgKbCKAyE}Pmj@u}@sGoF",null],
 ["ap_wbak","apron",null,"izg[gabyTOU?Wa@m@QCOWDK?Ue@{@TMiDoFa@CU[dDLNM\\b@`@]p@zC~@SLd@iAZCHFTFFVENp@r@QVdAcB`@f@`Ao@v@",null],
+["ap_wbak","terminal",null,"axg[kebyTfAWAEFA@DFAVfAwAZWgA",null],
 ["ap_wbak","taxiway",null,"ceh[qpbyTaBG",null],
 ["ap_wbak","taxiway",null,"ifh[enbyTCg@NWPIhDL",null],
 ["ap_wbak","taxiway",null,"o_h[mdbyTXN`@AzA_AHUs@_Ds@gAkAcA",null],
@@ -195,6 +196,7 @@
 ["ap_wbkl","taxiway","F","i}k_@m{k~TzA`CBZ",null],
 ["ap_wbkl","taxiway","G","}al_@ewk~TvA~B",null],
 ["ap_wbml","area",null,"icc[kqxxTl@lCu@NTbAtEcAaAqEaDr@",null],
+["ap_wbml","apron",null,"qcc[mlxxTtEeATdAuEbAUcA",null],
 ["ap_wbmu","area",null,"wxuWm_w{T_@@IGFIWOGJQMDG_@[MRFDKNe@e@e@PRd@s@hAiCaBc@MBOc@QaI}EBE}j@c]eIfNbUlN`@@^TvmAbu@dIuMm`@aVPa@a@WR_@RADOg@sBo@_@",null],
 ["ap_wbmu","terminal",null,"mzuWe}v{T@CPJNULNBCJHRY_@WBCm@_@FIWOGJQMDG_@[MRFD_@j@RLCDRLBCDBABRLBCXV",null],
 ["ap_wbmu","taxiway",null,"i}uWyzv{TX?h@Xn@aASMFKyA}@]YKLEEc@x@d@XB\\qClEh@ZbCiE",null],

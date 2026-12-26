@@ -14,6 +14,7 @@
   "rows": [
 ["ap_sbje","area",null,"rnwPlvkuFGCIKgiAosCh]mGbHbQ`Aa@zArDaA^hAxC~B}@BPMFD`@mBp@lAjD`@KVh@b@|A\\fCoB`@Th@Q^YHDNi@NM]oAX|F~NfGeCv@bBGb@uBx@_@CUg@kBt@vJ`VThAjV~l@{@\\~FrOeRfA",null],
 ["ap_sbje","apron",null,"vivP~uguFhDqAmDyImDpApDxI",null],
+["ap_sbje","terminal","Aeroporto de Jericoacoara - Terminal de Passageiros","~mvPxpguF}AsDfAc@zArDeAb@",null],
 ["ap_sbje","taxiway",null,"`fvPbnguF_@KOI?e@NU",null],
 ["ap_sbje","taxiway",null,"`hvPnqguFhBs@",null],
 ["ap_sbje","taxiway",null,"fevPxnguFNLb@J",null],
@@ -43,6 +44,7 @@
 ["ap_sbje","taxiway","BRAVO","tbvPrlguF}H~C",null],
 ["ap_sbpb","area",null,"zbtPrww}FwNis@cAgEoC{NoD{PoEgU{Ikb@tc@mElNh]vBtTlBrQqCh@p@tDFAZhBC?@P`@fB`BYr@vGa@HDRNE|Dp_@dCpXeI|@mP|A",null],
 ["ap_sbpb","apron",null,"vltPznu}FcAgFaCd@l@vCOl@UJs@JM?WMXbBLe@JEbFeA",null],
+["ap_sbpb","terminal","Aeroporto Internacional de Parnaíba - Terminal de Passageiros","|mtPllu}Fb@I[iBc@HZhB",null],
 ["ap_sbpb","taxiway",null,"`vsPndt}FUc@WS]KQU?OFUj@M",null],
 ["ap_sbpb","taxiway",null,"vctPzru}FFq@ZWpE}@",null],
 ["ap_sbpb","taxiway",null,"vosP`os}FBo@T{@?_@CISMm@F",null],
@@ -57,6 +59,7 @@
 ["ap_snwc","taxiway",null,"bztP~tjxF|Bv@",null],
 ["ap_ssrs","area",null,"zdyO~_idG^?LYpICXQbFyEJY?oN@uFB[NUj@O~EHCoJv@?G_@m@?GoEzA?BeHcJAFcw@gAiEKGsXDE~I@vi@CjVjBh@AbBiBb@@xFCnFXCpE|Y",null],
 ["ap_ssrs","apron",null,"dzyOtrgdG@eFtC@AdFuCA",null],
+["ap_ssrs","terminal",null,"|`zO~mgdG@dA`@??gAc@@",null],
 ["ap_ssrs","taxiway",null,"zlyObogdGjL?",null],
 ["ap_sswl","area",null,"~iyUhpjyFpOzeAuo@sZxC{L}@[M{Dj@cDpCaGlBz@tKoLp@S`ExA",null],
 ["ap_sswl","taxiway",null,"xpyUvvkyFwA\\",null]

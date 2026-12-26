@@ -14,6 +14,7 @@
   "rows": [
 ["ap_lpaz","area",null,"wdt`FzwqxCG{CnJ_Mz@nAvC]rVyBf@{BnCXtSg@lCxDu@xBKz@Dr@\\t@TXrGhFjS|OFE~An@|AhAZf@Nj@LvAIbAYb@_GlCmtAlTwE`JITi@nEcHfHcF`DQFuBDeFw@iS_J_FiBkAUiKCwMpAgDPcNnBqBsYrBa@|D}EhCsAbCsCzAkChMKfHnAlM|CdMmJlC]ImARCfC{CPVV[FHRUOmClBW@ZNCCa@n@GB^fE]Gy@\\EBRRCBZHABj@j@G@T~IcAUqDmGv@W{CbAM",null],
 ["ap_lpaz","apron","A","i_u`FbprxCdBUdGuH|UwCUuDaCVYkEjJwLrQzVIn@cM~OYMwAdBef@nFq@mK",null],
+["ap_lpaz","terminal",null,"wst`FrerxCC[JAEi@NCCa@n@GB^fE]Gy@\\EBRRCBZHABd@g@F?HeBPBZ_Eb@",null],
 ["ap_lpaz","taxiway",null,"_jt`FpwrxChEkEHSB][kF_@y@[Yu@KsANYNG`@^dIe@nG",null],
 ["ap_lpaz","taxiway",null,"ant`FzirxCZ_@b@K",null],
 ["ap_lpaz","taxiway",null,"gct`F`prxCJ`AJPNHpHfB",null],
@@ -51,6 +52,7 @@
 ["ap_lpla","apron","G North","o{skFdujdDuFhGLnLAlAlK_Ls@yAJMOWTYaCmE",null],
 ["ap_lpla","apron","G South","qwskFrqjdDvBbEXWLVPKv@|AtH{Hx@}AYHuCQiAkBeBOyFfG",null],
 ["ap_lpla","apron","Hazardous Cargo","wwtkFdzldDjBPKwN{ADUL]FHxKJ^XN",null],
+["ap_lpla","terminal","Aerogare Civil das Lajes","{cpkFvoidDNZWRJXn@]Ma@IFQ_@j@m@Xh@b@e@CI_@^gAqBEBIMEDw@uAgAlAdB~CYZBDkAnAJP|BcC",null],
 ["ap_lpla","terminal","Terminal de Carga Aérea","k}pkFbhjdDDGAErAuAJHZ[LT\\]BD}@|@JPsBlBACRS[m@",null],
 ["ap_lpla","taxiway",null,"_lpkFzjhdDNe@?WGS",null],
 ["ap_lpla","taxiway",null,"_ppkFfmidDKdE",null],
@@ -238,6 +240,7 @@
 ["ap_lppd","apron","W","gtkeFpm|{CmDbPq@YBKQGBIGC@IGCDUICpDoPGCR{@ICPw@IC@K~@gEHDFUFBDSNFFUlAb@cC|KCn@",null],
 ["ap_lppd","terminal",null,"g`leFtu|{Cj@T?En@^Sz@oAg@e@tBnBx@d@wBWKR}@Mn@ZJLm@DBjB{IaA_@CB_Ae@kBxI",null],
 ["ap_lppd","terminal","Terminal Velho","yvjeF`ty{Cc@Q}@|DD@CJEA_@bBb@P^eBCABIB@|@}D",null],
+["ap_lppd","terminal","Terminal de Carga Aérea","mrjeF`sy{C{@]`AmEx@Z_AnE",null],
 ["ap_lppd","taxiway",null,"_ujeF`~y{CSSEWj@qC",null],
 ["ap_lppd","taxiway",null,"_ujeF`~y{C[COH",null],
 ["ap_lppd","taxiway",null,"iekeFdj|{Ce@p@{BfAWd@Cr@Lf@LP^Nj@IPQNc@D_APaA",null],

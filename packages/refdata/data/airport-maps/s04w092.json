@@ -14,6 +14,7 @@
   "rows": [
 ["ap_segs","area",null,"`xuA~n~ePbKgHx@rAfFgDs@eAlfBijAiBqCkFlD]e@gBhA\\b@euAr}@_GoI_A_Aq@f@Sd@_Fk@Un@Kx@SAIfAR@Ej@UAIfAR@SdCoAM@rEi@jDjA`BeBhAlBvC",null],
 ["ap_segs","apron",null,"jbvAx}}ePwAyBpA{@a@w@bAk@V\\f@_@DFb@YYdCj@v@wCnB",null],
+["ap_segs","terminal",null,"h|uAdy}ePUKUAAPu@?ReCSAHgAT@Dk@SAHgAR@BQVLX@APr@?o@lHC? vzuAfq}ePBQVBAPYC lzuAns}ePBQVBAPYC dzuAdu}eP@QX@APYA zyuAjw}ePVB@QWAAN l{uA|u}ePBQ`@BCPa@C z{uAds}eP@Q`@BAPa@C",null],
 ["ap_segs","taxiway",null,"l}uAtg~ePwA}BAe@Lg@NQ~F}D|AbCNLRD`@A",null],
 ["ap_segs","taxiway",null,"nfvA|~}ePFl@IX",null],
 ["ap_segs","taxiway",null,"pzuAbc~ePAWJg@l@e@",null],
@@ -30,6 +31,7 @@
 ["ap_seii","gate","2","xqwDhncjP",null],
 ["ap_sest","area",null,"zmrDpd~aPamBrS]eDbi@_Gk@kFv@KMoAh@ILhAnFq@@LZEEYzCy@zCuAJHPz@xFg@p@lG|d@cF\\dD",null],
 ["ap_sest","apron",null,"~upDhe~aPIq@eALCM_ALJ~@oEf@YaCWBAEK@`AhIzIcAe@aE^E",null],
+["ap_sest","terminal",null,"jlpDhf~aPQyAzC]PxA{C\\",null],
 ["ap_sest","taxiway",null,"`npD~m~aPg@MU]",null],
 ["ap_sest","taxiway",null,"`wpDhl~aPe@G][EQ",null],
 ["ap_sest","taxiway",null,"blpDrl~aPIb@_@Z",null],

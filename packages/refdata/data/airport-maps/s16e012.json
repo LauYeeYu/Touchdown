@@ -14,6 +14,7 @@
   "rows": [
 ["ap_fnbg","area",null,"fs~kAcmzpAzKdJ}gAvvAyKcJ`V{ZcFcH`AmAfAx@lP{SlElDv[wa@",null],
 ["ap_fnbg","apron",null,"f`}kAizxpAnB~B|DsEaC}BkDpE",null],
+["ap_fnbg","terminal","Aeroporto","~`}kAw{xpAnA{AEEx@cAYWiC~C^\\",null],
 ["ap_fnbg","taxiway",null,"dd}kA}vxpAFg@jB}B",null],
 ["ap_fnbg","taxiway",null,"fo~kA}zypAHWL{@HOPGF@HR",null],
 ["ap_fnbg","taxiway",null,"rz|kAu{wpAqAZGN@RHFP@",null],
@@ -102,7 +103,6 @@
 ["ap_fnub","apron","Ramp 5","xqbzAonxqAbAA?jAd@?CdAO??Ku@?@tA[?EyE",null],
 ["ap_fnub","apron","Ramp 6","vqbzAuoxqACkDv@?@jA~@A?Ro@?@jAgA@",null],
 ["ap_fnub","terminal","Aeroporto Internacional da Mukanka - Partidas/Chegadas","txbzAcnyqACwCQ@?Gw@@BfDv@A?IP?",null],
-["ap_fnub","terminal","Terminal Doméstico do Aeroporto da Mukanka","rtbzAqdyqAG??FI@?~A`@?A[C?@eAK??G",null],
 ["ap_fnub","taxiway",null,"`qbzAiwxqAhAA",null],
 ["ap_fnub","taxiway",null,"`{`zA{gxqA\\\\",null],
 ["ap_fnub","taxiway",null,"bzbzAwjzqAkA@e@QIK?eA",null],

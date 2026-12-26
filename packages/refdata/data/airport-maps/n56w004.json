@@ -14,6 +14,7 @@
   "rows": [
 ["ap_eged","area",null,"ojghJhh}OmB{Lx@sB@Q}C}LCoAjEORqDaB}@kEJ}CqJq@Z{@N_A?CdAS?@c@]C?NIA@u@wA[k@]t@lLKLwGHCtEdSUZf@pGrb@jBsA",null],
 ["ap_eged","apron",null,"s~ghJru{Oe@CEfDl@@?k@FYJKBg@UACi@",null],
+["ap_eged","terminal","Eday Airfield Terminal","e_hhJnu{ON@@OQA?N",null],
 ["ap_eged","taxiway",null,"{xghJ|u{OyArAsBg@",null],
 ["ap_egef","area",null,"{ujjJza}H]WQw@kA?yFwW_@WSDUXMh@AZzD`SQd@PhA`@v@^pA|ApGl@dBbBrHNVZAX]Hi@KeAkCaNPoCNDFi@",null],
 ["ap_egef","apron",null,"qxjjJvb}H~@a@UxDi@wC",null],
@@ -95,6 +96,7 @@
 ["ap_egpd","apron",null,"g`c|ItjnLoEkKo@vASSiCiGNCVm@?qA}B}Fg@QhCiBSv@BRZn@Le@l@[Zx@BCr@`BCZTd@NADV`EpJKX?dCXp@b@y@Vp@EFLZEHn@~AAjAJX}@jB{@uB",null],
 ["ap_egpd","apron",null,"gzc|Il~mLt@wA|@dCq@pA_AC?x@_BGAdB}@CUZOg@SA@qBoCC?HMAAfABNH?A`AyBIFcEf@kAc@A@aA`@@?Kz@p@^E^g@|DoHd@z@MA{C~F@PzFX",null],
 ["ap_egpd","apron",null,"k~b|IjnnL{@uBiDYwCEQ`BKVQ?CjDvDP?TpCHAvAP@Z[N@\\p@Z@?f@L??OXOLZj@aA_AyBlAeC_AcC}@jB",null],
+["ap_egpd","apron",null,"myc|I|clL_CWFgCbCV?T^DEjCq@EJY",null],
 ["ap_egpd","apron",null,"ovb|IjxlL{@wB{@tAk@j@yM~IR|AFLRnAFGTdB^t@PQBQdAs@BJd@YFq@RM@H`@Y@HxCoBAIFE@HfAu@AGDE@Hv@i@P[BDp@s@HRLs@JqBi@sAQAGLGO",null],
 ["ap_egpd","apron",null,"qbd|Ix{kL{@}BP?FKO_@ILCTKUSQ\\a@AUO]Cq@TSRVJOBg@~AkA~@D[vAfApAe@p@s@}BwAxBx@fCEp@m@CA`@",null],
 ["ap_egpd","apron",null,"yhc|Ib_mL?eA}@BeB~Ch@AxB{A",null],

@@ -14,6 +14,7 @@
   "rows": [
 ["ap_sbht","area",null,"|r{Rh{~}H_@CUSg@kAc@cCk@{AgAp@{EeJsAmBiCgEeAyAqAsA_AwAgA{BuAeAqE{GkB_DgAmAmIkKuFwHH{@sBmDo@`@_SeYdIqIjJzJt@j@fNtHdAp@tB{AlClDNKTZOJDHHGHJFEFHHGPTHGDDOJLRPKBDQL?DPTKHDFJIb@r@b@]zAlBb@XrC{BrCd@dAfBPDd@ZRZPr@?b@Ih@O\\]^w@Vu@Be@Ee@Yc@cAw@kA}DzC|AzFfDxKfG`RnG~I|DfFhH`IbFlFkGrESDe@?aAQYQu@{@o@Z",null],
 ["ap_sbht","apron",null,"lczRj~{}HzC{BlDbF_DxBiDaF",null],
+["ap_sbht","terminal","Aeroporto de Altamira","dnzR~|{}Hf@c@CEQJMSNKEEIFQU[Th@z@",null],
 ["ap_sbht","taxiway",null,"pgzRxc|}HIb@wDvC[Jf@f@zE{De@s@",null],
 ["ap_sbht","taxiway",null,"pizR`d|}HLUCi@aCgD",null],
 ["ap_sbht","taxiway",null,"pizR`d|}HrAaA",null],
@@ -65,6 +66,7 @@
 ["ap_sbsn","taxiway",null,"~mxMhxkmIJBDJdAfLJJL@hEa@",null],
 ["ap_sdwq","area",null,"v{tJlu}lIjGm@B]LGbARp@Dl@Kr@[jBTdDQ^Iv@@RFLNJ\\C`@]d@EXTp@Mj@Bn@KdAHh@HpA@fDLxFd@zI^vCRPBJAbAb@|CfA~RcDVDn@I?@JO@hApRCVeTiDsDup@m@oNyAgT",null],
 ["ap_sdwq","apron",null,"ptuJ|~_mIUsDxAITrDyAH",null],
+["ap_sdwq","terminal",null,"lxuJz|_mIC[TA?FHA@HI?@JU@",null],
 ["ap_sdwq","taxiway",null,"rouJb_`mIhEWMyB",null],
 ["ap_snma","area",null,"~fdKl~_iI~Bzs@pFSPnE|@fDbE{Ct@u@l@}@\\q@d@yAb@}ADc@EiCqAw`@O@YiGFiDCkHmAB[aKcAiCi@u@IAyEl@Ia@gBFy@`@RxFD??^C@Bz@y@BGkBd@ADGQ}EiD~AdA~Y",null],
 ["ap_snma","apron",null,"tmdKlf_iIJpD~AEIuDaBH",null],
@@ -80,6 +82,7 @@
 ["ap_snti","area",null,"p~kJ~a{qIS}@u@uKu@uIaD_e@_B{SBsBU[TqDKc@EuAa@qER?X^f@rGZvBTd@@Td@XNzAVl@ZJhAxEzB|Z~ArFHl@pCo@{AjW?|BOrAErB@fBEzAa@`@WJm@F[CIU",null],
 ["ap_snya","area",null,"l`_H`h{_IjIjGKNf_@`Z~BoCzF|EKNMKYXNLSRCCaAhAdIpGeCtCmVcSy\\yWuCwBYMEO}AkABKbAkAlAmAL?NLETFF",null],
 ["ap_snya","apron",null,"xr`H`p|_I{BkBdAqAxBlBcAnA",null],
+["ap_snya","terminal",null,"jt`H`p|_ILJRSOMQT",null],
 ["ap_snya","taxiway",null,"jo`Hft|_IlBeC",null]
   ]
 }

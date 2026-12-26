@@ -14,6 +14,7 @@
   "rows": [
 ["ap_sbbg","area",null,"|cs~DfviiIyu@|B?oD_BaAwCwA_LqD|A{FZkBZkDMmE~@oBlDeHzA]dAiAv@dA^AnEkFiA{AKLk@s@JO_@e@CDMOIL]_@WBmAxAjAzAcAhAb@j@qB~BoBX@kDkJPC{CbCeAd@[Ve@F{@DeFEg@Uw@f@s@yRiWlIsKkCiDpEoFpDt@nALlYn@zQbIDJzOtM`@d@fAnCy@tDiMjUpZz`@jDzLBJ_MdN",null],
 ["ap_sbbg","apron",null,"loq~DxugiI|CmDHW@g@dApAs@Hy@`AAf@V\\qA~AeAuA",null],
+["ap_sbbg","terminal",null,"tpq~DnzgiI_@b@k@s@^e@j@t@",null],
 ["ap_sbbg","taxiway",null,"`uq~DhmgiILTDZCZIN",null],
 ["ap_sbbg","taxiway",null,"drq~DxsgiI_AdA",null],
 ["ap_sbbg","taxiway",null,"pwq~DjpgiIa@OU@QH",null],
@@ -22,6 +23,7 @@
 ["ap_sbbg","taxiway",null,"~qq~DrvgiIMJSA",null],
 ["ap_sbnm","area",null,"hzrkDx|piI}Hf}@{BQ[bDzBLCjEEAI|@LBu@jJiEzd@hRfCfSa|BqSaC",null],
 ["ap_sbnm","apron",null,"nrrkDvmsiId@mEqAUg@nErAR",null],
+["ap_sbnm","terminal","Aeroporto de Santo Ângelo - Sepé Tiaraju (GEL)","torkDnhsiIH}@YEI|@XD",null],
 ["ap_sbnm","taxiway",null,"nzrkDrjsiIWg@[I",null],
 ["ap_sbnm","taxiway",null,"rtrkDfmtiIBh@Vr@Kb@g@J",null],
 ["ap_sbnm","taxiway",null,"xzrkDjhsiI_@R]@",null],
@@ -41,6 +43,7 @@
 ["ap_sbpk","area",null,"hgp`Evxh~HvElDpApB~@Xdo@tp@|Swl@vEcM~@h@J^zp@pg@eWhWkHtHcT~SMZ@d@Jn@?d@BRPTFANNlOlPuHjWwSgLs_@iT|AgFSa@JWy@wARQOSQNYe@EDYg@DEOYIEeAmBiBfBFNyBrBii@ubAxLq^",null],
 ["ap_sbpk","apron",null,"fcr`Ehil~Hn@KqAqC_BlAXj@r@o@r@rA",null],
 ["ap_sbpk","apron",null,"rpq`Ezpk~HsBjBzDtGrBmB{DsG",null],
+["ap_sbpk","terminal","Aeroporto Internacional João Simões Lopes Neto","`pq`Exzk~HWTYe@EDYg@DEQWVUdAdB",null],
 ["ap_sbpk","taxiway",null,"`tq`Etyk~H}@A_@U]_@",null],
 ["ap_sbpk","taxiway",null,"`}q`E~rk~HJa@Cg@",null],
 ["ap_sbpk","taxiway",null,"dcr`Ehcl~Hl@lAYj@",null],

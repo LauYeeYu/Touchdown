@@ -13,8 +13,12 @@
   ],
   "rows": [
 ["ap_ntgd","area",null,"rs`~Afos|ZS_@o@JSWYb@LPKLVXLAb@XbApA?JmD|D~@dA|H{IjWeZaA}@qZn]QGw@w@B{@",null],
+["ap_ntgd","apron",null,"lr`~Apqs|Zc@YM@WYJMMQ|AWHh@In@QN",null],
+["ap_ntgd","terminal","Air Tahiti","vp`~Anns|ZGGJKFFKJ",null],
 ["ap_ntgd","taxiway",null,"fv`~A~ts|ZqBuB",null],
 ["ap_ntgi","area",null,"tpawAdonzZyAd@wCPzIbOfVf`@vSx^fDqBqIwNp@a@kAqBsBaAsXke@dB{C_@s@o@X]m@kAr@iHaL",null],
+["ap_ntgi","apron",null,"tzbwAxnpzZmAqBr@a@jApBq@`@",null],
+["ap_ntgi","terminal","Aérogare de Manihi","t~awA`}nzZQ]FEGITK^r@SJEIIB",null],
 ["ap_ntgi","taxiway",null,"nvbwAxnpzZ~Aw@",null],
 ["ap_ntgk","area",null,"|ds~A~ro_[qC`Iwx@w_@tBcEj_@hRnRxIbAaC|@]j@Hh@jB",null],
 ["ap_ntgk","apron",null,"`cs~Aduo_[\\y@wBcA]z@vB`A",null],
