@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-24",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -177,9 +177,9 @@
 ["ap_scel","apron","RAMP P","bkxjEfiboLEsFmEH@rA_HPJtFhCGA_B|II",null],
 ["ap_scel","apron","RAMP PAPA","zlyjExxboL@nB{EJEkBXA|APfB_@",null],
 ["ap_scel","apron","RAMP W","v`|jEjvboLTKJUMuLCm@IUUGyTf@P`PvTe@",null],
-["ap_scel","terminal","Conexión T1-T2D","tizjEppaoLA[uFHAIoFNYMQN@j@R??EVEfNU",null],
 ["ap_scel","terminal","Espigón A \"Costa\"","tvyjE~lboLfAAHnEf@A?Lg@?FpDd@A?Je@@?NiABEsD_@@?I^AGqD_@@?K^?Aq@",null],
 ["ap_scel","terminal","Espigón B \"Valle Central\"","zwyjEflaoLF??MI@Ak@~@C?I_A@C_Bd@A?Ie@?C}Ad@C?Ie@@Au@eBD?JXABjBY??JVABxAY@?HTABfBU@?HTA@tAQ@?Hx@A?HXAMUAUJa@RO?U",null],
+["ap_scel","terminal","T1","tizjEppaoLA[uFHAIoFNYMQN@j@R??EVEfNU",null],
 ["ap_scel","terminal","T1M","zxyjEdkboL@v@mA@EeCY@?KZ?EuCY??IVAEsCW??ITACuCW??IT?CwCU@AKT?CuCd@ABpANAAUH?Aq@MU@c@N[d@MXLNb@Gf@WT@j@`@AVnSY?@h@i@@?DVCXHLPD^CVQXSFY?",null],
 ["ap_scel","terminal","T1M","|bzjE|jboLlBE?MhCG?ZqBD?NgCD@R_INAw@tDG?ShCE@X",null],
 ["ap_scel","terminal","T2","lwzjE~dboLdFG?`@W??CiEJBPm@Ji@E?SaFD?Y`FKDyAMoAm@Sg@CMt@?r@_C@YkFLyDAaAzBEBv@Pt@\\?r@UDo@?}@IiAcFJA_@bFG?Of@Kn@FAN~EM?X_FLAhCHn@ZrAJlACv@[~B?hADdA",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -131,8 +131,8 @@
 ["ap_ltai","apron","403","obd`Fgu}zDhCRNmF_CSYlF",null],
 ["ap_ltai","apron","Military South Apron","}kd`F_r{zDb@wLzJn@ZYFe@|C^f@hBQ`EoCWQpEuM}@",null],
 ["ap_ltai","terminal",null,"{vg`Fuy~zDDeAV@?Gj@B?Hf@DCdAmBM",null],
-["ap_ltai","terminal","Dış Hatlar Terminali 1","q}h`Foz~zDEXYl@i@Rk@Ea@a@Qs@?[LaDL@@Y}D_@@_@f@FFyAt@FBk@xAJCh@v@DJKLALDHLz@DBe@xAHAl@v@DK~B}CSAVH@OdD",null],
-["ap_ltai","terminal","Dış Hatlar Terminali 2","{oe`Fyz~zD?WOk@QY[QsCS?HQCj@qJpDRPKFS@_@ISi@Me[yBEfAxIl@MdD`Hd@IxAQCM|CN@Et@MAEbAL@Ct@OAM~CN@Er@rBNPmEP@AHtCNl@UZk@B_@",null],
+["ap_ltai","terminal","1","q}h`Foz~zDEXYl@i@Rk@Ea@a@Qs@?[LaDL@@Y}D_@@_@f@FFyAt@FBk@xAJCh@v@DJKLALDHLz@DBe@xAHAl@v@DK~B}CSAVH@OdD",null],
+["ap_ltai","terminal","2","{oe`Fyz~zD?WOk@QY[QsCS?HQCj@qJpDRPKFS@_@ISi@Me[yBEfAxIl@MdD`Hd@IxAQCM|CN@Et@MAEbAL@Ct@OAM~CN@Er@rBNPmEP@AHtCNl@UZk@B_@",null],
 ["ap_ltai","terminal","Genel Havacılık Terminali","sqb`Fai~zDEnAdCPFoAgCQ",null],
 ["ap_ltai","terminal","VIP","cdj`F{e_{DFiAjBNGhAkBO",null],
 ["ap_ltai","terminal","İç Hatlar Terminali","s~g`Fo`_{DcEW@OyAKAXwAK@SmAKAReBM@I{AKA\\uBOB[s@GK~BzBNEjAbJn@?[~PjADeAoFa@FgB",null],

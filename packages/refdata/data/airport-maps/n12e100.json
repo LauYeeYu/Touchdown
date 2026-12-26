@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -30,8 +30,8 @@
 ["ap_vtbd","apron",null,"_b_tAqy`eR|CvA~@]dGtCTxAhRzIdEoJdAf@}DfJrJjE~DaJdAf@_EdJvJhE|DaJdAh@_EhJlJnE`EoJbBv@eExJpJjE~DiJpAn@aEbJpMjGjDm@t}@bb@~@?ZIpF{LqBeAid@uSKTa@Qi@hAUTQA]i@e`@_RmBBq@aAmd@eT_MqFmMgGiO{GwZyNkAjCnD~AB`@{@rB]T_@Aq@_@~@_CiPiHaAxBHj@aAzBvOnHd@eAvEpBl@d@fAhB",null],
 ["ap_vtbd","apron",null,"wzxsAya~dRqAvCoIaEaEnIkBu@dABb@WlEmKNK~@@fIzD",null],
 ["ap_vtbd","terminal",null,"g}|sAyp_eRcD{ARc@lK`Fb@aARLNCN[CSUKb@_ARJPEL[CSSKb@_ARJPEL]COSKHQtAp@IRSKOBOZBRRJa@~@SKQDO\\DNRLc@~@SKQFMXDNRLc@`AMGSb@sHsD",null],
-["ap_vtbd","terminal","อาคาร 1","wo}sAe|_eRGCO\\YMkApCiJkE|@sBYMN_@gT}JTk@|Ar@GLPFDKxAp@GNNHHOzAr@GNPHFO|Ar@GN^PFOzAt@GNPHHOfAf@BGEEFMKEp@}Ac@SFMNHBERHp@_Bc@UFMNHBERHp@}AYMGIBId@R@Cn@Zk@pAb@TELQICDSIq@~Ab@RGLOICFSKs@bBb@RGJOGADi@QKVFDGNPHFOzAr@GLPHFO|At@GLPHFO|At@GLNHFMhAf@BGGCFOIEp@{Ac@SDMPF@ETJp@aBa@SDMNHBGRJp@}AYMGIDItAj@k@pAb@RELQIADSIs@~Ab@RGLOIAFUKs@bBb@RGLOICFg@SMVHDGN",null],
-["ap_vtbd","terminal","อาคาร 2","wo}sAe|_eRPHFOzAr@GNPHFO|Ar@GLPHFMzAr@GNPHHOfAh@DIGCFMKEp@{Ac@SFOf@Nr@aBe@SFMNHBGRJp@}Ae@UFMvAh@k@rAb@RGLOGADSKs@~Ab@TELQICFSKs@`Bb@TGJOGCDg@QMVFBUf@JDS`@IEOZc@SS`@d@RIPQIIPmJmEPa@gAi@KTOIz@oBXLN]FB",null],
+["ap_vtbd","terminal","1","wo}sAe|_eRGCO\\YMkApCiJkE|@sBYMN_@gT}JTk@|Ar@GLPFDKxAp@GNNHHOzAr@GNPHFO|Ar@GN^PFOzAt@GNPHHOfAf@BGEEFMKEp@}Ac@SFMNHBERHp@_Bc@UFMNHBERHp@}AYMGIBId@R@Cn@Zk@pAb@TELQICDSIq@~Ab@RGLOICFSKs@bBb@RGJOGADi@QKVFDGNPHFOzAr@GLPHFO|At@GLPHFO|At@GLNHFMhAf@BGGCFOIEp@{Ac@SDMPF@ETJp@aBa@SDMNHBGRJp@}AYMGIDItAj@k@pAb@RELQIADSIs@~Ab@RGLOIAFUKs@bBb@RGLOICFg@SMVHDGN",null],
+["ap_vtbd","terminal","2","wo}sAe|_eRPHFOzAr@GNPHFO|Ar@GLPHFMzAr@GNPHHOfAh@DIGCFMKEp@{Ac@SFOf@Nr@aBe@SFMNHBGRJp@}Ae@UFMvAh@k@rAb@RGLOGADSKs@~Ab@TELQICFSKs@`Bb@TGJOGCDg@QMVFBUf@JDS`@IEOZc@SS`@d@RIPQIIPmJmEPa@gAi@KTOIz@oBXLN]FB",null],
 ["ap_vtbd","terminal","อาคารผู้โดยสารอากาศยานส่วนบุคคล","mj~sAyg`eRcAe@EF]QRgApB`A]t@",null],
 ["ap_vtbd","terminal","อาคารผู้โดยสารในประเทศเดิม","}n|sAoi_eRlGvCxD}Ih@VyD~IbElBk@nAaAe@QBuJoEDIw@_@j@sA",null],
 ["ap_vtbd","taxiway",null,"_j}sAazaeRAb@Ff@Rb@VT",null],

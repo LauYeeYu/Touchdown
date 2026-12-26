@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -98,7 +98,7 @@
 ["ap_umms","apron","1","_~zgIs{cjDOe@GaADq@Lm@`@o@Tj@`@m@Sc@xE_IiBsEaC~DqAcD_E~G~CnHe@r@SBOIgCaGkIjNnBzEHr@Cr@Sp@_AzAkB|Bc@HYU_BsCgOk^a@n@jEhKfAnDFx@Oz@n@xA\\S^JdBzC`HpPrAjEDp@Il@WZ{BPoKaV{EuC_EhTd@\\JQJHAZ\\Vn@eAZ`@GZb@x@PMTl@Wn@BDDGJ\\GFDPb@KLv@KPLnAP@Dx@QLAtAZNAn@[DI|AKr@c@CQl@Xj@Sl@e@S]v@w@fAGFEMILCGaAhCcI|M|@hCd@jBJxDD`ExBfFrCwF{BmFI_@Ec@Aw@TeAh_@co@n@c@^@TNVZxBjF`@q@A{@Jm@jNyUVQ\\AVLLT~@aBq@{@{@cBkH}P m_{gIiycjDFdAUfAgNpUc@LQEc@kAE_@@c@H_@xAgDtFkJpByC|@}@VG\\NRj@",null],
 ["ap_umms","apron","5","wxzgI{ydjD|KoR|ClH}KlR}CkH",null],
 ["ap_umms","terminal",null,"os|gI}}bjDKGH{Al@b@X`@Rl@Jl@E@Dv@]@Ck@QHOq@a@e@",null],
-["ap_umms","terminal","12","wr|gIexbjDHg@d@X?o@d@CEd@d@\\@KHFBIVPRPENp@h@JQJHAZ\\Vn@eAZ`@GZb@x@PMTl@Wn@BDDGJ\\GFDPb@KLv@KPLnAP@Dx@QLAtAZNAn@[DI|AKr@c@CQl@Xj@Sl@e@S]v@_AnAEMILGKCBGaAB{@z@cBT}@N_AFmBKuBa@oB]y@g@s@Fu@aE}CBQi@c@",null],
+["ap_umms","terminal",null,"wr|gIexbjDHg@d@X?o@d@CEd@d@\\@KHFBIVPRPENp@h@JQJHAZ\\Vn@eAZ`@GZb@x@PMTl@Wn@BDDGJ\\GFDPb@KLv@KPLnAP@Dx@QLAtAZNAn@[DI|AKr@c@CQl@Xj@Sl@e@S]v@_AnAEMILGKCBGaAB{@z@cBT}@N_AFmBKuBa@oB]y@g@s@Fu@aE}CBQi@c@",null],
 ["ap_umms","terminal","Цэнтр дзелавой авіяцыі FBO Minsk","aw}gIox~iDEvCX@DuCYC",null],
 ["ap_umms","taxiway",null,"_`{gImhdjDJk@E_A",null],
 ["ap_umms","taxiway",null,"_`{gImhdjDTEXX",null],

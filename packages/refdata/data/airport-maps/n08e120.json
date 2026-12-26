@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -207,8 +207,8 @@
 ["ap_rpvm","apron",null,"{z|}@anusVbBhBeBfBpAnA{E`FkBkBAuCxFaG",null],
 ["ap_rpvm","apron",null,"}wz}@gytsVNGPBf@f@^_@e@g@M?OBe@^",null],
 ["ap_rpvm","apron",null,"}z{}@}otsVoUgUTU_ByA}JdKvAxAnCmC~QnQl@m@jBpBtDmD",null],
-["ap_rpvm","terminal","Mactan–Cebu International Airport Terminal 1","mq}}@{nusVs@v@i@i@m@n@E?aGcGx@{@]]LOg@i@RSUUV_@HDUTDBEBpAnAVYDDUTBBCBpApAVYDDURBBABdAdABAFFTUDDUTvAvATUDDWRRRZAp@p@EDo@o@MB",null],
-["ap_rpvm","terminal","Mactan–Cebu International Airport Terminal 1","qv}}@omusVQPPPWVaGaGVYNPPQXVOPXZPQXZQN~@~@PQXXQPJJNQj@j@",null],
+["ap_rpvm","terminal","1","mq}}@{nusVs@v@i@i@m@n@E?aGcGx@{@]]LOg@i@RSUUV_@HDUTDBEBpAnAVYDDUTBBCBpApAVYDDURBBABdAdABAFFTUDDUTvAvATUDDWRRRZAp@p@EDo@o@MB",null],
+["ap_rpvm","terminal","1","qv}}@omusVQPPPWVaGaGVYNPPQXVOPXZPQXZQN~@~@PQXXQPJJNQj@j@",null],
 ["ap_rpvm","terminal","PAL Cargo Terminal","sk~}@m|usVZ[zA~A]\\yAaB",null],
 ["ap_rpvm","taxiway",null,"_h}}@arusVGW?c@",null],
 ["ap_rpvm","taxiway",null,"_s}}@ygvsVJ[@_@Si@",null],

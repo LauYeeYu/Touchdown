@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -46,8 +46,8 @@
 ["ap_sbbr","apron",null,"|}y_B`incHnCI^tBCv@FRV^hBt@u@`CI@{EmBYcH",null],
 ["ap_sbbr","apron",null,"|}y_BbwncHgBzEF`DFP`A^hDeJsCiA",null],
 ["ap_sbbr","apron",null,"~fz_B|mocHjBEh@jTeBDo@kT",null],
-["ap_sbbr","terminal","Aeroporto Internacional de Brasília Terminal 1","|hz_BroncH\\Jr@A@PKD@XF\\D@BEBf@f@C@XMA_@H[X[x@PHN_@PG`L]XFPIO]OOk@KG?CDA[b@A?OFFd@[MSM?Am@b@ABl@PAAm@vBG?En@AEwAP?ByDKwCWqCcABARAbCBtB\\tEPABv@M@?Eu@BAU}Od@@Jw@BuAi@M_@a@Q?MZA@oAKiDW}CeABCdDJdDHlA\\A?NWXER@TNVTJ\\AXS|@\\",null],
-["ap_sbbr","terminal","Aeroporto Internacional de Brasília Terminal 1","~|z_BdancHF|C",null],
+["ap_sbbr","terminal","1","|hz_BroncH\\Jr@A@PKD@XF\\D@BEBf@f@C@XMA_@H[X[x@PHN_@PG`L]XFPIO]OOk@KG?CDA[b@A?OFFd@[MSM?Am@b@ABl@PAAm@vBG?En@AEwAP?ByDKwCWqCcABARAbCBtB\\tEPABv@M@?Eu@BAU}Od@@Jw@BuAi@M_@a@Q?MZA@oAKiDW}CeABCdDJdDHlA\\A?NWXER@TNVTJ\\AXS|@\\",null],
+["ap_sbbr","terminal","1","~|z_BdancHF|C",null],
 ["ap_sbbr","terminal","Píer Sul","d}z_B`}mcHChETlEJjAPADvA`@AEwAP?BuCEeCO_CMgAcAB",null],
 ["ap_sbbr","taxiway",null,"``|_BxpmcH_@i@m@O",null],
 ["ap_sbbr","taxiway",null,"`by_Bp{kcHG^STcBH",null],

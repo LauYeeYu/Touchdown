@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -50,10 +50,10 @@
 ["ap_voci","apron",null,"wf~|@qviqMCkF~BEHfHeCu@",null],
 ["ap_voci","apron",null,"yn}|@sbfqMz@rA@bBw@@EyD",null],
 ["ap_voci","apron",null,"}h~|@giiqMzDG?SN?A}AkED@rB",null],
+["ap_voci","terminal","1","io~|@oagqMNA?h@C?D`AK?@RHA@l@K@D|BlACFvDl@A?Ir@AUyOsDDBbA",null],
+["ap_voci","terminal","2","{n~|@edgqMMcIZA?Kv@A?FP??IP?AQ\\A@t@G?BpAXA@jA[?@`@VABbCoCDASO@",null],
 ["ap_voci","terminal","CIAL Terminal-3","ma_}@uqgqMvMOEeFoDBA_AW@CcDG?GaFdAA?WgA@CuCfAAAWgABAuBiA@P~OG@D|C[@@|@_DD?NF?DjDC??j@",null],
 ["ap_voci","terminal","Cargo Terminal","en~|@oefqMd@@?EX??DT?AGnA@GuFe@@EgCg@@B|AcA@@n@NA@\\e@@@VL?B|AM?BxA",null],
-["ap_voci","terminal","Terminal 1","io~|@oagqMNA?h@C?D`AK?@RHA@l@K@D|BlACFvDl@A?Ir@AUyOsDDBbA",null],
-["ap_voci","terminal","Terminal 2","{n~|@edgqMMcIZA?Kv@A?FP??IP?AQ\\A@t@G?BpAXA@jA[?@`@VABbCoCDASO@",null],
 ["ap_voci","taxiway",null,"_a~|@m|gqMg@N_@`@",null],
 ["ap_voci","taxiway",null,"_d~|@egiqMELON",null],
 ["ap_voci","taxiway",null,"_g~|@mwhqMf@DRJV\\Ff@",null],

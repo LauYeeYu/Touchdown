@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -104,13 +104,13 @@
 ["ap_egpd","apron",null,"{sd|IhnlLAj@Tl@ZBTa@Da@C]Ue@UA[j@",null],
 ["ap_egpd","apron",null,"{vc|Ij_nLu@uB`CwEx@rBeCxE",null],
 ["ap_egpd","apron",null,"}td|ItklLiAzC]pBy@hAChAi@^]cCtAaALyEbBgBd@dA",null],
+["ap_egpd","terminal","2","ypc|InmkL_@G@]GA@YGA@YLI@Sb@F?JH@ANC?Cd@EACp@",null],
 ["ap_egpd","terminal","Bristow Terminal","yec|IbtnLC`D`@B?LTB@c@F?BkCARG??Uw@E",null],
 ["ap_egpd","terminal","Broomfield House","}ac|IvqmLY{BHS@HHGZ|B?FWF",null],
 ["ap_egpd","terminal","CHC Terminal","{wc|IpgnL?kAL??c@OA?q@gACA`DZ@?Fn@C",null],
 ["ap_egpd","terminal","Main Terminal","g|b|IpemLHGAIFE@HfAu@AGDE@Hv@i@P[BDp@s@DRc@b@@FEDAGs@n@@FGDAGg@\\@N|AcAThBo@b@F^{@j@@N_Ap@j@WDTOJD^uA|@DRUNCSgBfASgBDEKy@yDhCDHLWVp@KXRd@CKFQLXINCC^|@CDoAqCEWO@Ue@B[}@gBFMv@jBBIRb@CFOYXp@hD_CAIDCGe@HUCOGDAI`@Y@HnCgB",null],
 ["ap_egpd","terminal","NHV Terminal","yzd|I~nlL\\WN@IfDc@qC",null],
 ["ap_egpd","terminal","Offshore Helicopter Services","ucc|I`gkLT??Q~@@?hCcB?EM?eAR??e@",null],
-["ap_egpd","terminal","Offshore Helicopter Services Terminal 2","ypc|InmkL_@G@]GA@YGA@YLI@Sb@F?JH@ANC?Cd@EACp@",null],
 ["ap_egpd","taxiway",null,"_`c|ItpnL@`@OR",null],
 ["ap_egpd","taxiway",null,"_ec|I|fnL]TQMMa@",null],
 ["ap_egpd","taxiway",null,"_qc|IrblLA~BXhCLZTPZB",null],

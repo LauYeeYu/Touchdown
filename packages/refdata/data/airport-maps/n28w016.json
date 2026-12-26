@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -119,8 +119,8 @@
 ["ap_gcrr","apron",null,"q`toDbmarAzBsGyH_DOa@_BvEdErB[z@bClA",null],
 ["ap_gcrr","apron",null,"sytoDhp`rAaDxIw@]q@jBgOkHn@mBoVqL~CaJrh@dW",null],
 ["ap_gcrr","apron","AG","ekvoDn|_rAy@|B|BfAHAv@wBeCkA",null],
-["ap_gcrr","terminal","Aeropuerto César Manrique-Lanzarote T1","aruoDxx`rADMUKX{@ZLBKnLxFCFXLQf@GEOb@QKADeAg@Ur@[OO`@{E_CNc@i@WTq@iAk@",null],
-["ap_gcrr","terminal","Aeropuerto César Manrique-Lanzarote T2","kxuoDzm`rAk@dBNHIRn@ZBI`Bt@JCRHj@cBkB}@N_@m@YO^a@U",null],
+["ap_gcrr","terminal","T1","aruoDxx`rADMUKX{@ZLBKnLxFCFXLQf@GEOb@QKADeAg@Ur@[OO`@{E_CNc@i@WTq@iAk@",null],
+["ap_gcrr","terminal","T2","kxuoDzm`rAk@dBNHIRn@ZBI`Bt@JCRHj@cBkB}@N_@m@YO^a@U",null],
 ["ap_gcrr","taxiway",null,"_`voD```rAkCmAS?k@Zw@`AUE{Au@",15],
 ["ap_gcrr","taxiway",null,"_`voD```rArOrHxBzBhHjD",null],
 ["ap_gcrr","taxiway",null,"_atoDhdarAJKPA",null],

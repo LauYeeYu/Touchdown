@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -426,8 +426,8 @@
 ["ap_daoo","area",null,"kzixEzuyBReFRoAnAqFBk@KeBoAgHgBqFWg@ON_EqI]m@sBuBm@{@uDcHkBmC{@{AFWVLb@cDdGHg@yTh@iJOkQ|Gn@l@qRu`@qJuFyLoJwb@sE}VoAkG]`@xA`I{Cr@o@aDg@o@iApAVp@DpC~AKLbBSHqALEh@f@n@Nb@Jr@^`MHhARlAnArFVn@x@~A\\|DnMpi@rDh@oAbNK??j@Qb@j@`FG|@Od@y@z@CRe@EcAWcBaAw@{@o@aA]y@e@sBMcBBoBAg@EK@QoCm@?a@c@}@I@GOGA]yAFCCICGEBS{@FCGWGBGQHEGSGBS}@FCGUGB_@{ARIcEiQq@eBQF@FcA`@CKa@NBJkAf@sByGFE]aAh@[{JcZKFMWiPpT}X|_@z@hAm@x@r@z@j@{@nCjDcA|CzCxLwQpOfB~F`@nBzQlm@HGnFjQHElMbb@`Ptr@fH}CbWneArv@s[yIm^jKc@jAmVG]|B{HFgB]eCoDgOG_D",null],
 ["ap_daoo","apron",null,"kzlxErrtB_EsPkFxBjDzNrBy@^@b@`@fAk@",null],
 ["ap_daoo","apron",null,"w}kxEl{vBzBaA|@LrBx@|Bh@`DTfCEe@eJaC@qBU{@YuBkAcA_A_AqAo@oAYw@aAgD}@yDu@mAeIu\\]c@qErBnTn}@",null],
+["ap_daoo","terminal","1","{rkxEbovBdAkD}@k@w@{@o@aA]y@gCzAXv@WREGGDLX^YdAbBQVGGGHRTXa@rAnAM\\GEEJTLPg@p@\\",null],
 ["ap_daoo","terminal","Aérogare Es-Sénia","iplxE|qtBBJMDNh@JER|@~BaACGh@UCILGWeAMDGW{@^CKa@NBJiAd@",null],
-["ap_daoo","terminal","Terminal 1","{rkxEbovBdAkD}@k@w@{@o@aA]y@gCzAXv@WREGGDLX^YdAbBQVGGGHRTXa@rAnAM\\GEEJTLPg@p@\\",null],
 ["ap_daoo","taxiway",null,"_wlxEx{tBo@[Uc@",null],
 ["ap_daoo","taxiway",null,"_~lxEf{tBh@In@m@Ro@@aA",null],
 ["ap_daoo","taxiway",null,"e~kxEpvvB?|@]~@",null],
@@ -502,7 +502,7 @@
 ["ap_gmfb","taxiway","E","qmmeEz}`KuHL",null],
 ["ap_gmfo","area",null,"ypisEdzyJm@c@S_@_@T?Ha@AkASKhAeAOLiAgEq@wIf]?dOol@lS}DyIk@i@sDuJoDfC~@t@cBdB_CnA_X~a@rAvCg^p[@`@aK|FoOdVyKsKAOFQv[eg@cDgG|ScR`lA{jBjEqGjNwTCa_AvCyD|DqCnAe@W}I{BkEu@_@s@s@}@_B]gAM}@AyBOAaZis@kC{MjU`BxAhHrAg@~@tI|FpOfBdCY\\~ExJp@^v@t@f@t@b@hAVpADh@?~CtCfEvEzKdC_@rStb@nYr@tDl@`CbAbUxLfNfHmB~`@qUl^lT|g@gg@bTiCsK{E@@l@wEB?KM?If@d@VQh@uBO?OsABAiB{@?@d@_A@?IY?BxBqCHQeLUwB]D[iEo@SUWGi@Da@mCmBPa@",null],
 ["ap_gmfo","apron",null,"qqhsEfqzJ@}FoE@IgCc@qD}@}DwAaEoA_CmBkC}A_By@q@wDnIbAv@zBpCrALh@x@n@rBWjC`@~BPbC?tFtOG",null],
-["ap_gmfo","terminal","Terminal 1","axhsEtuzJbEA?gBq@??h@_@@?i@iA??Nu@@?hAL??J",null],
+["ap_gmfo","terminal","1","axhsEtuzJbEA?gBq@??h@_@@?i@iA??Nu@@?hAL??J",null],
 ["ap_gmfo","terminal","Terminal 2 / محطة 2","{eisEf{yJWWYKEkBMB?fBm@Jw@d@oCmBs@~AlClBE`@Fh@TVn@RZhE`BU_@yEp@u@Pe@rAj@?UmAi@?q@EO~@s@GS_Ax@",null],
 ["ap_gmfo","taxiway",null,"apjsEnjxJ[XcAd@",24],
 ["ap_gmfo","taxiway",null,"cnhsEjxxJh@Yf@Eb@Dl@`@",24],

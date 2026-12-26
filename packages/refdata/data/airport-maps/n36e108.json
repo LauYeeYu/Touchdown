@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -15,8 +15,8 @@
 ["ap_zbds","area",null,"kw_pFyyr}SvO_`@wFqE\\}@_EyChBoEjIxGu@tBlLbJjQoc@nDxCoMn[sB|FlHzFsSlh@aBiAk_@b`ApAdAo@`B}AoAmDvIBBmRre@JHiAvCOOmMhYhBrA_Wfo@aBiAsFcFsLpZIHMCEe@tLoZcJsHnZ_v@Ga@uJcI~@kCfAt@`Mg\\CSZ}Cb@cDBm@Gq@Qa@s@o@Wq@Em@NkAb@s@v@Yh@BlAd@b@AXKpFsFf@a@hDsI{BcB`IyRtHhG`F}LdHcR~AhApFuN",null],
 ["ap_zbds","apron","1号坪","yy`pFuyp}SfFjDnC}GgFqDoCbH",null],
 ["ap_zbds","apron","2号坪","wyapFwmn}SkIiHhKoW~@s@h@wAp@sDp@uCjA_DnAwBdCeDxEaN|GxFe`@tdA",null],
-["ap_zbds","terminal","T1航站楼","ez`pFo|p}S]RUCM]@m@nA{CPMX@PPDd@sAjD",null],
-["ap_zbds","terminal","T2航站楼","ogapF_op}Sc@aAqFrFYJc@@mAe@i@Cm@Rc@d@Uz@Cb@Dl@Vp@r@n@Vv@Bh@eA`JHZl@Ln@wAz@oF`AeDjAkCfBcCdAkAn@cB",null],
+["ap_zbds","terminal","T1","ez`pFo|p}S]RUCM]@m@nA{CPMX@PPDd@sAjD",null],
+["ap_zbds","terminal","T2","ogapF_op}Sc@aAqFrFYJc@@mAe@i@Cm@Rc@d@Uz@Cb@Dl@Vp@r@n@Vv@Bh@eA`JHZl@Ln@wAz@oF`AeDjAkCfBcCdAkAn@cB",null],
 ["ap_zbds","taxiway",null,"acapF{bo}SPTJ`@D`@Cr@",null],
 ["ap_zbds","taxiway",null,"asapFg|m}SwAt@",null],
 ["ap_zbds","taxiway",null,"elapFcmo}SEj@Rr@",null],
@@ -102,8 +102,8 @@
 ["ap_zlya","gate","4","wds}Equc{S",null],
 ["ap_zlyl","area",null,"c~_iF{y}{S`DjMt]_PLd@w]`PbCfKkPxHZtAFCNj@w@^k@eCmPlHOm@c|BhdAV~@ud@xSgCuKsUjKT|@uBbAU}@sD~AJ`@cBr@H^sB~@q@oCtBaALl@tG{COk@tBcANl@rUkK{CeMzKeFF]uBsItg@sUF[mBkIgMig@bd@qSpDjPfl@kXs@uCnHkDxFtUIDpBjIxi@yVbElPjIwD",null],
 ["ap_zlyl","apron",null,"ofbiF_h}{StC~MkGbCaKzC{IfF_CbAmEvAeD`CXdBiQ`I}KpFe@_Bj@Wk@kCFMyBoJf_@qPn@h@JEDHbj@yW",null],
-["ap_zlyl","terminal","T1航站楼","olciFmw|{Sr@lCwExBs@mCvEyB",null],
-["ap_zlyl","terminal","T2航站楼","ouciFyq|{Se@cB{FhCo@sCyHhDp@tCkI~D`@bBb[uN",null],
+["ap_zlyl","terminal","T1","olciFmw|{Sr@lCwExBs@mCvEyB",null],
+["ap_zlyl","terminal","T2","ouciFyq|{Se@cB{FhCo@sCyHhDp@tCkI~D`@bBb[uN",null],
 ["ap_zlyl","taxiway",null,"_cciFet|{SILCj@x@fDFRf@R",null],
 ["ap_zlyl","taxiway",null,"_jdiFg|{{ST^NDN@RU?gAq@_D",null],
 ["ap_zlyl","taxiway",null,"_ldiFwi{{STRPDl@?",null],

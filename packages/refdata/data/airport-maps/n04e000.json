@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -72,11 +72,11 @@
 ["ap_dnmm","terminal",null,"odeg@s_jSAMpCCANo@@?T_BC@Q",null],
 ["ap_dnmm","terminal",null,"saeg@wbjStDA?V^?HH?NIFO?IOE??HiDB?HoB@?GeB??KC?EJKDKEEKHQ\\A?ShEE",null],
 ["ap_dnmm","terminal",null,"{ucg@i|gSLDXUCOc@^",null],
+["ap_dnmm","terminal","1","ybfg@_tiSVKEMj@U?w@WA@o@EK]CDk@_@Cw@\\JX?N`ApC",null],
+["ap_dnmm","terminal","2","uucg@i`hSEQ`B]kAsFhAWjArFxA[p@bDeGpAk@qC",null],
+["ap_dnmm","terminal","2","}|dg@u{iSs@LJZMFK_@y@F@^Q@A_@s@AMb@OEJ_@m@GgAWDK[G@IKADOWKFIz@RBI^FDUH@F]lAFXA?UfAC@HDCBNH@n@OJZc@PJVnA]@PMFBDYPBJ[JIQDX",null],
 ["ap_dnmm","terminal","I","}edg@uigSf@OAGh@QBDf@QAEnA_@BDf@OCIpBs@FNPGXr@PEHPbBg@a@gAEBUw@AsDRw@F@Le@NFLm@NC]SsA]GRQCM^MCMb@QGCRm@SBGg@OCF_@KBGi@OCF_@KBGkA]CDOEELICCVf@NBGz@VCFh@N@Ex@TAFf@NBGn@ROh@@`FRl@a@LI@AEi@N@Dy@XCGi@PBFw@XCGg@N@DUJCGe@N@FUFDNFADHCB@D",null],
-["ap_dnmm","terminal","MMA Domestic Terminal 1","ybfg@_tiSVKEMj@U?w@WA@o@EK]CDk@_@Cw@\\JX?N`ApC",null],
 ["ap_dnmm","terminal","MMA1/","_`fg@stiSKUIBEIk@TDLWJl@|AHEN`@`CGCeAcBDYo@JEEIJE",null],
-["ap_dnmm","terminal","MMA2 New Domestic Terminal 2","}|dg@u{iSs@LJZMFK_@y@F@^Q@A_@s@AMb@OEJ_@m@GgAWDK[G@IKADOWKFIz@RBI^FDUH@F]lAFXA?UfAC@HDCBNH@n@OJZc@PJVnA]@PMFBDYPBJ[JIQDX",null],
-["ap_dnmm","terminal","MMIA International Terminal 2","uucg@i`hSEQ`B]kAsFhAWjArFxA[p@bDeGpAk@qC",null],
 ["ap_dnmm","taxiway",null,"_kcg@axhSEQWO",null],
 ["ap_dnmm","taxiway",null,"_kcg@axhSHSZO",null],
 ["ap_dnmm","taxiway",null,"_ncg@chiSDXNRRN^H",null],

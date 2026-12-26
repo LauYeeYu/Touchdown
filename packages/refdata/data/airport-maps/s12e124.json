@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-24",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -70,10 +70,10 @@
 ["ap_wpdl","apron",null,"rrds@{cc}VmAPQmAlAQPlA",null],
 ["ap_wpdl","terminal",null,"fxds@wmc}VSB?s@P?@n@",null],
 ["ap_wpdl","terminal",null,"vtds@cuc}VHOHDINIE",null],
+["ap_wpdl","terminal","1","pvds@wrc}VGDHBEJJDJEJBGLSK[t@j@RFK^PDMFCD@Xo@QoAC?AKM@D^y@c@KNB@ELDDGJ",null],
 ["ap_wpdl","terminal","Gate A","fvds@kqc}VB@EH?CuAPAExAS",null],
 ["ap_wpdl","terminal","Gate B","hvds@qrc}VaBTAE`BULWBJOP",null],
 ["ap_wpdl","terminal","Gate C","xtds@}sc}V}@L@F~@OLUh@\\BGm@]DUEAINBLKP",null],
-["ap_wpdl","terminal","Terminal 1","pvds@wrc}VGDHBEJJDJEJBGLSK[t@j@RFK^PDMFCD@Xo@QoAC?AKM@D^y@c@KNB@ELDDGJ",null],
 ["ap_wpdl","terminal","Terminal 1 East","juds@ytc}Vb@XR]KGFKMGEJOGOZ",null],
 ["ap_wpdl","taxiway",null,"b{cs@obe}Vc@NEVHb@lAvB",null],
 ["ap_wpdl","taxiway",null,"dods@cjc}VLGBM}@{G?SJEbAKHLL|@",null],

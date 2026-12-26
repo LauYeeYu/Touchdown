@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -117,9 +117,9 @@
 ["ap_lrhr","taxiway","B","kkw|GoibzCrCF",null],
 ["ap_lria","area",null,"cq{~G{dsgDO`@CT`@\\tAvQySjLH`@cEjDhArDmDzCh@fBg@b@Ln@{AnAcKhHkFfAyCtAgALCM]Lq@CaA]s@DaB]c@Bs@lAuBlBu@gDq^pU}w@pp@yCoJKgAS_AeAwQbTcR~YwVzy@os@lBHtd@m`@dD_Gj[eXzKz]sShQgAUcAx@",null],
 ["ap_lria","apron",null,"uk|~G{xqgDyA{EqKdJaQbLx@lD|PgLhEoDp@NxDsC",null],
-["ap_lria","terminal","Aeroportul Internațional Iași - Terminalul 2","{e}~Gc`qgDbAq@U_AcAp@T~@",null],
-["ap_lria","terminal","Aeroportul Internațional Iași - Terminalul 3","gc}~GibqgD`BgAKc@NK[sAqBrAf@vB",null],
-["ap_lria","terminal","Aeroportul Internațional Iași - Terminalul 4","qt|~GkqqgDh@xBgIlFi@{BfIkF",null],
+["ap_lria","terminal","2","{e}~Gc`qgDbAq@U_AcAp@T~@",null],
+["ap_lria","terminal","3","gc}~GibqgD`BgAKc@NK[sAqBrAf@vB",null],
+["ap_lria","terminal","4","qt|~GkqqgDh@xBgIlFi@{BfIkF",null],
 ["ap_lria","taxiway",null,"_l__HojpgD_Ar@_@LsCHcAz@Ad@FXXb@`@D\\WLe@",null],
 ["ap_lria","taxiway",null,"gj|~GkasgDf@k@Zg@bAqDbA{@NFRZD\\?b@Qj@YPWA",null],
 ["ap_lria","taxiway",null,"}`}~GgmrgDN@PKJOFYGm@YYcAz@o@zBYf@g@h@",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -274,9 +274,9 @@
 ["ap_okkk","apron","Western Apron","yjmqDcwxcHcBuGeFvBmFf@iCnAr@`CrEdBpC[fBiA~D{A",null],
 ["ap_okkk","terminal",null,"gboqDyiycH?SHOX?JL@RORWAIO",null],
 ["ap_okkk","terminal",null,"i_oqDqjycHz@~CyBz@{@aDd@QV@NSj@U",null],
+["ap_okkk","terminal","4","_apqDyuvcHiNdGvBfHhNeGwBgH",null],
+["ap_okkk","terminal","5","mbnqDszxcH{BbAp@vBxAo@t@bCXg@_BgF",null],
 ["ap_okkk","terminal","M","gcnqDkdxcHwAyERK^Lz@_@IEdAe@_@OVKOCLIOGGBCGc@QIY~Aq@Xg@hA\\DUb@S^hAx@VEPHBnBWbKsEXx@ILyHxC?HaAd@{AtANDUbAZdAe@PQG]rAOGAF[KyAz@IWd@wAe@PJw@wAn@BM}@^K`@SJ",null],
-["ap_okkk","terminal","Terminal 5","mbnqDszxcH{BbAp@vBxAo@t@bCXg@_BgF",null],
-["ap_okkk","terminal","مبنى المطار المساند","_apqDyuvcHiNdGvBfHhNeGwBgH",null],
 ["ap_okkk","taxiway",null,"_bjqDyqtcHO[YS]I]B[LWVK^Cb@D`@",null],
 ["ap_okkk","taxiway",null,"_bkqD}yvcHRWL]Ba@Ea@",null],
 ["ap_okkk","taxiway",null,"_bkqD}yvcHXAZDVNRT",null],

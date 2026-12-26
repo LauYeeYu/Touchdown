@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -252,7 +252,7 @@
 ["ap_vohs","apron",null,"mxdhB{wu}Mc@?GdGHpa@JpQwZHWIQ]EgMf@aBfBcArAkEfEE]zBsAfEMp@Fb@TVd@LvDCf@IXw@B_GFOAcEIUUmv@vCCBsBfDA?lCDt@LpHOzCB|B^lAAl@",null],
 ["ap_vohs","apron",null,"{cehBsfs}M?gJhOA?dJiOB",null],
 ["ap_vohs","terminal",null,"whehBu{t}M?vE]jByApF?RHNNNRDdC?NE~@_DC_Ae@iCC_G}A?",null],
-["ap_vohs","terminal","RGIA Terminal 1","_fehBkmu}MP?BnKO??dD}A??_AkDBKsQpDCE}HMk@}BkHLg@`@[~BGPBdA`D@l@WzCE~ABnJ whehBu{t}M?vE]jByApF?RHNNNRDdC?NE~@_DC_Ae@iCC_G}A?",null],
+["ap_vohs","terminal","1","_fehBkmu}MP?BnKO??dD}A??_AkDBKsQpDCE}HMk@}BkHLg@`@[~BGPBdA`D@l@WzCE~ABnJ whehBu{t}M?vE]jByApF?RHNNNRDdC?NE~@_DC_Ae@iCC_G}A?",null],
 ["ap_vohs","taxiway",null,"_dehBw_x}MXJHX",null],
 ["ap_vohs","taxiway",null,"_edhB}by}Mv@JZPb@h@Pr@",null],
 ["ap_vohs","taxiway",null,"_ldhBuwu}MOj@MN_@X[J",null],

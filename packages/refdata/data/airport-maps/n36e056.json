@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -20,7 +20,7 @@
 ["ap_oimm","apron",null,"sib|EumbkJGcFaB{BIaFfBgCL]?iJ~CcHvBEDbPz@FLjDw@fB?xCqH`L",null],
 ["ap_oimm","apron",null,"wy`|EyrbkJcAmAV]s@{@zAwBp@|@NS`AnA_CdD",null],
 ["ap_oimm","apron",null,"{fa|EwabkJrE{GuBgC_FnG`CrC",null],
-["ap_oimm","terminal","ترمینال پروازهای بین المللی شماره ۲","w{c|E{d~jJqC@AsA_@@?{A`@?Ak@hAA@`@dAA@xD",null],
+["ap_oimm","terminal","2","w{c|E{d~jJqC@AsA_@@?{A`@?Ak@hAA@`@dAA@xD",null],
 ["ap_oimm","terminal","ترمینال پروازهای داخلی","{{b|Ecv_kJGJGIEFQUDGIIT[FJDGNRCFFHvGiJJJd@o@PRMPl@v@SXl@v@gH~JyBqC",null],
 ["ap_oimm","terminal","سالن ترمینال شماره ۳","ueb|E{v_kJdApAtEcHeAoAuE`H",null],
 ["ap_oimm","terminal","هواپیمایی آسمان","{u`|EupbkJ~AuBoA}A}AvBlAzA",null],

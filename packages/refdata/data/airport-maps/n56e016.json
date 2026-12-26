@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -176,10 +176,10 @@
 ["ap_essa","terminal",null,"uwakJwjnlBs@XhAfR@jLDHDMDH~@fBbAa@gCg`@YJK}A",null],
 ["ap_essa","terminal",null,"wm`kJulllB[c@Kd@}ByDgBe@D}@lBf@pBbDhAXUZ?XK?",null],
 ["ap_essa","terminal",null,"wm`kJulllBi@nJIAj@sJFD",null],
+["ap_essa","terminal","4","a`akJysllBRKh@~Dh@BdAuCVf@_BbFe@~KWNIASc@h@}Ks@yG",null],
 ["ap_essa","terminal","Skycity","enakJexllBSk@`@y@dA}@dA[v@Aj@JrAfAz@tAj@rBHn@kDm@qEiAGHESs@QCF",null],
 ["ap_essa","terminal","Terminal 2 (International)","cm`kJwgllBGwDn@w@K[hBwD~@sCNVV_Ab@JBSFDLk@DFJa@JNCHDDQx@L@aB`GgApC}AhC_AlA",null],
 ["ap_essa","terminal","Terminal 3 (Domestic)","ao`kJeallBFJEx@PFGfASIEh@FBG`AGAc@bIWIj@_KUINeCFBBg@^?",null],
-["ap_essa","terminal","Terminal 4","a`akJysllBRKh@~Dh@BdAuCVf@_BbFe@~KWNIASc@h@}Ks@yG",null],
 ["ap_essa","terminal","Terminal 5 (International)","e{akJg{mlBRxD?dK^A?lAEBGu@q@b@Fj@EBKaAIDLbAwA|@KeAKFNbAa@Zk@aAMd@UNh@`FRKVHHeBDCE~@HBBiApAy@J`AHEM_ATOV`@\\UDu@ZWtCzFDIn@tACJLVHCNXO~Cc@MAPd@HE`A]d@Cj@VVALe@MAPd@HEnAo@ZDzApBf@XeAe@iAP{EZSBu@Uk@HyBH_@}GeNAoIEuCQ{Cd@Su@oLqAb@p@|J_@NBb@",null],
 ["ap_essa","terminal","Terminal 5, Pier F (International)","{{akJyhnlBtCeAO_C_RnHN~BhMiF",null],
 ["ap_essa","taxiway",null,"_eckJqyrlBFC",null],

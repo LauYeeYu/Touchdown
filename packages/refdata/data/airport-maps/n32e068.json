@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -533,8 +533,8 @@
 ["ap_opps","apron",null,"egnnEwnosLvB_HtKtCu@tDl@Zk@bDyMkF",null],
 ["ap_opps","apron",null,"k_mnEqnosLC~AvCFB}AwCI",null],
 ["ap_opps","apron",null,"kqnnE{nosLpDuAaAmEqJ_Ei@lA}Ak@gArFtBt@rBtRlD_@uAoOnCpA",null],
+["ap_opps","terminal","1","uumnEytosLSGETD@q@tD`FxA\\mB^JF_@MEBSEKJc@kA]@G]K?DsBm@AD",null],
 ["ap_opps","terminal","Cargo Terminal","{omnEomosLXBEr@k@GBMJ@Fc@",null],
-["ap_opps","terminal","Peshawar Terminal 1","uumnEytosLSGETD@q@tD`FxA\\mB^JF_@MEBSEKJc@kA]@G]K?DsBm@AD",null],
 ["ap_opps","taxiway",null,"_cpnEc~nsLUHc@m@a@U",null],
 ["ap_opps","taxiway",null,"_monEifosLuAK",null],
 ["ap_opps","taxiway",null,"_npnEeynsLOa@e@U",null],

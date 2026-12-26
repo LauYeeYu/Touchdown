@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -173,7 +173,7 @@
 ["ap_vaid","apron",null,"w_tiCkmsmMkBmFiEjBvAjF|EiB",null],
 ["ap_vaid","apron",null,"}suiCifvmMR}@nBl@U~@mBo@",null],
 ["ap_vaid","terminal",null,"kbviCslumM~AwFlBf@_B|FmBm@",null],
-["ap_vaid","terminal","Terminal 2","u_viCmktmM_CyHhCcAdCvHoCdA",null],
+["ap_vaid","terminal","2","u_viCmktmM_CyHhCcAdCvHoCdA",null],
 ["ap_vaid","taxiway",null,"amuiCgiumMA\\IXWVVCZF\\T",null],
 ["ap_vaid","taxiway",null,"exuiC{eumMS@KJ",null],
 ["ap_vaid","taxiway",null,"kwuiC{jumM@SIU",null],

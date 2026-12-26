@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -67,8 +67,8 @@
 ["ap_zwww","apron",null,"wo~jGa}}tOgIyn@pEuAfIxn@qEtA",null],
 ["ap_zwww","apron",null,"wy~jGaxxtOvDkAmIkp@wDhAlIlp@",null],
 ["ap_zwww","apron","维修机库","uz|jGw}wtOjA|I~CaAkA}I_D`A",null],
-["ap_zwww","terminal","T1航站楼 1-تېرمىنال","oq}jGqt{tOFAAKx@Wm@sERGJq@E_@dBk@OeA[JUeB{EtAf@xD`@TJCt@|F",null],
-["ap_zwww","terminal","T3航站楼 3-تېرمىنال","qd}jGo|ytOG?qDgYb@MlAjJlE?AyAxB?\\Uz@Ad@D^RhB?@dDj@??GdA?CtScA?DgRq@@@RmD?K_@M?W\\eD@?Uw@?EbRgAC@iF }c}jGu~ytO@uIkA?hAtI",null],
+["ap_zwww","terminal","T1","oq}jGqt{tOFAAKx@Wm@sERGJq@E_@dBk@OeA[JUeB{EtAf@xD`@TJCt@|F",null],
+["ap_zwww","terminal","T3","qd}jGo|ytOG?qDgYb@MlAjJlE?AyAxB?\\Uz@Ad@D^RhB?@dDj@??GdA?CtScA?DgRq@@@RmD?K_@M?W\\eD@?Uw@?EbRgAC@iF }c}jGu~ytO@uIkA?hAtI",null],
 ["ap_zwww","terminal","乌鲁木齐天山国际机场北航站区 ئۇرۇمچى تيەنشەن خەلقئارا ئايرودرومىنىڭ شىمالىي تېرمىنالى","_y`kGif|tOe@{DbCp@a@}CxGzAv@Hx@I`As@~E_I^xC|AgCf@dExA_CBZh@}@gAmIEBWoBl@QzKp{@aAXgEm\\LEKw@_EcAmIzMdE|[gA\\aEw[uM_D_CzDL`ADAbEp\\aAZ{Kq{@j@SVlBGBfAlIv@PGg@dCj@",null],
 ["ap_zwww","taxiway",null,"__|jGelytOFIDc@",null],
 ["ap_zwww","taxiway",null,"_a`kGo`_uOPSJYDW@c@",null],

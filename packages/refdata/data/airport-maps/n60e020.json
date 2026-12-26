@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -219,7 +219,7 @@
 ["ap_eftu","apron",null,"q_jpJa{}fCpBlkAF{@PMLNNlBf@zC`@ACuA|G{@UgNCa@IW[GiGROQWoPJ[Ay@tByHxDlEDXjBsK?SsLsNKYEg@AuCiANSGU_@K}@",null],
 ["ap_eftu","apron",null,"u_jpJav_gCbDc@FsAc@mSmDd@d@~U",null],
 ["ap_eftu","apron",null,"yzipJgn~fCGcDt@IFbDu@H",null],
-["ap_eftu","terminal","Terminaali 1","wpipJ_k}fCd@j@[dBiBwBJi@c@g@GRIQDOQSJs@hClC",null],
+["ap_eftu","terminal","1","wpipJ_k}fCd@j@[dBiBwBJi@c@g@GRIQDOQSJs@hClC",null],
 ["ap_eftu","taxiway",null,"_djpJ_u|fCa@IYc@Om@EiA",null],
 ["ap_eftu","taxiway",null,"_djpJ_u|fCc@ZUn@El@AvA",null],
 ["ap_eftu","taxiway",null,"_{ipJkp_gCFb@?`@Oh@QL_@U",null],

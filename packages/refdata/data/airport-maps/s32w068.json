@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -49,7 +49,7 @@
 ["ap_sacs","area",null,"din{DzwukKrCqEi~@so@sBjFh}@xn@",null],
 ["ap_sanc","area",null,"`opmDdripKmEbOkVwDV}By@MANYE@EuAWKFu@MFs@q@KGt@XD_@bDcBYPsAmNyBlAuNqeAkPfC_UpMjBb@sD|`@fG[tDluBl[h@qDnGdAi@pDrF|@qC~Tuy@cM",null],
 ["ap_sanc","apron",null,"`romDxpipKWdC}Dk@VeC|Dj@",null],
-["ap_sanc","terminal","Catamarca - Terminal 1","tlomDpwipKtAVADXDHw@[ECLKCD]QEAJYE@IWGM~@",null],
+["ap_sanc","terminal","1","tlomDpwipKtAVADXDHw@[ECLKCD]QEAJYE@IWGM~@",null],
 ["ap_sanc","taxiway",null,"`{omD`dipKoBaA{@[sA]",null],
 ["ap_sanc","taxiway",null,"`|omDhbipKMAQJGPFZ|AhAtBnBXp@B^i@fEW\\g@LeRsC",null],
 ["ap_sanc","taxiway",null,"blomDloipKyLkBIES[EYd@wET_@\\SpCo@rBUJIDYCMSQ",null],

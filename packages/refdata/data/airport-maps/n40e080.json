@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -57,7 +57,7 @@
 ["ap_zwal","taxiway","C","ieyuFg{~nNGa@@SN]rHkG",null],
 ["ap_zwhj","area",null,"ahieG{tt_OpY`sAg@nBzMvo@hH}CTH`Qdz@q@\\p@~CpBy@q@gDa@V_Qa{@rFsC}XqsARm@r[_OqJ{d@s[|N]Omj@qnCiOvHve@lcC",null],
 ["ap_zwhj","apron","停机坪","{dheGwws_O_GyYhHeD|FxYgHdD",null],
-["ap_zwhj","terminal","巴音布鲁克T1","u`heG_pt_OlAi@iAkGuAp@pAbG",null],
+["ap_zwhj","terminal","T1","u`heG_pt_OlAi@iAkGuAp@pAbG",null],
 ["ap_zwhj","taxiway",null,"azieGwsw_OKy@Bk@Lu@?i@Is@K_@a@YQFOXCZ@`@f@|@",null],
 ["ap_zwhj","taxiway",null,"ckheGypt_OtE|T",null],
 ["ap_zwhj","taxiway",null,"cqheGims_OGk@HcAN_@^c@]Dm@Km@o@",null],

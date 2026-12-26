@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -99,8 +99,8 @@
 ["ap_zbsj","area",null,"gqshFad~zTGFg@hCAbADZ`@`AIJx@hBd@nBRtGchArDwFoNYa@M?GIkBaFuC`CsAJOyD{CsHiBtAeAiCe@\\GSd@[eAqCdBwAqBgFj`Aet@`@bAf]oW_B_EtC{B~A~Djz@io@_@aAtYwTvBnFzAiAbAdC~DyC@JMHDJkDnC|@~ByAhAtA~CZUrCEPrEeBDOc@cDfCNvk@{OtLzEvL{MhKoGoOCb@KPg_@pXyQjNe@Jo@Qs@?YJ]^QdAFv@Pd@V^Hh@CxOC`Ao@nB",null],
 ["ap_zbsj","apron",null,"k_rhFq}`{TuEkLeo@rf@jCfFdAjCji@ea@bA|BvB_Bk@mBl@e@",null],
 ["ap_zbsj","terminal",null,"q`thFwd_{TB[dSsOYs@uTzPAf@fA?",null],
-["ap_zbsj","terminal","T1航站楼","amshF{w_{TXr@hA}@|@xBjLyIM]HIm@{Az@o@Ys@}PpM",null],
-["ap_zbsj","terminal","T2航站楼","}bthFmd~zThAA?aCJOxBFJwIGyKiBHUCEQA_CgA??vEI|AKr@Of@OTWPk@L}CAqLo@c@fB`@jBtLi@tC@`@D^PZh@TjAF|A?zE",null],
+["ap_zbsj","terminal","T1","amshF{w_{TXr@hA}@|@xBjLyIM]HIm@{Az@o@Ys@}PpM",null],
+["ap_zbsj","terminal","T2","}bthFmd~zThAA?aCJOxBFJwIGyKiBHUCEQA_CgA??vEI|AKr@Of@OTWPk@L}CAqLo@c@fB`@jBtLi@tC@`@D^PZh@TjAF|A?zE",null],
 ["ap_zbsj","taxiway",null,"_puhFgr~zTb@Gn@X",null],
 ["ap_zbsj","taxiway",null,"_|thFgd~zTCs@Ps@",null],
 ["ap_zbsj","taxiway",null,"_}thFkf~zTlAw@",null],
@@ -238,8 +238,8 @@
 ["ap_zbyn","apron",null,"mimeF}njnThIiQlQ_^JuFlB{E{AuASeDF_@NOfI_AvBaEjEeAbHaNpA}CmFaFcMGeDlGu@s@ODsEhJtEhEHrAq@rAaFh@aB`Df@pIM`@oMvVkJhRmElIzHlH",null],
 ["ap_zbyn","apron",null,"mnneFipknT`R@FG@mD_MEETgD@@`D",null],
 ["ap_zbyn","terminal",null,"otleFkolnTYWDn@KTTRLWCi@",null],
-["ap_zbyn","terminal","1号航站楼","ytleFimlnTe@c@ILOOQ\\PPy@`BwAqAy@hCq@L@`AqAdBxAtAg@bA`@^z@eBFFb@{@GEtAoCFFb@{@II`BeD",null],
-["ap_zbyn","terminal","2号航站楼","otleFkolnTNNg@aJlBkEvHw@uEaEAOwBhEsBTAQKTeCTRfDWf@^\\RnDxCnC",null],
+["ap_zbyn","terminal","1","ytleFimlnTe@c@ILOOQ\\PPy@`BwAqAy@hCq@L@`AqAdBxAtAg@bA`@^z@eBFFb@{@GEtAoCFFb@{@II`BeD",null],
+["ap_zbyn","terminal","2","otleFkolnTNNg@aJlBkEvHw@uEaEAOwBhEsBTAQKTeCTRfDWf@^\\RnDxCnC",null],
 ["ap_zbyn","taxiway",null,"__leFyamnTLc@BYOq@",null],
 ["ap_zbyn","taxiway",null,"__leFyamnTpA{B",null],
 ["ap_zbyn","taxiway",null,"_pjeFusnnTI_AQ[WQk@CWHSR",null],

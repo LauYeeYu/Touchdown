@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -103,8 +103,8 @@
 ["ap_heax","apron",null,"uht{Da|ftDbPgNkBeDcPhNjBbD",null],
 ["ap_heax","apron",null,"wiu{DgpctDfAcAsAeCi@d@|@~Aa@\\Xd@",null],
 ["ap_heax","apron",null,"{nv{DyjetDyC|CS^Bb@DJx@hAv@p@ZYEGX]_@g@UTs@iA~AaBXCd@r@HId@OcBaC",null],
+["ap_heax","terminal","1","arx{D}zftDnBoAl@i@lBmBTc@WFu@b@Yi@BCa@o@o@j@KO~@aAKMiAhAaChBDJz@g@JNo@f@R^KHHPJGZj@{@bACJ^M",null],
 ["ap_heax","terminal","New Terminal Building","s{w{DilgtDl@|@nLaKdF_EbCwB[q@kCxBmAmB`@]a@u@kQ|Nb@t@^[dAbBoCxB",null],
-["ap_heax","terminal","Terminal 1","arx{D}zftDnBoAl@i@lBmBTc@WFu@b@Yi@BCa@o@o@j@KO~@aAKMiAhAaChBDJz@g@JNo@f@R^KHHPJGZj@{@bACJ^M",null],
 ["ap_heax","taxiway",null,"_bs{D_sftDaB}@]@kB|AEJRpC",null],
 ["ap_heax","taxiway",null,"_bs{D}|gtDeGgO",null],
 ["ap_heax","taxiway",null,"_ct{DgbgtDBKEQw@uAUG",null],
@@ -331,8 +331,8 @@
 ["ap_heca","apron",null,"wsyvD{~v~DdAw@mBkDgAz@nBfD",null],
 ["ap_heca","apron",null,"}mwvD}tq~D{B}PtNqCxB|PsNpC",null],
 ["ap_heca","apron",null,"}uvvD}pr~D]eChE{@\\dCiEz@",null],
-["ap_heca","terminal","Terminal 2","eexvD_{s~D@PpBCt@@^HQ~BeCOw@BgAPsAh@oC~Ba@LQ@a@OQ[HOmAiA@CQUlBqBn@e@lCqAdAYNKVAtD}TfAVuDhTJrA",null],
-["ap_heca","terminal","Terminal 3","uexvDk~r~DoA}I`Dm@VWNAJTjAYGs@h@Qf@fDD@LPH\\Ah@ELb@nDIVSKMVcARCSKC@Go@EEWaDr@",null],
+["ap_heca","terminal","2","eexvD_{s~D@PpBCt@@^HQ~BeCOw@BgAPsAh@oC~Ba@LQ@a@OQ[HOmAiA@CQUlBqBn@e@lCqAdAYNKVAtD}TfAVuDhTJrA",null],
+["ap_heca","terminal","3","uexvDk~r~DoA}I`Dm@VWNAJTjAYGs@h@Qf@fDD@LPH\\Ah@ELb@nDIVSKMVcARCSKC@Go@EEWaDr@",null],
 ["ap_heca","terminal","ج","i{wvDa_s~DHWlAz@JGAIvO_DVlA_PbD?]KBeBiA",null],
 ["ap_heca","terminal","ف","k_xvDims~DF_@v@gBACHWHC@GvO_DRlA_P~CA[K@g@hACNBNi@P",null],
 ["ap_heca","terminal","مبنى الرحلات الموسمية","_qwvDmhq~Df@KDXXIgCwQYDCKi@LXpBQDJv@aATWcBl@MIm@aANd@lDQDt@fFTEFVd@Kb@~Cj@MSsAUFQmATGLz@RCPjA",null],

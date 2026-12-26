@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -386,7 +386,7 @@
 ["ap_eddb","apron","D","geq~HexlqA|@`Ggx@bc@{@}Fdx@gc@",null],
 ["ap_eddb","apron","E","}}p~HoykqAMw@i@Hev@`b@TzAFEbBt@n@Sxn@g]^_@ZmAt@uB",null],
 ["ap_eddb","apron","E2","{gq~H}dlqAdAdHuk@h[eAcHnPeJVjBPKVjBtAu@c@{ClBcAMy@pSaL",null],
-["ap_eddb","terminal","BER Terminal 1","{uq~HknmqAm@\\TxAGBUyA_Ah@ZzBGD[}BaAh@TxAGDUyAaAf@TxAGDUyA_Af@RzAGBSyAaAh@TxAGBUyAaAh@TxAGDU{A_Ah@RxAGDSyAkCtATzAGBUyA_Ah@TxAIBSyAaAh@TxAGDU{AaAh@TxAGDUyA_Af@TxAIDSyAaAf@TzAGBUyA_Ah@RxAGBUyAk@\\WeBzI{EcA_Hf@YWeBhLmGVdBb@UbA~GzI{EHj@`@UBLa@THh@",null],
+["ap_eddb","terminal","1","{uq~HknmqAm@\\TxAGBUyA_Ah@ZzBGD[}BaAh@TxAGDUyAaAf@TxAGDUyA_Af@RzAGBSyAaAh@TxAGBUyAaAh@TxAGDU{A_Ah@RxAGDSyAkCtATzAGBUyA_Ah@TxAIBSyAaAh@TxAGDU{AaAh@TxAGDUyA_Af@TxAIDSyAaAf@TzAGBUyA_Ah@RxAGBUyAk@\\WeBzI{EcA_Hf@YWeBhLmGVdBb@UbA~GzI{EHj@`@UBLa@THh@",null],
 ["ap_eddb","terminal","GAT","oss~HeyoqANaDVOMbECHU[",null],
 ["ap_eddb","terminal","Pier Nord","y|r~H{|lqAVOV`BFCWaBLGqAyI^UAKa@RYiB`@UAKa@TqBaNm@ZbF~\\",null],
 ["ap_eddb","terminal","Pier Süd","uwq~HsxmqANKBLa@TVhBb@U@Ly@f@RpAGBSqAKFMw@]RAI\\SwEm[nAo@BLc@TXhB`@UBLa@TVhB`@UBLa@TVhBb@U@La@TXhB`@U@La@RXhB`@SBJc@TXhB`@UBLa@TVhBPI",null],

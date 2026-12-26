@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -1514,7 +1514,7 @@
 ["ap_kvps","apron",null,"{rayDhjhoO{Aw@w@qFdAuCNIhBxLk@N",null],
 ["ap_kvps","apron","H1","sr`yDrwcoO|@yBfBfA{@vBiBeA",null],
 ["ap_kvps","apron","H2","ej`yDjfcoO|@yBjBbA}@|BkBgA",null],
-["ap_kvps","terminal","60","wjayDvf_oO_@@AfDz@?APJ??Q~@DDo@q@A?G}@?@aBB??S",null],
+["ap_kvps","terminal",null,"wjayDvf_oO_@@AfDz@?APJ??Q~@DDo@q@A?G}@?@aBB??S",null],
 ["ap_kvps","terminal","Concourse C","sbcyDpsgoO@i@~@B?SPB?JdGLAj@wIO",null],
 ["ap_kvps","terminal","Destin-Fort Walton Beach Airport","_ccyDlmgoOu@A@}@M??FI??IQ??EE??KD??gACGDE?m@?a@EGDEBu@EGDG@]L??KT@?Jp@@AjApDF?ZrA@Af@q@A?QG??GyAA?JyA@E??IQ?APJ?EtE",null],
 ["ap_kvps","taxiway",null,"__ayDl|_oOEZMD",null],

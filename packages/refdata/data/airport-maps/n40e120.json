@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -114,9 +114,9 @@
 ["ap_zytx","area",null,"wwa}FonqpVbFgGwBuDbFkG_OcWh@o@q@gAg@r@}B}DvD{EHJz@cAwAwBaBaD@EzPaTa@y@v[u`@@GIMbFiGHk@Ik@eP{XUIuPoAeCtCg@Ck@gAw@~@fAlBwAjBzAfC^f@XLe@rCm@|B}AgAsB`EaBbCyC~CkClBd@rCiCt@mALJnBO@oBaDyA_DC_@N_ATo@\\e@sFoJg@f@a@Pw@EKFgBkCKBcB}CJ{@u@a@c@i@_@q@Q{@C?Ak@E@cAkBe@n@w@uAiCbDuDqG?Ic@u@MP_@q@NOU]M?oBbCUQqGgLGBuAiCEBiB_DLMi@gAIHKQEDcByCDIcDgFIHKSEB_B{CfEiFqA}BBCU[CDqIiO_HkL[}@_CvCV\\}CxDjDdGA\\kFvGzD|J{AlBwBsDE?uAfBk@_AaAnAKLPdMbdAjgBChB_BpBrBlDfC_Dtu@vqAdByBxChF",null],
 ["ap_zytx","apron",null,"scb}FsespVbEqFoEuI?[R[}AoChAmBdBwB~AwAJCpAeBEUJeELCbAbBrF_HoA{BA_@BIfCeDIMZF|AhCrE{FcAwBFEbDJzMoQ}GqKaDiGkP_Bs@|@I`@@`@n@jAjBNQvDxJvC_AjGkJeEeAdEcAzCqA~BwAxB}BbCeBlA}Ax@{DbBlAvM{Ch@w@mN_@DwS}]FGmAoBu@Sk@e@_AOOi@?{@S_AOyA{A}AgCfDgGyKgBtBaPcXuXif@mEtFr@lC~H|Mn@y@pHlM_AlAfLdSPSfg@fz@jYfi@jG|K",null],
 ["ap_zytx","apron",null,"sme}FkuxpVnA_BFHb@o@uG{LeCzC~GdL",null],
-["ap_zytx","terminal","1号航站楼","{ec}FwgvpVu@a@c@i@_@q@Q{@C?Ak@E@cAkBe@n@`@p@@PE?Bd@Ht@Pj@Ct@LXLJd@Bp@l@bA\\NwA",null],
-["ap_zytx","terminal","2号航站楼","edc}Fq`vpVPGwAeCBSbBtCJCbBhCNEv@D`@Qf@g@rFnJk@~@WdBBNxA~CQj@yBcEED{GmLBGgC}D",null],
-["ap_zytx","terminal","3号航站楼","mib}FsmupVd@rCiCt@mALJnBO@oBaDQj@nBfDd@Ep@zMhCa@qAqMhBe@dEkBdBmA|BcChDyFbA{CdAeEzIdDn@wDmNiDe@rCm@|B}AgAsB`EaBbCyC~CkClB",null],
+["ap_zytx","terminal","1","{ec}FwgvpVu@a@c@i@_@q@Q{@C?Ak@E@cAkBe@n@`@p@@PE?Bd@Ht@Pj@Ct@LXLJd@Bp@l@bA\\NwA",null],
+["ap_zytx","terminal","2","edc}Fq`vpVPGwAeCBSbBtCJCbBhCNEv@D`@Qf@g@rFnJk@~@WdBBNxA~CQj@yBcEED{GmLBGgC}D",null],
+["ap_zytx","terminal","3","mib}FsmupVd@rCiCt@mALJnBO@oBaDQj@nBfDd@Ep@zMhCa@qAqMhBe@dEkBdBmA|BcChDyFbA{CdAeEzIdDn@wDmNiDe@rCm@|B}AgAsB`EaBbCyC~CkClB",null],
 ["ap_zytx","taxiway",null,"_dd}FujvpVK]E[@_@Ne@",null],
 ["ap_zytx","taxiway",null,"_gd}FekvpVVM^ATJPR",null],
 ["ap_zytx","taxiway",null,"_me}Fi|wpVPe@Ck@",null],

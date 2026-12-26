@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -93,7 +93,7 @@
 ["ap_zuuu","apron",null,"{~oyDavlyRrTxHhAuEsCcAM`@qGgCt@kDaGwB}BhJ",null],
 ["ap_zuuu","apron",null,"}snyD_ulyRnIqC}FkT_NgFlKd`@",null],
 ["ap_zuuu","terminal",null,"o|ryD{mnyRMEBQOGBM_I{C}C_ACLHBOh@dN`FBKLBDK",null],
-["ap_zuuu","terminal","一号航站楼","cmsyDevnyR}DuAAMMEOu@UILm@yOyFOj@]Ko@Ty@YW}@uBw@oDvNz@XhCkKbLdERfAuBtIDFr@PvBuIp@c@bKpDCLF\\_CfJr@Z@EDB|BeJ^INc@Da@MG",null],
+["ap_zuuu","terminal","1","cmsyDevnyR}DuAAMMEOu@UILm@yOyFOj@]Ko@Ty@YW}@uBw@oDvNz@XhCkKbLdERfAuBtIDFr@PvBuIp@c@bKpDCLF\\_CfJr@Z@EDB|BeJ^INc@Da@MG",null],
 ["ap_zuuu","terminal","远机位登机厅","}lnyDwbmyRn@WVeA}@kD}@]o@RbBrG",null],
 ["ap_zuuu","taxiway",null,"_`tyDy~myR`@Uf@C",null],
 ["ap_zuuu","taxiway",null,"_gryDefmyROSK]?g@",null],

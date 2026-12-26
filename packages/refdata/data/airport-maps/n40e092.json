@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -14,9 +14,9 @@
   "rows": [
 ["ap_zldh","area",null,"{ubtFcznaQGsBnCSFrBoCR azctFaataQa@mMqALG{ApAMyAwb@~M_ALSiAg\\qF\\G{AfE[gF{zAhIi@oBql@sBNMgDfE[JdDq@FnBrl@xIm@dC|t@c@D`RnqFqHh@lBlj@a@DmBmj@kLv@yCs\\iTzAwB{Sc@}CqEab@I}DlAmCi@gPhOcA",null],
 ["ap_zldh","apron",null,"mtctFutuaQzCbx@dAvZsCTeApA@x@jAhMeDn@uAeOzA[M{EmEsoAdHe@",null],
-["ap_zldh","terminal","T1航站楼","yyctFsoraQIgA`@GHfAa@F",null],
-["ap_zldh","terminal","T2航站楼","{xctF}msaQLzFiBHM{FhBI",null],
-["ap_zldh","terminal","T3航站楼","q|ctFcqsaQGuBY@Cc@?g@TCGkBb@CCo@`AIXfIS@DjAE?B~@Q@C_AUBCq@c@B",null],
+["ap_zldh","terminal","T1","yyctFsoraQIgA`@GHfAa@F",null],
+["ap_zldh","terminal","T2","{xctF}msaQLzFiBHM{FhBI",null],
+["ap_zldh","terminal","T3","q|ctFcqsaQGuBY@Cc@?g@TCGkBb@CCo@`AIXfIS@DjAE?B~@Q@C_AUBCq@c@B",null],
 ["ap_zldh","taxiway",null,"_mctFabsaQUKQc@",null],
 ["ap_zldh","taxiway",null,"apctF{ysaQFg@LQ^W",null],
 ["ap_zldh","taxiway",null,"efctFyfuaQh@YRc@H_@",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -338,9 +338,9 @@
 ["ap_lieo","terminal",null,"qtsxFchay@NBHNb@_@IO@OIAGMc@^BFGCBV",null],
 ["ap_lieo","terminal",null,"uzsxFatay@BEZp@EDYq@",null],
 ["ap_lieo","terminal",null,"{|sxFwpay@fA_Aq@_BgA`Ap@|A",null],
+["ap_lieo","terminal","2","_~sxFg{ay@Ii@WJAMJCIi@MBKu@e@NHh@VI@JKDHh@LEJt@d@O",null],
 ["ap_lieo","terminal","Aeroporto Olbia Costa Smeralda","cysxFkuay@h@pAPQD@STh@pARQD@UTh@rARSD@UVh@pARSD@WTBFi@d@gBgEQPpAxCaAz@wC_H`Ay@`@`AROwAcDl@i@^`ARQF@WT",null],
 ["ap_lieo","terminal","Eccelsa General Aviation","_trxFq__y@_AwBf@c@GKKJQc@XUHPTUP`@MNz@pB{@t@",null],
-["ap_lieo","terminal","Terminal 2","_~sxFg{ay@Ii@WJAMJCIi@MBKu@e@NHh@VI@JKDHh@LEJt@d@O",null],
 ["ap_lieo","taxiway",null,"ausxFslby@VZVD^Kj@]",null],
 ["ap_lieo","taxiway",null,"ersxFegby@Kc@B}@",null],
 ["ap_lieo","taxiway",null,"isrxF{s`y@g@d@MTGn@Hf@",null],

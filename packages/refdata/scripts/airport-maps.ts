@@ -16,6 +16,7 @@ import path from "node:path";
 import type { AirportMapPart, RefTableFile } from "../../core/src/ref/types.ts";
 import { airportMapCell } from "../src/airportMaps.ts";
 import { unnamedTerminals } from "../src/curated/terminal-names.ts";
+import { terminalLabel } from "../src/terminals.ts";
 import { cacheDir, compare, dataDir, writeTable } from "./lib.ts";
 
 /** Public Overpass API servers (wiki.openstreetmap.org/wiki/Overpass_API), tried in turn when one is busy. */
@@ -304,10 +305,8 @@ async function main() {
       continue;
     }
     const kind = tags.aeroway as AirportMapPart["kind"];
-    // A terminal's short name first ("T5"), as the boards give it, unless it is one left unnamed; a taxiway's and a
-    // gate's ref.
-    const name = (kind === "terminal" ? (tags.ref ?? tags.short_name ?? tags.loc_name ?? tags.name) : tags.ref)?.trim() || null;
-    const ref = kind === "terminal" && name && unnamedTerminals[area.airportId]?.includes(name) ? null : name;
+    // A terminal's short name ("T5", src/terminals.ts), unless it is one left unnamed; a taxiway's and a gate's ref.
+    const ref = kind === "terminal" ? terminalLabel(tags, unnamedTerminals[area.airportId]) : tags.ref?.trim() || null;
     const width = Number.parseFloat(tags.width ?? "");
     rows.push({ airportId: area.airportId, kind, ref, shape: encode(s.lines), widthM: kind === "taxiway" || kind === "taxilane" ? (Number.isFinite(width) && width > 0 ? Math.round(width) : null) : null });
   }

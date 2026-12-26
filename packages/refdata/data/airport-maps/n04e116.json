@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -43,7 +43,7 @@
 ["ap_wbkk","apron",null,"sdgc@s`icUtAbAfAoA_BoAeAtAFD",null],
 ["ap_wbkk","apron",null,"yggc@eaicU^iA_D}@a@fA`D~@",null],
 ["ap_wbkk","apron",null,"y{dc@qbicUxByGlC_@~DlAbAlCQt@zKpDvT_GvBbG{OzE|@zCCp@EL_AZgDiAe@eB_P{FoLuD",null],
-["ap_wbkk","terminal","Kota Kinabalu International Airport (KKIA) LCC Terminal 2","ebhc@kgicUX}@nMbEWv@cBi@Mb@KCM\\wFkBJ[KCJ_@yAe@",null],
+["ap_wbkk","terminal","2","ebhc@kgicUX}@nMbEWv@cBi@Mb@KCM\\wFkBJ[KCJ_@yAe@",null],
 ["ap_wbkk","terminal","Kota Kinabalu International Airport (KKIA) Terminal 1 (BKI)","eqcc@_dicUe@cB}@XUs@EBISE@EQ{FdBDLIBHNIBZ~@_AZiG{By@iCeBh@BDE@n@rBgBm@IOKE]F_Cu@GP~Bt@@LLNLBPEhGlBdFhBxLsD",null],
 ["ap_wbkk","taxiway",null,"_qdc@o~hcUdAaD",null],
 ["ap_wbkk","taxiway",null,"_qgc@qkicU]PUv@",null],

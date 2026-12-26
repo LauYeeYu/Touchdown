@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -765,10 +765,10 @@
 ["ap_krdu","apron",null,"wr|yElyy_N_\\~@~BkCJb@nUk@bArA",null],
 ["ap_krdu","apron",null,"{u}yE~xy_Ny@d@u@bAsL^IBKRyAsBrSm@",null],
 ["ap_krdu","apron","WEST CARGO RAMP","ge_zE~m{_NxCkD}OsSuAjBGKZ]GMKHEA{@iAABGGIH_BoBl@w@oEeGPU_AqAmBjCTn@b@p@tJtMDCvO|S",null],
+["ap_krdu","terminal","1","cw}yEhp{_Ns@_AGJHf@GHLRKVHP~AvBCBNRBE~B|CPWTXBCJLFIW[RUs@_AHKu@aAIJiCkDABGI",null],
+["ap_krdu","terminal","2","e|}yEt||_Np@{@gIwK~AsBJL\\a@mFgHsAbBTZm@r@uHaKk@t@fYz_@",null],
 ["ap_krdu","terminal","Atlantic Aviation Terminal","o~~yEtmz_NAy@i@Bc@p@LPN??RJNd@q@",null],
 ["ap_krdu","terminal","Corporate Hangar (SAS)","ogazEbrx_NDEFJ^e@IMTY~AvB{@jAKO@AsAiB",null],
-["ap_krdu","terminal","Terminal 1","cw}yEhp{_Ns@_AGJHf@GHLRKVHP~AvBCBNRBE~B|CPWTXBCJLFIW[RUs@_AHKu@aAIJiCkDABGI",null],
-["ap_krdu","terminal","Terminal 2","e|}yEt||_Np@{@gIwK~AsBJL\\a@mFgHsAbBTZm@r@uHaKk@t@fYz_@",null],
 ["ap_krdu","taxiway",null,"_`_zEly{_Nb@J^OVUQ\\EX?\\Hd@",null],
 ["ap_krdu","taxiway",null,"_a_zEr|y_NMHc@O",null],
 ["ap_krdu","taxiway",null,"_a_zEr|y_Nm@x@",null],

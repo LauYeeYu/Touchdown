@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -293,7 +293,7 @@
 ["ap_hesh","apron",null,"uquiDe{xpEaBmBE[B[\\a@a@i@I@OYqBvB_@_@SV\\b@[^e@e@GVSH`@d@R?rDdE|BqC",null],
 ["ap_hesh","apron",null,"{oyiD}l}pElBeChGvGoB`CgGsG",null],
 ["ap_hesh","terminal","Private Terminal","qjyiD{c}pE\\e@kAmA]d@jAlA",null],
-["ap_hesh","terminal","Sharm-el-Sheikh Domestic Terminal (T2)","_fxiDas{pEY\\c@m@_Au@W[vAcBpCnCFGpB|BMNfAfAPQj@n@cBvBsC{Ck@p@RRSl@y@g@[]e@m@Wg@^WXc@^d@n@y@WY",null],
+["ap_hesh","terminal","T2","_fxiDas{pEY\\c@m@_Au@W[vAcBpCnCFGpB|BMNfAfAPQj@n@cBvBsC{Ck@p@RRSl@y@g@[]e@m@Wg@^WXc@^d@n@y@WY",null],
 ["ap_hesh","taxiway",null,"_jyiDsk}pEDMC[",null],
 ["ap_hesh","taxiway",null,"_jyiDsk}pEPIXH",null],
 ["ap_hesh","taxiway",null,"_lviDu~ypEKZ?NPh@",null],

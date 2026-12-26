@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -347,9 +347,9 @@
 ["ap_lppt","terminal",null,"syrkFnhvv@FCAKFAASG@CWI@Hx@",null],
 ["ap_lppt","terminal",null,"wkrkFrhvv@QKDYHBFa@FBM~@",null],
 ["ap_lppt","terminal",null,"yprkFvfvv@QKDYHBFa@FBM~@",null],
+["ap_lppt","terminal","1","kkskFf|uv@k@JFj@eC`@RtBE?@J_APAKmCf@@NqEv@H|@gPrCu@kACFFn@Sf@}B`@J|@VRXKTi@RE^ZBXNVB_@E[Pc@p@Kt@jABEEu@Pc@p@Kt@jABEEu@Pc@p@Kt@jABEEu@Pc@p@Mt@lABEEu@Pc@b@I^XFp@`AzABEC]J[d@I`@r@BEC_@LYl@Mb@r@BEE_@LYr@OBd@^ABEGe@x@OBd@^ABGGc@~@Q@DNCPhBhASMoATCE_@z@OBd@BB\\MEc@x@OBd@BB\\MGc@z@OBd@^CCaAcBZAI|Ds@BZKBN`BJCBPJCAOVG@PLCCOXG@PJCAOJCEe@^ECO[JQeAjAUIy@yB`@BReBZk@aGQFOWSEC]}Ez@Ea@ o~rkFrfvv@t@MAQLCAKcAPB\\ uzrkF`dvv@HACWI@BV",null],
+["ap_lppt","terminal","2","icrkF|owv@X|CPCNbBl@KAILCBoF]gDOBQkBKIm@La@bA`@rE",null],
 ["ap_lppt","terminal","Pier Sul","ydrkFrtvv@q@LeAmLyGgBkIxAIaAvI{AbIvBjArM",null],
-["ap_lppt","terminal","Terminal 1","kkskFf|uv@k@JFj@eC`@RtBE?@J_APAKmCf@@NqEv@H|@gPrCu@kACFFn@Sf@}B`@J|@VRXKTi@RE^ZBXNVB_@E[Pc@p@Kt@jABEEu@Pc@p@Kt@jABEEu@Pc@p@Kt@jABEEu@Pc@p@Mt@lABEEu@Pc@b@I^XFp@`AzABEC]J[d@I`@r@BEC_@LYl@Mb@r@BEE_@LYr@OBd@^ABEGe@x@OBd@^ABGGc@~@Q@DNCPhBhASMoATCE_@z@OBd@BB\\MEc@x@OBd@BB\\MGc@z@OBd@^CCaAcBZAI|Ds@BZKBN`BJCBPJCAOVG@PLCCOXG@PJCAOJCEe@^ECO[JQeAjAUIy@yB`@BReBZk@aGQFOWSEC]}Ez@Ea@ o~rkFrfvv@t@MAQLCAKcAPB\\ uzrkF`dvv@HACWI@BV",null],
-["ap_lppt","terminal","Terminal 2","icrkF|owv@X|CPCNbBl@KAILCBoF]gDOBQkBKIm@La@bA`@rE",null],
 ["ap_lppt","taxiway",null,"_srkFxfxv@\\ULYDQ@g@",null],
 ["ap_lppt","taxiway",null,"_srkFxfxv@l@G\\LPP",null],
 ["ap_lppt","taxiway",null,"aiskFzrvv@@_@J[\\W",null],

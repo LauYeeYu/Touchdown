@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -391,9 +391,9 @@
 ["ap_wmkk","terminal",null,"aqvOknskRb@Ux@vAo@?m@aA",null],
 ["ap_wmkk","terminal",null,"a}uOq|skRTOn@fAI\\{@uA",null],
 ["ap_wmkk","terminal",null,"ybvOcetkRTOo@gAc@A|@xA",null],
+["ap_wmkk","terminal","2","}ovOaoskRaB~@OIQ?{A~@yDqGhBaAOY@QjC{AnArBf@[|@G\\h@_@z@c@\\nArBm@\\ k|uOa}skRcAn@WDw@sAy@F{AZi@XS]ZQh@g@bAsAi@}@HWdAo@Z?h@|@j@Sb@A`@p@?HYx@MNv@pAOP",null],
 ["ap_wmkk","terminal","KLIA Terminal 1 (Main Building)","kdyOshwkR|@i@HBlEmCp@Fv@e@}ByDQJDHOHS]NIFJPKe@w@QJDHOHS]NIFJPKe@y@QJDHMHS]LIFJPKe@y@SLFHOHS]NIFJPMe@u@QJDHMHS]LIFJRM[g@z@g@v@rAb@]R\\OHGKULdAfBb@]P\\MHGKWNbAbBb@]R\\OJGMUNdAbBb@[RZOJGKWLnAtBb@]R\\OHGKUNDDVLZ?z@a@HPNG~@`BKDLPy@l@GZDZn@bAb@[P\\MHGKWLjArBb@]R\\OHGKUNbAbBb@]R\\OHGKWNbAbBb@]R\\OHGKUNbAbBb@]R\\OHGKWNBB{@f@m@aAQJFHOHS]NIFJPKe@w@QJDHOHS[NKFJPKe@w@QJDHOHS]NIFJPKe@w@OJDHOHS]NIFJPKg@y@QJDFOJS]NIFJPKcE}GSAq@`@bA|AmHdEoFaJ oyxOslwkRjAnBn@g@C]y@sA}@h@",null],
 ["ap_wmkk","terminal","KLIA Terminal 1 (Satellite Building)","oewO{fykRg@VPZ_@RVX[RKOLGIMa@VCGaAj@Z^[RKOLGMQcB~@Z`@[PIMJGMSmAr@OLQb@Cd@Hf@P\\DCrAfC^YPZMHGKSJ`AbB`@[PZMJGMSLb@x@GD@@_Aj@CCEBQ]a@ZQ[NIFJRM{@uAa@ZQ[NKFLRMaAaBa@XQ[LIFJRM}@{AOMc@Qe@Ac@J_CvAX^[RIOJGKSgAl@Z`@]PIMLIMSy@f@BFe@VTZ[PIOJGGKYPOW[VQ]WLCE^[BBNIUa@\\SU[ZQHLKFFL`@UBF`Am@Ya@ZQHNKFJRdBcAY_@ZSHNKFJRdBeA_@K?SRiA\\@GUqAwB_@XS[NIFJRKm@cAa@XQ[LIFJRMa@s@EB]i@[VQ[NKFLLKMSDCCCTKWY\\UMSFE`@r@VSR\\^YPZOJGKOHT`@GDj@`Ad@_@RZOHGKYPbAbBf@]RZOHGKYNz@vAp@Zb@Bb@EdCyAY_@XSJNKFJRdAm@[_@ZSHNKFLRv@e@CEd@YU[XQJLKHHLXQJHBALRXWRZRMBDQL wtwOo|xkR@MEYWO_@DOT@VPTXBLCNQ k_xOskykRIOMHJLJG sfwOofykRNIGKOJFH {dxOgrxkRNKIMOHHN",null],
-["ap_wmkk","terminal","KLIA Terminal 2","}ovOaoskRaB~@OIQ?{A~@yDqGhBaAOY@QjC{AnArBf@[|@G\\h@_@z@c@\\nArBm@\\ k|uOa}skRcAn@WDw@sAy@F{AZi@XS]ZQh@g@bAsAi@}@HWdAo@Z?h@|@j@Sb@A`@p@?HYx@MNv@pAOP",null],
 ["ap_wmkk","terminal","KLIA Terminal 2 (Main Building)","}ovOaoskRaB~@OIQ?{A~@yDqGhBaAOY@QjC{AnArBf@[|@G\\h@_@z@c@\\nArBm@\\",null],
 ["ap_wmkk","terminal","KLIA Terminal 2 (Satellite Building)","k|uOa}skRcAn@WDw@sAy@F{AZi@XS]ZQh@g@bAsAi@}@HWdAo@Z?h@|@j@Sb@A`@p@?HYx@MNv@pAOP",null],
 ["ap_wmkk","terminal","Pier J (Domestic)","a|vOg~skRCG`@Sg@}@a@VCG`@Sg@{@a@VCGb@Si@}@_@VEGb@Si@}@_@XEG`@Sg@}@_@VEGb@Qi@}@a@VCGb@Si@}@a@VCG`@Sg@{@_@VEGb@SQYp@a@fAhBb@[DFg@Th@|@b@[DFg@Vh@z@b@YDFg@Th@|@b@[DFg@Vf@z@d@[DFg@Vh@|@b@[DFg@Vh@z@b@YDFg@Tf@z@d@YDFg@Th@|@b@YDFg@Tf@z@d@YDDg@VZj@q@`@}ByDa@V",null],
@@ -1655,8 +1655,8 @@
 ["ap_wsss","apron","G8","ihdGqptyRUp@YDENUIDMIWRo@z@V",null],
 ["ap_wsss","apron","G9","qjdGoqtyRSn@[FELUGDMIYRo@z@X",null],
 ["ap_wsss","terminal",null,"qqiGmkvyRIF|DxFN?DTRRjJ|C@ENFg@~AOGuCxINDc@vAmGwBBIqBm@[?c@TCKkHb@?DG@A`@FXF??RdF[?GpBKpGtBAB`Cv@CHFB@EbDfANe@LDFW{Ac@BEF@@EGADKOEBGGACD?GEAEDEORo@NE`@LBGTFKVfA\\O^}@YGNjA^Ro@HB`DuJGCV{@KEGRgA]Of@UGh@cBDKp@RDKq@Wt@VBIl@PPi@uDqAEJ{@WADiJ{CiEkGOJIMe@ZHJ",null],
-["ap_wsss","terminal","Changi Airport Terminal 5","agfGg~vyRjSgm@hA`@kSdm@iA_@",null],
-["ap_wsss","terminal","Changi Airport Terminal 5","s|cGafwyRzAdFh]xKxUkF\\lAmD~@~FnBsJlYeGsBjAvD_AZgHmX_]sKaFpAsDhLkEkAtPkh@fEtAuDfL",null],
+["ap_wsss","terminal","5","agfGg~vyRjSgm@hA`@kSdm@iA_@",null],
+["ap_wsss","terminal","5","s|cGafwyRzAdFh]xKxUkF\\lAmD~@~FnBsJlYeGsBjAvD_AZgHmX_]sKaFpAsDhLkEkAtPkh@fEtAuDfL",null],
 ["ap_wsss","terminal","Changi Airport VIP Complex","enfGc}tyRs@WITJDGPWKQf@RHO^ZLNc@NFb@mA",null],
 ["ap_wsss","terminal","Terminal 1","qqiGmkvyRIF|DxFN?DTRRjJ|C@ENFe@vAOGwC`JNDc@vAmGwBBIqBm@[?c@TCKkHb@?DG@A`@FXF??RdF[?GpBKpGtBAB`Cv@CHFB@E`QvFNk@oKcDFW{Ae@JA@EGAd@yATFKVfA\\O^}@YGNjA^Ro@HBJYPHL\\r@RBIMOAWFAZHPg@FBDKL@AWRADy@NWBSb@m@EKRQIKHUICCHKEHQQc@PKTABIq@U_@H[KPk@KEGRgA]IXSIf@_Bp@RDKq@Wt@VBInLlDNi@_K{CuDqAEJ{@WADiJ{CiEkGOJIMe@ZHJ",null],
 ["ap_wsss","terminal","Terminal 2","yofG{}tyRbA^J[KEDKy[aKHWa@MtBwGlO}@LOCc@SOyOt@cCpHMECHsKcDDQUIzBiHaIsLYFSLOTpGfJEBv@z@uBdGo@SQd@uKkDYx@xFjBbATUp@_A[e@rAjDfAUEM^rAb@ITjOzEFUb@LJa@\\J@ARo@i@Q\\eAnAf@DOdR|FGR|Af@GPb@LPk@SGFUp@REJHB",null],

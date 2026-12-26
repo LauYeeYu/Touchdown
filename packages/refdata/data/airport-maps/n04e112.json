@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -44,8 +44,8 @@
 ["ap_wbgr","apron",null,"udmYwnvvTeKwDuAzDdKtDtAyD",null],
 ["ap_wbgr","apron",null,"wamYcsvvT|@iCxAh@_AfCwAg@",null],
 ["ap_wbgr","apron",null,"{|hYebuvTm@`BgBq@l@aBfBp@",null],
-["ap_wbgr","terminal","Miri Airport Terminal 1","gzkYmnuvTZ{@DBBIxI~CCHD@Yv@SIEJkAa@ADgDmA@EiAa@DGUI",null],
-["ap_wbgr","terminal","Miri Airport Terminal 2","wjmYojvvT[x@iE}AXy@jE|A",null],
+["ap_wbgr","terminal","1","gzkYmnuvTZ{@DBBIxI~CCHD@Yv@SIEJkAa@ADgDmA@EiAa@DGUI",null],
+["ap_wbgr","terminal","2","wjmYojvvT[x@iE}AXy@jE|A",null],
 ["ap_wbgr","taxiway",null,"_`lYgxuvT~@Z\\A",null],
 ["ap_wbgr","taxiway",null,"_alYw`vvT\\U`@?",null],
 ["ap_wbgr","taxiway",null,"_mkYuluvTz@aC",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -27,7 +27,7 @@
 ["ap_cyeg","apron","Apron 6","sjndIdhdtTyA~E_GiHtAsEbG|G",null],
 ["ap_cyeg","apron","Apron3","gjndI|odtTbDlElBcGiCkDKV[_@_BhF",null],
 ["ap_cyeg","terminal",null,"kojdIzvgtTHE@MOu@YoAKEId@@|@Xl@VL",null],
-["ap_cyeg","terminal","Edmonton Industrial Charter Terminal 4","_emdI`getTSp@h@p@Rs@i@o@",null],
+["ap_cyeg","terminal","4","_emdI`getTSp@h@p@Rs@i@o@",null],
 ["ap_cyeg","terminal","Edmonton International Airport Terminal","}_kdIbqgtTd@C@PjAKCgA\\@?ULA?KhBMCcBXCBbBdBOAQz@YbFyJIQP]HPTc@KQ^w@KSP[JRnBuDb@|@dAuBEGP]DHfA}BBc@o@qAEHUg@DIMURa@^_@d@QV@ZT`@wALN_@tA\\|@p@a@D\\q@\\@pAr@NE`@s@UW`A`@x@KXc@}@{AvCf@~@MVe@aAwAvCf@bAOXg@cAg@bAMf@c@r@d@x@QV_@}@Yb@FHy@~ARb@KNS_@oAjCGKMT^t@IPe@{@iAxCb@n@KT]w@CFHLSpBWeAKEGPCn@B`@FPSPi@LNfGODQeHBKAq@aBGASmAJAMaAH?MK@?LM@AMiBN@L{@|Cq@F?In@Gt@uC?KM@?LU~@EET{@Cq@y@cAwBP?IxBSv@~@?U",null],
 ["ap_cyeg","taxiway",null,"_qjdIpiitT]w@Ms@Cw@HqA",null],
 ["ap_cyeg","taxiway",null,"_sjdIfkhtTMk@WU",null],

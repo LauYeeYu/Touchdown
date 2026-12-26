@@ -5,6 +5,7 @@ import { loadRefTables, refSources } from "../src/index.ts";
 import { loadAirfields } from "../src/airfields.ts";
 import { loadRunways } from "../src/runways.ts";
 import { airportMapCell, airportMapParts, decodeShape } from "../src/airportMaps.ts";
+import { terminalLabel } from "../src/terminals.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { familyOrder } from "../src/curated/type-order.ts";
@@ -672,5 +673,32 @@ describe("registration prefixes", () => {
 
   it("reject malformed registrations", () => {
     for (const reg of ["N0123", "NI23AB", "N123456", "B-12345678", "C-ABCD", "D-ABC"]) expect(classify(reg), reg).toBeNull();
+  });
+});
+
+describe("a terminal's name on the airport maps", () => {
+  it("is its ref, short name or local name as tagged", () => {
+    expect(terminalLabel({ ref: "5", name: "Terminal 5" })).toBe("5");
+    expect(terminalLabel({ short_name: "T2", name: "Terminal 2" })).toBe("T2");
+  });
+
+  it("is not a building's number, which some airports tag as its ref", () => {
+    expect(terminalLabel({ ref: "600", name: "Terminal 3" })).toBe("3");
+    expect(terminalLabel({ ref: "222;223", name: "Pier A-Plus" })).toBe("Pier A-Plus");
+    expect(terminalLabel({ ref: "192" })).toBeNull();
+  });
+
+  it("is the code a name in another script holds, else the number its English name ends in", () => {
+    expect(terminalLabel({ name: "示例机场T3航站楼" })).toBe("T3");
+    expect(terminalLabel({ name: "S1卫星厅", "name:en": "Satellite 1" })).toBe("S1");
+    expect(terminalLabel({ name: "2号航站楼", "name:en": "Terminal 2" })).toBe("2");
+    expect(terminalLabel({ name: "Example Airport terminal 4" })).toBe("4");
+  });
+
+  it("is the name itself without either, and none for a name left out", () => {
+    expect(terminalLabel({ name: "航站楼", "name:en": "Terminal Building" })).toBe("航站楼");
+    expect(terminalLabel({ name: "Arrivals Hall" })).toBe("Arrivals Hall");
+    expect(terminalLabel({ short_name: "IAF", name: "International Arrivals Facility" }, ["IAF"])).toBeNull();
+    expect(terminalLabel({})).toBeNull();
   });
 });

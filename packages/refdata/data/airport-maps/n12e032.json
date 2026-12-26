@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -25,9 +25,9 @@
 ["ap_hssk","terminal",null,"gld~AwiteEDBLSa@]Ie@UBLj@^b@",null],
 ["ap_hssk","terminal",null,"mkd~A}jteEQUIo@YDFb@JZTPJQ",null],
 ["ap_hssk","terminal",null,"sld~AciteEJSYYOa@UDRh@^^",null],
+["ap_hssk","terminal","1","__e~AweteEMN{@}@KJMOKJKKHKOOIHYYHKSSJKSUFEEEXSGGj@c@DFFGd@f@NQ\\\\GFDDFGZ\\OP`AbAONTTm@n@UW",null],
+["ap_hssk","terminal","2","ajd~A}kteETNQLDJF?@ZSB?Dc@??EQACEFKECJQMOTOGq@s@HE[pAOpALCZs@GALf@DJNOHg@E?H",null],
 ["ap_hssk","terminal","Presidential Terminal","mle~AwiteE[w@IBISFCWo@^WdAbCe@N",null],
-["ap_hssk","terminal","Terminal 1","__e~AweteEMN{@}@KJMOKJKKHKOOIHYYHKSSJKSUFEEEXSGGj@c@DFFGd@f@NQ\\\\GFDDFGZ\\OP`AbAONTTm@n@UW",null],
-["ap_hssk","terminal","Terminal 2","ajd~A}kteETNQLDJF?@ZSB?Dc@??EQACEFKECJQMOTOGq@s@HE[pAOpALCZs@GALf@DJNOHg@E?H",null],
 ["ap_hssk","terminal","VIP terminal","med~AclteE\\x@gAb@KWLGO]PICGHEBFZO",null],
 ["ap_hssk","taxiway",null,"_bc~Ac~teELc@h@o@",null],
 ["ap_hssk","taxiway",null,"adc~A}uteEl@_@Rg@Vf@XRZH",null],

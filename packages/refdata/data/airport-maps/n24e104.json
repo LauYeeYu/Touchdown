@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -353,7 +353,7 @@
 ["ap_zuyi","area",null,"}ccxCgxq_SrFsA`Ad@hBlA?Zt@B`@iAl@gAlAiBr@q@dAi@hJkDTWtEyAeAgDHIIk@b@Q_BuE{BgDAU|TwHbTyHtDgBrBo@bGkDzVmIo@mCw@gCcL|DkJzCsGx@wExAcTfIa[~JuBo@yMzEs@nAeDhAeAUwQxFaMxEk@H{InCmFtAtAhEsEzArB~GzI}CnEkB|@Qj@n@pBb@pV}IhEhO",null],
 ["ap_zuyi","apron",null,"aacxCuar_Sda@mNeBqGea@lNdBpG",null],
 ["ap_zuyi","terminal",null,"yhbxCshr_S_@qAhDmA^nAiDnA",null],
-["ap_zuyi","terminal","第二航站楼","snbxC}dr_Sq@eCkGvBp@dCjGwB",null],
+["ap_zuyi","terminal","2","snbxC}dr_Sq@eCkGvBp@dCjGwB",null],
 ["ap_zuyi","taxiway",null,"e`bxCcrr_S?U_BaG",null],
 ["ap_zuyi","taxiway",null,"kmbxCclr_SL?vK_E",null],
 ["ap_zuyi","taxiway",null,"qebxCsas_S?c@Ve@",null],

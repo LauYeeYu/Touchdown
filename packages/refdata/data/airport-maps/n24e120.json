@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -373,9 +373,9 @@
 ["ap_rctp","terminal",null,"qraxCqp}bVo@l@f[rb@n@m@cMqQPOY_@]Z}KmO",null],
 ["ap_rctp","terminal",null,"wcaxCw~}bVCDoAsBEDYa@BEaB}B_@ZyAmBk@C[g@BC@}@}@oANMOSBEu@cAEDOUDCw@gAEDIMQP{AuBOi@{@kA\\[`AvAb@NRCh@LJNBV?TM^|AxBXUf@r@OLv@fAPOj@x@OLt@dAPOh@v@QNz@dANOh@v@ONv@dANOp@~@XDNLJRAv@]Z",null],
 ["ap_rctp","terminal",null,"ybaxCs_~bVl[xb@i@f@sJ{MOLMCmBgCVSMSBESYCDMKa@k@FGuFuHEFQUDGgA}A\\[",null],
-["ap_rctp","terminal","第一航廈","y|axCkd~bVlDjF~GqGqDaF{GfG",null],
+["ap_rctp","terminal","1","y|axCkd~bVlDjF~GqGqDaF{GfG",null],
+["ap_rctp","terminal","2","{baxCic}bV|ChE\\_@RXtEoEU[XYyCcEoGdG",null],
 ["ap_rctp","terminal","第三航廈北登機廊廳","u|_xCsh{bVcZ{a@n@m@`Z|a@m@j@",null],
-["ap_rctp","terminal","第二航廈","{baxCic}bV|ChE\\_@RXtEoEU[XYyCcEoGdG",null],
 ["ap_rctp","taxiway",null,"_naxC{r|bVX{@Cm@IS",null],
 ["ap_rctp","taxiway",null,"_xaxCsy|bV_@a@aBkAuAo@",null],
 ["ap_rctp","taxiway",null,"a``xCinzbVLSHe@?YQi@",null],
@@ -724,8 +724,8 @@
 ["ap_royn","taxiway",null,"gwitCcjrmV@WHQXW",null],
 ["ap_zswz","area",null,"u_miD_ct`V?mIbCoGIc@}DqBDIAMdEtBZG`AiCrDhBt@OfA{C|EdCpRdMpq@n]vLpGpSdKve@nVvTtIzEbCkA~CLv@vDlBaAhCF\\fB~@GViBaA[H}@bCwDkBu@RgA|CaA_BKAeBjACJjBfDYr@_FiC]t@sAq@Zy@{R_K}BfGbExBP`@a@fAXLBHsGzQY^oWyMcEqBYGYjA[Qa@h@IK{ApAYOCDU]Y\\aDbCcEgCiHmFaC{AaEyC{CsBg@W~C}HGKoJ_FgDrIc@f@yTgP`@qBWg@_@qJvBeGEk@i@i@UC?CyIcAv@qJlLbGMjB`@DZuIob@mTE?e@nAkAo@?E|AcE@MGQkCqA@MNa@",null],
 ["ap_zswz","apron",null,"ovjiDo{q`VyTmLQh@oKoF`FsMhErBTi@oEuBbByEjIbEdJ`FiBjE_JoEKV~K|F~HrD`B|@fC_Hr`Axf@cDdIpF`DyAtEqHaEwFwCeE~D}BeDR_@kGyFzCiIqBgA_AZiBnDwNoHxAwFyCuAsCdIuO{C",null],
-["ap_zswz","terminal","T1航站楼","}bkiDa|q`VmGeDBIe@SXy@}@a@GLi@YYt@uHyDb@eA[O\\cAhUfLCJt@\\]z@ZPMb@k@[O`@",null],
-["ap_zswz","terminal","T2航站楼","kjiiDmqq`VcCnEYNU@_@I{EyC}Ay@wCoAOMKQCY?_@`AmEmACQLuAdHbEzAk@~As@[a@hApAlApBpAtBx@`Bb@d@kAm@]p@aBlDdClD}F@Uk@iA",null],
+["ap_zswz","terminal","T1","}bkiDa|q`VmGeDBIe@SXy@}@a@GLi@YYt@uHyDb@eA[O\\cAhUfLCJt@\\]z@ZPMb@k@[O`@",null],
+["ap_zswz","terminal","T2","kjiiDmqq`VcCnEYNU@_@I{EyC}Ay@wCoAOMKQCY?_@`AmEmACQLuAdHbEzAk@~As@[a@hApAlApBpAtBx@`Bb@d@kAm@]p@aBlDdClD}F@Uk@iA",null],
 ["ap_zswz","taxiway",null,"_liiDm`r`V[i@",null],
 ["ap_zswz","taxiway",null,"_qiiDkdr`VWCYDa@Z",null],
 ["ap_zswz","taxiway",null,"_~hiDqpq`VBSCc@Uc@",null],

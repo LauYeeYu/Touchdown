@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -77,9 +77,9 @@
 ["ap_nzaa","apron","83","na{`Fwpxi`@`@_Eh@Qj@LIx@XDl@xCuDU",null],
 ["ap_nzaa","apron","84","dg{`Fapxi`@m@yCr@FlAGn@hDcCO",null],
 ["ap_nzaa","apron","9","ld{`Fq{wi`@a@_BA{@SU\\KFFl@ChAj@BF_AhBi@Z",null],
+["ap_nzaa","terminal","A1","lwz`Fewxi`@CoAUoB`JyCSgA_JxCMu@yBn@Ie@cDfAr@xDTIBLNE@H`@JlAKTbF~AMBZh@EQaE",null],
 ["ap_nzaa","terminal","Air Centre One – Corporate Jet Terminal","daz`F}f|i`@EQh@OF^MDCMYH",null],
 ["ap_nzaa","terminal","Auckland Domestic Terminal","lyz`F_kyi`@j@WAGHCI_@_@LAKUNLp@ hyz`Fywyi`@uByLHEIc@MDKk@p@UTpADJFA]mBuDjAACtDoALa@z@W?Fw@VIZl@bD`AY@Fk@PAHjAtGHB\\KFLSLSz@ZpBd@hCh@SLn@[H@Fa@D?DYJ@Ha@HwAkHLE",null],
-["ap_nzaa","terminal","Domestic Pier A1","lwz`Fewxi`@CoAUoB`JyCSgA_JxCMu@yBn@Ie@cDfAr@xDTIBLNE@H`@JlAKTbF~AMBZh@EQaE",null],
 ["ap_nzaa","terminal","International Terminal","fsz`Fctxi`@HvA~AMBZh@EDr@EZD@Mv@Bt@EFD@Fx@Tj@xBfA@C`B`A@ErBq@XzAgC|@{F}CUv@aAh@}ArFeDdAoAfCLn@TIJj@~@YBBBHaAZf@zCDJ|@[FNaAZBRo@RTnAPGN|@XKAGLE@FFAFZo@RJh@QFNv@PGN|@XIAGLE@FFCFZ{A`@CQFCm@iDG@CMFAa@wBE@]mBFCUoAFCOy@EBEWDAEUPGOy@tAqCGBCOZMKWJIKUKFCIvAuAIMp@_Aw@}@T]]MSSBEGGVi@SMIPIGFMEEZmAg@SDSj@TFYo@S@Gn@NJgCF@@QJ??TR?GsCo@uCNE@H`@JlAKJjC hpz`Fcnxi`@MA@UR??VG? vnz`Fqgxi`@KEGRPLFUEE",null],
 ["ap_nzaa","terminal","Swissport Executive Jet Terminal","luz`F}szi`@\\HAk@[J?T",null],
 ["ap_nzaa","taxiway",null,"`l{`Folxi`@^IVWLc@?q@",null],

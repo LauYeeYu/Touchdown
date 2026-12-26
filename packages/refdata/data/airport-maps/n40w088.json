@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -1995,6 +1995,7 @@
 ["ap_kord","apron","ORD","wth_GjzpwOn@eAXw@CAN[{AoBQXCCe@f@m@fAKO}AlCSHMGT`@~PpT|ApAZCPUPcC@oRO`CM\\]NWGgAy@sEyFiB~C_@e@",null],
 ["ap_kord","apron","ORD","yjj_GjgrwOBD\\UN?bAZ^MpGsHL_@?SOeC@SJW}KtMUdA",null],
 ["ap_kord","terminal",null,"yxe_GtgpwO@Qf@Df@Ih@]Xg@HJe@r@c@V]Hw@E",null],
+["ap_kord","terminal","1","u_f_GpdpwO`Fp@Ep@`ABIbAuNqBJiBtEn@",null],
 ["ap_kord","terminal","Concourse B","sse_GflpwOeKwAEl@QCBm@C?ANKA@QiMgBOS?YLULAJsAMKGJ_@o@W{@SaBHMNJ\\vBTj@^`@j@Z?LG?G~@pANATbStCBWdBVPN@RCTYJ",null],
 ["ap_kord","terminal","Concourse C","a_f_Gn|pwO`BTCRD@f@HBUp@JARl@J@Ur@JARl@H@SrARPNDXM\\SDcEm@K|AaAMDq@m@GEj@sAQDk@qC_@Dq@sG{@QOE[FYTIvARCRl@JBUp@JARl@H@Sr@HATl@H@Sn@JBWPBAV",null],
 ["ap_kord","terminal","Concourse E","qde_GzvpwOAGCBwA{HFMMo@NFH`@J@tA|HC@@DUJ",null],
@@ -2009,7 +2010,6 @@
 ["ap_kord","terminal","Concourse L Stinger","w|e_GvfnwO?GD??_@a@??`DE??v@J?SfD`AH?hCx@r@tARDJVUHPFWKUWT}AUo@i@?qC[E?cHI??i@",null],
 ["ap_kord","terminal","Rotunda (Building #6)","wje_GbpowOb@DRTH`@A^IXMNWH]Ic@dAGGb@eAKQGo@Rm@c@eARSd@hA",null],
 ["ap_kord","terminal","Signature Flight Support ORD Building 825","glh_Gz}lwOi@kAXWJXHGHLBHCNBVPRQFISIH",null],
-["ap_kord","terminal","Terminal 1","u_f_GpdpwO`Fp@Ep@`ABIbAuNqBJiBtEn@",null],
 ["ap_kord","terminal","Terminal 2 (Building #4)","yqe_Gd}owO`C}FhAbA_BzDJJ@Na@fAM@MKaBzDgAcAlBsE",null],
 ["ap_kord","terminal","Terminal 3 (Building #8)","cse_GbeowOKWFGiDcI~@{@d@fA\\]Zv@IJhCnGPCj@tAMb@\\z@HGZr@ON`@|@aAz@eD_IIFEM",null],
 ["ap_kord","terminal","Terminal 5 - International","mae_Gv`lwOJlC@|RGH?RwInMKAKR{HxDDPaAd@?RF@bAk@BNb@SHGCIj@YBHj@WAMj@YBHj@WAM|Aw@lAD~@Md@r@|A{@BFPOf@d@~@sA?QWi@JWGEl@}Ba@m@PmBMHG{BAmAH??_AIC?wAF?@}@IC?wAF?@}@IC?wAF?@_AIC?uAF??_AFQESK??}CJI?s@M??cCLK?w@M??uBOOsAXCOe@JCLaB^KKe@J@NMBh@l@dAUBR\\ICSP@\\`@EHd@f@DG`@b@BPO??h@NA?~EO??h@N??h@",null],

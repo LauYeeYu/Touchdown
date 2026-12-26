@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -18,7 +18,7 @@
 ["ap_haab","apron",null,"shyu@iqykFjCk@kQa~@sH|AzB`L`Ew@fA~FBdBhJ~e@",null],
 ["ap_haab","apron",null,"wpxu@qnukFPJrGmAFSa@wB@KHGxA[FIaBeJWSO}@qCh@UoAkGfAbE|S",null],
 ["ap_haab","apron",null,"}txu@ylvkF{BuKmCj@DToCj@Nt@wGtApDxQtE}@S_AnBg@{@mErFiA",null],
-["ap_haab","terminal","Terminal 1","{kyu@iywkFFAAGd@KS_AG@Qy@RECIbB[Z|ABA@DKBH`@LAP|@MBNr@JCLn@I@Lr@JCJn@I@Jn@LCLp@YFUcBE@UaBG@Ms@BCaBZCIi@JY{A",null],
+["ap_haab","terminal","1","{kyu@iywkFFAAGd@KS_AG@Qy@RECIbB[Z|ABA@DKBH`@LAP|@MBNr@JCLn@I@Lr@JCJn@I@Jn@LCLp@YFUcBE@UaBG@Ms@BCaBZCIi@JY{A",null],
 ["ap_haab","terminal","ቦሌ ዓለም አቀፍ አውሮፕላን ማረፊያ ተርሚናል","moyu@yvxkFg@H^lBb@IDRa@H\\dB`@IFTa@HZdBd@IDVa@H\\hB`@IBJBLa@HVpAb@IFZc@HXxAn@MH`@o@LBLaARCIc@HNr@mFdAsAaHnAWBFzA[WDiBoJDAG[G@Y{A|Be@kEyTr@OFXf@MFXi@J^dBf@KFVg@J\\bBf@MHZi@HZxAf@KDRi@J^lBh@KDRg@J\\fBh@KDV cjyu@y_xkFf@KBHg@JCI ekyu@qcxkF^I@H_@FAG clyu@agxkFZGBH]FAI imyu@ckxkF\\G@H[FCI onyu@_oxkF^I@F]HCG soyu@{rxkF\\IBH]HCI ypyu@_wxkF`@I@Ha@HAI _ryu@}zxkFb@I@Ha@HCI asyu@s~xkFCKb@I@Ja@H",null],
 ["ap_haab","terminal","የሀገር ውስጥ መንገደኞች ተርሚናል","akyu@mvwkFh@KBH`B[CBLr@FAT`BDATbBSLq@LNt@_AR}AaI",null],
 ["ap_haab","taxiway",null,"_eyu@ksykFcOiv@Bg@X]",null],

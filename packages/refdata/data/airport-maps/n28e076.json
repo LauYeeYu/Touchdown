@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -493,13 +493,13 @@
 ["ap_vidp","apron","Apron 33B","kzgmDginuMxBsAfInRg@fD_@\\yJaV",null],
 ["ap_vidp","terminal",null,"qvhmDwdouMp@j@a@p@ECIPD@KPHHg@~@EEILOCKPDDYd@q@i@\\o@GGEFOMbBoCVRXg@",null],
 ["ap_vidp","terminal",null,"y}hmDa_ouMJ\\g@z@uCqJbAaB~I~@g@z@YC]j@CAmCvE",null],
+["ap_vidp","terminal","1","cbjmDkmuuMJAAIkEXUoFpOcApHlFm@dAFDuB`E_EqC[v@HFm@hAMIeApB{DbYwAYtDcY]{G",null],
+["ap_vidp","terminal","3","inhmDiqnuM~BvFYPvAfDVQ\\p@fNgIYq@\\SwAgDc@V}BwFeNbI",null],
+["ap_vidp","terminal","3","inhmDiqnuM~BvFYPvAfDVQ\\p@fNgIYq@\\SwAgDc@V}BwFeNbI upimDu{muM_@{@xVuNvMfC~Mz[kB_@eLqX}KwBqUzMOC {kgmD_ymuMZwBqKeWPkAzAeKhTeMXkBeW|N{BtOdMlZ",null],
 ["ap_vidp","terminal","Freight Terminal","clhmDijruMwBjOnB^xBiOqBa@",null],
 ["ap_vidp","terminal","Freight Terminal","crhmDa`quMtCiSoBa@wCfSpBb@",null],
 ["ap_vidp","terminal","Freight Terminal","ulhmDmjruMk@K_Gha@l@J|Fia@",null],
 ["ap_vidp","terminal","Freight Terminal","}nhmDytquMoAW`@qCpAXc@nC",null],
-["ap_vidp","terminal","Terminal 1","cbjmDkmuuMJAAIkEXUoFpOcApHlFm@dAFDuB`E_EqC[v@HFm@hAMIeApB{DbYwAYtDcY]{G",null],
-["ap_vidp","terminal","Terminal 3","inhmDiqnuM~BvFYPvAfDVQ\\p@fNgIYq@\\SwAgDc@V}BwFeNbI",null],
-["ap_vidp","terminal","Terminal 3","inhmDiqnuM~BvFYPvAfDVQ\\p@fNgIYq@\\SwAgDc@V}BwFeNbI upimDu{muM_@{@xVuNvMfC~Mz[kB_@eLqX}KwBqUzMOC {kgmD_ymuMZwBqKeWPkAzAeKhTeMXkBeW|N{BtOdMlZ",null],
 ["ap_vidp","terminal","Terminal 3 (International)","upimDu{muM_@{@xVuNvMfC~Mz[kB_@eLqX}KwBqUzMOC",null],
 ["ap_vidp","terminal","Terminal 3 Domestic","{kgmD_ymuMZwBqKeWPkAzAeKhTeMXkBeW|N{BtOdMlZ",null],
 ["ap_vidp","taxiway",null,"_`gmDcbquMMMAW",null],
@@ -1225,7 +1225,7 @@
 ["ap_vimb","taxiway",null,"cz{nDuuu`NrF~C",null],
 ["ap_vind","area",null,"m|_kDsjnxMnr@}IHoA_AaBbBuAjBbDzAn@zm@yHhOudAi@uDtAmD^TxAeKaJgBrG}c@WQXoF`@aARy@z@_EJDNs@rByNC?\\yB`AeIL@d@_DCiC`@mAJ\\dGab@OEt@cFLBrH{g@AeANDf@kDa@YfAkCvPekAmr@eSwGz_@iYoGh@{BnA@lDkKqG}BQN]e@{MsE}A~AuEsEUPeBgAOR_@O_ChJy@XuA|FHRDCN\\ud@tpCiQbdBp@xqC",null],
 ["ap_vind","apron",null,"ir~jD_ksxMdIlAyGdo@_NqBrEcc@xCb@dAaK",null],
-["ap_vind","terminal","Terminal 1","eh~jD{esxMjOzBk@vFcLcBW|BYEi@bFmAQlByQ",null],
+["ap_vind","terminal","1","eh~jD{esxMjOzBk@vFcLcBW|BYEi@bFmAQlByQ",null],
 ["ap_vind","taxiway",null,"_f_kDaiqxMd@kENmBCk@Ui@YYkAa@",null],
 ["ap_vind","taxiway",null,"i}~jDqfuxMEbERjEJx@dCfL",null],
 ["ap_vind","taxiway",null,"{s~jDwyvxMrHhA",null],

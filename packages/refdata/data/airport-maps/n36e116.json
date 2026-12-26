@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -1214,7 +1214,7 @@
 ["ap_zbsn","apron",null,"k|lqFkkcoUz@B\\_SU`@e@D]rQ",null],
 ["ap_zbsn","apron",null,"m}lqFkmdoUbDJnBieAeDMmBjeA",null],
 ["ap_zbsn","apron",null,"uhmqFqwdoUtDPIxEBZXp@RPTFObIsAE?RsDMMM\\gRP?@a@",null],
-["ap_zbsn","terminal","三女河机场T1航站楼","ymmqFuldoUNeAHgCIaC`@Sd@~@Hb@Dp@CbBWpAe@r@e@[",null],
+["ap_zbsn","terminal","T1","ymmqFuldoUNeAHgCIaC`@Sd@~@Hb@Dp@CbBWpAe@r@e@[",null],
 ["ap_zbsn","taxiway",null,"_dmqFgpdoUKa@QO{AI",null],
 ["ap_zbsn","taxiway",null,"cdmqFqmdoUW]aBI",null],
 ["ap_zbsn","taxiway",null,"cqlqF}odoUoDK",null],
@@ -1246,8 +1246,8 @@
 ["ap_zbtj","apron","除冰坪","_cvmFahhkUkGdDjGeD",null],
 ["ap_zbtj","terminal",null,"{_xmFicekUK_@fAi@EOnBcABFj@[HZKDB\\QHTz@y@h@?HSJEGULCGEDK]IFIm@gAj@",null],
 ["ap_zbtj","terminal","Old Terminal","gjxmFs|dkULEL`@GDH\\|GoDK]GDQq@NGI[MFGGkHtDCOsBhAPr@VMJ`@IDDNIDDPd@UCKDAGWtAw@ES",null],
-["ap_zbtj","terminal","T1航站楼","smymF{xgkUj@zDIDiAe@qA[Uh@@bEUlFRh@`BaA~@BFF{@rDYlBf@HXuBt@_Df@wATc@Z[d@MX?tNh@DyAwNi@s@Og@o@Oe@gAwGKsBc@BHfC",null],
-["ap_zbtj","terminal","T2航站楼","smymF{xgkUIgCb@CEw@HAToATe@v@gAv@s@|AaA|HaE\\K|@I~@Jp@^`@f@H?lAs@@]qDyMSCgAr@EFBhAOz@Wv@q@bA[TiJ|Eu@XsBZ}@?o@Oi@e@e@s@gBoDw@r@bAxBsBlAIj@nA|C~@`Dp@vCj@bDZRfCwA",null],
+["ap_zbtj","terminal","T1","smymF{xgkUj@zDIDiAe@qA[Uh@@bEUlFRh@`BaA~@BFF{@rDYlBf@HXuBt@_Df@wATc@Z[d@MX?tNh@DyAwNi@s@Og@o@Oe@gAwGKsBc@BHfC",null],
+["ap_zbtj","terminal","T2","smymF{xgkUIgCb@CEw@HAToATe@v@gAv@s@|AaA|HaE\\K|@I~@Jp@^`@f@H?lAs@@]qDyMSCgAr@EFBhAOz@Wv@q@bA[TiJ|Eu@XsBZ}@?o@Oi@e@e@s@gBoDw@r@bAxBsBlAIj@nA|C~@`Dp@vCj@bDZRfCwA",null],
 ["ap_zbtj","taxiway",null,"__xmFsmhkUCv@Wj@j@B`@`@",null],
 ["ap_zbtj","taxiway",null,"_lxmFu}ikUBTE^Wh@l@DRLHT",null],
 ["ap_zbtj","taxiway",null,"_swmFchhkU@`@CRMZQR\\CRDTLLR",null],
@@ -1604,7 +1604,7 @@
 ["ap_zsjn","area",null,"s{y_FwpljUEbHT^vGEPS@cHnRJ?fGX`@tDBTe@D_G~L@A~\\c[MWh@@pAeg@DEfIS|BwGjCmVH?dPCB]C?DuK_AYQsASe\\Bk@k@w@uB?{Aa@C{AyCO{AiD@@iDzCo@{@iDsCxAaDBuC{JBqCa[?BaF{sA@CfBwC??k@RUFc@@iIk@?@oAf@??sEgC@C_EM??WL?EyDdI??oJx\\@`DzDpM@ziCAvC}Dv\\@AhJDFbIAClK",null],
 ["ap_zsjn","apron",null,"i_|_FqhkjUg@n@c@?kBi@wCg@uCSyB@iCJqAPqB`@}Af@aEyOsAk@wDnB~CpLsAx@}CAmCuJ?uC_[A@aMfcBCAnIxGAE`YiM?eFaCfE_PO}A}BoAa@ViErP",null],
 ["ap_zsjn","apron","5","}oz_FwskjUAeKph@??hKoh@C",null],
-["ap_zsjn","terminal","济南遥墙国际机场T1航站楼","{a|_FyckjUjC?bFmRlAl@cFpRCC?NK??fBU?AgBqD??bA{D@{@F{@T}@f@m@Nw@AeBu@}A[{IB?eBeB??YICmEyPdBw@tEnPpCA?l@fCm@bDa@zECnBLhBXdCj@?N",null],
+["ap_zsjn","terminal","T1","{a|_FyckjUjC?bFmRlAl@cFpRCC?NK??fBU?AgBqD??bA{D@{@F{@T}@f@m@Nw@AeBu@}A[{IB?eBeB??YICmEyPdBw@tEnPpCA?l@fCm@bDa@zECnBLhBXdCj@?N",null],
 ["ap_zsjn","taxiway",null,"_`}_F_nljUrA`A`B~@v@R`AJ",null],
 ["ap_zsjn","taxiway",null,"_a{_Fa`ljULq@TSVI",null],
 ["ap_zsjn","taxiway",null,"_a{_FehkjUGb@ILSP[D",null],

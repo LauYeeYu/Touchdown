@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -83,8 +83,8 @@
 ["ap_skbo","apron",null,"{ov[~pqcMh@w@nA|@KNFB]f@wAaA",null],
 ["ap_skbo","apron",null,"{zu[zlrcMcEuChD_FIGj@y@fD~BwB|Cd@\\}AzB",null],
 ["ap_skbo","apron",null,"{}v[rcrcM`BhA^UiBkAIPMD",null],
-["ap_skbo","terminal","Puente Aéreo T2","{os[nfncMcAs@GH{GuESZBBLQl@b@KRBBLSt@f@MRDBLSr@f@MRDBLSr@d@KPBBLQr@f@eDvEWAHOCCILQAg@_@LQCCOPq@e@LSCCMRs@g@NSECMRSMGHVNINBBHOjBpAEFlAv@w@hA`Ar@bGsI exs[~lncM[Sh@@MP",null],
 ["ap_skbo","terminal","T1","cmt[~mocMs@g@LO_@WzAyBOKZg@~@n@T[_Ao@\\g@PNjBmCQMx@oAa@Y`@k@GEe@n@[SEFZRkA`BYSEFXReBdCYSEFXP{@nAYSCDXR}@pAYSEFXRw@jA[SEDZTw@fAYSEFZRiA`BYSKLZRsAnB[SCFXR}@rA]UCDZTgA~A[UED\\T_AtA]UCFZTaB`C]UCFZTg@t@QO{@`@DFt@]LJKNVN_@j@FD\\k@XPJOPLU\\FDXe@YQR[^TDE]UfAaB\\TDE]Wr@eA\\VDG_@Uh@u@\\TDE]Wp@w@R\\DCS_@p@O`@?^JpFxDVd@F`@Cj@_@ICF`@HKT_@j@[UCFXTi@t@[UCDZVi@r@[UCFZTi@r@YSEDZTm@|@[UEFZTSb@eAXBFjA[JHMPFx@HAGu@HMNJCDf@\\BG]U^i@\\TBE]Uh@u@\\TBG]Sh@u@\\TBG]Sh@u@ZTDG[Sl@}@ZRDG[Sb@m@XRDE[S~BkDeCcBk@x@eAu@|@sAeCeBMa@@[HOhEeG",null],
+["ap_skbo","terminal","T2","{os[nfncMcAs@GH{GuESZBBLQl@b@KRBBLSt@f@MRDBLSr@f@MRDBLSr@d@KPBBLQr@f@eDvEWAHOCCILQAg@_@LQCCOPq@e@LSCCMRs@g@NSECMRSMGHVNINBBHOjBpAEFlAv@w@hA`Ar@bGsI exs[~lncM[Sh@@MP",null],
 ["ap_skbo","terminal","Terminal de Carga El Dorado","kps[xfocMpS_ZDKw@i@mCxD_@WY^CCwMnRB@Y`@xAbA",null],
 ["ap_skbo","taxiway",null,"__v[|aqcMUHEADV",null],
 ["ap_skbo","taxiway",null,"_bt[p`ncMh@Y",null],

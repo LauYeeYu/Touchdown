@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -19,11 +19,11 @@
 ["ap_dgaa","apron",null,"mkfa@va`@_IeC`AaDfIjCiAzC",null],
 ["ap_dgaa","apron",null,"owca@f}`@qDiAPdBvA\\fAy@",null],
 ["ap_dgaa","apron",null,"wbea@`u^hD[fD|ImGfCaD}HhCBTd@r@Wc@gA_AEQoA",null],
+["ap_dgaa","terminal","1","glfa@bk`@Ne@rBl@IVKCEJgBg@",null],
+["ap_dgaa","terminal","3","kfea@ry`@w@WHWKEp@wBcEwALa@pRfGK^qEwAu@~BOEGTKCTq@{Bu@Ur@",null],
 ["ap_dgaa","terminal","Domestic Arrivals","igfa@rr`@XcAlA^Y`AmA]",null],
 ["ap_dgaa","terminal","International Arrivals","obea@f{`@{Bs@Ts@zBt@Up@",null],
-["ap_dgaa","terminal","Terminal 1","glfa@bk`@Ne@rBl@IVKCEJgBg@",null],
 ["ap_dgaa","terminal","Terminal 2Domestic Departures","i`fa@~p`@BI}FiB^kAr@RNEfF`BELn@Ta@pAyAe@",null],
-["ap_dgaa","terminal","Terminal 3","kfea@ry`@w@WHWKEp@wBcEwALa@pRfGK^qEwAu@~BOEGTKCTq@{Bu@Ur@",null],
 ["ap_dgaa","taxiway",null,"_qea@xv_@jEiN",null],
 ["ap_dgaa","taxiway",null,"aoea@h`_@uC}@",null],
 ["ap_dgaa","taxiway",null,"c|ga@|__@\\_BCcAMc@Yi@YWg@W",null],
@@ -96,10 +96,10 @@
 ["ap_diap","apron",null,"mm`_@fh_WWx@YIOd@{Ae@Na@AWs@SDOiJuCOTa@ML]aJsCM^GCDQk@QENkBk@GCRe@oIkC|AcFhHzB\\ILMh@}ArA^Ah@FRPRrB|@hVjIvATTCuBvG",null],
 ["ap_diap","apron",null,"qzd_@~z|V_@AkCPMMKa@Aa@DO`EpA",null],
 ["ap_diap","terminal",null,"wka_@lb_WGPjF`BFQkFaB",null],
+["ap_diap","terminal","2","ys__@rq_Wu@dCzAh@`@HNgBu@UGRUIJ_@FBJa@GMGASF",null],
 ["ap_diap","terminal","Ancien Aérogare Domestique","kma_@t~~Vf@PVcAk@QENkBk@U`Ad@NHGFQz@VCLB@",null],
 ["ap_diap","terminal","Aérogare International","gka_@fa_WfF`BJ[RFJg@EAFSD@Ni@_HuBM^EAOf@PHADD@Of@RFAD",null],
 ["ap_diap","terminal","Aérogare Internationale","kda_@ne_WNe@kFaBOd@jF`B",null],
-["ap_diap","terminal","Terminal 2","ys__@rq_Wu@dCzAh@`@HNgBu@UGRUIJ_@FBJa@GMGASF",null],
 ["ap_diap","taxiway",null,"_j`_@ba_Wc@FY?}@KiT{G",null],
 ["ap_diap","taxiway",null,"_nb_@ji~VJFNVA\\",null],
 ["ap_diap","taxiway",null,"_nb_@ji~VgKaDSUA]",null],

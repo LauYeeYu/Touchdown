@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -58,7 +58,7 @@
 ["ap_leal","terminal",null,"m}thFbglBhAN?DJBCZTBC`@UGM|ATBC^c@IC`@iAO^}E",null],
 ["ap_leal","terminal",null,"y{thFhqkBTDBWz@NAUD@@SHAGj@fAR?IJ@?JP@?HQCCXMC@KWEOpBVB@GL@AHP@AHOACXMC?MUCOnBVB@GJ@?FPBAJQACXMC@MWCMnBTB@GL@AJP@AFQAAXMA?MUEOpBVB@GJ@?HP@?HSACXKA?Oo@ECBVf@a@ZWe@?FIKiAQh@}HB?Di@EAXuDD?Dk@",null],
 ["ap_leal","terminal","Alicante–Elche Miguel Hernández","ixthFjokBLcBr@JB_@IAAHi@ENqBh@HANJ@Be@u@IPcCh@FANJ@Bc@s@IRmCf@F?NH@BYu@IJqAh@HALJ@@Ws@KJyAh@FALJ@@Ws@KJ{Ap@J@]CACRi@G@OIAF{@GAGz@w@MF}@GAG~@w@MF}@GAG~@w@MF_AGAG~@yBYH_AGAI~@w@KH_AGAG~@y@KHaAG?G~@kAOi@fI`@DIpAtK|AHmAXDiArOfAN",null],
-["ap_leal","terminal","Pasarela T2 - T1","s|thFhglBNaBHJIxAOC",null],
+["ap_leal","terminal","T2","s|thFhglBNaBHJIxAOC",null],
 ["ap_leal","taxiway",null,"_jthFnhkBc@mAIa@uAQ",null],
 ["ap_leal","taxiway",null,"_kthFtnkBi@aA@e@GYkAS",null],
 ["ap_leal","taxiway",null,"_ythFvhmBFL",null],
@@ -484,10 +484,10 @@
 ["ap_levc","apron","Ramp 2","_q`pFhd|AqBeAnCgKpBzAZrAz@z@|@a@hBeBdBtGaAvDaKoFq@jC",null],
 ["ap_levc","apron","Ramp 3","}m`pFhz|AaHsDpFwS`HtDqFtS",null],
 ["ap_levc","terminal",null,"qx_pFr}zAWh@DF_@`@[NKe@^Y^w@XR",null],
+["ap_levc","terminal","1","qj`pFtv{Aj@wAz@mACCz@uANm@JaBpB??Nn@DAZF??NG?@IEA?Ok@CKxAh@NJc@HBEVGCE\\q@Qe@dBf@d@KVDBIDBCEEDKc@a@o@bA^h@HMDFABCCQTa@o@y@r@m@Tm@O[D",null],
+["ap_levc","terminal","2","ud`pFdj{ALyB^}AZm@GMf@e@x@]Ht@AjArARALsASW`Ah@^M^IEDMa@UMf@GfAqB?",null],
 ["ap_levc","terminal","Terminal de Aviación General","wx_pFn{zAXRSn@YSRo@",null],
 ["ap_levc","terminal","Terminal de Carga","{y`pFta}APq@B@Lq@XNc@`BQE@CIE",null],
-["ap_levc","terminal","Valencia - Terminal 1","qj`pFtv{Aj@wAz@mACCz@uANm@JaBpB??Nn@DAZF??NG?@IEA?Ok@CKxAh@NJc@HBEVGCE\\q@Qe@dBf@d@KVDBIDBCEEDKc@a@o@bA^h@HMDFABCCQTa@o@y@r@m@Tm@O[D",null],
-["ap_levc","terminal","Valencia - Terminal 2","ud`pFdj{ALyB^}AZm@GMf@e@x@]Ht@AjArARALsASW`Ah@^M^IEDMa@UMf@GfAqB?",null],
 ["ap_levc","terminal","Valencia - Terminal Regional","gh`pF~v{AHh@Ih@_@v@UFWg@Ia@Aw@N[JEh@BRJ",null],
 ["ap_levc","taxiway",null,"_n~oFtj}A@s@FIRG",null],
 ["ap_levc","taxiway",null,"_u_pFjc}Ac@K_@BMDYZ",null],

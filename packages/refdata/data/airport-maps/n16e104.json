@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -47,7 +47,7 @@
 ["ap_vvdh","area",null,"sf|iBkxoiSoDnKwSaIh]wfAoAe@\\cArA`@bZy}@jH_TtFuQtDtAhJ_[lFjBqElOnD`QmE`DaQfi@rJ`SgZ``Aq_@`\\",null],
 ["ap_vvdh","apron",null,"_e{iBspriSpAeEtBv@sAbEsBu@",null],
 ["ap_vvdh","apron",null,"ap{iBmeqiStFeQcEyAgIdWbExApA_E",null],
-["ap_vvdh","terminal","Nhà ga hành khách T1","}m{iB_gqiSp@uBjA`@q@vBkAc@",null],
+["ap_vvdh","terminal","T1","}m{iB_gqiSp@uBjA`@q@vBkAc@",null],
 ["ap_vvdh","taxiway",null,"ez{iBcnqiSa@_@Ue@Eg@J}@",null],
 ["ap_vvdh","taxiway",null,"ez{iBcnqiSk@Go@J]PUV",null],
 ["ap_vvdh","taxiway",null,"sj{iB_wriSOKM]Bi@",null],
@@ -58,8 +58,8 @@
 ["ap_vvpb","area",null,"cpbcB{`hpSsEyMxDgaBrBqEvA_Kb@{ZgAGd@cTkBK\\}RzS\\EbD~AhEwAxt@fIJJkFvQ`@_Dd{AaC{AoKuIa@^_ArFQnF[|CElCdELrDnCq_@bh@cDIk@}@?_F",null],
 ["ap_vvpb","apron",null,"o~acBcbjpSf@yXf@@L`@`@`@vBFi@nVmEC",null],
 ["ap_vvpb","apron",null,"wvacBoyjpSQdHtELl@uWgHQ@bBGlDU~CSb@QTvBF",null],
-["ap_vvpb","terminal","Nhà ga hàng hóa T1","{vacBiijpSIdEz@BL{DE??Iy@C",null],
-["ap_vvpb","terminal","Nhà ga hành khách T2","anacBqqjpSx@i@LyHu@e@aA^?Da@A?P`@BAz@a@CAN`@BAdAa@AAN`@@AtAc@A?X`@@?Lz@n@",null],
+["ap_vvpb","terminal","T1","{vacBiijpSIdEz@BL{DE??Iy@C",null],
+["ap_vvpb","terminal","T2","anacBqqjpSx@i@LyHu@e@aA^?Da@A?P`@BAz@a@CAN`@BAdAa@AAN`@@AtAc@A?X`@@?Lz@n@",null],
 ["ap_vvpb","taxiway",null,"k~acBkyipSr@ka@",null],
 ["ap_vvpb","taxiway",null,"sjbcBorhpSYfADh@LPRFf@BXONUDWE]_AwAYq@",null],
 ["ap_vvpb","taxiway",null,"ubbcB{empSQsA@UV]VGV?NDPJRf@AVQ^{@x@a@r@",null],
@@ -86,8 +86,8 @@
 ["ap_vvvh","area",null,"m_mqBks}cS]mBgWhIhBbH~CsAJZ`EmATjA|Dq@bAtAv[mBIwClFY\\zEh@`BlIm@a@iI`YqBdG?~GvFtFhHpDfBFd@lDWCgAxFqGpDUDl@dOkAjEm@|Bm@rDkA~FqCeAiSSSkDVsNJuKt@uGn@kDP}Eb@{_@rCmJ`AcMd@uDVwKnAeZjC",null],
 ["ap_vvvh","apron",null,"ozkqBge}cSQmCvFa@NlCuF`@",null],
 ["ap_vvvh","apron",null,"wphqBcq}cS[cFgStAXlE~AKBRdPgA",null],
-["ap_vvvh","terminal","Nhà ga T1","s`iqB{l}cSG_AzAMF`A{AJ",null],
-["ap_vvvh","terminal","Nhà ga T2","m{hqBko}cSfIo@Fz@oAJHlAeDVIkAqAJG}@",null],
+["ap_vvvh","terminal","T1","s`iqB{l}cSG_AzAMF`A{AJ",null],
+["ap_vvvh","terminal","T2","m{hqBko}cSfIo@Fz@oAJHlAeDVIkAqAJG}@",null],
 ["ap_vvvh","taxiway",null,"cvhqBua~cS\\Kd@[PERBNLBRANILQFQ?q@a@",null],
 ["ap_vvvh","taxiway",null,"uciqBy_~cSk@JOLKPEh@I_@WU]Gg@?",null],
 ["ap_vvvh","taxiway",null,"uqlqBwp}cSo@LgAz@YJ[ESUA[JYVML?d@N`@B",null],

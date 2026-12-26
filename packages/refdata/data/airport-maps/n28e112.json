@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -19,8 +19,8 @@
 ["ap_zgha","apron","Apron Nr.1","owakDyh_rTo@[}@}@OEs@@QFmA~AWDy@eBEyBdB?|GOBJFzCe@v@ kabkDwg_rTiENqBkBME{@BKFgB`C{@DGeCXy@@}@dNe@DzBv@hBAJ _{bkDsm_rTNvFPF`CKI_GyCJ {hckDif_rTlJUCwAmJRBxA",null],
 ["ap_zgha","apron","Apron Nr.2","qvakDmo_rTHNRHvMWRDHPHbGONuA@MKCoAUe@WKiABc@DYZEPBrAKPk@DSEQOYu@YSYGeABYMd@w@G{C _~`kDak_rTOh@@jAGXiAHQEI[KgF@QJMjK_@TLLjGELKHcADUIKkBa@i@_@I_BF[X sp`kD_h_rTJNNDlAGJU@sAJUb@MjBCXRFZL|FTHdBEJWQ{LIKMEaLb@KTJ|F o}_kD_p_rTFTJFdAAJOGwEEOII_AASLDxE _}_kDoc_rTFHjACJEFKO}HCKMKaABQZL`I",null],
 ["ap_zgha","apron","Genaral apron","g`dkDih_rTCeAyL^a@_AFtAr@EBp@~K[ eidkD_p_rTBz@PPvBENGFQAy@EOKI_CFMJCP kldkDyo_rTBx@JNl@?RM?cAKSKCi@BIHEP mcdkDop_rTBz@JPh@@RKDSAo@IWOGa@@OJEP",null],
-["ap_zgha","terminal","长沙黄花国际机场T1航站楼","qnbkDug_rTf@u@j@?rBpBbGSdB}Bh@AlBhBhCEH~DsCFAYcCFCeBLAAcAWU?KS?qAdBDdBM?@ZwFL?UF??OK?A_AD?AWE?yAwAU?@HKNQAMI?KU?WU",null],
-["ap_zgha","terminal","长沙黄花国际机场T2航站楼","ssakDia_rTC}@vDM?IIAI{CRCdAEh@BFjCrKKGmDnAMjADHdDtKWGkC|@IfABF|CE?@vAaHPsAhBiBDsAXo@Fq@CiAMiBDiBoBaMT",null],
+["ap_zgha","terminal","T1","qnbkDug_rTf@u@j@?rBpBbGSdB}Bh@AlBhBhCEH~DsCFAYcCFCeBLAAcAWU?KS?qAdBDdBM?@ZwFL?UF??OK?A_AD?AWE?yAwAU?@HKNQAMI?KU?WU",null],
+["ap_zgha","terminal","T2","ssakDia_rTC}@vDM?IIAI{CRCdAEh@BFjCrKKGmDnAMjADHdDtKWGkC|@IfABF|CE?@vAaHPsAhBiBDsAXo@Fq@CiAMiBDiBoBaMT",null],
 ["ap_zgha","taxiway",null,"__dkDm|_rTFg@Rc@ZYf@O",null],
 ["ap_zgha","taxiway",null,"__dkD{s_rTQLs@D",null],
 ["ap_zgha","taxiway",null,"_s~jDaoarTf@HRLNPF^",null],
@@ -1200,8 +1200,8 @@
 ["ap_zscn","apron",null,"c_foDesmbUwEiB}@hD}ScIfCaJzSxHLc@vEfBuAfF",null],
 ["ap_zscn","apron",null,"ezboDg`lbUzCaLuDyA}C`LvDxA",null],
 ["ap_zscn","apron",null,"ykdoDy~mbUIzAyUt@g@v@BnA|@x@jUg@NfHsIVyAXMN@NvB|AfJ`EpAwEfWvJsE~PkW{J{f@}QhOgl@bBn@hEkC`D`@]|AfMzEFGzAtBg@v@i@pAy@tCQlA",null],
-["ap_zscn","terminal","昌北机场T1航站楼","o}coDcembUEJvKbENg@gAc@j@qBQIDSwDsAELSKk@tBoBu@K\\",null],
-["ap_zscn","terminal","昌北机场T2航站楼","gddoDwonbUc@u@sN_Fa@|AzNlFlAhBEBKMG?c@d@{@pAc@hA_@xAUpBEjB@HJD?VaDLsB@?BcDF@DeD@?Fe@@}B@BvAhDE?EfDAAC|ACdAIhCA`EOEcB`B|@ZALa@LsCNgA`@cAvAqBJa@EOKIaBa@P[^YmB}C",null],
+["ap_zscn","terminal","T1","o}coDcembUEJvKbENg@gAc@j@qBQIDSwDsAELSKk@tBoBu@K\\",null],
+["ap_zscn","terminal","T2","gddoDwonbUc@u@sN_Fa@|AzNlFlAhBEBKMG?c@d@{@pAc@hA_@xAUpBEjB@HJD?VaDLsB@?BcDF@DeD@?Fe@@}B@BvAhDE?EfDAAC|ACdAIhCA`EOEcB`B|@ZALa@LsCNgA`@cAvAqBJa@EOKIaBa@P[^YmB}C",null],
 ["ap_zscn","taxiway",null,"_ffoDqsmbUWVo@N",null],
 ["ap_zscn","taxiway",null,"_mdoDubnbUVIXUDe@C[OUUO",null],
 ["ap_zscn","taxiway",null,"_odoDgtlbUR]t@O",null],

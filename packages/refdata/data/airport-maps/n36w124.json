@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -2139,14 +2139,14 @@
 ["ap_ksfo","apron",null,"}ardFrx}iVd@l@PbArACEQNu@o@_@DOKGzAaFIs@VIGg@IESDKs@}A}@cCp@Kq@gBd@Jr@oCx@s@tBJr@ODELHd@XGJl@dDrBCNJFM\\FRJHBIXJd@yAFXHw@EUIBCKJCQgA{@e@CJIEDKe@WEJ_@U^kAh@IAOHA@NTCdA[CKFEDJt@]z@d@IXIEQh@HDCJIESn@HDEJIGMd@NdAFABJG@@L",null],
 ["ap_ksfo","terminal",null,"c`rdFn|}iVj@?@DBEXA\\z@EJx@h@CFxAx@J]SBkBgAEIDMQI[{@sAB@H",null],
 ["ap_ksfo","terminal",null,"ccrdFfd_jV@ESM?cAG?A`BFB@IDBDKDB",null],
+["ap_ksfo","terminal","1","arqdFzd~iVzAx@rEqAhOvIm@nBiFaDUt@SKTu@eCwASr@QKTs@m@]g@NG]eAZcA~CNHSn@OIM`@G|@M|@q@~BDZIBCSQDu@c@Rk@e@Wf@oBJuAG{AYuAa@}@a@i@q@i@GPaAk@FWEC|@uCD@d@uAEC@GDBh@aBLs@RMf@X@^ITECOd@BBADCCa@lADBCDCCe@vADBAFQh@~BtA",null],
+["ap_ksfo","terminal","2","a~qdFn~}iVpDpBY~@qAu@CHgAq@aD~@e@zAy@e@r@yBI?We@POn@WWaBHw@EUIBCKJCQgA{@e@CJIEDKe@WEJ_@U^kAh@IAOHA@NTCdA[CKFEDJt@]z@d@IXIEQh@HDCJIESn@HDEJIGMd@NdAFABJG@@Ld@l@VlAC?BRp@QT@At@GD",null],
+["ap_ksfo","terminal","3","}crdFn}~iVIR}@m@[]o@_Am@iB]LCKmEnABJY~@k@LaEpMUFa@UEYNe@[QBGXPpDcLK{@yA{@BOi@YAKD]DA@F~Ax@JYB@KZd@VpDgAz@h@dA[MgBDkBPqAb@}AUOKJ[SIHIEDKwA{@a@UIHGEDMUMFIGEX}@FD@Ol@\\BKFD?Lp@^BEXNAZb@VBIHB?LbAj@@EvAv@u@~BKr@EjAJ~A`@tA^p@v@v@TNABTLBKLFCJh@\\E?EPQD}@g@Sj@",null],
 ["ap_ksfo","terminal","Boarding Area C","avqdFdb~iVPi@@GECd@wABBBEEC`@mABB@ECCNe@DBHUA_@g@YSLMr@i@`BECAFDBe@tAEA}@tCDBGVx@f@n@_C",null],
 ["ap_ksfo","terminal","Executive Terminal","mgtdFli~iV[uANGCIXMBLJ?Hf@C@Lb@m@X",null],
-["ap_ksfo","terminal","Harvey Milk Terminal 1","arqdFzd~iVzAx@rEqAhOvIm@nBiFaDUt@SKTu@eCwASr@QKTs@m@]g@NG]eAZcA~CNHSn@OIM`@G|@M|@q@~BDZIBCSQDu@c@Rk@e@Wf@oBJuAG{AYuAa@}@a@i@q@i@GPaAk@FWEC|@uCD@d@uAEC@GDBh@aBLs@RMf@X@^ITECOd@BBADCCa@lADBCDCCe@vADBAFQh@~BtA",null],
 ["ap_ksfo","terminal","I-A","asqdFpz~iVjA]^|B^RFQVNEPbBbAHOVLGPdBbADQTLCRbB`AFOXNGRjAn@FQXPWbAWl@YQFQkAq@GPMGKGFScBaAGPYOFQKGe@YGPYOFQOKYQGPmAq@GDCv@}@VqAoI",null],
 ["ap_ksfo","terminal","I-G","m~qdF|j_jVw@Tc@w@WI_AxCLFIRCJMGu@|BLHK^MIg@~ALFGPELMGu@|BLHM^OAIXa@O[YHWIOFSDMLHr@_CMGDMFQLFX}@MIJ[@CLHt@_CMI@CHYNFd@}AMIFSDKLHt@_CSKFSTFBID?a@QDKDBTMW}A`AYtAzI",null],
 ["ap_ksfo","terminal","INTL","i`rdFta_jVa@iCPE`@fCJE`BB`AIzAg@r@g@x@y@LAW_BPET~AJE~@jGCJDZSFGe@KB@HuJpCD^o@RCOLEgAcHJC",null],
-["ap_ksfo","terminal","Terminal 2","a~qdFn~}iVpDpBY~@qAu@CHgAq@aD~@e@zAy@e@r@yBI?We@POn@WWaBHw@EUIBCKJCQgA{@e@CJIEDKe@WEJ_@U^kAh@IAOHA@NTCdA[CKFEDJt@]z@d@IXIEQh@HDCJIESn@HDEJIGMd@NdAFABJG@@Ld@l@VlAC?BRp@QT@At@GD",null],
-["ap_ksfo","terminal","Terminal 3","}crdFn}~iVIR}@m@[]o@_Am@iB]LCKmEnABJY~@k@LaEpMUFa@UEYNe@[QBGXPpDcLK{@yA{@BOi@YAKD]DA@F~Ax@JYB@KZd@VpDgAz@h@dA[MgBDkBPqAb@}AUOKJ[SIHIEDKwA{@a@UIHGEDMUMFIGEX}@FD@Ol@\\BKFD?Lp@^BEXNAZb@VBIHB?LbAj@@EvAv@u@~BKr@EjAJ~A`@tA^p@v@v@TNABTLBKLFCJh@\\E?EPQD}@g@Sj@",null],
 ["ap_ksfo","taxiway",null,"_bsdFt_~iV`@g@LE`@@",null],
 ["ap_ksfo","taxiway",null,"_fsdFjo|iVFi@C{@So@[a@",null],
 ["ap_ksfo","taxiway",null,"_jqdFp}xiVYKk@JU^e@nA",null],

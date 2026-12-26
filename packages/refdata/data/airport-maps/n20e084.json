@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -29,8 +29,8 @@
 ["ap_vebs","apron",null,"}jpzBk`xjOvAcAuH_Ma@Z`DdFF^AbBvA|B",null],
 ["ap_vebs","apron","Apron 2","kyrzB_owjOd@t@xPkLRZt@g@DHv@m@f@DhBoAw@mAUNWGk@d@EKuB~AmCkEoHpF}@}AcIzFfDxFRMVJ",null],
 ["ap_vebs","terminal",null,"exrzBw~wjO`Au@A[J[W_@aBjAl@`A",null],
-["ap_vebs","terminal","Terminal T1","q`szBexwjOoAuBhGsEpAvBkGpE",null],
-["ap_vebs","terminal","Terminal T2","curzB}_xjOQJO_@?WNi@KOl@e@FJDEBDFEFHv@m@Xd@TQNTD`@CRYh@WPCEIFCGmAz@Yg@",null],
+["ap_vebs","terminal","T1","q`szBexwjOoAuBhGsEpAvBkGpE",null],
+["ap_vebs","terminal","T2","curzB}_xjOQJO_@?WNi@KOl@e@FJDEBDFEFHv@m@Xd@TQNTD`@CRYh@WPCEIFCGmAz@Yg@",null],
 ["ap_vebs","taxiway",null,"_`qzBegxjOPQHWIo@",null],
 ["ap_vebs","taxiway",null,"_hpzBujwjOz@jAL`@?PKTYJSCYSQe@?uBe@eA",6],
 ["ap_vebs","taxiway",null,"_urzBwiwjO?YLS",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-24",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -260,7 +260,7 @@
 ["ap_zsxz","area",null,"gk{nEckklUK|D`FUXDXNTZHd@NlExG[MwEHe@NYj@[tFWcAka@~AGEsBGgA}AFy@oZlMg@c@kOaCJKa@TCAmALwAZeAt@uAHs@@q@Eo@Ou@OYw@u@]o@Uy@MgAvAGScIBu@UuI_@@O}FoADYaJ~AIAw@`@CQwGkMh@yBqz@`WU}@o\\}VjAMyE}ENq@Ce@]MSGe@KiEyGVJrEE`@S`@o@\\_FTtEt_@dHrkCyBJDnBxBK~Abl@}@l[",null],
 ["ap_zsxz","apron",null,"cqznEm_plU{EREgA{@DfDnoA~@ECeAvES}CakA",null],
 ["ap_zsxz","apron",null,"snznEskrlUo@eUoEPr@fUjES",null],
-["ap_zsxz","terminal","徐州观音国际机场T1航站楼 (Xuzhou Guanyin Airport Terminal 1)","{hznE{vnlUiCLUcIjCMRbI",null],
+["ap_zsxz","terminal","T1","{hznE{vnlUiCLUcIjCMRbI",null],
 ["ap_zsxz","taxiway",null,"c_{nEuxklUNx@NXl@\\d@B",null],
 ["ap_zsxz","taxiway",null,"ca{nEk~mlUQF]ZWl@AZ",null],
 ["ap_zsxz","taxiway",null,"ca{nEk~mlUc@IQKYg@GU",null],

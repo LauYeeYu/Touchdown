@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -623,10 +623,10 @@
 ["ap_ymml","terminal","T1","f_|dFwkbsZcBRA[wBVCm@SB?EpJeAAYJAAUl@GNzBDABh@C@Fx@z@Kl@bKu@TDr@o@`@KcAuANAMa@F@Jk@FAKc@D@Jk@H?Mc@D@Lk@FAMa@F?Jk@F?Kc@D@L_AFA[NYHACe@hMuAIkAQ@QsCREQwCG?C]_CR",null],
 ["ap_ymml","terminal","T2","|b|dFieasZCKoALUsDHABKNC@J^EDKNCFH~@mBCCFMBBHM}@cD~@kBKa@N[Co@TADb@n@a@Es@t@UlF|E_@~@Gf@F|@q@HIIMRLJ{@n@uAqA]n@FDq@rAMKiAzB@PF?HrAGF@VQ@ELYB",null],
 ["ap_ymml","terminal","T3","zw|dFgrasZm@HAMu@F?HmAL\\vFUBDj@RCDv@SBDh@RADv@S@Dj@RC@Rq@HASLAAQSBEw@RCCi@UBEw@RCCk@UBEw@RCCi@UBEw@RCCk@SBIuARCEc@FAA]y@JASFg@^_AxEg@?FC?TxD",null],
+["ap_ymml","terminal","T4","hp}dFmvasZPCFhAOBNtCLAHxAo@HI{AJAQuCOBIkARDBZRCCc@",null],
 ["ap_ymml","terminal","T4","lp}dFiuasZSBC[mAk@iLnAc@~@Bj@TRBd@OXF|@SBEi@SSCe@L[E}@e@FCQ_DZUyDB?AOjFi@?JVCRbChLqApAn@JADh@",null],
+["ap_ymml","terminal","T4","nd}dF}wasZw@HB^UB@Nc@DAOg@FMqBpAODl@fAOBf@",null],
 ["ap_ymml","terminal","T4","z~|dF{lasZCYG@Dn@F?RpD@Dh@GUwDSBCWSB",null],
-["ap_ymml","terminal","T4 - REX / Airnorth","nd}dF}wasZw@HB^UB@Nc@DAOg@FMqBpAODl@fAOBf@",null],
-["ap_ymml","terminal","T4 Domestic - Jetstar","hp}dFmvasZPCFhAOBNtCLAHxAo@HI{AJAQuCOBIkARDBZRCCc@",null],
 ["ap_ymml","taxiway",null,"`h}dFst`sZ\\MTUNg@Bg@",null],
 ["ap_ymml","taxiway",null,"`j}dFieasZDVP\\TNZB",null],
 ["ap_ymml","taxiway",null,"`m_eF_fcsZB[PW",null],

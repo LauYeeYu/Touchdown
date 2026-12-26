@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -425,8 +425,8 @@
 ["ap_limc","apron",null,"ywquGa`et@DXlA_@g@aEGBKy@{Ch@XbCrA_@TnB",null],
 ["ap_limc","apron",null,"{onuG_|et@UyCkM~BTvCjM}B",null],
 ["ap_limc","apron",null,"}rmuGafet@~Cm@wAiS_Dj@vAjS",null],
-["ap_limc","terminal","Terminal 1","mbnuGeket@ImAw@LAMv@O@Iq@k@HSp@j@l@MImAFCJnAXE^aALLa@|@Hn@t@M@Ju@LJzAv@M@Ny@HAPl@j@EJm@k@]r@A\\iB~ENP]~@^\\M\\HHJFf@wAp@j@yB|FuAqA]I{TbE_AfCoDgDx@cCEMLWwCqCKYGRi@k@G[u@NGa@BCF@BNj@KQaCw@PCa@FABLl@G@Q_@_@ITMGZw@JHIRb@^BECWj@KIu@XE@LKBBf@^G@ZDBTm@QQHQd@\\GPKKYx@Ff@t@M@^CDEA?Ok@JJxAt@MB\\CFEAAOk@JADp@l@OZGAFSg@g@HNWt@IG?FtClCFULBNa@`LoBAOREUmCw@o@{@NC]H?AJt@MQ}By@NC[H?AHt@K?Gs@m@L]HBGFj@h@l@MIoARC?JGBD`AZG\\aATRCJEKYz@Fj@r@O@`@G@AOi@JJxAr@MB\\I??Kk@JENj@h@KVEGDIe@c@Un@C?PjCvLuBp@n@hBeFAGw@q@w@LAMv@MGq@",null],
-["ap_limc","terminal","Terminal 2","kpruGorft@h@I?KKGe@eGMBIoAnDm@FL`B[@Nr@Mv@lK]JM_BeAPHjAPEBh@gHnAP|BuFdA]uErGoA",null],
+["ap_limc","terminal","1","mbnuGeket@ImAw@LAMv@O@Iq@k@HSp@j@l@MImAFCJnAXE^aALLa@|@Hn@t@M@Ju@LJzAv@M@Ny@HAPl@j@EJm@k@]r@A\\iB~ENP]~@^\\M\\HHJFf@wAp@j@yB|FuAqA]I{TbE_AfCoDgDx@cCEMLWwCqCKYGRi@k@G[u@NGa@BCF@BNj@KQaCw@PCa@FABLl@G@Q_@_@ITMGZw@JHIRb@^BECWj@KIu@XE@LKBBf@^G@ZDBTm@QQHQd@\\GPKKYx@Ff@t@M@^CDEA?Ok@JJxAt@MB\\CFEAAOk@JADp@l@OZGAFSg@g@HNWt@IG?FtClCFULBNa@`LoBAOREUmCw@o@{@NC]H?AJt@MQ}By@NC[H?AHt@K?Gs@m@L]HBGFj@h@l@MIoARC?JGBD`AZG\\aATRCJEKYz@Fj@r@O@`@G@AOi@JJxAr@MB\\I??Kk@JENj@h@KVEGDIe@c@Un@C?PjCvLuBp@n@hBeFAGw@q@w@LAMv@MGq@",null],
+["ap_limc","terminal","2","kpruGorft@h@I?KKGe@eGMBIoAnDm@FL`B[@Nr@Mv@lK]JM_BeAPHjAPEBh@gHnAP|BuFdA]uErGoA",null],
 ["ap_limc","taxiway",null,"__luGo~ft@Fu@NYVW",null],
 ["ap_limc","taxiway",null,"cnkuGwoft@B]Pe@RWVO",null],
 ["ap_limc","taxiway",null,"eqkuGuqft@^DXPR\\ZlA",null],
@@ -1946,6 +1946,7 @@
 ["ap_lszh","terminal",null,"qas`Hchgs@HLP[HHIb@JHNc@g@g@O`@",null],
 ["ap_lszh","terminal",null,"y{r`H}dgs@UOBMVNEL",null],
 ["ap_lszh","terminal","A","}bs`Huegs@r@r@^wAjBrAl@aCyE{EwA|CvAnBS^",null],
+["ap_lszh","terminal","A01","kfs`H}fgs@KO`@w@x@hAAHJ@RX_@RgAeAEH",null],
 ["ap_lszh","terminal","A20","ogs`Hk`gs@i@nQASI?GZDNJC[vKe@ErAkd@d@DAj@DFCPDRC@FTEB@DOJAf@",null],
 ["ap_lszh","terminal","A8","ais`Hsdgs@kBOB_AjBPC|@",null],
 ["ap_lszh","terminal","Airside Center","}yr`Ho_gs@`@DAd@UCBXyCQ{Go@HWSC@g@NKAEDCGUBAESBQEQlAJx@g@r@r@lA|@`Db@Cn@",null],
@@ -1953,7 +1954,6 @@
 ["ap_lszh","terminal","B10","gqr`He{fs@cDYBcAhDZC`AE?",null],
 ["ap_lszh","terminal","B15","wnr`Hs~fs@NsE~@HOrE_AI",null],
 ["ap_lszh","terminal","B20","oyr`Hovfs@@a@UC?KVBFuB[C?KZBFqBX@?Fz@HQfGv@HAJw@IAf@v@FAJw@GG`Cv@FAHu@GMbEmBS?KVB@YWC?KVBHaCWC?KVBLmDWC@KTB",null],
-["ap_lszh","terminal","Busgate A (A01-06)","kfs`H}fgs@KO`@w@x@hAAHJ@RX_@RgAeAEH",null],
 ["ap_lszh","terminal","Durchgang Busgate A","qis`Hudgs@V\\J@AFKAYYEMH@",null],
 ["ap_lszh","terminal","Fahnenhalle","ias`Hadgs@s@s@h@oAJNP[HHIb@JH_@vA",null],
 ["ap_lszh","terminal","G6","kfs`Hqois@AJD@o@EDkAD??Gb@D?ND@Ct@EA",null],

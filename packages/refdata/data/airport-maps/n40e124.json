@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -64,8 +64,8 @@
 ["ap_zycc","area",null,"sdnkGwjc~VmD_HSEaNcXyCuGqWsf@dA}AaCsEgGtHiBOcCsEiC`DaDiGsDxEWAsOyYk@l@cIiO{IbLfAjB{DjEg@VgBbBOAg@gAI]yT}a@\\c@y@{AyAfBx@~Ad@k@tVbe@sC|DbDnGwBfCSlB@NhDlFpFnHpFdI|BxAz]~p@tQr\\xUtc@|@lBrLzXdT|`@rCyCx@fAd@v@b@d@ZhApBaCN@fUzb@c@h@x@zAxAgB{@{Aa@d@_PoZ}CqFLM[u@`@[hAuABSHyAY}@AoA`AoCN_BDkCIOwAaAgAeAIFwPm[@gAdIwKlA~Bd@d@b@_@xDwE|AxCGJfBdDb@[LWGe@oAqDCsADsAJsCLoA`@kAjA}ADSeGcKkDmGyIyP",null],
 ["ap_zycc","apron",null,"mqpkG_df~V`D`GpBcC|BnEXXvBhAZ@j@KzBoCrDfHsHjJOYs@x@g@_AY\\yBeEML[o@Y\\_@m@{BvCnS~_@HKrp@dpAt@cAlBrDGJf@~@{BvCmCcF{AjBaHmMUM]DyCwGyHwNkAoBCDg@cA_@YYBeBrBqR{^nBgCq[gm@xAsAqCqFxIwK",null],
 ["ap_zycc","apron",null,"o~pkGmdf~VeGgL}GvIrG~LnGoJ",null],
-["ap_zycc","terminal","龙嘉机场1号航站楼","_rokGscd~VW^dOdYj@u@}FcL~AwBgEaI_BpB_@m@n@y@c@{@q@|@QYBz@",null],
-["ap_zycc","terminal","龙嘉机场2号航站楼","_tokGwdd~VWI}Tob@ASFSf@Y\\C^Hh@f@z@dBh@l@hAf@~@@j@Of@_@fGyH|@KXn@}AfCc@fAc@zAe@xCK~BFzDVjCRdA^vAzAdDAV[X`@t@W^g@cA",null],
+["ap_zycc","terminal","1","_rokGscd~VW^dOdYj@u@}FcL~AwBgEaI_BpB_@m@n@y@c@{@q@|@QYBz@",null],
+["ap_zycc","terminal","2","_tokGwdd~VWI}Tob@ASFSf@Y\\C^Hh@f@z@dBh@l@hAf@~@@j@Of@_@fGyH|@KXn@}AfCc@fAc@zAe@xCK~BFzDVjCRdA^vAzAdDAV[X`@t@W^g@cA",null],
 ["ap_zycc","taxiway",null,"_apkGowc~Va@Lg@I",null],
 ["ap_zycc","taxiway",null,"_cqkGane~Vu@Ha@OHT@^Q`A",null],
 ["ap_zycc","taxiway",null,"_dnkG{_`~VYLi@@QC]W",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -76,11 +76,11 @@
 ["ap_oejn","apron",null,"{~fcCiw`nFs@oCnC{@p@nCmCz@",null],
 ["ap_oejn","terminal",null,"spkcCcp{mFp@UHX_@LDN`@MFRy@Xl@d@qBj@H}@y@TGW^KEQ[JGWp@Q^ZB_@XTBi@",null],
 ["ap_oejn","terminal",null,"{|kcCik{mF`Bi@^\\Ba@VVBk@r@SFV]LDP^OFRw@Zl@d@sBh@J{@}Ah@IWNIEQUFGS",null],
+["ap_oejn","terminal","1","udhcCm_bnFX_@CAeA^ORIGRWnAc@FFXa@xDdD^m@JHa@l@xAlAb@i@FFa@j@pBbBb@u@FDa@t@t@f@fAj@^gAHB]hAtAb@bBVHkAJ@IlA~AF`BAGoAJAFjAhS_G[_AHEZ~@bBe@b@Yc@q@JI`@p@`BuA^m@i@g@FGh@f@x@uAr@yAs@[DKr@Zx@aDs@O@Kt@N\\}Cw@I@Kv@HR}Bw@I@Kv@HPkBT@@MkAK@MtALAT`@BcA`LPLNe@RU`@M\\F~AxAn@z@x@zAl@lBZjDDtAKfCGXOTULYBg@OCXfHdGo@x@mAaAa@n@KIb@o@yAoAa@l@IG`@m@sBaB]n@KG\\o@gAk@gAc@Sr@KCRu@wA_@cBUIx@IAFy@yAGwA@@v@I?Cw@eAHiAVPnAK@QoAyCz@XdAKBWeAoAb@AM_@J@Jm@NVdAGBYcA{Cz@VfAKBWeAeBh@k@Xb@|@IFc@_AsA`Ao@z@p@p@IHq@o@gAdBg@rAz@^EJ{@_@o@pCt@LCNu@MYzCn@FALo@GSzBp@FALq@GSzBp@F?Lq@GWpBg@Q@GKDg@AFYy@I@Kx@HR{By@I@Kx@HR}By@K@Ix@JVaDw@G@Ov@HLoB@}AmAB?OlACIsAQuAyAZCOxAY_@}Aw@mBmAv@IMnAw@s@kAq@w@k@l@IKh@m@gCyBc@j@GI`@k@gB{Aa@l@IGb@m@yAoAg@l@IIf@m@}@u@ ybfcCicbnF`@XZ|BhApDEb@wB]aCMyCA?MtCeCzBkD",null],
 ["ap_oejn","terminal","Hajj Terminal East","o~mcCiz{mFxd@oM|D`P_e@`NwDsP",null],
 ["ap_oejn","terminal","Hajj Terminal West","utmcC_}zmF|DvP~d@}MqDsPke@xM",null],
 ["ap_oejn","terminal","Royal Terminal","m`hcCygzmF]uAzEuA\\tA{EtA",null],
 ["ap_oejn","terminal","South Terminal","ipgcCyv}mFlBtH]JLd@sA`@Me@WHRx@c@L]sAa@LFTaAXiBoH`AYDP`@M]uAh@QXfALESu@lA_@Pp@d@O",null],
-["ap_oejn","terminal","صالة 1","udhcCm_bnFX_@CAeA^ORIGRWnAc@FFXa@xDdD^m@JHa@l@xAlAb@i@FFa@j@pBbBb@u@FDa@t@t@f@fAj@^gAHB]hAtAb@bBVHkAJ@IlA~AF`BAGoAJAFjAhS_G[_AHEZ~@bBe@b@Yc@q@JI`@p@`BuA^m@i@g@FGh@f@x@uAr@yAs@[DKr@Zx@aDs@O@Kt@N\\}Cw@I@Kv@HR}Bw@I@Kv@HPkBT@@MkAK@MtALAT`@BcA`LPLNe@RU`@M\\F~AxAn@z@x@zAl@lBZjDDtAKfCGXOTULYBg@OCXfHdGo@x@mAaAa@n@KIb@o@yAoAa@l@IG`@m@sBaB]n@KG\\o@gAk@gAc@Sr@KCRu@wA_@cBUIx@IAFy@yAGwA@@v@I?Cw@eAHiAVPnAK@QoAyCz@XdAKBWeAoAb@AM_@J@Jm@NVdAGBYcA{Cz@VfAKBWeAeBh@k@Xb@|@IFc@_AsA`Ao@z@p@p@IHq@o@gAdBg@rAz@^EJ{@_@o@pCt@LCNu@MYzCn@FALo@GSzBp@FALq@GSzBp@F?Lq@GWpBg@Q@GKDg@AFYy@I@Kx@HR{By@I@Kx@HR}By@K@Ix@JVaDw@G@Ov@HLoB@}AmAB?OlACIsAQuAyAZCOxAY_@}Aw@mBmAv@IMnAw@s@kAq@w@k@l@IKh@m@gCyBc@j@GI`@k@gB{Aa@l@IGb@m@yAoAg@l@IIf@m@}@u@ ybfcCicbnF`@XZ|BhApDEb@wB]aCMyCA?MtCeCzBkD",null],
 ["ap_oejn","terminal","مطار الملك عبد العزيز - الصالة الشمالية","u_kcCum|mFtCzLRGNl@h@OMm@hCu@sC}LQFNn@WFOo@aD~@",null],
 ["ap_oejn","taxiway",null,"_ajcCkc{mFCh@OZ[Xb@@XH^\\Dc@Nc@ZYc@@YGa@a@",null],
 ["ap_oejn","taxiway",null,"_cjcCosanFs@O]c@Ew@Li@",null],

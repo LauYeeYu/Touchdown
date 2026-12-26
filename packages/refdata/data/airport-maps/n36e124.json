@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -207,8 +207,8 @@
 ["ap_rksi","terminal",null,"cwpcFmxwbWGt@GHEGDy@N@",null],
 ["ap_rksi","terminal",null,"mrpcFoxwbWZd@J@?M]e@IJ",null],
 ["ap_rksi","terminal",null,"wqpcF_zwbWj@?BKGEg@??P",null],
-["ap_rksi","terminal","인천국제공항 제1여객터미널","etpcFq|wbWq@?yBYh@_FuASkAe@gAs@aA{@{@cAoAuB_AgC_@aBWaBQoEByAF_@sDWN}BTmBMg@_@Uc@FMNGTe@hFElA?bDLtCLlA{JjCEScDt@QHYd@CX@ZJVNRVJTAjD{@CQzJiCn@xCj@dBh@jAv@zAp@dAvA`BcFjKMI_BdDIXAZDXJVPNRFVARINQ~AmDII`FiKjDnBjBl@dB\\tBNbACVSJ_@Em@OY[K[A",null],
-["ap_rksi","terminal","인천국제공항 제2여객터미널","wptcFsstbW{GxHsJzJkC|C_@NSCc@QOe@i@kCXoApDV^GrCgCjDkDzCyDqAmFuAf@cAsDcAiCcBgDqCgEf@mBcB}AgAc@{MjKOd@i@hFkAAuBaCCaADYtHaFhK_IlB_Bj@_@\\KnAOhDwDL{@X{@hDaG~AgCd@ERJX`@Jh@?VKd@UNaAVaAn@aCfEYr@_@`BEzAHfANt@zAnEtChFlB|ElC~Dp@h@dA^fA@dAMvEaBn@c@V]j@kAPK^A`@RT^Ll@E`@WXwJnD_ANk@@}@ZgE|B ebvcFwbubWl@n@J@DEJuAQ]a@B[^Bb@ ijucFkzsbWe@UOw@FS|@DRLBHA\\e@d@",null],
+["ap_rksi","terminal","1","etpcFq|wbWq@?yBYh@_FuASkAe@gAs@aA{@{@cAoAuB_AgC_@aBWaBQoEByAF_@sDWN}BTmBMg@_@Uc@FMNGTe@hFElA?bDLtCLlA{JjCEScDt@QHYd@CX@ZJVNRVJTAjD{@CQzJiCn@xCj@dBh@jAv@zAp@dAvA`BcFjKMI_BdDIXAZDXJVPNRFVARINQ~AmDII`FiKjDnBjBl@dB\\tBNbACVSJ_@Em@OY[K[A",null],
+["ap_rksi","terminal","2","wptcFsstbW{GxHsJzJkC|C_@NSCc@QOe@i@kCXoApDV^GrCgCjDkDzCyDqAmFuAf@cAsDcAiCcBgDqCgEf@mBcB}AgAc@{MjKOd@i@hFkAAuBaCCaADYtHaFhK_IlB_Bj@_@\\KnAOhDwDL{@X{@hDaG~AgCd@ERJX`@Jh@?VKd@UNaAVaAn@aCfEYr@_@`BEzAHfANt@zAnEtChFlB|ElC~Dp@h@dA^fA@dAMvEaBn@c@V]j@kAPK^A`@RT^Ll@E`@WXwJnD_ANk@@}@ZgE|B ebvcFwbubWl@n@J@DEJuAQ]a@B[^Bb@ ijucFkzsbWe@UOw@FS|@DRLBHA\\e@d@",null],
 ["ap_rksi","terminal","인천국제공항 탑승동","}ascFc`xbWKm@@SPWd@KZZhJ`SZUzDlIWPfJdSHf@EXKNe@J[WeJuRCBGMSJwDiIPMIQBC_JkR",null],
 ["ap_rksi","taxiway",null,"__rcFsoybWrAP",null],
 ["ap_rksi","taxiway",null,"__scFsotbWKa@KqA",null],
@@ -3372,9 +3372,9 @@
 ["ap_zkpy","apron",null,"usgnFyl~}VmCbLbF~BzAmGKWAy@UmAFi@uCkA",null],
 ["ap_zkpy","apron",null,"}jgnFel_~VKo@Wi@a@Yk@KnTuF^fC}QlF",null],
 ["ap_zkpy","terminal",null,"ehgnFaea~VfBi@UyAgBh@TxA",null],
-["ap_zkpy","terminal","1항공역사","qvgnFc_a~VQkAfEoAPjAgEnA",null],
-["ap_zkpy","terminal","2항공역사","{ggnFwca~Vc@}Cx@UESy@TCOiA\\AOoBl@BJmA^l@`EdGgB",null],
-["ap_zkpy","terminal","3항공역사","qegnFoea~VCQVIUyAWHO{@bA[f@fDaAZ",null],
+["ap_zkpy","terminal","1","qvgnFc_a~VQkAfEoAPjAgEnA",null],
+["ap_zkpy","terminal","2","{ggnFwca~Vc@}Cx@UESy@TCOiA\\AOoBl@BJmA^l@`EdGgB",null],
+["ap_zkpy","terminal","3","qegnFoea~VCQVIUyAWHO{@bA[f@fDaAZ",null],
 ["ap_zkpy","taxiway",null,"_qgnFob~}VS@s@ZO?}As@",null],
 ["ap_zkpy","taxiway",null,"algnFo|`~VNJJT@PEP",null],
 ["ap_zkpy","taxiway",null,"a}gnFcc`~V_@XYb@Mn@?r@",null],

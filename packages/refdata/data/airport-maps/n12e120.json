@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -75,7 +75,7 @@
 ["ap_rplc","apron",null,"{zt{Ae_x~Ui@jBpBl@XeAfBj@Ne@yEyA",null],
 ["ap_rplc","apron",null,"{~q{Aqdx~Ur@Rz@yDkBg@g@tBb@vA",null],
 ["ap_rplc","apron",null,"}|u{Aazw~UpCeAhAbDqCfAiAeD",null],
-["ap_rplc","terminal","Clark International Airport Terminal 2","_mv{A_sy~Up@RLc@yScGFSs@SPk@f@N@Gg@OZkAd@NBGg@Ob@aBj@N?C@Ci@Q`@}Al@PBIGCJ[EAKZ_@Kb@cBq@SADMEGc@G@B\\EACF^La@|A_@KCF^Le@dB_@MAF^La@|Aa@MCF`@Li@rBs@SEReJkCMb@r@RCFr@R@Gr@RCFr@R@Gr@RCFr@RoAzE~FdBnA}Ep@RBGr@RCFr@R@Gr@RCFr@R@Gr@RCFr@RBGp@RAFvCz@BG",null],
+["ap_rplc","terminal","2","_mv{A_sy~Up@RLc@yScGFSs@SPk@f@N@Gg@OZkAd@NBGg@Ob@aBj@N?C@Ci@Q`@}Al@PBIGCJ[EAKZ_@Kb@cBq@SADMEGc@G@B\\EACF^La@|A_@KCF^Le@dB_@MAF^La@|Aa@MCF`@Li@rBs@SEReJkCMb@r@RCFr@R@Gr@RCFr@R@Gr@RCFr@RoAzE~FdBnA}Ep@RBGr@RCFr@R@Gr@RCFr@R@Gr@RCFr@RBGp@RAFvCz@BG",null],
 ["ap_rplc","taxiway",null,"_bv{Aoay~Ui@IUIe@a@",null],
 ["ap_rplc","taxiway",null,"_tt{A{mx~UI[YW",null],
 ["ap_rplc","taxiway",null,"_tt{A{mx~UZK^?]WCa@",null],
@@ -250,7 +250,7 @@
 ["ap_rpll","apron","Apron 3-D","wdrwAmcsaV?L{HdIsAyA?a@|GgHRAPBjAlA",null],
 ["ap_rpll","apron","Apron T1","c|owAwoqaVMLQBQAGI_Ad@?XGLoCnAIUe@VHR}@f@oCjI@RhAlCX@DFAZrCJbBy@CiBc@@Ae@`@_@?Ik@IAaAWAAEXEh@]MUDGTVj@RN]B@G^FB@t@TA?JWB?Lg@L@x@b@A@d@c@^Bz@P?Zn@GLrAv@P]^PBp@FB\\a@n@^JODDGRFDAj@T??HU@AJm@VHPCBKQGBs@c@INEADSC?Li@m@_@S\\]SEo@UMGNSMBGEEoBdAQf@DLc@pAvExJvNh@lDeB_BiDfAi@ZCNFw@kBOPODO?MIkI{QCKDQ`@KyEcKAD",null],
 ["ap_rpll","apron","Apron T2","ylqwAelraVpPkQdATNRlI~PvAbDuEzBaHsNGC]DqJvJkBkBq@wA",null],
-["ap_rpll","terminal","NAIA Centennial Terminal 2","_|pwA}mraVNDLJD\\GNKJYBOEKKC[HUVK@IF?AH",null],
+["ap_rpll","terminal","2","_|pwA}mraVNDLJD\\GNKJYBOEKKC[HUVK@IF?AH",null],
 ["ap_rpll","terminal","NAIA T1","w_pwAmvpaVAHRLFOTLDn@\\RR]l@^Mh@B?ERD@HOr@b@FCJPBCIQl@W@KTA?IU?@k@GEFSEEKNo@_@]`@GCCq@_@QQ\\sAw@FM[o@Q?C{@b@_@Ae@c@@Ay@f@M?MVC?KU@Au@GCF_@CAO\\k@SUWEFLTi@\\YD@DV@@`Aj@H?Ha@^@d@b@ABhBcBx@mEM_@OQd@\\NCDp@^GJn@z@Nd@Hn@JAB`AH??L^??MR?v@{BEMPg@nBeABB",null],
 ["ap_rpll","terminal","T3","aerwAw~raVkApABBGH^d@k@g@kApABDGHb@b@EDi@k@kAnABDIHb@d@EBg@i@mAnADDIHb@d@CDi@m@mAnADFKJGIGHh@l@CBg@i@mAnADDIJ`@`@CBg@i@oApADDIHd@d@CBk@k@oAnAFFIHb@b@EBg@k@mApADFGH`@b@CBi@k@KH?KOMGDDFIJEEiAhAh@j@EBg@i@@FKJCEiAjAh@h@EDg@i@C@DDIJEEiAjAf@h@EBg@g@ABBBIJEEgAjAh@f@EDi@i@IB?IEFKIFGGC@KlJ{J_A_AHIuAwAtG}GEEzA_BJJONlApALOhAlA^g@HHzE}EGIn@q@c@c@DE`@b@JKFFNOGGn@o@c@c@DE`@`@JKFFBCEGn@q@c@c@DE`@b@HIFFPQGEp@q@c@c@DEf@f@DEHHEDDFs@v@LNABj@l@EDi@i@",null],
 ["ap_rpll","terminal","Terminal 2 North Wing","m|pwAckraVYOKa@BULQRIN?P_B?SO?Cv@GEk@n@UOC@TR}@|@SQEDRR{@|@USEDRRsAtASWGFVVk@n@z@z@WXFFj@m@XX|D}DDs@",null],

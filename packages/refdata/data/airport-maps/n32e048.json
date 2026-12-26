@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -716,11 +716,11 @@
 ["ap_oiii","apron","NR 3","}syxEqofxH~Af@oIfa@}Ng@lBgODg@Eg@~RoN",null],
 ["ap_oiii","apron","NR 4","odzxEqmdxHwEq@@{K~@BAeHqAA@eDJ_B|Nf@aHn]",null],
 ["ap_oiii","apron","NR 5","ci{xEe_bxHe@q@E}DSGMoDtBTzIAyB~MmCeA{BE",null],
-["ap_oiii","terminal","ترمینال ۱","cbzxEinfxHHCL\\hEgDi@oA_@Xk@oAk@^OYa@VN\\_@XAEGDGQKHCGk@d@nAfD",null],
-["ap_oiii","terminal","ترمینال ۲","w~yxE}vfxHj@nA^Yh@nAhB{AO_@dBoAEKFEUk@AUEKHGSe@_@X`@bAgAv@gAoCuAU?I[Ca@nCMLMb@Hj@NNRK",null],
-["ap_oiii","terminal","ترمینال ۳","anyxEuihxHkA`G_Bg@Z_Be@ON}@d@P`@uAZHDKz@X",null],
-["ap_oiii","terminal","ترمینال ۴","{kyxEezhxHR{@_@MZwA\\LRaAnDrASbAVH[xASIQv@sDsA",null],
-["ap_oiii","terminal","ترمینال ۶","sjyxE}nhxHTsA`Cn@SpAa@?aBm@",null],
+["ap_oiii","terminal","1","cbzxEinfxHHCL\\hEgDi@oA_@Xk@oAk@^OYa@VN\\_@XAEGDGQKHCGk@d@nAfD",null],
+["ap_oiii","terminal","2","w~yxE}vfxHj@nA^Yh@nAhB{AO_@dBoAEKFEUk@AUEKHGSe@_@X`@bAgAv@gAoCuAU?I[Ca@nCMLMb@Hj@NNRK",null],
+["ap_oiii","terminal","3","anyxEuihxHkA`G_Bg@Z_Be@ON}@d@P`@uAZHDKz@X",null],
+["ap_oiii","terminal","4","{kyxEezhxHR{@_@MZwA\\LRaAnDrASbAVH[xASIQv@sDsA",null],
+["ap_oiii","terminal","6","sjyxE}nhxHTsA`Cn@SpAa@?aBm@",null],
 ["ap_oiii","taxiway",null,"_`zxEmbixHIRQDUCPuB^HJI",null],
 ["ap_oiii","taxiway",null,"_c{xEuq|wHSGMn@@\\EN]JQr@",null],
 ["ap_oiii","taxiway",null,"_d{xEkeaxH{B{@OSE[pB{R",null],

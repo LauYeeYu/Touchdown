@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -346,8 +346,8 @@
 ["ap_kcll","apron",null,"{bvyDfvdkQqAoBa@`@mBqCPOOURQwBcDlBiBdIzLoBhB",null],
 ["ap_kcll","apron",null,"{gvyDhgckQH~@aALJ|@vK{AYkDOBCMs@We@FN~AsFt@",null],
 ["ap_kcll","apron","South East Ramp","sktyD`_ckQOgB|B]RhBaCZ",null],
-["ap_kcll","terminal","0755","isuyDx`ckQBDIHRVZa@UYSR",null],
 ["ap_kcll","terminal","Easterwood Airport","qjvyDtpdkQZ[Zb@DGP?NV?RIFZb@]\\sAuB",null],
+["ap_kcll","terminal","Easterwood General Aviation Offices","isuyDx`ckQBDIHRVZa@UYSR",null],
 ["ap_kcll","taxiway",null,"cfvyDvmckQJIFQKuBLYPIxEk@NNVjBEVML",null],
 ["ap_kcll","taxiway",null,"enuyD~hdkQDXAb@",null],
 ["ap_kcll","taxiway",null,"gouyDjgdkQNJZ@NKP[",null],

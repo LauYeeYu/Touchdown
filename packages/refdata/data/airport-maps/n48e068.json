@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -26,8 +26,8 @@
 ["ap_uacc","apron",null,"{{lvHykcsLV?vDjHnBgDjHyN_EqHcAcCwQi\\eBsDaDyEo@uAw@{BuJ_QsEdJfBrCjHfNZo@pA|BOZvAlDQ\\|BrEnCxEt@lCdAxBJ^JlAEtAUjAa@~@e@bClGhLd@h@",null],
 ["ap_uacc","terminal",null,"cimvHyodsLRb@f@i@GKs@P",null],
 ["ap_uacc","terminal",null,"kqmvHq|dsLw@uAFK[i@HMIQDKJPHOZj@R]^f@\\t@GGKPDFGJVb@Yh@]m@GJ",null],
-["ap_uacc","terminal","T1 халықаралық терминалы","eomvHwrdsLjCzEl@gAK[RYr@QLWU]t@m@@YMMM?i@x@gAmBf@sA@[SE]~AeAqBEDGOTaCAIMIINGpB_@s@mBtD|AvC",null],
-["ap_uacc","terminal","Ішкі терминал T2","wemvHuycsLcAo@?OGE\\sBFqBKwCUuBWwA~@iAr@bC~@jBJ^JlA?h@MnAMf@a@~@m@zC",null],
+["ap_uacc","terminal","T1","eomvHwrdsLjCzEl@gAK[RYr@QLWU]t@m@@YMMM?i@x@gAmBf@sA@[SE]~AeAqBEDGOTaCAIMIINGpB_@s@mBtD|AvC",null],
+["ap_uacc","terminal","T2","wemvHuycsLcAo@?OGE\\sBFqBKwCUuBWwA~@iAr@bC~@jBJ^JlA?h@MnAMf@a@~@m@zC",null],
 ["ap_uacc","taxiway",null,"__nvHmyesL\\s@",null],
 ["ap_uacc","taxiway",null,"_`nvHidfsL[T",null],
 ["ap_uacc","taxiway",null,"_alvHyrbsLPLP?NGFSB]E]]u@",null],

@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -84,8 +84,8 @@
 ["ap_zsam","apron",null,"yuwtCsw_pUiErD}GiK{Ak@oKwO`ASrBiB}BoCtD{CzDjGqAbAzRrZ",null],
 ["ap_zsam","apron","Apron No.20","syytCccapUkKqPzNeLlK~O}NvL",null],
 ["ap_zsam","terminal",null,"{}wtCqd_pUjAeAx@jAe@b@CEe@`@u@eA",null],
-["ap_zsam","terminal","厦门机场T3航站楼","cjwtCyk~oUtHpLa@^uYcd@d@a@`GhJpBgBF@^r@PEfEvGKJf@v@uBdB",null],
-["ap_zsam","terminal","厦门高崎国际机场T4航站楼","}qytCi}apUfBhDzEpGIFOUcM|J~@vA`MaKYc@FIl@t@|CaCCG@CyF}J{DaF_DdCt@|A",null],
+["ap_zsam","terminal","T3","cjwtCyk~oUtHpLa@^uYcd@d@a@`GhJpBgBF@^r@PEfEvGKJf@v@uBdB",null],
+["ap_zsam","terminal","T4","}qytCi}apUfBhDzEpGIFOUcM|J~@vA`MaKYc@FIl@t@|CaCCG@CyF}J{DaF_DdCt@|A",null],
 ["ap_zsam","taxiway",null,"_`ytCef`pUg@M_@FqB~A",null],
 ["ap_zsam","taxiway",null,"_fztCosapUCu@HYTU",null],
 ["ap_zsam","taxiway",null,"_ixtCk{~oUbBwA",null],

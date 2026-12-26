@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -148,8 +148,8 @@
 ["ap_zpms","taxiway",null,"}}{sCgajxQk@Oa@HFQ@]Oc@",null],
 ["ap_zptc","area",null,"ytgwCgacxQ|N`BxBlDp~AH\\`A`Fv@~NmBtDGlA\\`@X`@n@TjA^`Ar@~@I`De@hB_@p@iCn@q@@wBVDxCiAOwA^[g@sCoAWe@aE_B}EoA?G}BYcIlFoQJOlFaFsA_G@?tCkOAcJDAkBgP@?nAqFB?sHcJAuFbAoKIe@_@Om@?a@sELaJoAcF|D[jCyDzBqDC_EwFwAe@gBqAgAoCpDqCGqHtCqK~x@o@D`A",null],
 ["ap_zptc","apron",null,"ivfwCk|axQ?gExe@CAtEwe@I",null],
-["ap_zptc","terminal","T1国际航站楼","m|ewCewaxQ?wCqC??F]??T^??Na@??h@d@?GXJF?ZfC@",null],
-["ap_zptc","terminal","T2航站楼","ipewCewaxQ?{CmHAA|CnH?",null],
+["ap_zptc","terminal","T1","m|ewCewaxQ?wCqC??F]??T^??Na@??h@d@?GXJF?ZfC@",null],
+["ap_zptc","terminal","T2","ipewCewaxQ?{CmHAA|CnH?",null],
 ["ap_zptc","taxiway",null,"axdwCidbxQms@@",null],
 ["ap_zptc","taxiway",null,"cnfwCwlbxQKc@W[",null],
 ["ap_zptc","taxiway",null,"cnfwCwlbxQLc@X[",null],

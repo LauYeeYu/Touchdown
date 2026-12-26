@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -2170,8 +2170,8 @@
 ["ap_zggg","gate","B98","qzsmCiisrT",null],
 ["ap_zghz","area",null,"cetkCe{jzTEDuABcGFFnDW?E{CNA?OiFDOkCGAMuJe@wDyMRIsHBwBH?RcB@eAk@AwAvBaAfAqI~FuBnAoAHe@KqAoAqAu@Io@J_@z@kAKcADUPWZSXGfADx@UX[b@_Ab@o@~@cAr@c@d@g@r@a@tAYj@UhAEpBi@UsSwFPEeFgEH@hCsKj@a@o@s@G_@Qk@s@M{@C}B]IXq@fAs@^MVc@ZWp@@z@qAAAb@cBGkDFSJClD@l@Pc@sApAo@?Qn@GWyDbBKQkEVAG}EgDFAi@bB{@r@gAfAC?aB~BAHwCC_@IIDa@E@HsBo@AC}@D[FaOeUkFMOK[PiAgA{@?q@Ni@Tg@ZOl@\\~@oBbVhGAZdFCx@]FQYeAwA_H?YpAu@b@c@d@q@EINIpBmCb@a@bBcCp@SL?dAf@@QR?B\\rAv@tAl@ZX~@~Lx@l`@LzKSp@?xAMj@`@x^BFZLHLFt@d@b_@VlJPpDn@~i@IP?`@",null],
 ["ap_zghz","apron",null,"{iukC_cnzT[eW~BE\\dWaCD",null],
-["ap_zghz","terminal","1号航站楼","_nukC_gnzTEqDb@WZKb@JHNBjEe@Fa@Ec@S",null],
-["ap_zghz","terminal","2号航站楼","emukCymnzTc@_@KmIXQb@M\\?LJCb@BPAPBNCPDPCRBPDjEBNgAB",null],
+["ap_zghz","terminal","1","_nukC_gnzTEqDb@WZKb@JHNBjEe@Fa@Ec@S",null],
+["ap_zghz","terminal","2","emukCymnzTc@_@KmIXQb@M\\?LJCb@BPAPBNCPDPCRBPDjEBNgAB",null],
 ["ap_zghz","taxiway",null,"_bukCcvkzTPGL]EU[UPILW",null],
 ["ap_zghz","taxiway",null,"_cukCq~lzTPF",null],
 ["ap_zghz","taxiway",null,"_fukCe{lzTLJtA?PM",null],
@@ -2266,7 +2266,7 @@
 ["ap_zgsd","apron","中航通机坪","soheCyg}rT`QhR_DfDaQaR~CoD",null],
 ["ap_zgsd","apron","南一机坪","yjheCuy{rT~AiBwB}B_BhBvB|B",null],
 ["ap_zgsd","apron","校验机坪","oqheCau{rTrA{AuB}BsAzAtB|B",null],
-["ap_zgsd","terminal","珠海机场一号航站楼","cqieC{`~rTk@o@yFpG{HoIxFoGi@k@}GrHl@n@gBrB`@RTRBCv@x@MLQQ]^hCtC^a@QSLMt@x@CBRXPb@hBsBn@r@zGuH",null],
+["ap_zgsd","terminal","1","cqieC{`~rTk@o@yFpG{HoIxFoGi@k@}GrHl@n@gBrB`@RTRBCv@x@MLQQ]^hCtC^a@QSLMt@x@CBRXPb@hBsBn@r@zGuH",null],
 ["ap_zgsd","taxiway",null,"_`jeCiz~rTH\\G^",null],
 ["ap_zgsd","taxiway",null,"_ckeC_}_sTa@I[JLYA]",null],
 ["ap_zgsd","taxiway",null,"_yjeCc_`sTNg@Cy@",null],

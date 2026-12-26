@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -14,8 +14,8 @@
   "rows": [
 ["ap_zgcj","area",null,"ohmfDmxp|SSn@UVT^NCBr@[^?~Bx@SzAnAiEnHSFQPW@gA}@GHgAy@qDB{LsJyDrGnA`AmBfDsFoEjAuBgA}@BE{@o@HMuB_BMPiEmDCF_As@DGiA}@_@j@eBwACDuEoDDIqAaAvFoJ_JwKyBcBo@s@eAh@wNcLMFoBrD^`@i@fAkA_Ab@qAf@^`AqBRw@Bs@q@q@_JaHKo@KKWeAq@A}@o@u@?uAx@QPMVSBg@Y[u@qEqDw@GsBuA}@uAWSqALuAiAGSS?}AsAWmBaAy@KNKGEI?Q\\o@bAwA^Uh@qAXe@RUNC\\m@WSDGoDqCZi@T@|DnC`A{AJ_@bAZVBf@Ej@`@|DhEp@HfIpGbBjChCjC`BhAnDj@|A`@|iAj}@n@\\hABvBXj@j@b@R?JbM~J",null],
 ["ap_zgcj","apron",null,"iaofD{{p|SDI~AhAjBaDcMaKM?iBtCAPBJfJnH",null],
-["ap_zgcj","terminal","怀化芷江机场T1航站楼","ugofDo|p|Sb@w@DFWf@NJDGIIPa@zApAWb@EEIJDDCDeBwA",null],
-["ap_zgcj","terminal","怀化芷江机场T2航站楼","ygofDi|p|St@sAsEqDw@tAtEnD",null],
+["ap_zgcj","terminal","T1","ugofDo|p|Sb@w@DFWf@NJDGIIPa@zApAWb@EEIJDDCDeBwA",null],
+["ap_zgcj","terminal","T2","ygofDi|p|St@sAsEqDw@tAtEnD",null],
 ["ap_zgcj","taxiway",null,"_eofD{iq|S~GlFHN@^y@vA",null],
 ["ap_zgcj","taxiway",null,"_kofDifq|SfB{CLEl@@VG",null],
 ["ap_zgcj","taxiway",null,"c`ofDedq|SB[I]",null],
@@ -45,7 +45,7 @@
 ["ap_zgkl","area",null,"ei{xCmsr~Sav@cD{Os@?EoOk@?EeCKEDIjCk}@aE`@kMw_@cB@Kx_@|A`@oMrET?FlBH?GxDPDaBhBJCjA|I`@LGp@yTH@VaIJOh@iNr_@dBLqCDEpETDFGpC|WlAFiB|G\\GfBtjAjFxDBFLe@xNuA`^PFhJ^BULGpAFEpAtNp@c@fMfBFc@hM}h@aCKc@Dy@Wa@uNo@OrEeEMPyE",null],
 ["ap_zgkl","apron",null,"s`}xC{mt~Sq@hOxb@lBSjIto@hCBqCWC|@mT_Qs@g@fMKXYLsAGUOEKCSVoIMYsKg@SR]lJSPwBKOSf@mNai@aC",null],
 ["ap_zgkl","apron",null,"sq}xCe`t~SgFUWlHfFTVmH",null],
-["ap_zgkl","terminal","二号航站楼","ga{xCeys~Sg@F[ESI\\mJSo@QQSGu@@{AZs@DUCwB{@e@G_@BYVO`@_@jJi@H[GOI\\aKNkA`@}@z@}@t@g@VInCWh@Af@JrCx@XXn@~@Zl@RfA@~@]`K",null],
+["ap_zgkl","terminal","2","ga{xCeys~Sg@F[ESI\\mJSo@QQSGu@@{AZs@DUCwB{@e@G_@BYVO`@_@jJi@H[GOI\\aKNkA`@}@z@}@t@g@VInCWh@Af@JrCx@XXn@~@Zl@RfA@~@]`K",null],
 ["ap_zgkl","taxiway",null,"_p{xCcms~SGe@Yi@",null],
 ["ap_zgkl","taxiway",null,"_p{xCcms~SNc@n@a@",null],
 ["ap_zgkl","taxiway",null,"_xzxCgms~S_@QIIGMCa@EdA",null],

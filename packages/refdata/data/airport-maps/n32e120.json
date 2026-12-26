@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -15,9 +15,9 @@
 ["ap_zsnt","area",null,"iatbEkpkaVGgG`@g@vDEEiCb@g@dWYbAKLF?]wY\\c@g@?uC{DDUWAwEGAmFFqUtAQFUf@MHqNPyA@MGKOEgBQSo@?URDbBE@i`CjC}HG}Um@BhEa@l@eFD@tCi@p@?RF@b@f@BdCdFGd@j@DnIHJbBGAsAl|AcBVd@gA~I[`@y@DClBHNnDj@APbCTdM@d@a@X?d@YxAAD\\FJdAb@jBRxBF~DM~AWfA_@BhAt@t@|EGAaJJA@OJGrUSF`FjHIpE?CiFkD?AaEcHLAmDh@s@hd@i@",null],
 ["ap_zsnt","apron",null,"atwbEsekaVMqJjQIDpIu@B@`@sEPCOwH@",null],
 ["ap_zsnt","apron",null,"}awbE}fkaVAxBh@F@fB~^_@?g@pUKG}Jwv@d@B`E",null],
-["ap_zsnt","terminal","南通兴东国际机场T1航站楼","kcwbEqbkaVAsAeEB?tAfEE",null],
-["ap_zsnt","terminal","南通兴东国际机场T2航站楼","skwbE_ckaVAw@_DDB`C|CM?aA",null],
-["ap_zsnt","terminal","南通兴东国际机场T3航站楼","c~vbE{xjaVKUAa@FQRQjBm@nBSjCI`A@jBLrBb@TPJ\\Gb@]XgA^mC\\qCFyBGoAKmA]SM uzvbE}yjaVGGBIz@QDD@b@CD{@K invbE{yjaVEE?g@bAHDFEH}@P",null],
+["ap_zsnt","terminal","T1","kcwbEqbkaVAsAeEB?tAfEE",null],
+["ap_zsnt","terminal","T2","skwbE_ckaVAw@_DDB`C|CM?aA",null],
+["ap_zsnt","terminal","T3","c~vbE{xjaVKUAa@FQRQjBm@nBSjCI`A@jBLrBb@TPJ\\Gb@]XgA^mC\\qCFyBGoAKmA]SM uzvbE}yjaVGGBIz@QDD@b@CD{@K invbE{yjaVEE?g@bAHDFEH}@P",null],
 ["ap_zsnt","taxiway",null,"_bubEgdkaVRT",null],
 ["ap_zsnt","taxiway",null,"_cwbEwrkaVKb@QPWJ",null],
 ["ap_zsnt","taxiway",null,"_dubEedkaVLDFN",null],

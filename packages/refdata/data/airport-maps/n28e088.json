@@ -1,6 +1,6 @@
 {
   "table": "airport_maps",
-  "version": "2026-12-19",
+  "version": "2026-12-26",
   "sources": [
     "OpenStreetMap contributors (openstreetmap.org), ODbL"
   ],
@@ -22,8 +22,8 @@
 ["ap_zuls","apron",null,"{xxqDew~iP|@@rAw@@wHqC?AlJ",null],
 ["ap_zuls","apron",null,"}nxqDm}~iPfBAAeBRSf@?AiDcD@BbH",null],
 ["ap_zuls","apron",null,"}sxqDg~uiPlA?@~D~B@AyZsEHDlT",null],
-["ap_zuls","terminal","T2航站楼","ymxqD{oxiPpCKCiE[]AQYQAuCc@@f@]@qAeAk@?k@a@?@n@Oz@?j@D`@Tn@?`AEADhI",null],
-["ap_zuls","terminal","T3航站楼","q~wqDkuwiPgAwDuBiB|D`H kuwqD{kwiPLeAsGkAFe@e@e@AqA}DaHQQcCa@?mLWEHgA_C??X~AA@j@GFHvUAd@K\\UV@xAjAX|@WZB~O`D",null],
+["ap_zuls","terminal","T2","ymxqD{oxiPpCKCiE[]AQYQAuCc@@f@]@qAeAk@?k@a@?@n@Oz@?j@D`@Tn@?`AEADhI",null],
+["ap_zuls","terminal","T3","q~wqDkuwiPgAwDuBiB|D`H kuwqD{kwiPLeAsGkAFe@e@e@AqA}DaHQQcCa@?mLWEHgA_C??X~AA@j@GFHvUAd@K\\UV@xAjAX|@WZB~O`D",null],
 ["ap_zuls","taxiway",null,"_dyqDmbxiPQC[O[g@CO",23],
 ["ap_zuls","taxiway",null,"_qxqDmiwiPg@M",null],
 ["ap_zuls","taxiway",null,"_uxqDmxuiPG[IMOMOCREJINi@",null],
