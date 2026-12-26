@@ -10,6 +10,8 @@ const RAD = Math.PI / 180;
 export const STEP = 2;
 /** The nearest a globe zooms: 40 times the scale that fits its routes. */
 export const NEAREST = 40;
+/** The radius of a globe framed on close routes, as a share of its stage's longer side: as wide as the stage, nearly. */
+export const EDGE = 0.46;
 /** The scale at which a pixel is a metre of ground: the Earth's radius in metres. */
 export const METRE_A_PIXEL = 6_371_000;
 /** A trackpad's pinch zooms as the fingers' spread to this power: at 1 it follows the fingers, as a touch screen's does. */

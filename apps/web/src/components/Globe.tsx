@@ -15,7 +15,7 @@ import { AIRLINER_MARKER, gapTip, MARKER_DISC, pointOnTrack, sampleAt, sampleTip
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
-import { closeFrame, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
+import { closeFrame, EDGE, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
 import { eased } from "../lib/motion.ts";
 import { loadRunways, type PlacedRunway } from "../lib/runways.ts";
 import { airportPartsNear } from "../lib/airportMaps.ts";
@@ -287,7 +287,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       st.fitRot = [-c[0], -c[1]];
       // Zoom in on routes close together, but only until the globe is as wide as the stage: its edge stays in view
       // at the sides, so one short flight still sits on a round globe.
-      const edge = Math.max(whole, Math.max(st.width, st.height) * 0.46);
+      const edge = Math.max(whole, Math.max(st.width, st.height) * EDGE);
       st.fitScale = maxD >= Math.PI / 2 - 0.05 ? whole : Math.min(edge, Math.max(whole, ((min / 2) * 0.82) / Math.sin(Math.max(maxD, 0.05))));
       // A flight's own globe frames it as large as the stage holds, however short it is. The zoom is still measured
       // from fitScale, so the land fades and the zoom stops where they do on every globe.
