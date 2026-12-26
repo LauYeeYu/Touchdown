@@ -5,7 +5,7 @@ import { loadRefTables, refSources } from "../src/index.ts";
 import { loadAirfields } from "../src/airfields.ts";
 import { loadRunways } from "../src/runways.ts";
 import { airportMapCell, airportMapParts, decodeShape } from "../src/airportMaps.ts";
-import { terminalLabel } from "../src/terminals.ts";
+import { buildingKind, terminalLabel } from "../src/terminals.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { familyOrder } from "../src/curated/type-order.ts";
@@ -693,6 +693,18 @@ describe("a terminal's name on the airport maps", () => {
     expect(terminalLabel({ name: "S1卫星厅", "name:en": "Satellite 1" })).toBe("S1");
     expect(terminalLabel({ name: "2号航站楼", "name:en": "Terminal 2" })).toBe("2");
     expect(terminalLabel({ name: "Example Airport terminal 4" })).toBe("4");
+  });
+
+  it("belongs to a terminal, a satellite or a pier, by the words of its names", () => {
+    expect(buildingKind({ name: "2号航站楼", "name:en": "Terminal 2" })).toBe("terminal");
+    expect(buildingKind({ name: "S1卫星厅", "name:en": "Satellite 1" })).toBe("satellite");
+    expect(buildingKind({ name: "S2卫星厅" })).toBe("satellite");
+    expect(buildingKind({ name: "Concourse E - Satellite" })).toBe("satellite");
+    expect(buildingKind({ name: "Terminal 1 Flugsteig A", ref: "208" })).toBe("pier");
+    expect(buildingKind({ name: "B-pier" })).toBe("pier");
+    expect(buildingKind({ name: "Concourse A" })).toBe("pier");
+    expect(buildingKind({ name: "Remote Boarding Hall" })).toBe("terminal");
+    expect(buildingKind({})).toBe("terminal");
   });
 
   it("is the name itself without either, and none for a name left out", () => {

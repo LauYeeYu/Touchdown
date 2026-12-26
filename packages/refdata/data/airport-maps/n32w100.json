@@ -807,7 +807,7 @@
 ["ap_kdfw","terminal","Terminal A / Terminal B Bridge","wfygEpnhoQkAaEE@@qDB?ZyDEA?SV@EnAU`C@XC??fCjA`EOH",null],
 ["ap_kdfw","terminal","Terminal A / Terminal C Bridge","ugygEp|goQx@?AVfM@?X}MC?Ya@??U",null],
 ["ap_kdfw","terminal","Terminal C / Terminal D Bridge","otxgEtmhoQBNT?g@mED@?WI@YaCD@?WI@[eCS?XdCEA?VHAX`CEA?VHAb@|D",null],
-["ap_kdfw","terminal","Terminal E Satellite","ujvgEr_goQ`@b@JMD@?FGJb@d@MNHPE@IKMNg@i@INi@i@HOYUINm@e@FOm@_@HQKMDEJFHSf@\\JK@FEJd@ZRITPDJCP",null],
+["ap_kdfw","satellite","Terminal E Satellite","ujvgEr_goQ`@b@JMD@?FGJb@d@MNHPE@IKMNg@i@INi@i@HOYUINm@e@FOm@_@HQKMDEJFHSf@\\JK@FEJd@ZRITPDJCP",null],
 ["ap_kdfw","taxiway",null,"_d|gE|~doQb@SN]@UBTLXb@V",null],
 ["ap_kdfw","taxiway",null,"_ivgEh`joQPYHY?y@Yk@SK[G",null],
 ["ap_kdfw","taxiway",null,"_s{gEpufoQ_@KMMMWCQ",null],

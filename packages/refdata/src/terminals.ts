@@ -26,3 +26,23 @@ export function terminalLabel(tags: Record<string, string | undefined>, unnamed:
   return label && !unnamed.includes(label) ? label : null;
 }
 
+/** The words for a satellite in the names airports give one: a building of gates out on the apron, reached from a terminal. */
+const SATELLITE = /satellite|satélite|satellit|卫星厅|衛星廳|サテライト/i;
+/**
+ * The words for a pier or a concourse: a building of gates that runs out from a terminal, or stands apart from it as
+ * a concourse does at Atlanta. "Flugsteig" is German's word for both.
+ */
+const PIER = /\bpier\b|\bconcourse\b|flugsteig|jetée|muelle|espig[oó]n|指廊|\bfinger\b/i;
+
+/**
+ * What an `aeroway=terminal` building is: OpenStreetMap tags every passenger building so, and only the words its names
+ * use tell a satellite ("S1卫星厅", "Satellite 1") or a pier ("Pier B", "Concourse A", "Terminal 1 Flugsteig A") from a
+ * terminal. A satellite's word comes first: "Concourse E - Satellite" is a satellite.
+ */
+export function buildingKind(tags: Record<string, string | undefined>): "terminal" | "satellite" | "pier" {
+  const names = Object.entries(tags)
+    .filter(([k]) => k === "name" || k.startsWith("name:") || k === "ref" || k === "short_name" || k === "loc_name" || k === "official_name" || k === "alt_name")
+    .map(([, v]) => v ?? "")
+    .join(" | ");
+  return SATELLITE.test(names) ? "satellite" : PIER.test(names) ? "pier" : "terminal";
+}

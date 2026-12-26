@@ -16,7 +16,7 @@ import path from "node:path";
 import type { AirportMapPart, RefTableFile } from "../../core/src/ref/types.ts";
 import { airportMapCell } from "../src/airportMaps.ts";
 import { unnamedTerminals } from "../src/curated/terminal-names.ts";
-import { terminalLabel } from "../src/terminals.ts";
+import { buildingKind, terminalLabel } from "../src/terminals.ts";
 import { cacheDir, compare, dataDir, writeTable } from "./lib.ts";
 
 /** Public Overpass API servers (wiki.openstreetmap.org/wiki/Overpass_API), tried in turn when one is busy. */
@@ -314,15 +314,17 @@ async function main() {
       outside++;
       continue;
     }
-    const kind = tags.aeroway as AirportMapPart["kind"];
-    // A terminal's short name ("T5", src/terminals.ts), unless it is one left unnamed; a taxiway's and a gate's ref.
-    const ref = kind === "terminal" ? terminalLabel(tags, unnamedTerminals[area.airportId]) : tags.ref?.trim() || null;
+    // A passenger building is a terminal, a satellite or a pier by the words of its names (src/terminals.ts).
+    const building = tags.aeroway === "terminal";
+    const kind = building ? buildingKind(tags) : (tags.aeroway as AirportMapPart["kind"]);
+    // A building's short name ("T5"), unless it is one left unnamed; a taxiway's and a gate's ref.
+    const ref = building ? terminalLabel(tags, unnamedTerminals[area.airportId]) : tags.ref?.trim() || null;
     const width = Number.parseFloat(tags.width ?? "");
     rows.push({ airportId: area.airportId, kind, ref, shape: encode(s.lines), widthM: kind === "taxiway" || kind === "taxilane" ? (Number.isFinite(width) && width > 0 ? Math.round(width) : null) : null });
   }
 
   // One file per cell of the airports' positions, written afresh.
-  const order = ["area", "apron", "terminal", "taxiway", "taxilane", "gate"];
+  const order = ["area", "apron", "terminal", "satellite", "pier", "taxiway", "taxilane", "gate"];
   const byCell = new Map<string, AirportMapPart[]>();
   for (const r of rows) {
     const at = position.get(r.airportId)!;
@@ -337,7 +339,7 @@ async function main() {
   const bytes = [...byCell.keys()].reduce((n, c) => n + fs.statSync(path.join(OUT_DIR, `${c}.json`)).size, 0);
   const count = (k: string) => rows.filter((r) => r.kind === k).length;
   console.log(
-    `airport maps: ${areas.size} airports with grounds, ${count("terminal")} terminals, ${count("apron")} aprons, ${count("taxiway")} taxiways, ${count("taxilane")} taxilanes, ${count("gate")} gates; ` +
+    `airport maps: ${areas.size} airports with grounds, ${count("terminal")} terminals, ${count("satellite")} satellites, ${count("pier")} piers, ${count("apron")} aprons, ${count("taxiway")} taxiways, ${count("taxilane")} taxilanes, ${count("gate")} gates; ` +
       `${outside} parts at no known airport left out; ${byCell.size} files, ${(bytes / 1e6).toFixed(1)} MB`,
   );
 }

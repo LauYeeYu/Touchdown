@@ -45,10 +45,13 @@ export interface Runway {
   widthFt: number | null;
 }
 
-/** A part of an airport's map (OpenStreetMap's aeroway features): its grounds, an apron, a terminal, a taxiway or a gate. */
+/**
+ * A part of an airport's map (OpenStreetMap's aeroway features): its grounds, an apron, a passenger building (a
+ * terminal, a satellite or a pier), a taxiway or a gate.
+ */
 export interface AirportMapPart {
   airportId: string;
-  kind: "area" | "apron" | "terminal" | "taxiway" | "taxilane" | "gate";
+  kind: "area" | "apron" | "terminal" | "satellite" | "pier" | "taxiway" | "taxilane" | "gate";
   ref: string | null; // a terminal's "T5", a taxiway's "A", a gate's "23"
   /** Encoded polylines (Google's algorithm, 1e5), one per ring or line, joined by spaces; a gate's is one point. */
   shape: string;

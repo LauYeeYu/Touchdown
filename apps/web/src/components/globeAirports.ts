@@ -125,6 +125,8 @@ export function drawAirports(
     if (r.heIdent) designators.push({ text: r.heIdent, x: bx, y: by, ux, uy, ink: "ink3" });
   }
   fill("terminal", c.terminal);
+  fill("satellite", c.terminal);
+  fill("pier", c.terminal);
   ctx.lineCap = "round";
 
   // Their words: the other airports' codes, at their positions, and the terminals' names, in the middle of each where
@@ -135,7 +137,7 @@ export function drawAirports(
     if (mark) labels.push({ text: mark.code, ...at(xy(mark.at)), ink: "ink2" });
   }
   for (const p of shown) {
-    if (p.kind !== "terminal" || !p.ref) continue;
+    if ((p.kind !== "terminal" && p.kind !== "satellite" && p.kind !== "pier") || !p.ref) continue;
     const pts = p.lines[0]!.map(xy);
     const xs = pts.map((q) => q[0]);
     const ys = pts.map((q) => q[1]);
