@@ -8,6 +8,7 @@ export * from "./period.ts";
 export * from "./views.ts";
 export * from "./issues.ts";
 export * from "./airport.ts";
+export * from "./airportLayout.ts";
 export * from "./changes.ts";
 export * from "./missing.ts";
 export * from "./myfr24.ts";

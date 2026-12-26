@@ -3,7 +3,7 @@
 // track, and the words that name them, which the globe places with its other labels.
 
 import { geoDistance, type GeoProjection } from "d3-geo";
-import { t } from "@touchdown/i18n";
+import { terminalName } from "@touchdown/core/view";
 import type { PlacedPart } from "../lib/airportMaps.ts";
 import type { PlacedRunway } from "../lib/runways.ts";
 
@@ -45,8 +45,6 @@ const TAXIWAY_LABEL_PX = 80;
 /** Gates' numbers show once a pixel is at most this many metres: airliners' stands, 40 to 80 m wide, are then 20px or more apart. */
 const GATE_MAX_M_PER_PX = 2;
 
-/** A terminal's name as the boards give it: a bare number or letter as "T4", else its own short name. */
-const terminalName = (ref: string) => (/^\d+[A-Za-z]?$|^[A-Z]$/.test(ref) ? t("maps.globe.terminal", { ref }) : ref);
 
 /**
  * Draws the airports in view and returns their words, best first: the other airports' codes (`codeOf`, for those not
