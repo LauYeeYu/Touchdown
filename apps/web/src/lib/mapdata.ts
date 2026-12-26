@@ -59,10 +59,12 @@ const GAP_KM = 30;
  * Map marks for flights: the recorded track where there is one, else the great circle. What a track does not record
  * (from the departure to its first point, gaps inside it, from its last point to the arrival) is drawn dashed, so
  * every route stays whole, as great circles. Tracks are cut to `trackPoints` points; a map of one flight keeps them all.
+ * A track cut short can be read again in full (`detail`), for a globe zoomed in on its taxiing.
  */
 export function mapFlights(views: FlightView[], ref: RefIndex, unit: Settings["distanceUnit"], bothAirframes: Set<string> = new Set(), store?: Store, trackPoints = OVERVIEW_TRACK_POINTS): MapFlight[] {
   const out: MapFlight[] = [];
   const tracks = store ? trackIndex(store) : new Map<string, TrackPoint[]>();
+  const stored = store ? storedTracks(store) : null;
   // Flights with a recorded track whose positions are not in this browser yet: they come after the rest of the log.
   const recorded = new Set(store?.all("tracks").map((t) => t.flightId));
   for (const v of views) {
@@ -84,7 +86,7 @@ export function mapFlights(views: FlightView[], ref: RefIndex, unit: Settings["d
       route: v.route ?? "",
       both: !!v.f.airframeId && bothAirframes.has(v.f.airframeId),
       tip: `<strong>${esc(flightName(v.f) ?? t("data.map.flight"))} · ${esc(v.fromCode)} → ${esc(v.toCode)}</strong><br><span class="muted">${v.status === "upcoming" ? `${t("data.map.planned")} · ` : ""}${v.day ? `${dayShort(v.day)} ${v.day.slice(0, 4)}` : t("data.map.noDate")}${v.km ? ` · ${distance(v.km, unit)}` : ""}</span>`,
-      ...overviewTrack(tracks.get(v.f.id), [a.lon, a.lat], [b.lon, b.lat], trackPoints),
+      ...overviewTrack(tracks.get(v.f.id), [a.lon, a.lat], [b.lon, b.lat], trackPoints, stored ? () => stored(v.f.id) : undefined),
       pending: recorded.has(v.f.id) && !tracks.has(v.f.id),
       planned: v.status === "upcoming",
     });
@@ -146,14 +148,54 @@ export function trackRuns(full: TrackPoint[]): { runs: [number, number][][]; gap
   return { runs, gaps };
 }
 
-function overviewTrack(full: TrackPoint[] | undefined, from: [number, number], to: [number, number], points: number): Pick<MapFlight, "track" | "line" | "gaps" | "lone"> {
+/** A line cut to `share` points, its ends kept. */
+const thin = (r: [number, number][], share: number) => (r.length <= share ? r : simplifyTrack(r.map(([lon, lat]) => ({ lon, lat })), share).map((p) => [p.lon, p.lat] as [number, number]));
+
+/**
+ * Each flight's stored track, read from the store's rows when first asked for: a globe zoomed in past the land asks for
+ * the tracks it shows (MapFlight.detail), so an overview keeps no second copy of every point until then, and after
+ * it only the rows' references.
+ */
+function storedTracks(store: Store): (flightId: string) => TrackPoint[] | undefined {
+  let byFlight: Map<string, { seq: number; lon: number; lat: number; t: number }[]> | null = null;
+  return (flightId) => {
+    if (!byFlight) {
+      const byTrack = new Map<string, { seq: number; lon: number; lat: number; t: number }[]>();
+      for (const p of store.all("track_points")) {
+        const list = byTrack.get(p.trackId);
+        if (list) list.push(p);
+        else byTrack.set(p.trackId, [p]);
+      }
+      byFlight = new Map();
+      for (const tr of store.all("tracks")) {
+        const rows = byTrack.get(tr.id);
+        if (rows) byFlight.set(tr.flightId, rows);
+      }
+    }
+    const rows = byFlight.get(flightId);
+    return rows && rows.length > 1 ? [...rows].sort((a, b) => a.seq - b.seq).map((p) => ({ at: [p.lon, p.lat] as [number, number], t: p.t })) : undefined;
+  };
+}
+
+/**
+ * A flight's marks from its recorded track: its stretches cut to `points` points in all, each its share, the gaps
+ * between them and to its airports, and, where the cut left points out, `detail`, the stretches with every point,
+ * read again by `again` when first asked for and then kept.
+ */
+export function overviewTrack(full: TrackPoint[] | undefined, from: [number, number], to: [number, number], points: number, again?: () => TrackPoint[] | undefined): Pick<MapFlight, "track" | "line" | "gaps" | "lone" | "detail"> {
   if (!full || full.length < 2) return { track: null, line: [[from, to]], gaps: [] };
   const split = trackRuns(full);
   // Each recorded stretch gets its share of the points.
-  const runs = split.runs.map((r) => {
-    const share = Math.max(2, Math.round((points * r.length) / full.length));
-    return r.length <= share ? r : simplifyTrack(r.map(([lon, lat]) => ({ lon, lat })), share).map((p) => [p.lon, p.lat] as [number, number]);
-  });
+  const runs = split.runs.map((r) => thin(r, Math.max(2, Math.round((points * r.length) / full.length))));
+  const cut = runs.some((r, i) => r !== split.runs[i]);
+  let kept: [number, number][][] | null = null;
+  const detail = () => {
+    if (!kept) {
+      const pts = again?.();
+      kept = pts ? trackRuns(pts).runs.filter((r) => r.length > 1) : null;
+    }
+    return kept;
+  };
   const first = runs[0]![0]!;
   const lastRun = runs[runs.length - 1]!;
   const last = lastRun[lastRun.length - 1]!;
@@ -163,5 +205,5 @@ function overviewTrack(full: TrackPoint[] | undefined, from: [number, number], t
   if (km(last, to) > GAP_KM) gaps.push([last, to]);
   // A position with a gap on both sides has no line through it: it is drawn as a dot, or it would not show at all.
   const lone = split.runs.filter((r) => r.length === 1).map((r) => r[0]!);
-  return { track: runs.flat(), line: runs.filter((r) => r.length > 1), gaps, lone };
+  return { track: runs.flat(), line: runs.filter((r) => r.length > 1), gaps, lone, ...(cut && again && { detail }) };
 }

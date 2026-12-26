@@ -48,6 +48,11 @@ export interface MapFlight {
   gaps?: LonLat[][]; // drawn dotted: what a track does not record, joining it to its airports and across its gaps
   /** Recorded positions with a gap on both sides, which no line passes through: each is drawn as a dot. */
   lone?: LonLat[];
+  /**
+   * Where `line` is a track cut short for an overview: its recorded stretches with every stored point, read when first
+   * asked for, or null when the track is gone. A globe zoomed in past the land draws these for the tracks it shows.
+   */
+  detail?: () => LonLat[][] | null;
   /** It has a recorded track whose positions are not here yet (they load after the page): the great circle stands in. */
   pending?: boolean;
   /** A planned flight still to come: its great circle, dashed, thinner and fainter, under the flown routes (docs/23). */
