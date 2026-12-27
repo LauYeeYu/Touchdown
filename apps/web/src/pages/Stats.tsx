@@ -165,7 +165,8 @@ export function Stats() {
           <div className="ranked-grid">
             <Ranked title={t("stats.flights.airlines")} t={fs.byAirline} label={op} count={flightCount} missing="airline" />
             <Ranked title={t("stats.flights.routes")} t={fs.byRoute} label={(k) => routeCodes(k, ref)} count={flightCount} missing="airports" />
-            <Ranked title={t("stats.flights.airports")} t={fs.airportVisits} label={ap} count={(n) => t("stats.flights.visits", { count: n })} missing="airport" />
+            {/* The app's Airports page lists them all. A link to a whole log has no such page. */}
+            <Ranked title={t("stats.flights.airports")} t={fs.airportVisits} label={ap} count={(n) => t("stats.flights.visits", { count: n })} missing="airport" to={app.readOnly ? undefined : "/airports"} />
             <Ranked title={t("stats.flights.types")} t={fs.byType} label={ty} count={flightCount} missing="type" />
             <Ranked title={t("stats.flights.families")} t={fs.byFamily} label={fam} count={flightCount} missing="type" />
             <Ranked title={t("stats.flights.manufacturers")} t={fs.byManufacturer} label={makerName} count={flightCount} missing="type" />

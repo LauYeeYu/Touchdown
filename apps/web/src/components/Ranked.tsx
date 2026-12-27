@@ -1,9 +1,12 @@
 // A ranked list: label, bar, number. The bar shows each count against the largest (styles: .ranked); the
 // first few rows show, with "Show all" for the rest and a note of records the count could not include.
 
+import type { LinkProps } from "@tanstack/react-router";
 import type { Tally } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
 import { nf } from "../lib/format.ts";
+import { Icon } from "../lib/icons.tsx";
+import { Link } from "../lib/link.tsx";
 import { LeftOut } from "./Facts.tsx";
 import { useGrow } from "../lib/motion.ts";
 import { useViewState } from "../lib/viewState.ts";
@@ -18,9 +21,11 @@ interface Props {
   color?: string;
   /** What a left-out record lacks: "airline" gives "3 records left out (no airline)". */
   missing: string;
+  /** The page listing every one of them, which the title leads to: the airports' (docs/31, "Airports"). */
+  to?: LinkProps["to"];
 }
 
-export function Ranked({ title, t: tally, label, count, limit = 8, color = "var(--flown)", missing }: Props) {
+export function Ranked({ title, t: tally, label, count, limit = 8, color = "var(--flown)", missing, to }: Props) {
   // Kept with the visit, by the list's title, so Back shows the list as long as it was left (docs/31, "Going back").
   const [all, setAll] = useViewState(`ranked.${title}`, false);
   const items = all ? tally.items : tally.items.slice(0, limit);
@@ -29,7 +34,16 @@ export function Ranked({ title, t: tally, label, count, limit = 8, color = "var(
   const grow = useGrow<HTMLOListElement>(all);
   return (
     <section className="ranked">
-      <h3 className="ranked__title">{title}</h3>
+      <h3 className="ranked__title">
+        {to ? (
+          <Link className="ranked__title-link" to={to}>
+            {title}
+            <Icon name="chevron-right" className="ranked__chev" />
+          </Link>
+        ) : (
+          title
+        )}
+      </h3>
       {!tally.items.length ? (
         <p className="section__aside">{t("stats.ranked.nothing")}</p>
       ) : (

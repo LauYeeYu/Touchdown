@@ -112,6 +112,30 @@
   font-weight: 650;
 }
 
+/* A list's title that leads to the page of them all (Statistics' airports), with a chevron as a flight's airports have. */
+.ranked__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ranked__title-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ranked__chev {
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  stroke-width: 2.25;
+  color: var(--ink-3);
+}
+
+.ranked__title-link:hover .ranked__chev {
+  color: var(--ink);
+}
+
 .ranked__list {
   list-style: none;
   margin: 0;
