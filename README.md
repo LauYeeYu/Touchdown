@@ -54,7 +54,7 @@ npm run dev -w @touchdown/web     # http://127.0.0.1:5173
 | `./touchdown import FILE…` | Check a spreadsheet or your myFR24 export against your log, as the Import page does, and put it in the inbox for review. |
 | `./touchdown inbox [show \| remove \| send]` | What `spot`, `add`, `import` and the changing commands saved, waiting for review. |
 | `./touchdown review [--check]` | Review the oldest file waiting here in the terminal, and import it into your log, as the Import page does; `--check` has the agent check its rows first. |
-| `./touchdown flights`, `stats`, `issues`, … | Your log as the web app shows it: also `flight REF`, `sightings`, `sessions`, `aircraft`, `airport CODE`, `imports`. `--json` for agents. |
+| `./touchdown flights`, `stats`, `issues`, … | Your log as the web app shows it: also `flight REF`, `sightings`, `sessions`, `aircraft`, `airports`, `airport CODE`, `imports`. `--json` for agents. |
 | `./touchdown edit REF --fr24` | Fill a flight that has flown from Flightradar24: its aircraft, takeoff and landing, track, and the aircraft's serial number, waiting in the inbox as one file to review. |
 | `./touchdown edit REF --set seat=14A`, `delete`, `undo`, … | Change your log: also `aircraft edit` and `merge`, `issues accept`, `reopen` and `fix`, `families`, `settings`. Each change waits in the inbox until you review and import it, on the Import page or with `./touchdown review`. |
 | `./touchdown check FILE` | Have the agent check a spreadsheet, or a request saved from the Import page. |

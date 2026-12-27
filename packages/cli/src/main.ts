@@ -51,7 +51,7 @@ import { loginCommand, loginHelp, logoutCommand } from "./site.ts";
 import { addCommand, addHelp } from "./add.ts";
 import { inboxCommand, inboxHelp } from "./inbox.ts";
 import { aircraftCommand, aircraftHelp } from "./aircraft.ts";
-import { airportCommand, airportHelp } from "./airport.ts";
+import { airportCommand, airportHelp, airportsCommand, airportsHelp } from "./airport.ts";
 import { statsCommand, statsHelp } from "./stats.ts";
 import { reviewCommand, reviewHelp } from "./review.ts";
 import { importCommand } from "./importfile.ts";
@@ -102,6 +102,7 @@ const HELP: Record<string, () => string> = {
   sessions: sessionsHelp,
   aircraft: aircraftHelp,
   airport: airportHelp,
+  airports: airportsHelp,
   stats: statsHelp,
   issues: issuesHelp,
   imports: importsHelp,
@@ -317,6 +318,7 @@ async function main(argv: string[]) {
   if (cmd === "sessions") return sessionsCommand(all);
   if (cmd === "aircraft") return aircraftCommand(all);
   if (cmd === "airport") return airportCommand(all);
+  if (cmd === "airports") return airportsCommand(all);
   if (cmd === "stats") return statsCommand(all);
   if (cmd === "issues") return issuesCommand(all);
   if (cmd === "imports") return importsCommand(all);

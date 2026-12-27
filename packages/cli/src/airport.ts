@@ -1,15 +1,76 @@
 // `touchdown airport CODE` (docs/34, "Reading"): an airport's page: how often the user left from it, landed at it
 // and changed planes there, the flights, the aircraft photographed there, and its runways and passenger buildings,
-// which the page's globe draws (docs/31, "Airports"). An airport the log has never been to shows those alone.
+// which the page's globe draws (docs/31, "Airports"). An airport the log has never been to shows those alone. And
+// `touchdown airports`: the Airports page's list of the airports the log has been to, and with --all of every airport.
 
 import { cityName, flightName, todayIn } from "@touchdown/core";
-import { airlineLabel, airportLayout, airportSummary, airportWithCode, countryName, earlierSiteLines, primaryCode, secondaryCode, shortAirport } from "@touchdown/core/view";
+import { AIRPORT_ORDERS, airlineLabel, airportLayout, airportList, airportSummary, airportWithCode, countryName, earlierSiteLines, primaryCode, secondaryCode, shortAirport, shownAirports, sortAirports, textCode, type AirportOrder } from "@touchdown/core/view";
 import { readAirportParts } from "@touchdown/refdata/airport-map-files";
 import { loadRunways } from "@touchdown/refdata/runways";
 import { list, t } from "@touchdown/i18n/cli";
 import { aircraftLabel, airportJson, duration, flightJson, statusMark } from "./shape.ts";
 import { argsOrHelp, fail, findAirport, openOrFail, optionLines, periodOf, plain, printJson, readFrom, readOptions, section, table, usage, EXIT } from "./read.ts";
-import { bold, dim } from "./term.ts";
+import { bold, dim, tc } from "./term.ts";
+
+export const airportsHelp = () => `${usage("./touchdown airports [--all] [--search TEXT] [--sort count | last | first | name | country] [--log FILE] [--json]")}
+
+${t("cliRead.airports.help")}
+
+${optionLines(15, [
+  ["--all", t("cliRead.airports.option.all")],
+  ["--search TEXT", t("cliRead.airports.option.search")],
+  ["--sort ORDER", t("cliRead.airports.option.sort")],
+])}
+${readOptions(15)}`;
+
+export async function airportsCommand(args: string[]) {
+  const a = argsOrHelp(args, { values: ["--search", "--sort"], flags: ["--all"] }, airportsHelp(), [0, 0]);
+  const json = a.flags.has("--json");
+  const sort = (a.values.get("--sort") ?? "count") as AirportOrder;
+  if (!AIRPORT_ORDERS.includes(sort)) return fail(json, t("cliRead.airports.sortInvalid"));
+  const log = await openOrFail(json, a.values.get("--log"));
+  const rows = airportList(log.store, log.ref);
+  const countries = new Set(rows.map((r) => log.ref.airport(r.id)?.country).filter(Boolean)).size;
+  const search = (a.values.get("--search") ?? "").trim();
+  // The page's All is --all here: in a terminal, the log's airports serve better to start with.
+  const shown = sortAirports(shownAirports(log.ref, rows, { all: a.flags.has("--all"), search }), sort, log.ref, search);
+
+  if (json)
+    return printJson({
+      ok: true,
+      from: log.from,
+      total: rows.length,
+      countries,
+      count: shown.length,
+      airports: shown.map((r) => ({ airport: airportJson(log, r.id, null), flights: r.flights, departures: r.departures, landings: r.landings, transits: r.transits, sightings: r.sightings, first: r.first, last: r.last })),
+    });
+  const summary = rows.length ? tc("cliRead.airports.summary", { airports: rows.length, countries }, { b: bold }) : t("cliRead.airports.empty");
+  console.log(`${[summary, shown.length !== rows.length ? t("cliRead.airports.shown", { count: shown.length }) : null].filter(Boolean).join(" ")} ${dim(readFrom(log))}`);
+  if (!shown.length) {
+    if (search) console.log(t("cliRead.airports.none"));
+    return;
+  }
+  console.log("");
+  const n = (v: number) => (v ? String(v) : "");
+  const head = [
+    { head: t("cliRead.column.airport") },
+    { head: t("cliRead.column.name"), flex: true },
+    { head: t("cliRead.column.country") },
+    { head: t("cliRead.column.flown"), align: "right" as const },
+    { head: t("cliRead.column.transits"), align: "right" as const },
+    { head: t("cliRead.column.seen"), align: "right" as const },
+    { head: t("cliRead.column.first") },
+    { head: t("cliRead.column.last") },
+  ];
+  const lines = table(
+    head,
+    shown.map((r) => {
+      const ap = log.ref.airport(r.id)!;
+      return [textCode(ap, null, log.codes), shortAirport(ap, log.ref), countryName(ap.country), n(r.flights), n(r.transits), n(r.sightings), r.first ?? "", r.last ?? ""];
+    }),
+  );
+  for (const line of lines) console.log(line);
+}
 
 export const airportHelp = () => `${usage("./touchdown airport CODE [--year Y | all] [--log FILE] [--json]")}
 
