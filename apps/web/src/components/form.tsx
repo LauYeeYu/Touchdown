@@ -2,8 +2,8 @@
 // the date next to the time (requirement G8).
 
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { airportName, cityName, operatorName, type Airport, type Operator, type RefIndex, type WornLivery } from "@touchdown/core";
-import { searchFold } from "@touchdown/core/view";
+import { airportName, cityName, operatorName, type Operator, type RefIndex, type WornLivery } from "@touchdown/core";
+import { searchAirports, searchFold } from "@touchdown/core/view";
 import { sentenceGap, t } from "@touchdown/i18n";
 import { dayMonthYear } from "../lib/format.ts";
 import { tx } from "../lib/i18n.tsx";
@@ -24,29 +24,6 @@ export function TextInput(props: React.ComponentProps<"input">) {
 
 /** Text as every search reads it (`searchFold`): "St. John's", "st johns" and "St Johns" are the same. */
 const normal = searchFold;
-
-/** Airports matching typed text: exact IATA or ICAO code first, then city and name. */
-export function searchAirports(ref: RefIndex, q: string, limit = 8): Airport[] {
-  const t = normal(q.trim());
-  if (!t) return [];
-  const exact = ref.airportByCode(t.toUpperCase());
-  const out: Airport[] = exact ? [exact] : [];
-  const scored: { a: Airport; s: number }[] = [];
-  for (const a of ref.airports.values()) {
-    if (a === exact) continue;
-    // The data's names, in English, and the names shown in the interface's language: either finds it.
-    const cities = [normal(a.city ?? ""), normal(cityName(a) ?? "")].filter(Boolean);
-    const names = [normal(a.name), normal(airportName(a))];
-    let s = 0;
-    if (a.iata && normal(a.iata).startsWith(t)) s = 3;
-    else if (a.icao && normal(a.icao).startsWith(t)) s = 3;
-    else if (cities.some((c) => c.startsWith(t))) s = 2;
-    else if (names.some((n) => n.includes(t)) || cities.some((c) => c.includes(t))) s = 1;
-    if (s) scored.push({ a, s: s + (a.iata ? 0.5 : 0) });
-  }
-  scored.sort((x, y) => y.s - x.s || (cityName(x.a) ?? airportName(x.a)).localeCompare(cityName(y.a) ?? airportName(y.a)));
-  return [...out, ...scored.slice(0, limit - out.length).map((x) => x.a)];
-}
 
 export function searchOperators(ref: RefIndex, q: string, limit = 8): Operator[] {
   const t = normal(q.trim());

@@ -7,7 +7,8 @@ import type { Airport } from "@touchdown/core";
 import { t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { AirportDialog } from "./AirportDialog.tsx";
-import { airportOptions, Picker, searchAirports } from "./form.tsx";
+import { searchAirports } from "@touchdown/core/view";
+import { airportOptions, Picker } from "./form.tsx";
 
 export function AirportField({ label, value, onChange, airport, shown, unknown, empty, placeholder }: {
   label: string;

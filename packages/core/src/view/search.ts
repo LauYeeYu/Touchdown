@@ -3,7 +3,7 @@
 // or type, or a route between two airports. "SHA-PEK", "Shanghai - Beijing" and "SHA PEK" find the route either way,
 // "SHA > PEK" and "SHA to PEK" only that way.
 
-import { airportName, cityName, type RefIndex } from "../ref/index.ts";
+import { airportName, cityName, type Airport, type RefIndex } from "../ref/index.ts";
 import { airlineLabel, typeName } from "./format.ts";
 import { flightAirport } from "../derive.ts";
 import type { FlightView } from "./views.ts";
@@ -26,6 +26,29 @@ export function searchText(fields: readonly (string | null | undefined)[]): stri
     .map((f) => searchFold(f ?? ""))
     .filter(Boolean)
     .join(" ");
+}
+
+/** Airports matching typed text, as the airport fields suggest them: an exact IATA or ICAO code first, then codes, cities and names. */
+export function searchAirports(ref: RefIndex, q: string, limit = 8): Airport[] {
+  const t = searchFold(q.trim());
+  if (!t) return [];
+  const exact = ref.airportByCode(t.toUpperCase());
+  const out: Airport[] = exact ? [exact] : [];
+  const scored: { a: Airport; s: number }[] = [];
+  for (const a of ref.airports.values()) {
+    if (a === exact) continue;
+    // The data's names, in English, and the names shown in the interface's language: either finds it.
+    const cities = [searchFold(a.city ?? ""), searchFold(cityName(a) ?? "")].filter(Boolean);
+    const names = [searchFold(a.name), searchFold(airportName(a))];
+    let s = 0;
+    if (a.iata && searchFold(a.iata).startsWith(t)) s = 3;
+    else if (a.icao && searchFold(a.icao).startsWith(t)) s = 3;
+    else if (cities.some((c) => c.startsWith(t))) s = 2;
+    else if (names.some((n) => n.includes(t)) || cities.some((c) => c.includes(t))) s = 1;
+    if (s) scored.push({ a, s: s + (a.iata ? 0.5 : 0) });
+  }
+  scored.sort((x, y) => y.s - x.s || (cityName(x.a) ?? airportName(x.a)).localeCompare(cityName(y.a) ?? airportName(y.a)));
+  return [...out, ...scored.slice(0, limit - out.length).map((x) => x.a)];
 }
 
 /**
