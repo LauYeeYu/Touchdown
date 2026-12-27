@@ -92,11 +92,11 @@ export function GlobePanel({ flights, spots, label, head, note, onFlightClick, o
         {frame && frame.length > 0 && flights.length > 0 && (
           <div className="globe-views" role="group" aria-label={t("maps.globe.views")}>
             <button type="button" className="globe-view" aria-pressed={view === "routes"} onClick={() => globe.current?.show("routes")} aria-label={t("maps.globe.routesLabel")}>
-              <Icon name="route" />
+              <Icon name="earth" />
               <span className="globe-view__text">{t("maps.globe.routes")}</span>
             </button>
             <button type="button" className="globe-view" aria-pressed={view === "layout"} onClick={() => globe.current?.show("layout")} aria-label={t("maps.globe.layoutLabel")}>
-              <Icon name="map" />
+              <Icon name="tower-control" />
               <span className="globe-view__text">{t("maps.globe.layout")}</span>
             </button>
           </div>

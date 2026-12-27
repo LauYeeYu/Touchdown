@@ -500,9 +500,10 @@
 
 /*
  * A stage too narrow for the two views and Expand with their words keeps the views' icons, so they do not run into
- * Expand: German's, the widest, need 350px with the stage's 16px edges and 8px between them (English's and Chinese's 306px).
+ * Expand: German's, the widest, need 355px with the stage's 16px edges and 8px between them (English's 307px, Chinese's
+ * 267px), and a phone's stage is 358px.
  */
-@container (max-width: 349px) {
+@container (max-width: 354px) {
   .globe-view__text {
     display: none;
   }
