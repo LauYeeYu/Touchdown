@@ -489,26 +489,36 @@ const TRANSIT_MS = 24 * 3_600_000;
  * leaving the same airport within 24 hours; it counts once, not as a landing plus a departure.
  */
 export function airportVisits(flights: Flight[], airportId: string): AirportVisits {
+  return visitsByAirport(flights).get(airportId) ?? { departures: [], landings: [], transits: [] };
+}
+
+/** Departures, landings and transits at every airport the flights left from or landed at, as `airportVisits` counts them. */
+export function visitsByAirport(flights: Flight[]): Map<string, AirportVisits> {
   const ordered = [...flights].sort((a, b) => {
     const ta = instantOf(a.takeoffAt);
     const tb = instantOf(b.takeoffAt);
     if (ta !== null && tb !== null) return ta - tb;
     return (flightDay(a) ?? "").localeCompare(flightDay(b) ?? "");
   });
-  const out: AirportVisits = { departures: [], landings: [], transits: [] };
-  const used = new Set<string>();
+  const out = new Map<string, AirportVisits>();
+  const at = (id: string) => out.get(id) ?? out.set(id, { departures: [], landings: [], transits: [] }).get(id)!;
+  // The flight landing for each transit and the one leaving after it, as "airport flight".
+  const arrive = new Set<string>();
+  const depart = new Set<string>();
   for (let i = 0; i < ordered.length; i++) {
     const f = ordered[i]!;
     const next = ordered[i + 1];
-    if (arrivalAirportId(f) === airportId && next && next.fromAirportId === airportId && connects(f, next)) {
-      out.transits.push({ arrive: f, depart: next });
-      used.add(f.id);
-      used.add(next.id);
+    const id = arrivalAirportId(f);
+    if (id && next && next.fromAirportId === id && connects(f, next)) {
+      at(id).transits.push({ arrive: f, depart: next });
+      arrive.add(`${id} ${f.id}`);
+      depart.add(`${id} ${next.id}`);
     }
   }
   for (const f of ordered) {
-    if (f.fromAirportId === airportId && !(used.has(f.id) && out.transits.some((t) => t.depart.id === f.id))) out.departures.push(f);
-    if (arrivalAirportId(f) === airportId && !(used.has(f.id) && out.transits.some((t) => t.arrive.id === f.id))) out.landings.push(f);
+    if (f.fromAirportId && !depart.has(`${f.fromAirportId} ${f.id}`)) at(f.fromAirportId).departures.push(f);
+    const id = arrivalAirportId(f);
+    if (id && !arrive.has(`${id} ${f.id}`)) at(id).landings.push(f);
   }
   return out;
 }

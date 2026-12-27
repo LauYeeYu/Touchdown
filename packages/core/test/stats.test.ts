@@ -108,7 +108,7 @@ describe("combined and pivot", () => {
   });
 });
 
-import { airportVisits } from "../src/index.ts";
+import { airportVisits, visitsByAirport } from "../src/index.ts";
 
 describe("airport visits", () => {
   it("counts a landing followed by a departure within 24 hours as one transit", () => {
@@ -125,5 +125,20 @@ describe("airport visits", () => {
     expect(v.departures).toHaveLength(1);
     const b = airportVisits(store.all("flights"), "ap_kbos");
     expect([b.departures.length, b.landings.length, b.transits.length]).toEqual([1, 1, 0]);
+  });
+
+  it("counts every airport in one pass as it counts one", () => {
+    const store = newStore();
+    const fl = (from: string, to: string, takeoff: string, landing: string) =>
+      store.insert("flights", normaliseFlight({ scheduledDate: takeoff.slice(0, 10), fromRaw: from, toRaw: to, takeoffAt: takeoff, landingAt: landing }, ref));
+    fl("BOS", "JFK", "2025-03-01T08:00-05:00", "2025-03-01T09:10-05:00");
+    fl("JFK", "LHR", "2025-03-01T18:00-05:00", "2025-03-02T06:00+00:00");
+    fl("LHR", "BOS", "2025-03-02T09:00+00:00", "2025-03-02T11:30-05:00"); // a connection at LHR too
+    const all = visitsByAirport(store.all("flights"));
+    expect([...all.keys()].sort()).toEqual(["ap_egll", "ap_kbos", "ap_kjfk"]);
+    for (const [id, v] of all) expect(v).toEqual(airportVisits(store.all("flights"), id));
+    expect(all.get("ap_egll")!.transits).toHaveLength(1);
+    expect(all.get("ap_kbos")!.departures).toHaveLength(1);
+    expect(all.get("ap_kbos")!.landings).toHaveLength(1);
   });
 });
