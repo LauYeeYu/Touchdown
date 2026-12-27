@@ -294,10 +294,21 @@ export const FIELD_LABEL = labelTable("field", ["scheduledDate", "flightNumber",
 /** Where a recorded track came from, after "from": "the path the aircraft flew, from adsb.lol". */
 export const TRACK_SOURCE = labelTable("trackSource", ["fr24_csv", "fr24_kml", "adsblol", "aeroapi", "gpx", "other"]);
 
+/** Each language's country names, made once: a list of thousands of airports names a country for each. */
+const regionNames = new Map<string, Intl.DisplayNames | null>();
+
 export function countryName(code: string | null | undefined): string {
   if (!code) return "";
+  const lang = locale();
+  if (!regionNames.has(lang)) {
+    try {
+      regionNames.set(lang, new Intl.DisplayNames([lang], { type: "region" }));
+    } catch {
+      regionNames.set(lang, null);
+    }
+  }
   try {
-    return new Intl.DisplayNames([locale()], { type: "region" }).of(code) ?? code;
+    return regionNames.get(lang)?.of(code) ?? code;
   } catch {
     return code;
   }
