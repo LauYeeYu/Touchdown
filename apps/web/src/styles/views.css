@@ -764,6 +764,54 @@
   gap: 6px;
 }
 
+/* Airports: the airport and its country, then its flights, transits and sightings, and the first and last visits.
+   A tablet leaves out the transits and the first visit, a phone the country (under the name there) and the dates. */
+.cols--airports,
+.row--airports {
+  grid-template-columns: minmax(200px, 1.6fr) minmax(130px, 1fr) 72px 80px 84px 112px 112px;
+}
+
+.row--airports .row__num {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.row__country-phone {
+  display: none;
+}
+
+/* Sorted by country, a heading per country over its airports, which then leave out the country column. */
+.airports__country {
+  margin-top: 28px;
+}
+
+.airports__list--by-country .cols--airports,
+.airports__list--by-country .row--airports {
+  grid-template-columns: minmax(200px, 1.6fr) 72px 80px 84px 112px 112px;
+}
+
+.airports__list--by-country .airports__country-col,
+.airports__list--by-country .row__cell,
+.airports__list--by-country .row__country-phone {
+  display: none;
+}
+
+.airports__country-title {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.airports__empty {
+  margin-top: 28px;
+  color: var(--ink-2);
+}
+
 .facts--stats {
   margin-top: 28px;
 }
@@ -997,6 +1045,21 @@
   .cols--aircraft span:nth-child(6) {
     display: none;
   }
+
+  .cols--airports,
+  .row--airports {
+    grid-template-columns: minmax(150px, 1.4fr) minmax(110px, 1fr) 64px 84px 112px;
+  }
+
+  .airports__list--by-country .cols--airports,
+  .airports__list--by-country .row--airports {
+    grid-template-columns: minmax(150px, 1.4fr) 64px 84px 112px;
+  }
+
+  .cols--airports .airports__wide,
+  .row--airports .airports__wide {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1035,6 +1098,28 @@
   }
 
   .row--aircraft .row__cell {
+    display: none;
+  }
+
+  .row--airports,
+  .airports__list--by-country .row--airports {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .row--airports .row__route-wrap {
+    min-width: 0;
+  }
+
+  .row--airports .row__cell,
+  .row--airports .row__num--date {
+    display: none;
+  }
+
+  .row__country-phone {
+    display: inline;
+  }
+
+  .airports__list--by-country .row__country-phone {
     display: none;
   }
 }

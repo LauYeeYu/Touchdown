@@ -55,5 +55,19 @@
   "own.error.name": "缺少名称",
   "own.error.position": "无法识别的位置，格式如51.5008, -0.7744",
   "own.add": "添加为机场…",
-  "own.note": "你添加的机场"
+  "own.note": "你添加的机场",
+  "list.lead": "你到过{countries, plural, other {#个国家/地区}}的{airports, plural, other {#个机场}}。",
+  "list.empty": "日志中还没有机场。记录航班和拍摄后，机场就会加进来。",
+  "list.search": "搜索机场",
+  "list.searchPlaceholder": "代码、名称、城市或国家/地区",
+  "list.show": "显示",
+  "list.show.option": "{show, select, log {日志中的} other {全部}}",
+  "list.sort": "排序",
+  "list.sort.option": "{sort, select, last {按最近到访} first {按首次到访} name {按名称} country {按国家/地区} other {按航班数}}",
+  "list.count": "{count, plural, other {#个机场}}",
+  "list.cols.airport": "机场",
+  "list.cols.country": "国家/地区",
+  "list.cols.first": "首次到访",
+  "list.cols.last": "最近到访",
+  "list.none": "没有符合的机场。"
 }

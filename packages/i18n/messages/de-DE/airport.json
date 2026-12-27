@@ -55,5 +55,19 @@
   "own.error.name": "Ein Name fehlt",
   "own.error.position": "Keine Position, die Touchdown lesen kann, etwa 51.5008, -0.7744",
   "own.add": "Als Flughafen hinzufügen…",
-  "own.note": "Von dir hinzugefügt"
+  "own.note": "Von dir hinzugefügt",
+  "list.lead": "Du warst auf {airports, plural, one {#\u00a0Flughafen} other {#\u00a0Flughäfen}} in {countries, plural, one {#\u00a0Land} other {#\u00a0Ländern}}.",
+  "list.empty": "Noch keine Flughäfen in deinem Logbuch. Deine Flüge und Sichtungen fügen sie hinzu.",
+  "list.search": "Flughäfen durchsuchen",
+  "list.searchPlaceholder": "Code, Name, Stadt oder Land",
+  "list.show": "Zeigen",
+  "list.show.option": "{show, select, log {In deinem Logbuch} other {Alle}}",
+  "list.sort": "Sortieren",
+  "list.sort.option": "{sort, select, last {Letzter Besuch zuerst} first {Erster Besuch zuerst} name {Nach Name} country {Nach Land} other {Meiste Flüge zuerst}}",
+  "list.count": "{count, plural, one {#\u00a0Flughafen} other {#\u00a0Flughäfen}}",
+  "list.cols.airport": "Flughafen",
+  "list.cols.country": "Land",
+  "list.cols.first": "Erster Besuch",
+  "list.cols.last": "Letzter Besuch",
+  "list.none": "Keine Flughäfen passen."
 }

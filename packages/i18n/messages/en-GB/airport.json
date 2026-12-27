@@ -55,5 +55,19 @@
   "own.error.name": "Needs a name",
   "own.error.position": "Not a position Touchdown can read, such as 51.5008, -0.7744",
   "own.add": "Add as an airport…",
-  "own.note": "An airport you added"
+  "own.note": "An airport you added",
+  "list.lead": "You have been to {airports, plural, one {#\u00a0airport} other {#\u00a0airports}} in {countries, plural, one {#\u00a0country} other {#\u00a0countries}}.",
+  "list.empty": "No airports in your log yet. Your flights and sightings add them.",
+  "list.search": "Search airports",
+  "list.searchPlaceholder": "Code, name, city or country",
+  "list.show": "Show",
+  "list.show.option": "{show, select, log {In your log} other {All}}",
+  "list.sort": "Sort",
+  "list.sort.option": "{sort, select, last {Last visit first} first {First visit first} name {By name} country {By country} other {Most flights first}}",
+  "list.count": "{count, plural, one {#\u00a0airport} other {#\u00a0airports}}",
+  "list.cols.airport": "Airport",
+  "list.cols.country": "Country",
+  "list.cols.first": "First visit",
+  "list.cols.last": "Last visit",
+  "list.none": "No airports match."
 }

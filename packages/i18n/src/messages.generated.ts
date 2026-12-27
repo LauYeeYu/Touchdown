@@ -335,6 +335,20 @@ export interface MessageArgs {
   "airport.own.error.position": {};
   "airport.own.add": {};
   "airport.own.note": {};
+  "airport.list.lead": { airports: "number"; countries: "number" };
+  "airport.list.empty": {};
+  "airport.list.search": {};
+  "airport.list.searchPlaceholder": {};
+  "airport.list.show": {};
+  "airport.list.show.option": { show: "choice" };
+  "airport.list.sort": {};
+  "airport.list.sort.option": { sort: "choice" };
+  "airport.list.count": { count: "number" };
+  "airport.list.cols.airport": {};
+  "airport.list.cols.country": {};
+  "airport.list.cols.first": {};
+  "airport.list.cols.last": {};
+  "airport.list.none": {};
   "changes.action.edit": {};
   "changes.action.agentEdit": {};
   "changes.action.delete": {};
@@ -3195,6 +3209,7 @@ export interface MessageArgs {
   "shell.more.issues": {};
   "shell.more.shares": {};
   "shell.more.types": {};
+  "shell.more.airports": {};
   "shell.more.settings": {};
   "shell.more.guide": {};
   "shell.issues.label": { count: "number" };

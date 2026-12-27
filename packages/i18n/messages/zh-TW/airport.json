@@ -55,5 +55,19 @@
   "own.error.name": "缺少名稱",
   "own.error.position": "無法辨識的位置，格式如51.5008, -0.7744",
   "own.add": "新增為機場…",
-  "own.note": "你新增的機場"
+  "own.note": "你新增的機場",
+  "list.lead": "你到過{countries, plural, other {#個國家}}的{airports, plural, other {#個機場}}。",
+  "list.empty": "日誌中還沒有機場。記錄航班和拍攝後，機場就會加進來。",
+  "list.search": "搜尋機場",
+  "list.searchPlaceholder": "代碼、名稱、城市或國家",
+  "list.show": "顯示",
+  "list.show.option": "{show, select, log {日誌中的} other {全部}}",
+  "list.sort": "排序",
+  "list.sort.option": "{sort, select, last {依最近到訪} first {依首次到訪} name {依名稱} country {依國家} other {依航班數}}",
+  "list.count": "{count, plural, other {#個機場}}",
+  "list.cols.airport": "機場",
+  "list.cols.country": "國家",
+  "list.cols.first": "首次到訪",
+  "list.cols.last": "最近到訪",
+  "list.none": "沒有符合的機場。"
 }

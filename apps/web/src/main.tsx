@@ -24,6 +24,7 @@ import { AircraftList } from "./pages/AircraftList.tsx";
 import { AircraftDetail } from "./pages/AircraftDetail.tsx";
 import { Stats } from "./pages/Stats.tsx";
 import { AirportPage } from "./pages/AirportPage.tsx";
+import { Airports } from "./pages/Airports.tsx";
 import { ImportPage } from "./pages/ImportPage.tsx";
 import { Issues } from "./pages/Issues.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
@@ -64,6 +65,7 @@ const aircraftOne = createRoute({ getParentRoute: () => root, path: "/aircraft/$
 const stats = createRoute({ getParentRoute: () => root, path: "/stats", component: Stats, validateSearch: (s: Record<string, unknown>): { tab?: "stamps" } => (s.tab === "stamps" ? { tab: "stamps" } : {}) });
 // The map and the globe once had pages of their own; the globe now heads Statistics.
 const map = createRoute({ getParentRoute: () => root, path: "/map", beforeLoad: () => { throw redirect({ to: "/stats", replace: true }); } });
+const airports = createRoute({ getParentRoute: () => root, path: "/airports", component: Airports });
 const airport = createRoute({ getParentRoute: () => root, path: "/airports/$id", component: AirportPage, params: airportParams });
 const globeR = createRoute({ getParentRoute: () => root, path: "/globe", beforeLoad: () => { throw redirect({ to: "/stats", replace: true }); } });
 // ?inbox= opens a spotting session waiting in the inbox (src/data/inbox.ts).
@@ -85,7 +87,7 @@ const typeCompare = createRoute({
 });
 const guide = createRoute({ getParentRoute: () => root, path: "/guide", component: Guide });
 
-const routeTree = root.addChildren([home, flights, flightNew, flight, flightEdit, spotting, sightingNew, session, sightingEdit, aircraft, aircraftOne, airport, stats, map, globeR, importR, issues, settings, sharedLinks, types, typeCompare, typeMaker, typeFamily, typeOne, guide]);
+const routeTree = root.addChildren([home, flights, flightNew, flight, flightEdit, spotting, sightingNew, session, sightingEdit, aircraft, aircraftOne, airports, airport, stats, map, globeR, importR, issues, settings, sharedLinks, types, typeCompare, typeMaker, typeFamily, typeOne, guide]);
 
 // Back returns to where the page was scrolled; a new page starts at the top.
 const router = createRouter({ routeTree, defaultPreload: false, scrollRestoration: true });
