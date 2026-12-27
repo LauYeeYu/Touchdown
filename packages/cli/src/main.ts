@@ -577,6 +577,12 @@ function printStats(store: Store, ref: RefIndex) {
   }
 }
 
+// A reader that stops early, as `| head` does, closes the pipe: a long list then ends there, as other commands do.
+process.stdout.on("error", (e: NodeJS.ErrnoException) => {
+  if (e.code === "EPIPE") process.exit(0);
+  throw e;
+});
+
 main(process.argv.slice(2)).catch((e: Error) => {
   console.error(e.message);
   process.exit(1);
