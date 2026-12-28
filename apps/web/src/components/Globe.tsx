@@ -15,7 +15,7 @@ import { AIRLINER_MARKER, gapTip, MARKER_DISC, pointOnTrack, sampleAt, sampleTip
 import { esc as escHtml, hideTip, showTip, whenTouchedOutside } from "./overlay.tsx";
 import { TrackLoading } from "../lib/trackLoading.tsx";
 import { reducedMotion } from "../lib/reducedMotion.ts";
-import { closeFrame, EDGE, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "../lib/globeZoom.ts";
+import { closeFrame, EDGE, flyPath, LAYOUT_MIN, mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within, type GlobeTurn } from "../lib/globeZoom.ts";
 import { eased } from "../lib/motion.ts";
 import { loadRunways, type PlacedRunway } from "../lib/runways.ts";
 import { airportPartsNear } from "../lib/airportMaps.ts";
@@ -195,23 +195,25 @@ interface Zooming {
 const SMOOTH = 0.09;
 
 /**
- * A move to a new view drawn over GLIDE_MS: a flight's globe going to frame its track once it comes, or an airport's
- * between its routes and its layout. With `about`, the place `at` moves on the screen from `from` to `to`, its offsets
- * in pixels from the stage's centre, upwards positive, while the scale changes, so a zoom of thousands of times keeps
- * the airport in view.
+ * A move to a new view drawn over `ms`: an airport's globe between its routes and its layout, or any globe flying to
+ * new routes (`path`, flyPath), such as another year's or a flight's track once it comes. With `about`, the place `at`
+ * moves on the screen from `from` to `to`, its offsets in pixels from the stage's centre, upwards positive, while the
+ * scale changes, so a zoom of thousands of times keeps the airport in view.
  */
 interface Glide {
-  from: { rot: [number, number]; scale: number };
-  to: { rot: [number, number]; scale: number };
+  from: GlobeTurn;
+  to: GlobeTurn;
   t: number;
   ms: number;
   about?: { at: LonLat; from: [number, number]; to: [number, number] } | null;
+  path?: (k: number) => GlobeTurn;
 }
 /** As long as a flat map takes to frame a track that comes (maps.tsx). */
 const GLIDE_MS = 450;
 /**
- * A glide between an airport's views takes this long for each STEP of its zoom, as long as the wheel's notch takes to
- * ease (SMOOTH), so the zoom of thousands of times from its routes to its gates runs at the wheel's pace, in about 2s.
+ * A glide between an airport's views, or a flight to new routes, takes this long for each STEP of its zoom (flyPath's
+ * `steps`), as long as the wheel's notch takes to ease (SMOOTH), so the zoom of thousands of times from an airport's
+ * routes to its gates runs at the wheel's pace, in about 2s.
  */
 const GLIDE_STEP_MS = 200;
 
@@ -447,6 +449,19 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     st.dirty = true;
   };
 
+  // Flies from `from` to the view fit() has just set, as the routes shown change (flyPath), unless the reader asks for
+  // less motion.
+  const flyFrom = (from: GlobeTurn) => {
+    const st = state.current;
+    if (reducedMotion()) return;
+    const to = { rot: [...st.rot] as [number, number], scale: st.scale };
+    const path = flyPath(from, to, st.width, st.height, within(st, 0));
+    st.glide = { from, to, t: performance.now(), ms: Math.max(GLIDE_MS, GLIDE_STEP_MS * path.steps), path: path.at };
+    st.rot = [...from.rot];
+    st.scale = from.scale;
+    st.dirty = true;
+  };
+
   useImperativeHandle(handle, () => ({
     zoomBy: (factor) => zoomAbout(state.current, factor),
     reset: () => fit(),
@@ -513,6 +528,10 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
       const path = geoPath(proj, ctx);
       const centre: LonLat = [-st.rot[0], -st.rot[1]];
       const zoom = st.scale / Math.max(1, st.fitScale);
+      // New routes taking the old ones' place: what was not there before fades in as what has gone fades out.
+      const sw = swap.current;
+      const swapped = sw ? 1 - Math.pow(1 - Math.min(1, (performance.now() - sw.at) / ARRIVE_MS), 3) : 1;
+      const fadeIn = (was: boolean) => (sw && !was ? swapped : 1);
       ctx.clearRect(0, 0, st.width, st.height);
 
       ctx.beginPath();
@@ -656,8 +675,9 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         }
         ctx.globalAlpha = 1;
       };
-      // Planned flights first, under the flown routes.
-      for (const f of [...fl].sort((a, b) => Number(!!b.planned) - Number(!!a.planned))) if (f.id !== hoverId) drawRoute(f, lineWidth, hoverId ? 0.22 : 0.85);
+      // The routes that have gone, fading out under the new ones. Then planned flights, under the flown routes.
+      if (sw) for (const f of sw.gone) drawRoute(f, lineWidth, (hoverId ? 0.22 : 0.85) * (1 - swapped));
+      for (const f of [...fl].sort((a, b) => Number(!!b.planned) - Number(!!a.planned))) if (f.id !== hoverId) drawRoute(f, lineWidth, (hoverId ? 0.22 : 0.85) * fadeIn(!!sw?.flights.has(f.id)));
       const hovered = hoverId ? fl.find((f) => f.id === hoverId) : undefined;
       if (hovered) drawRoute(hovered, lineWidth + 1.6, 1);
       // A gap under the pointer, over its own dots.
@@ -699,49 +719,59 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
         }
       }
 
-      // Spotting locations, sized by aircraft seen; far side hidden.
+      // Spotting locations, sized by aircraft seen against the most at one of them; far side hidden. Those that have
+      // gone keep the sizes they had.
       const maxAircraft = Math.max(1, ...sp.map((s) => s.aircraft));
-      for (const s of [...sp].sort((a, b) => b.aircraft - a.aircraft)) {
+      const dots = [...(sw?.goneSpots ?? []).map((s) => ({ s, most: sw!.mostAircraft, alpha: 1 - swapped })), ...sp.map((s) => ({ s, most: maxAircraft, alpha: fadeIn(!!sw?.spots.has(s.code)) }))];
+      for (const { s, most, alpha } of dots.sort((a, b) => b.s.aircraft / b.most - a.s.aircraft / a.most)) {
         if (lift === 0 || geoDistance(s.at, centre) > Math.PI / 2 - 0.02) continue;
         const xy = proj(s.at);
         if (!xy) continue;
-        const r = 4 + 9 * Math.sqrt(s.aircraft / maxAircraft);
+        const r = 4 + 9 * Math.sqrt(s.aircraft / most);
         ctx.beginPath();
         ctx.arc(xy[0], xy[1], r, 0, Math.PI * 2);
         ctx.fillStyle = c.spotted;
-        ctx.globalAlpha = (hoverId ? 0.35 : 1) * lift;
+        ctx.globalAlpha = (hoverId ? 0.35 : 1) * lift * alpha;
         ctx.fill();
-        ctx.globalAlpha = lift;
+        ctx.globalAlpha = lift * alpha;
         ctx.lineWidth = 2;
         ctx.strokeStyle = c.paper;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
 
-      // Airports flown through, with labels placed greedily without overlaps.
-      const airports = new Map<string, { at: LonLat; n: number }>();
-      for (const f of fl) {
-        for (const [code, at] of [[f.fromCode, f.from], [f.toCode, f.to]] as const) {
-          const a = airports.get(code) ?? { at, n: 0 };
-          a.n++;
-          airports.set(code, a);
+      // Airports flown through, with labels placed greedily without overlaps. Those of the routes that have gone fade
+      // out, and those new to the globe fade in.
+      const airports = new Map<string, { at: LonLat; n: number; alpha: number }>();
+      const addAirports = (flights: MapFlight[], places: MapSpot[], alpha: (code: string) => number) => {
+        const added = new Set<string>();
+        for (const f of flights) {
+          for (const [code, at] of [[f.fromCode, f.from], [f.toCode, f.to]] as const) {
+            if (airports.has(code) && !added.has(code)) continue;
+            const a = airports.get(code) ?? { at, n: 0, alpha: alpha(code) };
+            a.n++;
+            airports.set(code, a);
+            added.add(code);
+          }
         }
-      }
-      for (const s of sp) if (!airports.has(s.code)) airports.set(s.code, { at: s.at, n: 0 });
+        for (const s of places) if (!airports.has(s.code)) airports.set(s.code, { at: s.at, n: 0, alpha: alpha(s.code) });
+      };
+      addAirports(fl, sp, (code) => fadeIn(!!sw?.airports.has(code)));
+      if (sw) addAirports(sw.gone, sw.goneSpots, () => 1 - swapped);
       // What lies over the globe in its stage (the credit, the hint, the buttons): no label goes under it.
       const at = cv.getBoundingClientRect();
       const boxes: number[][] = [...(el.closest(".globe-stage")?.querySelectorAll(".globe-credit, .globe-hint, .globe-controls, .globe-expand, .globe-views") ?? [])]
         .map((o) => o.getBoundingClientRect())
         .filter((r) => r.width && r.height)
         .map((r) => [r.left - at.left, r.top - at.top, r.right - at.left, r.bottom - at.top]);
-      const labels: { code: string; x: number; y: number; n: number }[] = [];
+      const labels: { code: string; x: number; y: number; n: number; alpha: number }[] = [];
       for (const [code, a] of airports) {
         if (lift === 0 || geoDistance(a.at, centre) > Math.PI / 2 - 0.02) continue;
         const xy = proj(a.at);
         if (!xy) continue;
         const hoverAirport = st.hover?.kind === "airport" && st.hover.a.code === code;
         if (a.n) {
-          ctx.globalAlpha = lift;
+          ctx.globalAlpha = lift * a.alpha;
           ctx.beginPath();
           ctx.arc(xy[0], xy[1], hoverAirport ? 5.5 : 3.5, 0, Math.PI * 2);
           ctx.fillStyle = c.ink;
@@ -751,7 +781,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
-        labels.push({ code, x: xy[0], y: xy[1], n: a.n });
+        labels.push({ code, x: xy[0], y: xy[1], n: a.n, alpha: a.alpha });
         boxes.push([xy[0] - 5, xy[1] - 5, xy[0] + 5, xy[1] + 5]);
       }
       ctx.font = "600 11px 'Source Sans 3 Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
@@ -770,7 +800,7 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
           if (box[0]! < 2 || box[2]! > st.width - 2 || box[1]! < 2 || box[3]! > st.height - 2) continue;
           if (boxes.some((b) => box[0]! < b[2]! && box[2]! > b[0]! && box[1]! < b[3]! && box[3]! > b[1]!)) continue;
           boxes.push(box);
-          ctx.globalAlpha = lift;
+          ctx.globalAlpha = lift * l.alpha;
           ctx.textAlign = align;
           ctx.lineWidth = 3;
           ctx.strokeStyle = c.paper;
@@ -804,25 +834,36 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     };
 
     const loop = () => {
-      // Moving to a new view: the turn and the scale's logarithm eased together.
+      // Moving to a new view: along its path, or the turn and the scale's logarithm eased together.
       if (st.glide) {
         const g = st.glide;
         const k = eased(Math.min(1, (performance.now() - g.t) / g.ms));
-        const dl = ((((g.to.rot[0] - g.from.rot[0]) % 360) + 540) % 360) - 180;
-        const straight: [number, number] = [g.from.rot[0] + dl * k, g.from.rot[1] + (g.to.rot[1] - g.from.rot[1]) * k];
-        st.scale = g.from.scale * (g.to.scale / g.from.scale) ** k;
-        const a = g.about;
-        st.rot = a ? (turnFor(a.at, (a.from[0] + (a.to[0] - a.from[0]) * k) / st.scale, (a.from[1] + (a.to[1] - a.from[1]) * k) / st.scale, st.rot) ?? straight) : straight;
+        if (g.path) {
+          const v = g.path(k);
+          st.rot = v.rot;
+          st.scale = v.scale;
+        } else {
+          const dl = ((((g.to.rot[0] - g.from.rot[0]) % 360) + 540) % 360) - 180;
+          const straight: [number, number] = [g.from.rot[0] + dl * k, g.from.rot[1] + (g.to.rot[1] - g.from.rot[1]) * k];
+          st.scale = g.from.scale * (g.to.scale / g.from.scale) ** k;
+          const a = g.about;
+          st.rot = a ? (turnFor(a.at, (a.from[0] + (a.to[0] - a.from[0]) * k) / st.scale, (a.from[1] + (a.to[1] - a.from[1]) * k) / st.scale, st.rot) ?? straight) : straight;
+        }
         if (k >= 1) {
           st.rot = [...g.to.rot];
+          st.scale = g.to.scale;
           st.glide = null;
         }
         st.dirty = true;
       }
-      // Draw every frame while a track is arriving, until its fade is over.
+      // Draw every frame while a track is arriving, or new routes are taking the old ones' place, until the fade is over.
       if (arriving.current.size) {
         const now = performance.now();
         for (const [id, a] of arriving.current) if (now - a.at >= ARRIVE_MS) arriving.current.delete(id);
+        st.dirty = true;
+      }
+      if (swap.current) {
+        if (performance.now() - swap.current.at >= ARRIVE_MS) swap.current = null;
         st.dirty = true;
       }
       // A zoom under way: the spring's exact step, on the scale's logarithm, over the time since the last frame.
@@ -875,6 +916,10 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
   // (maps.tsx, ARRIVE_MS). Tracks arriving is new data too: the globe draws again.
   const seen = useRef(new Map<string, { track: boolean; line: LonLat[][] }>());
   const arriving = useRef(new Map<string, { at: number; was: LonLat[][] }>());
+  // New routes taking the place of those the globe showed, as it flies to them: the routes and spotting places that have
+  // gone, drawn fading out (with the most aircraft one of those places had, for their sizes), and the flights, places
+  // and airport codes shown before, so only what is new fades in.
+  const swap = useRef<{ at: number; gone: MapFlight[]; goneSpots: MapSpot[]; mostAircraft: number; flights: Set<string>; spots: Set<string>; airports: Set<string> } | null>(null);
   useEffect(() => {
     const now = performance.now();
     const still = reducedMotion();
@@ -891,29 +936,48 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     state.current.dirty = true;
   }, [loading]);
 
-  // New data: redraw; refit when the set of marks changes.
-  const key = flights.map((f) => f.id).join(",") + "|" + spots.map((s) => s.code).join(",") + "|" + frame.length + " " + (frame[0]?.join(" ") ?? "");
+  // New data: redraw; refit when the set of marks changes. The globe flies to the new routes and places, as Statistics'
+  // does for another year, the old ones fading out as the new ones fade in (docs/31, "Globe"), from an empty globe or
+  // to one too, such as a year still to come. A new airport's layout is a new airport's page, framed at once.
+  const frameKey = frame.length + " " + (frame[0]?.join(" ") ?? "");
+  const key = flights.map((f) => f.id).join(",") + "|" + spots.map((s) => s.code).join(",") + "|" + frameKey;
+  const shown = useRef<{ flights: MapFlight[]; spots: MapSpot[]; frameKey: string } | null>(null);
   useEffect(() => {
-    if (state.current.width) fit();
+    const st = state.current;
+    const was = shown.current;
+    shown.current = { flights, spots, frameKey };
+    if (!st.width) return;
+    const from = { rot: [...st.rot] as [number, number], scale: st.scale };
+    fit();
+    if (!was || was.frameKey !== frameKey || reducedMotion()) return;
+    flyFrom(from);
+    const ids = new Set(flights.map((f) => f.id));
+    const codes = new Set(spots.map((s) => s.code));
+    swap.current = {
+      at: performance.now(),
+      gone: was.flights.filter((f) => !ids.has(f.id)),
+      goneSpots: was.spots.filter((s) => !codes.has(s.code)),
+      mostAircraft: Math.max(1, ...was.spots.map((s) => s.aircraft)),
+      flights: new Set(was.flights.map((f) => f.id)),
+      spots: new Set(was.spots.map((s) => s.code)),
+      airports: new Set([...was.flights.flatMap((f) => [f.fromCode, f.toCode]), ...was.spots.map((s) => s.code)]),
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   // A flight's own globe, framed before its track came, moves to frame the track as it comes, as a flat map does,
-  // unless the reader has moved it since.
+  // unless the reader has moved it since. Still flying to the flight (another flight's page), it flies on to the track.
   const tracked = flights.map((f) => (f.track ? "t" : "-")).join("");
   const wasTracked = useRef(tracked);
   useEffect(() => {
     if (wasTracked.current === tracked) return;
     wasTracked.current = tracked;
     const st = state.current;
-    const home = st.rot[0] === st.homeView.rot[0] && st.rot[1] === st.homeView.rot[1] && st.scale === st.homeView.scale;
+    const home = sameView(st, st.homeView) || (!!st.glide && sameView(st.glide.to, st.homeView));
     if (!closeUp || !st.width || !home || st.zoom || st.inertia) return;
     const from = { rot: [...st.rot] as [number, number], scale: st.scale };
     fit();
-    if (reducedMotion()) return;
-    st.glide = { from, to: { rot: [...st.rot] as [number, number], scale: st.scale }, t: performance.now(), ms: GLIDE_MS };
-    st.rot = [...from.rot];
-    st.scale = from.scale;
+    flyFrom(from);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tracked]);
 
