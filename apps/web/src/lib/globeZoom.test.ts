@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { geoOrthographic } from "d3-geo";
-import { CLOSE_INSET, CLOSE_MIN, closeFrame, mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "./globeZoom.ts";
+import { geoDistance, geoOrthographic } from "d3-geo";
+import { CLOSE_INSET, CLOSE_MIN, closeFrame, flyPath, mapAlpha, METRE_A_PIXEL, NEAREST, PINCH, STEP, turnFor, wheelZoom, within } from "./globeZoom.ts";
 
 describe("turnFor", () => {
   const at = (rot: [number, number], p: [number, number]) => geoOrthographic().rotate([rot[0], rot[1], 0]).scale(1).translate([0, 0])(p)!;
@@ -126,5 +126,54 @@ describe("closeFrame", () => {
 
   it("frames one place alone at the least extent", () => {
     expect(closeFrame([[-71, 42]], 800, 400, [-71, 42]).scale).toBeCloseTo((200 - CLOSE_INSET.y) / CLOSE_MIN, 6);
+  });
+});
+
+describe("flyPath", () => {
+  const centre = (v: { rot: [number, number] }): [number, number] => [-v.rot[0], -v.rot[1]];
+  const scales = (path: ReturnType<typeof flyPath>) => Array.from({ length: 101 }, (_, i) => path.at(i / 100).scale);
+
+  it("starts at the view it flies from and ends at the one it flies to", () => {
+    const from = { rot: [-2, -51] as [number, number], scale: 900 };
+    const to = { rot: [-116, -40] as [number, number], scale: 420 };
+    const path = flyPath(from, to, 1000, 600, 180);
+    for (const [k, v] of [[0, from], [1, to]] as const) {
+      const at = path.at(k);
+      expect(geoDistance(centre(at), centre(v))).toBeLessThan(1e-9);
+      expect(at.scale / v.scale).toBeCloseTo(1, 9);
+    }
+  });
+
+  it("takes as many steps as a zoom alone has", () => {
+    const path = flyPath({ rot: [10, -20], scale: 300 }, { rot: [10, -20], scale: 300 * 2 ** 10 }, 800, 500, 150);
+    expect(path.steps).toBeCloseTo(10, 9);
+    expect(path.at(0.5).scale).toBeGreaterThan(300);
+  });
+
+  it("pulls back to cross the globe and comes in again, but no farther than the least scale", () => {
+    const from = { rot: [-2, -51] as [number, number], scale: 2400 };
+    const to = { rot: [-139, -35] as [number, number], scale: 2400 };
+    const path = flyPath(from, to, 1000, 600, 180);
+    const all = scales(path);
+    expect(Math.min(...all)).toBeLessThan(2400 / 3);
+    expect(Math.min(...all)).toBeGreaterThanOrEqual(180);
+    // Out to the farthest point, then in again.
+    const far = all.indexOf(Math.min(...all));
+    for (let i = 1; i <= far; i++) expect(all[i]!).toBeLessThanOrEqual(all[i - 1]! + 1e-9);
+    for (let i = far + 1; i < all.length; i++) expect(all[i]!).toBeGreaterThanOrEqual(all[i - 1]! - 1e-9);
+    // Along the great circle, always on towards the end.
+    const left = Array.from({ length: 101 }, (_, i) => geoDistance(centre(path.at(i / 100)), centre(to)));
+    for (let i = 1; i < left.length; i++) expect(left[i]!).toBeLessThanOrEqual(left[i - 1]! + 1e-9);
+  });
+
+  it("stops pulling back at the least scale", () => {
+    const path = flyPath({ rot: [0, -10], scale: 300 }, { rot: [-150, 10], scale: 300 }, 1000, 600, 280);
+    expect(Math.min(...scales(path))).toBe(280);
+  });
+
+  it("keeps the turn's longitude near the one it starts from", () => {
+    const path = flyPath({ rot: [358, -10], scale: 400 }, { rot: [-10, -10], scale: 400 }, 800, 500, 150);
+    expect(Math.abs(path.at(0).rot[0] - 358)).toBeLessThan(1e-6);
+    expect(Math.abs(path.at(0.5).rot[0] - path.at(0.49).rot[0])).toBeLessThan(5);
   });
 });

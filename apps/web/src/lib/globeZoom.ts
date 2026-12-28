@@ -1,7 +1,7 @@
 // The globe's zoom (components/Globe.tsx), as Google Maps and Flightradar24 zoom their maps: about the place under the
 // pointer, which stays under it, a wheel's notch twice as near and eased, a pinch as far as the fingers spread.
 
-import { geoOrthographic } from "d3-geo";
+import { geoDistance, geoInterpolate, geoOrthographic } from "d3-geo";
 
 type LonLat = [number, number];
 const RAD = Math.PI / 180;
@@ -77,6 +77,57 @@ export function within(st: { fitScale: number; width: number; height: number; de
  */
 export function mapAlpha(zoom: number): number {
   return zoom <= NEAREST ? 1 : Math.max(0, 1 - Math.log(zoom / NEAREST) / Math.log(STEP * STEP));
+}
+
+/** A globe's view: its turn (d3's rotate, without roll) and its scale. */
+export interface GlobeTurn {
+  rot: [number, number];
+  scale: number;
+}
+
+/** How far van Wijk and Nuij's path pulls back for a given move: √2, the value their viewers found best, as d3-zoom has it. */
+const RHO = Math.SQRT2;
+
+/**
+ * The path a globe flies from one view to another when what it shows changes, such as Statistics' year: it pulls back
+ * as far as the distance needs, turns along the great circle between the two centres and comes in again, as a map app
+ * flies between places. This is van Wijk and Nuij's smooth zoom and pan ("Smooth and efficient zooming and panning",
+ * 2003), which d3-zoom also uses, with a view's width taken as the stage's longer side in radians at the globe's
+ * centre. `at(k)` gives the view k of the way along, never farther out than the scale `least`. `steps` is the path's
+ * length in STEPs of zoom: a zoom alone is as long as its steps, and a turn by the view's width at one scale about two
+ * and a half.
+ */
+export function flyPath(from: GlobeTurn, to: GlobeTurn, width: number, height: number, least: number): { at: (k: number) => GlobeTurn; steps: number } {
+  const side = Math.max(width, height);
+  const c0: LonLat = [-from.rot[0], -from.rot[1]];
+  const c1: LonLat = [-to.rot[0], -to.rot[1]];
+  const d = geoDistance(c0, c1);
+  const [w0, w1] = [side / from.scale, side / to.scale];
+  const along = geoInterpolate(c0, c1);
+  const view = (f: number, w: number): GlobeTurn => {
+    const c = along(f);
+    // The turn nearest the one it flies from, so the longitude does not leap by a whole turn on the way.
+    const lambda = -c[0] + 360 * Math.round((from.rot[0] + c[0]) / 360);
+    return { rot: [lambda, -c[1]], scale: Math.max(least, side / w) };
+  };
+  const perStep = RHO / Math.log(STEP);
+  if (d < 1e-9) {
+    const s = Math.log(w1 / w0) / RHO;
+    return { steps: Math.abs(s) * perStep, at: (k) => view(0, w0 * Math.exp(RHO * k * s)) };
+  }
+  const r2 = RHO * RHO;
+  const b0 = (w1 * w1 - w0 * w0 + r2 * r2 * d * d) / (2 * w0 * r2 * d);
+  const b1 = (w1 * w1 - w0 * w0 - r2 * r2 * d * d) / (2 * w1 * r2 * d);
+  // ln(√(b² + 1) − b), which is −asinh(b) without the loss of precision far out.
+  const [q0, q1] = [-Math.asinh(b0), -Math.asinh(b1)];
+  const s = (q1 - q0) / RHO;
+  return {
+    steps: s * perStep,
+    at: (k) => {
+      const q = RHO * k * s + q0;
+      return view((w0 / (r2 * d)) * (Math.cosh(q0) * Math.tanh(q) - Math.sinh(q0)), (w0 * Math.cosh(q0)) / Math.cosh(q));
+    },
+  };
 }
 
 /**
