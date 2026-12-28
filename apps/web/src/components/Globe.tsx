@@ -948,9 +948,20 @@ export const Globe = forwardRef<GlobeHandle, Props>(function Globe({ flights, sp
     shown.current = { flights, spots, frameKey };
     if (!st.width) return;
     const from = { rot: [...st.rot] as [number, number], scale: st.scale };
+    // An airport's globe the reader put on its layout, or gliding to it, stays there as the period changes, its routes
+    // changing round it. One that opened on it, having no flights in the period and no buttons, opens on the routes.
+    const keepLayout = !!was && was.frameKey === frameKey && was.flights.length > 0 && st.named === "layout";
     fit();
-    if (!was || was.frameKey !== frameKey || reducedMotion()) return;
-    flyFrom(from);
+    if (!was || was.frameKey !== frameKey) return;
+    const layout = keepLayout ? viewOf("layout") : null;
+    if (layout) {
+      st.rot = [...from.rot];
+      st.scale = from.scale;
+      if (sameView(st, layout)) st.dirty = true;
+      else glideTo(layout);
+      name("layout");
+    } else flyFrom(from);
+    if (reducedMotion()) return;
     const ids = new Set(flights.map((f) => f.id));
     const codes = new Set(spots.map((s) => s.code));
     swap.current = {
