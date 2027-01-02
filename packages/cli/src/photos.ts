@@ -92,8 +92,6 @@ const keptOf = (readings: Record<string, KeptReading>, checker: string, name: st
   const two = readings[`2:${checker}:${name}`];
   return two && !two.aircraft ? two : undefined;
 };
-/** Whether the agent read the photo before, with any prompt: read again now, it is said so. */
-const readBefore = (readings: Record<string, KeptReading>, checker: string, name: string) => ["2", "3", READING].some((v) => readings[`${v}:${checker}:${name}`]);
 /**
  * What the agent read of a photo, while it holds. One made with the records of another day than the photo's day at its
  * place (a camera on another time zone, found since) is read again, a photo left out aside: no record decides that.
@@ -351,7 +349,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   const batches = batchesOf(toRead);
   if (agent && batches.length) {
     console.log(t("cliWrite.photos.calls", { count: toRead.length, calls: batches.length, agent: agent.name }));
-    const reread = toRead.filter((f) => readBefore(readings, agent!.checker, f.name)).length;
+    const reread = toRead.filter((f) => keptOf(readings, agent!.checker, f.name)).length;
     if (reread) console.log(dim(`  ${t("cliWrite.photos.readAgain", { count: reread })}`));
     if (!o.yes && !(await confirm(t("cliWrite.photos.goAhead")))) return;
   }
