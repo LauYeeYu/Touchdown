@@ -138,7 +138,7 @@ Decided, built. Each photo says what it shows, so a record's or an aircraft's ph
 | Window view | Seen from a window of the aircraft: the wing, an engine, the ground or the clouds. |
 | Detail | A part seen from outside, up close: an engine, the landing gear, the tail, a door, a placard. |
 
-- **One kind for a photo.** A photo of several aircraft is one row for each of their records, and every row has its kind, so a change of kind changes them all (core `setPhotoKind`).
+- **One kind for a photo.** A photo of several aircraft is one row for each of their records, and every row has its kind, so a change of kind changes them all (core `setPhotoKind`). The viewer's "Kind of photo" changes it, and `touchdown photos kind KIND PHOTO…` writes the same as `photoKind` changes to the inbox, for a review ([34](34-command-line.md)).
 - **Pictures.** Only a photo of the outside is shown as an aircraft's or a record's picture ([The aircraft's photo](#the-aircrafts-photo)). A photo chosen as a picture and later given another kind is passed over, and its choice is kept, as when it is taken off the aircraft's records.
 - **Missing photos.** A sighting with photos of other kinds alone is still without a photo ([Missing photos](#missing-photos)): a cockpit seen at a museum does not stand in for the photo of the aircraft.
 

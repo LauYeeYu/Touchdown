@@ -10,7 +10,8 @@ import { phasesOf } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { applyChange, changeStatus, copyStore, currentFindings, factsAircraftId, type ChangeStatus, type InboxChange } from "../import/changes.ts";
 import { airframeFactsEffect } from "../identity/facts.ts";
-import { aircraftPicture, photoRecords, photosOf, pictureFor, type Photo, type PictureOwner } from "../photos/index.ts";
+import { aircraftPicture, photoKind, photoRecords, photosOf, pictureFor, type Photo, type PictureOwner } from "../photos/index.ts";
+import { photoKindName } from "./photos.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { RefIndex } from "../ref/index.ts";
 import { RULES, type Finding } from "../rules/types.ts";
@@ -243,6 +244,7 @@ const ACTION: Record<InboxChange["op"], MessageKey> = {
   photoRemove: "changes.action.photoRemove",
   photoFirst: "changes.action.photoFirst",
   photoTime: "changes.action.photoTime",
+  photoKind: "changes.action.photoKind",
   picture: "changes.action.picture",
 };
 
@@ -376,11 +378,12 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
           p.title = c.table === "airframes" ? aircraftTitle(shown, ref, c.id) : recordTitle(shown, ref, "flights", c.id, o.codes);
           photoBefore = pictureLabel(shown, c.table, c.id);
           break;
-        case "photoTime": {
+        case "photoTime":
+        case "photoKind": {
           // The photo by its export's name, and the record it goes with first.
           const first = photoRecords(shown, c.file)[0];
           p.title = first ? `${photoSource(shown, c.file)} · ${recordTitle(shown, ref, first.ownerTable, first.ownerId, o.codes)}` : c.file;
-          photoBefore = first?.takenAt ?? "";
+          photoBefore = c.op === "photoTime" ? (first?.takenAt ?? "") : first ? photoKindName(photoKind(first)) : "";
           break;
         }
         case "airframe":
@@ -485,6 +488,7 @@ export function planChanges(store: Store, ref: RefIndex, changes: InboxChange[],
       }
       if (active && c.op === "photoFirst") p.lines = [{ field: "first", label: t("changes.field.firstPhoto"), before: photoBefore, after: firstPhoto(shown, c.table, c.id), private: false }];
       if (active && c.op === "picture") p.lines = [{ field: "picture", label: t("changes.field.picture"), before: photoBefore, after: pictureLabel(shown, c.table, c.id), private: false }];
+      if (active && c.op === "photoKind") p.lines = [{ field: "kind", label: t("changes.field.photoKind"), before: photoBefore, after: photoKindName(c.kind), private: false }];
       if (active && c.op === "photoTime") p.lines = [{ field: "taken", label: t("changes.field.photoTime"), before: photoBefore ? dateTimeYearLabel(photoBefore) : "", after: dateTimeYearLabel(c.takenAt), private: false }];
       if (active && c.op === "delete" && before) p.lines = lines(c.table === "flights" ? FLIGHT_SHOW.slice(0, 5) : SIGHTING_SHOW.slice(0, 5), before, ctx(shown), null, ctx(shown)).map((l) => ({ ...l, after: "" }));
       planned.push(p);

@@ -370,6 +370,7 @@ export interface MessageArgs {
   "changes.action.photoRemove": {};
   "changes.action.photoFirst": {};
   "changes.action.photoTime": {};
+  "changes.action.photoKind": {};
   "changes.action.picture": {};
   "changes.field.picture": {};
   "changes.picture.aircraftOwn": { photo: "text" };
@@ -397,6 +398,7 @@ export interface MessageArgs {
   "changes.field.photoAircraft": {};
   "changes.field.firstPhoto": {};
   "changes.field.photoTime": {};
+  "changes.field.photoKind": {};
   "changes.private.recorded": {};
   "changes.private.added": {};
   "changes.private.changed": {};
@@ -501,6 +503,7 @@ export interface MessageArgs {
   "cli.help.photosChange": { after: "text"; options: "text" };
   "cli.help.photosShow": { options: "text" };
   "cli.help.photosTimes": { after: "text"; options: "text" };
+  "cli.help.photosKind": { after: "text"; kinds: "text"; options: "text" };
   "cli.help.photosUnused": { days: "text"; kept: "text" };
   "cli.count.photos": { count: "number" };
   "cliRead.help.usage": { synopsis: "text" };
@@ -1510,6 +1513,8 @@ export interface MessageArgs {
   "cliWrite.photoCmd.giveRef": {};
   "cliWrite.photoCmd.yearFlag": {};
   "cliWrite.photoCmd.allOnly": {};
+  "cliWrite.photoCmd.kindSame": { count: "number" };
+  "cliWrite.photoCmd.kindWord": { kind: "text"; kinds: "text" };
   "cliWrite.photoCmd.title": { count: "number"; subject: "text" };
   "cliWrite.photoCmd.allTitle": { count: "number"; filtered: "choice"; total: "text" };
   "cliWrite.photoCmd.none": {};
@@ -2589,6 +2594,7 @@ export interface MessageArgs {
   "importer.status.pictureNotOf": {};
   "importer.status.pictureSame": {};
   "importer.status.photoTimeSame": {};
+  "importer.status.photoKindSame": {};
   "importer.apply.undoLeft": { count: "number" };
   "importer.apply.merged": {};
   "issues.title": {};

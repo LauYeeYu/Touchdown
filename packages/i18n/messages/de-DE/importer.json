@@ -186,6 +186,7 @@
   "status.pictureNotOf": "Das Foto gehört nicht mehr zu den Fotos dieses Flugzeugs.",
   "status.pictureSame": "Es ist schon das angezeigte Foto.",
   "status.photoTimeSame": "Das Foto hat diese Zeit schon.",
+  "status.photoKindSame": "Das Foto ist schon von dieser Art.",
   "apply.undoLeft": "{count, plural, one {{count} Eintrag, der nach diesem Import geändert wurde, blieb unverändert} other {{count} Einträge, die nach diesem Import geändert wurden, blieben unverändert}}, und der Import lässt sich weiterhin rückgängig machen.",
   "apply.merged": "Das Flugzeug hat die Seriennummer eines anderen Flugzeugs in deinem Logbuch, daher wurden beide zusammengeführt."
 }

@@ -46,7 +46,7 @@ class Exit extends Error {
     super(`exit ${code}`);
   }
 }
-async function run(command: "list" | "picture" | "unused", args: string[]) {
+async function run(command: "list" | "picture" | "kind" | "unused", args: string[]) {
   const out: string[] = [];
   vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
   vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
@@ -87,6 +87,14 @@ describe("the photo an aircraft or a flight shows, from the command line", () =>
     expect(await changesIn(flight.json().written.file)).toEqual([{ op: "picture", table: "flights", id: expect.any(String), file: older }]);
     // Nothing to go back to: the flight shows its aircraft's photo already.
     expect((await run("picture", ["--clear", "XY101@2025-03-20", "--json"])).json()).toMatchObject({ ok: true });
+  });
+
+  it("writes what photos show as changes for a review, leaving out one of that kind already", async () => {
+    const r = await run("kind", ["cockpit", "OLDER.jpg", "NEWER.jpg", "--json"]);
+    expect(r.code).toBe(0);
+    expect(await changesIn(r.json().written.file)).toEqual([{ op: "photoKind", file: older, kind: "cockpit" }, { op: "photoKind", file: newer, kind: "cockpit" }]);
+    expect((await run("kind", ["outside", "OLDER.jpg", "--json"])).json()).toMatchObject({ ok: true, changes: 0 });
+    expect((await run("kind", ["hangar", "OLDER.jpg"])).text).toContain("hangar is not a kind of photo. The kinds are outside, cockpit, cabin, window, detail.");
   });
 
   it("refuses a photo of another aircraft", async () => {

@@ -25,7 +25,7 @@ import { phasesOf, setPhases } from "../phases.ts";
 import { withPrivate } from "../private.ts";
 import { undoImport } from "./pipeline.ts";
 import { attachTrack, MAX_TRACK_POINTS, removeTrack, storedTrackPoints, trackDistanceKm, type TrackFile, type TrackPointInput } from "../tracks.ts";
-import { addPhotoTo, makeFirstPhoto, photoRecords, photosOf, pictureChoices, removePhotoFrom, setPicture, type PictureOwner } from "../photos/index.ts";
+import { addPhotoTo, makeFirstPhoto, photoKind, photoRecords, photosOf, pictureChoices, readPhotoKind, removePhotoFrom, setPhotoKind, setPicture, type PhotoKind, type PictureOwner } from "../photos/index.ts";
 import { PHOTO_NAME_RE } from "../photos/names.ts";
 
 export type RecordTable = "flights" | "sightings";
@@ -70,6 +70,8 @@ export type InboxChange =
   | { op: "photoFirst"; file: string; table: RecordTable; id: string }
   /** A photo's time, on every row of it: the same instant at the place it was taken (`touchdown photos times`). */
   | { op: "photoTime"; file: string; takenAt: string }
+  /** What a photo shows, on every row of it (docs/25, "Kinds of photo"). */
+  | { op: "photoKind"; file: string; kind: PhotoKind }
   /**
    * The photo chosen as an aircraft's picture, or shown for a flight in place of its aircraft's (docs/25, "The
    * aircraft's photo"); null goes back to the newest, or for a flight to its aircraft's.
@@ -111,7 +113,7 @@ export function factsAircraftId(store: Store, c: Extract<InboxChange, { op: "fac
 }
 
 export type ChangeOp = InboxChange["op"];
-export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "again", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime", "picture"];
+export const CHANGE_OPS: readonly ChangeOp[] = ["edit", "delete", "again", "airframe", "merge", "accept", "reopen", "fix", "undo", "family", "settings", "view", "removeView", "facts", "track", "removeTrack", "photoAdd", "photoRemove", "photoFirst", "photoTime", "photoKind", "picture"];
 
 const MEASURES = ["records", "aircraft", "distance", "time"] as const;
 
@@ -289,6 +291,10 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
       case "photoTime":
         if (keys(["file", "takenAt"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
         if (typeof c.takenAt !== "string" || !isValidDateTime(c.takenAt)) return bad(t("importer.changes.malformed"));
+        break;
+      case "photoKind":
+        if (keys(["file", "kind"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
+        if (!readPhotoKind(c.kind)) return bad(t("importer.changes.malformed"));
         break;
       case "picture":
         if (keys(["table", "id", "file"]).length || !(c.file === null || (typeof c.file === "string" && PHOTO_NAME_RE.test(c.file)))) return bad(t("importer.changes.photo"));
@@ -769,6 +775,11 @@ export function changeStatus(store: Store, ref: RefIndex, c: InboxChange, findin
       if (!rows.length) return { status: "missing", note: t("importer.status.photoGone") };
       return rows.every((r) => r.takenAt === c.takenAt) ? done(t("importer.status.photoTimeSame")) : ok;
     }
+    case "photoKind": {
+      const rows = photoRecords(store, c.file);
+      if (!rows.length) return { status: "missing", note: t("importer.status.photoGone") };
+      return rows.every((r) => photoKind(r) === c.kind) ? done(t("importer.status.photoKindSame")) : ok;
+    }
     case "picture": {
       const row = store.get(c.table, c.id);
       if (!row) return { status: "missing", note: c.table === "airframes" ? t("importer.status.aircraftGone") : t("importer.status.flightGone") };
@@ -877,6 +888,9 @@ export function applyChange(store: Store, ref: RefIndex, c: InboxChange, finding
       return null;
     case "photoTime":
       for (const r of photoRecords(store, c.file)) if (r.takenAt !== c.takenAt) store.update("photos", r.id, { takenAt: c.takenAt });
+      return null;
+    case "photoKind":
+      setPhotoKind(store, c.file, c.kind);
       return null;
     case "picture":
       setPicture(store, c.table, c.id, c.file);

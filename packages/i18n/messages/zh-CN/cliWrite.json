@@ -644,6 +644,8 @@
   "photoCmd.giveRef": "请指定一个航班、拍摄记录或飞机。",
   "photoCmd.yearFlag": "--year后面要给出年份，例如--year 2026。",
   "photoCmd.allOnly": "--year和--search列出所有照片，所以不能再指定记录。",
+  "photoCmd.kindSame": "{count, plural, other {照片}}已经是这一类型，无需更改。",
+  "photoCmd.kindWord": "{kind}不是照片类型。照片类型有{kinds}。",
   "photoCmd.title": "{subject}：{count, plural, =0 {没有照片} other {#张照片}}",
   "photoCmd.allTitle": "你的照片：{count, plural, =0 {没有} other {#张}}{filtered, select, yes {，共{total}张} other {}}",
   "photoCmd.none": "可以用 ./touchdown photos DIR添加照片，或在网页版的记录页面上添加。",

@@ -20,7 +20,7 @@ import { chosenStorage, readLog, type OpenedStorage } from "./storage.ts";
 import { EXIT, fail, findAircraft, notFound, openOrFail, plain, printJson, readFrom, readOptions, table, type Found, type OpenedLog } from "./read.ts";
 import { bold, dim, green } from "./term.ts";
 
-export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "picture", "times", "unused"] as const;
+export const PHOTO_COMMANDS = ["list", "show", "save", "link", "unlink", "first", "picture", "kind", "times", "unused"] as const;
 export type PhotoCommand = (typeof PHOTO_COMMANDS)[number];
 
 const help = (command: PhotoCommand) =>
@@ -34,6 +34,8 @@ const help = (command: PhotoCommand) =>
           ? t("cli.help.photosTimes", { options: changeOptions(15), after: changesAfter() })
           : command === "unused"
             ? t("cli.help.photosUnused", { days: UNUSED_AFTER_DAYS, kept: REMOVED_KEPT_DAYS })
+            : command === "kind"
+              ? t("cli.help.photosKind", { options: changeOptions(15), after: changesAfter(), kinds: PHOTO_KINDS.join(", ") })
             : t("cli.help.photosChange", { options: changeOptions(15), after: changesAfter() });
 
 /** Where `photos save` puts photos unless told. */
@@ -96,6 +98,7 @@ export async function photoCommand(command: PhotoCommand, args: string[]): Promi
   if (command === "times") return photoTimes(args);
   if (command === "picture") return choosePicture(args);
   if (command === "unused") return unusedPhotoFiles(args);
+  if (command === "kind") return photoKindChange(args);
   return changePhotos(command, args);
 }
 
@@ -371,6 +374,32 @@ async function choosePicture(args: string[]) {
   return writeChanges(log, "photo", [{ op: "picture", table: target.table, id: target.id, file: photo?.file ?? null }], c);
 }
 
+/**
+ * `photos kind KIND PHOTO…`: what each photo shows (docs/25, "Kinds of photo"), as the viewer's "Kind of photo" says it,
+ * on every record it goes with. Written to the inbox as changes for a review; a photo of that kind already is left out.
+ */
+async function photoKindChange(args: string[]) {
+  const c = parse(args, help("kind"));
+  const [kindText, ...named] = c.positional;
+  const kind = readPhotoKind(kindText);
+  if (!kindText || !named.length) return fail(c.json, help("kind"));
+  if (!kind) return fail(c.json, t("cliWrite.photoCmd.kindWord", { kind: kindText, kinds: PHOTO_KINDS.join(", ") }));
+  const log = await openOrFail(c.json, c.log);
+  const files: string[] = [];
+  for (const text of named) {
+    const f = findPhoto(log, text);
+    if (!("row" in f)) return notFound(c.json, f);
+    if (!files.includes(f.row.file)) files.push(f.row.file);
+  }
+  const changes: InboxChange[] = files.filter((file) => photoRecords(log.store, file).some((r) => photoKind(r) !== kind)).map((file) => ({ op: "photoKind", file, kind }));
+  if (!changes.length) {
+    if (c.json) printJson({ ok: true, changes: 0, note: t("cliWrite.photoCmd.kindSame", { count: files.length }) });
+    else console.log(t("cliWrite.photoCmd.kindSame", { count: files.length }));
+    process.exit(EXIT.ok);
+  }
+  return writeChanges(log, "photo", changes, c);
+}
+
 /** `photos show PHOTO`: a photo's details as the viewer shows them, its metadata read from the export in the storage. */
 async function showPhoto(args: string[]) {
   const c = parse(args, help("show"));
@@ -385,7 +414,7 @@ async function showPhoto(args: string[]) {
   const aircraft = photoAircraftDetails(log.store, log.ref, row.file, log.codes);
   const details = photoCameraDetails(facts, { takenAt: row.takenAt, width: row.width, height: row.height, source: row.source }, data?.length ?? null);
   if (c.json) {
-    printJson({ file: row.file, source: row.source, takenAt: row.takenAt, width: row.width, height: row.height, bytes: data?.length ?? null, aircraft: aircraft.map((a) => ({ table: a.table, id: a.id, registration: a.registration, about: a.about, details: a.lines })), facts, details, inStorage: !!data });
+    printJson({ file: row.file, source: row.source, takenAt: row.takenAt, kind: photoKind(row), width: row.width, height: row.height, bytes: data?.length ?? null, aircraft: aircraft.map((a) => ({ table: a.table, id: a.id, registration: a.registration, about: a.about, details: a.lines })), facts, details, inStorage: !!data });
     process.exit(EXIT.ok);
   }
   for (const a of aircraft) {
@@ -393,6 +422,7 @@ async function showPhoto(args: string[]) {
     for (const l of a.lines) console.log(`  ${dim(l.label.padEnd(14))}${plain(l.value)}`);
   }
   console.log("");
+  console.log(`${dim(t("ui.photos.kind").padEnd(16))}${photoKindName(photoKind(row))}`);
   for (const l of details) console.log(`${dim(l.label.padEnd(16))}${plain(l.value)}`);
   if (log.storage && !data) console.log(dim(`\n${t("cliWrite.photoCmd.notInStorage", { photo: found.row.source })}`));
   process.exit(EXIT.ok);

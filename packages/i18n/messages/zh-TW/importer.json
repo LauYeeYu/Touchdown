@@ -186,6 +186,7 @@
   "status.pictureNotOf": "這張照片已不在這架飛機的照片中。",
   "status.pictureSame": "它已經是顯示的照片。",
   "status.photoTimeSame": "照片已經是這個時間。",
+  "status.photoKindSame": "照片已經是這一類型。",
   "apply.undoLeft": "{count, plural, other {在那次匯入後變更過的{count}筆紀錄維持原狀}}，那次匯入仍可復原。",
   "apply.merged": "序號與日誌中另一架飛機相同，因此兩者已合併。"
 }

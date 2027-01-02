@@ -186,6 +186,7 @@
   "status.pictureNotOf": "The photo is no longer one of this aircraft's photos.",
   "status.pictureSame": "It is the photo shown already.",
   "status.photoTimeSame": "The photo has this time already.",
+  "status.photoKindSame": "The photo is of that kind already.",
   "apply.undoLeft": "{count, plural, one {{count} record changed after that import was left as it is} other {{count} records changed after that import were left as they are}}, and the import stays to undo.",
   "apply.merged": "It has the serial number of another aircraft in your log, so the two were merged."
 }
