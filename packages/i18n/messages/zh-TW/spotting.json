@@ -72,7 +72,7 @@
   "sighting.titleEdit": "編輯拍攝紀錄",
   "sighting.titleAdd": "新增拍攝紀錄",
   "sighting.lead": "一筆拍攝紀錄代表某天在某地拍到的一架飛機。要一次記錄多架飛機，可以<link>記錄拍攝場次</link>。",
-  "sighting.known.aircraft": "<b>{type}</b>{withAirline, select, yes {，{airline}} other {}}。",
+  "sighting.known.aircraft": "{type}{withAirline, select, yes {，{airline}} other {}}。",
   "sighting.known.noType": "未記錄機型",
   "sighting.known.seen": "之前拍到過{count, plural, other {{count}次}}，最近一次是\u2060{date}。",
   "sighting.known.unknownDate": "未知日期",

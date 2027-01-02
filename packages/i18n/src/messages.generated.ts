@@ -3444,7 +3444,7 @@ export interface MessageArgs {
   "spotting.sighting.titleEdit": {};
   "spotting.sighting.titleAdd": {};
   "spotting.sighting.lead": { "<link>": "tag" };
-  "spotting.sighting.known.aircraft": { "<b>": "tag"; airline: "text"; type: "text"; withAirline: "choice" };
+  "spotting.sighting.known.aircraft": { airline: "text"; type: "text"; withAirline: "choice" };
   "spotting.sighting.known.noType": {};
   "spotting.sighting.known.seen": { count: "number"; date: "text" };
   "spotting.sighting.known.unknownDate": {};
