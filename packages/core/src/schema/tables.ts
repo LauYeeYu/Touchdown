@@ -3,7 +3,7 @@
 import { c, table, type RowOf, type TableDef, type ValuesOf } from "./columns.ts";
 
 export const SCHEMA_NAME = "touchdown";
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 
 export const SOURCE_KINDS = ["manual", "fr24_csv", "sheet", "csv", "api"] as const;
 export const SEAT_POSITIONS = ["window", "middle", "aisle"] as const;
@@ -19,6 +19,11 @@ export const CONFLICT_RESOLUTIONS = ["kept", "other"] as const;
 export const AGENT_CHECKERS = ["claude", "codex", "none"] as const;
 /** Where the log lives and what Touchdown's server may do (docs/32-modes-and-sharing.md). */
 export const DATA_MODES = ["standard", "private", "local"] as const;
+/**
+ * What a photo shows (docs/25, "Kinds of photo"): the aircraft seen whole from outside, its cockpit, its cabin, the view
+ * from its window, or a detail of it seen from outside. A row without one is of the outside, as every photo was before.
+ */
+export const PHOTO_KINDS = ["outside", "cockpit", "cabin", "window", "detail"] as const;
 
 const sourceColumns = [
   c.enum("sourceKind", SOURCE_KINDS),
@@ -135,7 +140,8 @@ export const photoLinks = table("photo_links", "child", [
  * The user's own photos of a flight or a sighting, kept as files in the storage's photos/ directory (docs/25). `file` is
  * the start of a hash of the export's content: the export itself is `<file>.jpg`, its copies `<file>-2048.jpg` and
  * `<file>-480.jpg` (core photos.ts). `source` is the export's file name, so the same export read again adds nothing.
- * `preview` is a tiny blurred copy as a data URL, shown until the photo is read.
+ * `preview` is a tiny blurred copy as a data URL, shown until the photo is read. `kind` is what it shows, the same on
+ * every row of one photo; empty on a row from before kinds, which is of the outside.
  */
 export const photos = table("photos", "child", [
   c.enum("ownerTable", ["flights", "sightings"], { required: true }),
@@ -148,6 +154,7 @@ export const photos = table("photos", "child", [
   c.text("source"),
   c.text("preview"),
   c.integer("position"),
+  c.enum("kind", PHOTO_KINDS),
 ]);
 
 export const airframes = table("airframes", "user", [

@@ -5,7 +5,7 @@
 // without the controls.
 
 import { useRef, useState, type ReactNode } from "react";
-import { aircraftPhotos, aircraftPicture, photoDay, photoRecords, photosOf, pictureChoices, pictureFor, type Photo, type PhotoOwner } from "@touchdown/core";
+import { aircraftPicture, photoDay, photoRecords, photosOf, pictureChoices, pictureFor, type Photo, type PhotoOwner } from "@touchdown/core";
 import { photoAircraftDetails } from "@touchdown/core/view";
 import { codeStyle } from "../lib/codes.ts";
 import { series, t } from "@touchdown/i18n";
@@ -197,8 +197,9 @@ export function PhotoSection({ photos, name, also, actions }: { photos: Photo[];
  */
 export function AircraftPhotoChoice({ airframeId, photo }: { airframeId: string; photo: Photo }) {
   const { app } = useApp();
-  // One photo is its photo whatever is chosen.
-  if (aircraftPhotos(app.store, airframeId).length < 2) return null;
+  // One photo of the outside is its photo whatever is chosen, and a cockpit or a cabin is never one.
+  const choices = pictureChoices(app.store, "airframes", airframeId);
+  if (choices.length < 2 || !choices.some((p) => p.file === photo.file)) return null;
   if (aircraftPicture(app.store, airframeId)?.file === photo.file) return <span className="photo-viewer__first">{t("ui.photos.isAircraft")}</span>;
   return (
     <button type="button" className="photo-viewer__text-btn" onClick={() => app.setPicture("airframes", airframeId, photo.file)}>

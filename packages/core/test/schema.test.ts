@@ -133,6 +133,26 @@ describe("schema versions", () => {
     expect(back.tables.get("settings")?.[0]).toMatchObject({ theme: "dark", codeDisplay: "icao", language: null, dateFormat: null });
   });
 
+  it("reads a version 13 backup's photos as photos of the outside", () => {
+    const store = new Store({ deviceId: "dev_a" });
+    const s = store.insert("sightings", { seenOn: "2026-03-14", registration: "N123AB" });
+    store.insert("photos", { ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32) });
+    // Rewrite the backup as version 13 wrote it: photos without their kind.
+    const files = unzipSync(backupZip(store));
+    for (const [path, data] of Object.entries(files)) {
+      const json = JSON.parse(strFromU8(data));
+      json.schemaVersion = 13;
+      if (json.table === "photos") {
+        json.columns = json.columns.filter((c: string) => c !== "kind");
+        for (const r of json.rows) delete r.kind;
+      }
+      files[path] = strToU8(JSON.stringify(json));
+    }
+    const back = readBackup(zipSync(files));
+    expect(back.problems).toEqual([]);
+    expect(back.tables.get("photos")?.[0]).toMatchObject({ file: "a".repeat(32), kind: null });
+  });
+
   it("puts back a version saved with a column the schema no longer has", () => {
     const store = new Store({ deviceId: "dev_a" });
     const f = store.insert("flights", { flightNumber: "XY1" });

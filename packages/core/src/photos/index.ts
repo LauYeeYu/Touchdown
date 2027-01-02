@@ -3,20 +3,37 @@
 // records, all naming the same file. The import of a reviewed photos file is in import/photos.ts.
 
 import type { RefIndex } from "../ref/index.ts";
-import type { Row } from "../schema/tables.ts";
+import { PHOTO_KINDS, type Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import { addDays, toZoned } from "../time/index.ts";
-import { aircraftPhotosIn, aircraftPictureIn, photosIn, pictureChoicesIn, pictureIn, type PictureRows } from "./picture.ts";
+import { aircraftPhotosIn, aircraftPictureIn, isOutside, photosIn, pictureChoicesIn, pictureIn, type PictureRows } from "./picture.ts";
 import { fixKey, flightPhotoDay, photoCandidates, photoDay, photoMatches, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoMatch, type PhotoPick } from "./inbox.ts";
 
 export { photoTakenAt, readPhotoFacts, type PhotoFacts } from "./exif.ts";
 export * from "./inbox.ts";
 export * from "./names.ts";
 export * from "./unused.ts";
-export { sortPhotos, type PicturePhoto, type PictureRows, type ShownPicture } from "./picture.ts";
+export { isOutside, sortPhotos, type PicturePhoto, type PictureRows, type ShownPicture } from "./picture.ts";
 
 export type PhotoOwner = "flights" | "sightings";
 export type Photo = Row<"photos">;
+
+/** What a photo shows (docs/25, "Kinds of photo"). */
+export type PhotoKind = (typeof PHOTO_KINDS)[number];
+export { PHOTO_KINDS };
+
+/** A photo's kind: a row from before kinds, or with one this version does not know, is of the outside. */
+export const photoKind = (p: { kind?: string | null }): PhotoKind => ((PHOTO_KINDS as readonly string[]).includes(p.kind ?? "") ? (p.kind as PhotoKind) : "outside");
+
+/** A kind, as given: one of PHOTO_KINDS, or null. */
+export const readPhotoKind = (v: unknown): PhotoKind | null => (typeof v === "string" && (PHOTO_KINDS as readonly string[]).includes(v) ? (v as PhotoKind) : null);
+
+/**
+ * The kinds taken inside the aircraft, the user on board (docs/25, "Matching"): they go with the flight the user was on
+ * at the time, whatever registration could be read.
+ */
+export const INSIDE_KINDS: readonly PhotoKind[] = ["cockpit", "cabin", "window"];
+export const isInside = (kind: PhotoKind): boolean => INSIDE_KINDS.includes(kind);
 
 /** The store's rows as the picture's functions read them (photos/picture.ts). */
 const pictureRows = (store: Store): PictureRows<Photo> => ({
@@ -43,10 +60,13 @@ export function photoRecords(store: Store, file: string): Photo[] {
   return store.all("photos").filter((p) => p.file === file);
 }
 
-/** The sightings that have a photo (docs/25, "Missing photos"): one of the user's own, or a link to one kept elsewhere. */
+/**
+ * The sightings that have a photo (docs/25, "Missing photos"): one of the user's own from outside, or a link to one kept
+ * elsewhere. A cockpit seen at a museum does not stand in for the photo of the aircraft.
+ */
 export function sightingsWithPhotos(store: Store): Set<string> {
   const out = new Set<string>();
-  for (const p of store.all("photos")) if (p.ownerTable === "sightings") out.add(p.ownerId);
+  for (const p of store.all("photos")) if (p.ownerTable === "sightings" && isOutside(p)) out.add(p.ownerId);
   for (const l of store.all("photo_links")) if (l.ownerTable === "sightings") out.add(l.ownerId);
   return out;
 }
@@ -60,9 +80,9 @@ export const photoMissing = (s: Pick<Row<"sightings">, "id" | "photoCount">, wit
 /** Whether the log keeps any photo, of the user's own or as a link: the filters for photos show only then. */
 export const usesPhotos = (store: Store): boolean => store.all("photos").length > 0 || store.all("photo_links").length > 0;
 
-/** A record's picture: its first photo, or null. */
+/** A record's picture: its first photo from outside, or null. */
 export function recordPicture(store: Store, ownerTable: PhotoOwner, ownerId: string): Photo | null {
-  return photosOf(store, ownerTable, ownerId)[0] ?? null;
+  return photosOf(store, ownerTable, ownerId).find(isOutside) ?? null;
 }
 
 /**
@@ -73,7 +93,7 @@ export function aircraftPhotos(store: Store, airframeId: string): Photo[] {
   return aircraftPhotosIn(pictureRows(store), airframeId);
 }
 
-/** An aircraft's picture (docs/25, "The aircraft's photo"): the photo chosen, while it is one of its photos, else its newest. */
+/** An aircraft's picture (docs/25, "The aircraft's photo"): the photo chosen, while it is one of its photos from outside, else its newest from outside. */
 export function aircraftPicture(store: Store, airframeId: string): Photo | null {
   return aircraftPictureIn(pictureRows(store), airframeId);
 }
@@ -90,8 +110,8 @@ export function pictureFor(store: Store, ownerTable: PhotoOwner, ownerId: string
 export type PictureOwner = "airframes" | "flights";
 
 /**
- * The photos a picture is chosen from (docs/25, "The aircraft's photo"): an aircraft's, and for a flight its aircraft's,
- * or its own when it has no aircraft.
+ * The photos a picture is chosen from (docs/25, "The aircraft's photo"): an aircraft's from outside, and for a flight its
+ * aircraft's, or its own when it has no aircraft.
  */
 export function pictureChoices(store: Store, table: PictureOwner, id: string): Photo[] {
   return pictureChoicesIn(pictureRows(store), table, id);
@@ -132,8 +152,18 @@ export function addPhotos(store: Store, photos: NewPhoto[]): Photo[] {
 
 /** A photo in the log added to another record as well: another aircraft on it. Null when that record has it already. */
 export function addPhotoTo(store: Store, photo: Photo, owner: { table: PhotoOwner; id: string }): Photo | null {
-  const { file, width, height, bytes, takenAt, source, preview } = photo;
-  return addPhotos(store, [{ ownerTable: owner.table, ownerId: owner.id, file, width, height, bytes, takenAt, source, preview }])[0] ?? null;
+  const { file, width, height, bytes, takenAt, source, preview, kind } = photo;
+  return addPhotos(store, [{ ownerTable: owner.table, ownerId: owner.id, file, width, height, bytes, takenAt, source, preview, kind }])[0] ?? null;
+}
+
+/**
+ * Say what a photo shows, on every row of it (docs/25, "Kinds of photo"): a photo of several aircraft has one kind.
+ * Whether a row changed. A photo no longer of the outside stops being a picture, and its choice is kept (core picture.ts).
+ */
+export function setPhotoKind(store: Store, file: string, kind: PhotoKind): boolean {
+  const rows = photoRecords(store, file).filter((p) => photoKind(p) !== kind);
+  store.batch(() => rows.forEach((p) => store.update("photos", p.id, { kind })));
+  return rows.length > 0;
 }
 
 /** Take a photo off a record: its row there goes, and the photo stays with its other records. Whether it was there. */

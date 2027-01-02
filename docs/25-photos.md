@@ -21,6 +21,7 @@ The user's own photos of the aircraft they saw and flew on, kept beside the log 
 | An edited photo is not recognised as the one it replaces: the user points to the edited photo, and it replaces the photo it names (Q-PHOTO-SOURCEID). | Decided |
 | Backups hold the photos' rows. A downloaded backup holds their files too when the user asks for them; the daily backups never do. | Decided |
 | A full storage stops writing and says so in a dialog, for every write, not only photos. | Decided |
+| Each photo has a kind: the aircraft from outside, its cockpit, its cabin, the view from its window, or a detail of it ([Kinds of photo](#kinds-of-photo)). Only a photo of the outside is an aircraft's or a record's picture. | Decided |
 | An aircraft has a photo chosen as its picture, its newest until the user chooses one. A flight shows its aircraft's photo, unless another of the aircraft's photos is chosen for it, such as one in the special livery it flew in that the aircraft has lost since ([The aircraft's photo](#the-aircrafts-photo)). | Decided |
 | Share links show the photos of the records they show. A whole log's link has an option to show its photos or not, on at first. | Decided |
 | Cloudflare's Workers Paid plan ($5 a month) is accepted if share links' photos need it. | Decided |
@@ -123,11 +124,27 @@ Built. A photos file waits on the Import page like any inbox file, with how many
 
 Built. A saved sighting's page has a Photos section with "Add photos": photos from the device are added to it as `touchdown photos` adds them. A JPEG is kept as it is, with its metadata; another format is kept as a full-size JPEG. The copies are made in the browser. It needs the storage: in Local mode, or while the storage cannot be reached, the section says so. No agent is involved, since the user chose the record. The command line does the same with `touchdown photos FILE… --to REF`, through the inbox and a review.
 
+## Kinds of photo
+
+Decided, built. Each photo says what it shows, so a record's or an aircraft's photos can be narrowed to one kind, and the Photos page can list every cockpit the user has been in.
+
+| Kind | Shows |
+|---|---|
+| Outside | The aircraft seen whole from outside: in flight, on a runway or taxiway, at a gate, or on display in a museum. Every photo from before kinds is one. |
+| Cockpit | The flight deck. |
+| Cabin | The seats, the galley, a screen, the cabin's decoration. |
+| Window view | Seen from a window of the aircraft: the wing, an engine, the ground or the clouds. |
+| Detail | A part seen from outside, up close: an engine, the landing gear, the tail, a door, a placard. |
+
+- **One kind for a photo.** A photo of several aircraft is one row for each of their records, and every row has its kind, so a change of kind changes them all (core `setPhotoKind`).
+- **Pictures.** Only a photo of the outside is shown as an aircraft's or a record's picture ([The aircraft's photo](#the-aircrafts-photo)). A photo chosen as a picture and later given another kind is passed over, and its choice is kept, as when it is taken off the aircraft's records.
+- **Missing photos.** A sighting with photos of other kinds alone is still without a photo ([Missing photos](#missing-photos)): a cockpit seen at a museum does not stand in for the photo of the aircraft.
+
 ## In the log
 
-Built, schema version 11, and version 13 for the chosen photos. A child table, synced like the others:
+Built, schema version 11, version 13 for the chosen photos and version 14 for their kinds. A child table, synced like the others:
 
-**photos**: `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `file` (text; the start of a SHA-256 of the export, so its files are `<file>.jpg`, `<file>-2048.jpg` and `<file>-480.jpg`), `width`, `height` (integer; the export, upright), `bytes` (integer; the three files together), `takenAt` (datetime), `source` (text; the export's file name), `preview` (text; a blurred copy of a few hundred bytes, as a data URL), `position` (integer; the order on its record, the first being the record's picture).
+**photos**: `ownerTable` (enum `flights`, `sightings`), `ownerId` (id), `file` (text; the start of a SHA-256 of the export, so its files are `<file>.jpg`, `<file>-2048.jpg` and `<file>-480.jpg`), `width`, `height` (integer; the export, upright), `bytes` (integer; the three files together), `takenAt` (datetime), `source` (text; the export's file name), `preview` (text; a blurred copy of a few hundred bytes, as a data URL), `position` (integer; the order on its record), `kind` (enum `outside`, `cockpit`, `cabin`, `window`, `detail`, schema version 14; empty on a row from before, which is of the outside).
 
 - A photo of several aircraft is one row for each of their records, all naming the same file. Taking it off one record leaves it on the others; its files stay while any row names them.
 - Deleting a record removes its photos' rows with it; undoing an import that made a record removes them too. Two devices adding one export to one record make one row (reconcile).
@@ -178,11 +195,13 @@ Decided, built. An aircraft has one photo shown for it, chosen by the user: its 
 
 | What | Its picture |
 |---|---|
-| An aircraft | The photo chosen for it (`airframes.picture`) while that photo is still one of its records' photos, else its newest. |
-| A flight | The photo chosen for it (`flights.picture`), one of its aircraft's from any of its records; else its own first photo; else its aircraft's. |
-| A sighting | Its own first photo, else its aircraft's. |
+| An aircraft | The photo chosen for it (`airframes.picture`) while that photo is still one of its records' photos of the outside, else its newest of the outside. |
+| A flight | The photo chosen for it (`flights.picture`), one of its aircraft's of the outside from any of its records; else its own first photo of the outside; else its aircraft's. |
+| A sighting | Its own first photo of the outside, else its aircraft's. |
 
-A choice that no longer fits is passed over and kept: a photo taken off the aircraft's records, or a flight moved to another aircraft, shows the next in the table. Two aircraft merged keep the photo chosen for either, the kept one's first (core `mergeAirframes`, and the identity resolver's merge, which fills every empty column).
+Only photos of the outside ([Kinds of photo](#kinds-of-photo)) are pictures, and only they are offered to choose from: a cockpit or a cabin never stands for the aircraft.
+
+A choice that no longer fits is passed over and kept: a photo taken off the aircraft's records, one given another kind than the outside, or a flight moved to another aircraft, shows the next in the table. Two aircraft merged keep the photo chosen for either, the kept one's first (core `mergeAirframes`, and the identity resolver's merge, which fills every empty column).
 
 Choosing (core `setPicture`, `pictureChoices`, `pictureFor`, `aircraftPicture`):
 
@@ -197,7 +216,7 @@ A flight's or a sighting's share link shows the picture the app shows for its re
 
 ## Missing photos
 
-Built. A sighting is without a photo when it has none of the user's own and no link to one kept elsewhere (`photo_links`); one whose photo count says none was taken (0) is not, as nothing was missed (core `sightingsWithPhotos`, `photoMissing`). Once the log has a photo or a link (core `usesPhotos`), so a user who keeps none is not told about them:
+Built. A sighting is without a photo when it has none of the user's own of the outside ([Kinds of photo](#kinds-of-photo)) and no link to one kept elsewhere (`photo_links`); one whose photo count says none was taken (0) is not, as nothing was missed (core `sightingsWithPhotos`, `photoMissing`). Once the log has a photo or a link (core `usesPhotos`), so a user who keeps none is not told about them:
 - **Spotting.** The list's Photos filter shows the sightings without a photo, those with one, or both. It does not show on a share link, which does not hold the owner's photos as the owner does.
 - **The command line.** `touchdown sightings --no-photos` (or `--photos`) lists them, with a Photos column of each one's own photos, and `touchdown sessions` has a column with how many of each day's sightings are without a photo ([34](34-command-line.md), "Reading").
 

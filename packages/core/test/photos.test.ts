@@ -28,7 +28,7 @@ import {
   usesPhotos,
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
-import { aircraftPicture, mergeAirframes, photosNamedIn, pickAirframe, pictureFor, removePhotoFrom, saveFlight, setPicture, Store, unusedPhotos } from "../src/index.ts";
+import { aircraftPicture, mergeAirframes, photoKind, photosNamedIn, pickAirframe, pictureChoices, pictureFor, removePhotoFrom, saveFlight, setPhotoKind, setPicture, Store, unusedPhotos } from "../src/index.ts";
 import { applyChanges, firstPicks, fixKey, photoAirport, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, photoReadingShort, photoReadingText, planChanges } from "../src/view/index.ts";
 
@@ -268,6 +268,21 @@ describe("photos in the log", () => {
     const withPhotos = sightingsWithPhotos(store);
     expect(usesPhotos(store)).toBe(true);
     expect([a, b, c, store.get("sightings", d.id)!].filter((s) => photoMissing(s, withPhotos)).map((s) => s.registration)).toEqual([c.registration]);
+  });
+
+  it("counts only a photo of the outside as a sighting's photo, and keeps a photo's kind on every row of it", () => {
+    const store = newStore();
+    const a = sighting(store);
+    const b = saveSighting(store, ref, { seenOn: "2026-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    const file = "a".repeat(32);
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: a.id, file, kind: "cockpit" }]);
+    expect(sightingsWithPhotos(store).has(a.id)).toBe(false);
+    expect(addPhotoTo(store, photosOf(store, "sightings", a.id)[0]!, { table: "sightings", id: b.id })?.kind).toBe("cockpit");
+    setPhotoKind(store, file, "outside");
+    expect(photoRecords(store, file).map((p) => p.kind)).toEqual(["outside", "outside"]);
+    expect(sightingsWithPhotos(store)).toEqual(new Set([a.id, b.id]));
+    // A row from before kinds, or with a kind this version does not know, is of the outside.
+    expect([photoKind({ kind: null }), photoKind({ kind: "hangar" }), photoKind({ kind: "window" })]).toEqual(["outside", "outside", "window"]);
   });
 
   it("shows an aircraft's photo once when two of its records have it", () => {
@@ -642,6 +657,26 @@ describe("the aircraft's photo", () => {
     setPicture(store, "flights", flight.id, null);
     addPhotos(store, [{ ownerTable: "flights", ownerId: flight.id, file: "d".repeat(32), source: "GATE.jpg", takenAt: "2025-03-20T08:00-04:00" }]);
     expect(pictureFor(store, "flights", flight.id, aircraft)?.file).toBe("d".repeat(32));
+  });
+
+  it("shows only a photo of the outside as a picture, and passes over a choice that became a cockpit", () => {
+    const { store, flight, seen, aircraft } = setUp();
+    // The newest is of the cockpit: the aircraft shows its newest of the outside, and a flight's own cabin photo is not its picture.
+    addPhotos(store, [{ ownerTable: "flights", ownerId: flight.id, file: "d".repeat(32), takenAt: "2025-03-20T08:00-04:00", kind: "cabin" }]);
+    expect(setPhotoKind(store, newer, "cockpit")).toBe(true);
+    expect(setPhotoKind(store, newer, "cockpit")).toBe(false);
+    expect(aircraftPicture(store, aircraft)?.file).toBe(older);
+    expect(pictureFor(store, "flights", flight.id, aircraft)?.file).toBe(older);
+    expect(files(pictureChoices(store, "airframes", aircraft))).toEqual([older]);
+    expect(setPicture(store, "airframes", aircraft, newer)).toBe(false);
+    // Chosen while of the outside, then said to be a detail: passed over, and kept for when it is of the outside again.
+    addPhotos(store, [{ ownerTable: "sightings", ownerId: seen.id, file: "e".repeat(32), takenAt: "2025-03-14T10:05-04:00" }]);
+    setPicture(store, "airframes", aircraft, "e".repeat(32));
+    setPhotoKind(store, "e".repeat(32), "detail");
+    expect(aircraftPicture(store, aircraft)?.file).toBe(older);
+    expect(store.get("airframes", aircraft)!.picture).toBe("e".repeat(32));
+    setPhotoKind(store, "e".repeat(32), "outside");
+    expect(aircraftPicture(store, aircraft)?.file).toBe("e".repeat(32));
   });
 
   it("goes back to the newest when the photo chosen is taken off the aircraft's records", () => {

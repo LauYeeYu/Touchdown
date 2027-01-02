@@ -329,6 +329,7 @@ What went wrong before this was decided, at version 7: the app moved ticket numb
 | 11 | `photos` | A missing table file is an empty table. Nothing moves. The photos' files are in `photos/`, which sync never lists. | Fine. |
 | 12 | `flights.departureAt`, `arrivalAt`, `arrivalTerminal` and `arrivalGate` removed | Columns dropped when read, as at version 4. Nothing could set them, so no value is lost and nothing is written when a copy opens. A copy of a row kept from before (an import's history, which undoing it puts back) has its dropped columns left out (`Store.restore`). | Fine. |
 | 13 | `airframes.picture`, `flights.picture` | Added as empty: an aircraft shows its newest photo, a flight its own first or its aircraft's, as before. Nothing moves, so nothing is written when a copy opens. An older app stops at the first file version 13 wrote. | Fine. |
+| 14 | `photos.kind` | Added as empty: a photo from before is of the aircraft from outside, as every photo was. Nothing moves, so nothing is written when a copy opens. An older app stops at the first file version 14 wrote, so it never shows a cockpit as an aircraft's photo. | Fine. |
 
 The other stores with versions:
 
