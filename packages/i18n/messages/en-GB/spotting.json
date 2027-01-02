@@ -72,7 +72,7 @@
   "sighting.titleEdit": "Edit sighting",
   "sighting.titleAdd": "Add a sighting",
   "sighting.lead": "One sighting is one aircraft at one place on one day. For many aircraft, <link>log a session</link>.",
-  "sighting.known.aircraft": "{type}{withAirline, select, yes { · {airline}} other {}}.",
+  "sighting.known.aircraft": "{type}{withAirline, select, yes { · {airline}} other {}}",
   "sighting.known.noType": "Type not recorded",
   "sighting.known.seen": "Seen {count, plural, one {once} other {{count} times}} before, last on {date}.",
   "sighting.known.unknownDate": "an unknown date",

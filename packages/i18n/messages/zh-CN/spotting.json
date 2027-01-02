@@ -72,7 +72,7 @@
   "sighting.titleEdit": "编辑拍摄记录",
   "sighting.titleAdd": "添加拍摄记录",
   "sighting.lead": "一条拍摄记录对应某天在某地拍到的一架飞机。要一次记录多架飞机，可以<link>记录拍摄场次</link>。",
-  "sighting.known.aircraft": "{type}{withAirline, select, yes {，{airline}} other {}}。",
+  "sighting.known.aircraft": "{type}{withAirline, select, yes { · {airline}} other {}}",
   "sighting.known.noType": "未记录机型",
   "sighting.known.seen": "之前拍到过{count, plural, other {{count}次}}，最近一次是\u2060{date}。",
   "sighting.known.unknownDate": "未知日期",

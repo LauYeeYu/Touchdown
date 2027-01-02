@@ -127,12 +127,17 @@ export function SightingForm({ edit = false }: { edit?: boolean }) {
         {known && (
           <div className="known">
             <Icon name="info" />
-            <p>
-              {t("spotting.sighting.known.aircraft", { type: known.typeCode ? typeName(known.typeCode, ref) : t("spotting.sighting.known.noType"), withAirline: known.operatorId ? "yes" : "no", airline: known.operatorId ? airlineLabel(known.operatorId, ref) : "" })}{sentenceGap()}
-              {others.length > 0 && `${t("spotting.sighting.known.seen", { count: others.length, date: others[0]!.seenOn ? dayMonthYear(others[0]!.seenOn) : t("spotting.sighting.known.unknownDate") })}${sentenceGap()}`}
-              {known.flights.length > 0 && `${t("spotting.sighting.known.flown", { dates: series(known.flights.map((f) => (flightDay(f) ? dayMonthYear(flightDay(f)!) : t("spotting.sighting.known.unknownDate")))) })}${sentenceGap()}`}
-              {known.specialLivery && !d.specialLivery.trim() && <LiveryQuestion worn={known.specialLivery} onUse={() => set("specialLivery", known.specialLivery!.name)} />}
-            </p>
+            {/* The aircraft as a label on its own line, then what the log knows of it in sentences. */}
+            <div>
+              <p>{t("spotting.sighting.known.aircraft", { type: known.typeCode ? typeName(known.typeCode, ref) : t("spotting.sighting.known.noType"), withAirline: known.operatorId ? "yes" : "no", airline: known.operatorId ? airlineLabel(known.operatorId, ref) : "" })}</p>
+              {(others.length > 0 || known.flights.length > 0 || (known.specialLivery && !d.specialLivery.trim())) && (
+                <p>
+                  {others.length > 0 && `${t("spotting.sighting.known.seen", { count: others.length, date: others[0]!.seenOn ? dayMonthYear(others[0]!.seenOn) : t("spotting.sighting.known.unknownDate") })}${sentenceGap()}`}
+                  {known.flights.length > 0 && `${t("spotting.sighting.known.flown", { dates: series(known.flights.map((f) => (flightDay(f) ? dayMonthYear(flightDay(f)!) : t("spotting.sighting.known.unknownDate")))) })}${sentenceGap()}`}
+                  {known.specialLivery && !d.specialLivery.trim() && <LiveryQuestion worn={known.specialLivery} onUse={() => set("specialLivery", known.specialLivery!.name)} />}
+                </p>
+              )}
+            </div>
           </div>
         )}
 

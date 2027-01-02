@@ -72,7 +72,7 @@
   "sighting.titleEdit": "Sichtung bearbeiten",
   "sighting.titleAdd": "Sichtung hinzufügen",
   "sighting.lead": "Eine Sichtung ist ein Flugzeug an einem Ort an einem Tag. Für viele Flugzeuge: <link>Session erfassen</link>.",
-  "sighting.known.aircraft": "{type}{withAirline, select, yes { · {airline}} other {}}.",
+  "sighting.known.aircraft": "{type}{withAirline, select, yes { · {airline}} other {}}",
   "sighting.known.noType": "Typ nicht erfasst",
   "sighting.known.seen": "Schon {count, plural, one {einmal} other {{count}\u00a0Mal}} gesehen, zuletzt: {date}.",
   "sighting.known.unknownDate": "unbekanntes Datum",
