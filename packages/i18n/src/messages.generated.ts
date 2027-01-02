@@ -1493,6 +1493,7 @@ export interface MessageArgs {
   "cliWrite.photos.chooseFlag": {};
   "cliWrite.photos.chooseNotHere": { photo: "text" };
   "cliWrite.photos.atFlag": {};
+  "cliWrite.photos.kindFlag": { kinds: "text" };
   "cliWrite.photos.atUnknown": { code: "text" };
   "cliWrite.photos.chooseWithTo": { option: "text" };
   "cliWrite.photos.given": { count: "number" };

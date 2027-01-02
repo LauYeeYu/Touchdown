@@ -627,6 +627,7 @@
   "photos.chooseFlag": "--choose takes a photo's file name and the registrations of the aircraft on it, such as --choose DSC0001.jpg=N123AB.",
   "photos.chooseNotHere": "{photo} is not among these photos.",
   "photos.atFlag": "--at takes an airport code, such as --at KBOS.",
+  "photos.kindFlag": "--kind takes what the photos show: {kinds}.",
   "photos.atUnknown": "{code} is not an airport code that is known.",
   "photos.chooseWithTo": "--to puts every photo with its records, so {option} cannot be used with it.",
   "photos.given": "{count, plural, one {# photo goes} other {# photos go}} with the registrations you gave, and the agent is not sent {count, plural, one {it} other {them}}.",

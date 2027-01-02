@@ -10,6 +10,14 @@ import sharp from "sharp";
 import {
   chooseValues,
   copyStore,
+  flightsNear,
+  isInside,
+  matchOnBoard,
+  photoCandidatesAt,
+  PHOTO_KINDS,
+  readingKind,
+  readPhotoKind,
+  type PhotoKind,
   matchAircraft,
   matchReading,
   photoFileNames,
@@ -66,16 +74,26 @@ const PROMPT_FILE = join(ROOT, "prompts/photos.md");
 const READINGS_FILE = privatePath("cache/photo-readings.json");
 /**
  * The readings' version: a reading made with an earlier prompt is read again. 2: whether a photo shows the whole
- * aircraft. 3: the other aircraft whose whole body is on it. A version 2 reading of a photo left out stands: it has no aircraft.
+ * aircraft. 3: the other aircraft whose whole body is on it. 4: what each photo shows (docs/25, "Kinds of photo").
  */
-const READING = "3";
+const READING = "4";
 const readingKey = (checker: string, name: string) => `${READING}:${checker}:${name}`;
 /** A reading as kept: with the day whose records the agent was shown, none in a reading kept before the day was. */
 type KeptReading = PhotoReading & { day?: string | null };
+/**
+ * The reading kept for a photo. One made before kinds stands where it says the kind: a photo of no aircraft, or at
+ * version 3 one of the aircraft seen whole, of the outside. One of a part, left out then, is read again for its kind.
+ */
 const keptOf = (readings: Record<string, KeptReading>, checker: string, name: string): KeptReading | undefined => {
-  const old = readings[`2:${checker}:${name}`];
-  return readings[readingKey(checker, name)] ?? (old && photoLeftOut(old) ? old : undefined);
+  const now = readings[readingKey(checker, name)];
+  if (now) return now;
+  const three = readings[`3:${checker}:${name}`];
+  if (three && (!three.aircraft || three.view === "whole")) return three.aircraft ? { ...three, kind: "outside" } : three;
+  const two = readings[`2:${checker}:${name}`];
+  return two && !two.aircraft ? two : undefined;
 };
+/** Whether the agent read the photo before, with any prompt: read again now, it is said so. */
+const readBefore = (readings: Record<string, KeptReading>, checker: string, name: string) => ["2", "3", READING].some((v) => readings[`${v}:${checker}:${name}`]);
 /**
  * What the agent read of a photo, while it holds. One made with the records of another day than the photo's day at its
  * place (a camera on another time zone, found since) is read again, a photo left out aside: no record decides that.
@@ -117,10 +135,12 @@ interface Options {
   /** `--fr24`: a new sighting's lookups read Flightradar24 too, through the Chrome on `chromePort`. */
   fr24: boolean;
   chromePort: number;
+  /** `--kind KIND`: what every photo shows, as the user says, in place of what the agent sees (docs/25, "Kinds of photo"). */
+  kind: PhotoKind | null;
 }
 
 function options(args: string[]): Options {
-  const o: Options = { dirs: [], to: [], choose: [], at: null, dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT };
+  const o: Options = { dirs: [], to: [], choose: [], at: null, dryRun: false, yes: false, pictures: [], fr24: false, chromePort: DEFAULT_CHROME_PORT, kind: null };
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--help" || a === "-h") {
@@ -147,6 +167,10 @@ function options(args: string[]): Options {
       const c = parseChoose(args[++i] ?? "");
       if (!c) fail(t("cliWrite.photos.chooseFlag"));
       o.choose.push(c);
+    } else if (a === "--kind") {
+      const v = readPhotoKind(args[++i]);
+      if (!v) fail(t("cliWrite.photos.kindFlag", { kinds: PHOTO_KINDS.join(", ") }));
+      o.kind = v;
     } else if (a === "--picture") {
       const v = args[++i];
       if (!v || v.startsWith("-")) fail(t("cliWrite.pictures.flag"));
@@ -184,7 +208,7 @@ export function parseChoose(v: string): Chosen | null {
 /** The reading of a photo whose aircraft the user gave: each registration read in full and sure. */
 export function givenReading(registrations: string[]): PhotoReading {
   const read = (registration: string) => ({ registration, how: "read" as const, sure: true, airline: null, type: null });
-  return { aircraft: true, view: "whole", ...read(registrations[0]!), note: null, others: registrations.slice(1).map(read), given: true };
+  return { aircraft: true, kind: "outside", ...read(registrations[0]!), note: null, others: registrations.slice(1).map(read), given: true };
 }
 
 /** Whether a photo is the one named: its file name, with or without its directory and extension, or its name in the storage. */
@@ -327,7 +351,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   const batches = batchesOf(toRead);
   if (agent && batches.length) {
     console.log(t("cliWrite.photos.calls", { count: toRead.length, calls: batches.length, agent: agent.name }));
-    const reread = toRead.filter((f) => keptOf(readings, agent!.checker, f.name)).length;
+    const reread = toRead.filter((f) => readBefore(readings, agent!.checker, f.name)).length;
     if (reread) console.log(dim(`  ${t("cliWrite.photos.readAgain", { count: reread })}`));
     if (!o.yes && !(await confirm(t("cliWrite.photos.goAhead")))) return;
   }
@@ -342,7 +366,7 @@ export async function photosCommand(args: string[]): Promise<void> {
     let failed = 0;
     await inTurns(batches, CALLS_AT_ONCE, async (batch) => {
       try {
-        const answers = await readBatch(agent!, prompt, batch, log, ref, whereTaken, o.model);
+        const answers = await readBatch(agent!, prompt, batch, log, ref, whereTaken, o.model, o.kind);
         for (const f of batch) {
           const r = answers.get(f.name);
           if (r) readings[readingKey(agent!.checker, f.name)] = { ...r, day: photoDay(f.takenAt) };
@@ -361,22 +385,26 @@ export async function photosCommand(args: string[]): Promise<void> {
 
   // ---------- matching ----------
 
-  const placed: { f: Found; reading: PhotoReading | null; match: InboxPhoto["match"]; sure: boolean; proposal: NewSighting | null; also: AlsoOnPhoto[] }[] = [];
+  const placed: { f: Found; kind: PhotoKind; reading: PhotoReading | null; match: InboxPhoto["match"]; sure: boolean; proposal: NewSighting | null; also: AlsoOnPhoto[] }[] = [];
   const noAircraft: Found[] = [];
   for (const f of fresh) {
     if (target) {
-      placed.push({ f, reading: null, match: target, sure: true, proposal: null, also: alsoGiven });
+      placed.push({ f, kind: o.kind ?? "outside", reading: null, match: target, sure: true, proposal: null, also: alsoGiven });
       continue;
     }
     const reading = given.get(f.name) ?? (agent ? (readingOf(readings, agent.checker, f) ?? null) : null);
-    // No aircraft, or only a part of one (a cockpit, the cabin, the landing gear): not a photo of a sighting.
-    if (photoLeftOut(reading)) {
+    // No aircraft: not a photo for the log, unless the user said what it shows.
+    if (!o.kind && photoLeftOut(reading)) {
       noAircraft.push(f);
       continue;
     }
+    const kind = o.kind ?? readingKind(reading);
     const day = photoDay(f.takenAt);
     const candidates = day ? photoCandidates(log, day) : [];
-    const { match, sure } = matchReading(reading, candidates);
+    // Taken on board (a cockpit, a cabin, a window view): the flight the user was on then (core matchOnBoard). With no
+    // flight near its time, a cockpit seen at a museum, as a photo of the outside is matched.
+    const onBoard = isInside(kind) ? matchOnBoard(reading, flightsNear(log, f.takenAt), ref) : null;
+    const { match, sure } = onBoard?.match ? onBoard : matchReading(reading, candidates);
     if (match) atPlace(f, match);
     // The other aircraft whose whole body is on it, each matched as the subject is; one the subject's record has already is left out.
     const also: AlsoOnPhoto[] = [];
@@ -387,7 +415,7 @@ export async function photosCommand(args: string[]): Promise<void> {
       if (!m.match && o.registration && also.some((a) => a.registration && registrationMatchForm(a.registration) === registrationMatchForm(o.registration!))) continue;
       also.push({ registration: o.how === "none" ? null : o.registration, match: m.match, sure: m.sure, proposal: null });
     }
-    placed.push({ f, reading, match, sure, proposal: null, also });
+    placed.push({ f, kind, reading, match, sure, proposal: null, also: onBoard?.match ? [] : also });
   }
   if (retimed.size) console.log(yellow(t("cliWrite.photos.retimed", { count: retimed.size })));
   // Files an earlier run uploaded for photos now left out go: no row names them.
@@ -456,8 +484,9 @@ export async function photosCommand(args: string[]): Promise<void> {
   // The photo each aircraft shows from now on (docs/25, "The aircraft's photo"): named with --picture, or asked at a
   // terminal before the uploads, and kept in the photos file for its review to make with the import.
   const proposals = new Map(placed.flatMap((p) => (p.proposal ? [[proposalKey(p.proposal), p.proposal] as const] : [])));
+  // Only a photo of the outside is an aircraft's photo.
   const newPictures: NewPicture[] = placed.flatMap((p) => {
-    const pick = p.match ? matchKey(p.match) : p.proposal ? proposalKey(p.proposal) : null;
+    const pick = p.kind !== "outside" ? null : p.match ? matchKey(p.match) : p.proposal ? proposalKey(p.proposal) : null;
     return pick ? [{ file: p.f.name, source: p.f.source, takenAt: p.f.takenAt, pick, look: async () => p.f.path }] : [];
   });
   let pictures: PhotoPicture[] = [];
@@ -519,7 +548,7 @@ export async function photosCommand(args: string[]): Promise<void> {
     version: PHOTOS_VERSION,
     createdAt: new Date().toISOString(),
     checker: agent?.checker ?? null,
-    photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal, ...(p.also.length ? { also: p.also } : {}) })),
+    photos: up.map((p) => ({ file: p.f.name, width: p.c.width, height: p.c.height, bytes: p.c.bytes, takenAt: p.f.takenAt, source: p.f.source, preview: p.c.preview, match: p.match, sure: p.sure, reading: p.reading, proposal: p.proposal, ...(p.also.length ? { also: p.also } : {}), kind: p.kind })),
   };
   // A picture among the photos that went up, or one in the log kept as it is.
   const upFiles = new Set(up.map((p) => p.f.name));
@@ -597,7 +626,7 @@ const ANSWER_SCHEMA = {
         properties: {
           n: { type: "integer" },
           aircraft: { type: "boolean" },
-          view: { type: ["string", "null"], enum: ["whole", "part", null] },
+          kind: { type: ["string", "null"], enum: [...PHOTO_KINDS, null] },
           registration: { type: ["string", "null"] },
           how: { type: "string", enum: [...READ_HOW] },
           sure: { type: "boolean" },
@@ -621,7 +650,7 @@ const ANSWER_SCHEMA = {
             },
           },
         },
-        required: ["n", "aircraft", "view", "registration", "how", "sure", "airline", "type", "box", "note", "others"],
+        required: ["n", "aircraft", "kind", "registration", "how", "sure", "airline", "type", "box", "note", "others"],
         additionalProperties: false,
       },
     },
@@ -633,7 +662,7 @@ const ANSWER_SCHEMA = {
 interface Answer {
   n: number;
   aircraft: boolean;
-  view: "whole" | "part" | null;
+  kind: PhotoKind | null;
   registration: string | null;
   how: PhotoReading["how"];
   sure: boolean;
@@ -644,16 +673,21 @@ interface Answer {
   others: OtherAircraft[];
 }
 
-/** One call: the day's records as candidates and each photo; a second for close-ups of the aircraft not read. */
-async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Store, ref: RefIndex, whereTaken: (takenAt: string | null) => string | null, model?: string): Promise<Map<string, PhotoReading>> {
+/**
+ * One call: the records of the photos' day and the flights near their time as candidates, and each photo; a second for
+ * close-ups of the aircraft not read. `kind`: what every photo shows, as the user said.
+ */
+async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Store, ref: RefIndex, whereTaken: (takenAt: string | null) => string | null, model?: string, kind?: PhotoKind | null): Promise<Map<string, PhotoReading>> {
   const day = photoDay(batch[0]!.takenAt);
-  const candidates = day ? photoCandidates(log, day) : [];
+  const candidates: PhotoCandidate[] = [];
+  for (const f of batch) for (const c of photoCandidatesAt(log, f.takenAt)) if (!candidates.some((x) => x.table === c.table && x.id === c.id)) candidates.push(c);
   const payload = (closeUp: boolean, photos: Found[]) =>
     JSON.stringify({
       day,
       airport: airportName(ref, whereTaken(batch[0]!.takenAt)),
       candidates: candidates.map((c) => describe(log, ref, c)),
       photos: photos.map((f) => ({ n: batch.indexOf(f) + 1, takenAt: f.takenAt })),
+      ...(kind ? { kind } : {}),
       ...(closeUp ? { closeUp: true } : {}),
     });
   const ask = async (photos: Found[], images: AgentImage[], closeUp: boolean) => {
@@ -664,7 +698,7 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
   // An aircraft the agent found but could not read: a close-up of it, cut from the export, may show the registration.
   const again = batch.filter((f, i) => {
     const a = first.get(i + 1);
-    return a?.aircraft && a.how === "none" && a.box && a.box[2]! < 0.7;
+    return a?.aircraft && (a.kind ?? "outside") === "outside" && a.how === "none" && a.box && a.box[2]! < 0.7;
   });
   if (again.length) {
     try {
@@ -680,7 +714,8 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
   batch.forEach((f, i) => {
     const a = first.get(i + 1);
     if (!a) return;
-    out.set(f.name, { ...readingOfAircraft(a), aircraft: a.aircraft, view: a.view === "whole" || a.view === "part" ? a.view : null, note: clean(a.note, 300), others: a.aircraft ? a.others.slice(0, MAX_OTHERS).map(readingOfAircraft) : [] });
+    const kind = a.aircraft ? (readPhotoKind(a.kind) ?? "outside") : null;
+    out.set(f.name, { ...readingOfAircraft(a), aircraft: a.aircraft, kind, note: clean(a.note, 300), others: kind === "outside" ? a.others.slice(0, MAX_OTHERS).map(readingOfAircraft) : [] });
   });
   return out;
 }

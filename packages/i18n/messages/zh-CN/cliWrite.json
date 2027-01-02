@@ -627,6 +627,7 @@
   "photos.chooseFlag": "--choose后面要给出照片的文件名和照片上飞机的注册号，例如--choose DSC0001.jpg=N123AB。",
   "photos.chooseNotHere": "{photo}不在这些照片中。",
   "photos.atFlag": "--at后面要给出机场代码，例如--at KBOS。",
+  "photos.kindFlag": "--kind后面要给出照片拍的是什么：{kinds}。",
   "photos.atUnknown": "{code}不是已知的机场代码。",
   "photos.chooseWithTo": "--to会把每张照片都放进它的记录，所以不能和{option}一起使用。",
   "photos.given": "{count, plural, other {#张照片}}使用你给出的注册号，不发送给AI助手。",

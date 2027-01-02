@@ -30,6 +30,6 @@ describe("the aircraft given for a photo", () => {
 
   it("gives every registration as read in full and sure, the first the subject's", () => {
     const read = (registration: string) => ({ registration, how: "read", sure: true, airline: null, type: null });
-    expect(givenReading(["N123AB", "N456CD"])).toEqual({ aircraft: true, view: "whole", ...read("N123AB"), note: null, others: [read("N456CD")], given: true });
+    expect(givenReading(["N123AB", "N456CD"])).toEqual({ aircraft: true, kind: "outside", ...read("N123AB"), note: null, others: [read("N456CD")], given: true });
   });
 });

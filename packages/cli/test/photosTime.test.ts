@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { photoName, readPhotosFile, RefIndex, saveSighting, Store } from "@touchdown/core";
+import { photoName, readPhotosFile, RefIndex, saveFlight, saveSighting, Store } from "@touchdown/core";
 import { JsonTablesBackend, MemorySyncState, SyncEngine } from "@touchdown/storage";
 import { loadRefTables } from "@touchdown/refdata";
 import { NodeFolder } from "../src/folder.ts";
@@ -24,7 +24,7 @@ vi.mock("../src/agents.ts", async (actual) => ({
   runAgentOnPhotos: async (_agent: unknown, _prompt: string, payload: string) => {
     const p = JSON.parse(payload) as { day: string; photos: { n: number }[] };
     asked.push(`${p.day}: ${p.photos.length}`);
-    return { answer: { photos: p.photos.map(({ n }) => ({ n, aircraft: true, view: "whole", registration: "N123AB", how: "read", sure: true, airline: null, type: null, note: "Read on the tail.", box: null, others: [] })) } };
+    return { answer: { photos: p.photos.map(({ n }) => ({ n, aircraft: true, kind: "outside", registration: "N123AB", how: "read", sure: true, airline: null, type: null, note: "Read on the tail.", box: null, others: [] })) } };
   },
 }));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -33,6 +33,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let backend: JsonTablesBackend;
 let sightingId = "";
 let otherId = "";
+let flightId = "";
 
 beforeAll(async () => {
   mkdirSync(LOG, { recursive: true });
@@ -44,6 +45,7 @@ beforeAll(async () => {
   await engine.sync();
   sightingId = saveSighting(store, new RefIndex(loadRefTables()), { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" }).row.id;
   otherId = saveSighting(store, new RefIndex(loadRefTables()), { seenOn: "2026-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row.id;
+  flightId = saveFlight(store, new RefIndex(loadRefTables()), { scheduledDate: "2026-03-20", flightNumber: "XY101", fromRaw: "SEA", toRaw: "BOS", registrationRaw: "N777XY", typeCodeRaw: "B752", takeoffAt: "2026-03-20T09:00-07:00", landingAt: "2026-03-20T17:20-04:00" }).row.id;
   await engine.sync();
   saveStorage({ kind: "folder", path: LOG });
 });
@@ -142,6 +144,7 @@ describe("what the agent read", () => {
     const stale = await photo("DSC0003.jpg", "2026:03:15 09:40:00", "+08:00", "#44aa88");
     const kept = await photo("DSC0004.jpg", "2026:03:14 21:45:00", "-04:00", "#aa4488");
     const name = async (path: string) => photoName(new Uint8Array(readFileSync(path)));
+    // Readings made before kinds, of the aircraft seen whole: they stand as of the outside.
     const reading = { aircraft: true, view: "whole", registration: "N123AB", how: "read", airline: null, type: null, others: [] };
     // DSC0003 was read before its time was given at its place, with the records of the camera's day (the 15th), which lack N123AB.
     mkdirSync(join(dir, "private", "cache"), { recursive: true });
@@ -160,7 +163,7 @@ describe("what the agent read", () => {
     expect(photos.find((p) => p.source === "DSC0003.jpg")).toMatchObject({ sure: true, match: { id: sightingId }, reading: { note: "Read on the tail." } });
     expect(photos.find((p) => p.source === "DSC0004.jpg")).toMatchObject({ sure: true, reading: { note: "Kept." } });
     expect(photos.find((p) => p.source === "DSC0004.jpg")?.reading).not.toHaveProperty("day");
-    expect(JSON.parse(readFileSync(cache, "utf8"))[`3:claude:${await name(stale)}`]).toMatchObject({ day: "2026-03-14", note: "Read on the tail." });
+    expect(JSON.parse(readFileSync(cache, "utf8"))[`4:claude:${await name(stale)}`]).toMatchObject({ day: "2026-03-14", note: "Read on the tail.", kind: "outside" });
   });
 });
 
@@ -181,6 +184,18 @@ describe("the photos files that wait", () => {
     expect((await backend.listFiles("inbox")).map((f) => f.name)).not.toContain(first);
     expect(await filesWith("DSC0005.jpg")).toEqual([second]);
     expect(await filesWith("DSC0006.jpg")).toHaveLength(1);
+  });
+});
+
+describe("photos taken on board", () => {
+  it("puts cockpit photos with the flight the user was on then, by their time, with the kind given", async () => {
+    // At the gate after landing, the camera still on the departure's time.
+    const path = await photo("DSC0008.jpg", "2026:03:20 14:45:00", "-07:00", "#226644");
+    const r = await run([path, "--kind", "cockpit", "--agent", "none"]);
+    expect(r.code).toBe(0);
+    const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0008.jpg");
+    expect(mine).toMatchObject({ kind: "cockpit", match: { table: "flights", id: flightId }, sure: false, takenAt: "2026-03-20T17:45-04:00" });
+    expect((await run([path, "--kind", "hangar"])).text).toContain("--kind takes what the photos show: outside, cockpit, cabin, window, detail.");
   });
 });
 
