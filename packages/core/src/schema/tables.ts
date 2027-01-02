@@ -21,9 +21,9 @@ export const AGENT_CHECKERS = ["claude", "codex", "none"] as const;
 export const DATA_MODES = ["standard", "private", "local"] as const;
 /**
  * What a photo shows (docs/25, "Kinds of photo"): the aircraft seen whole from outside, its cockpit, its cabin, the view
- * from its window, or a detail of it seen from outside. A row without one is of the outside, as every photo was before.
+ * from its window, or a detail of it seen from outside. A row without one is exterior, as every photo was before.
  */
-export const PHOTO_KINDS = ["outside", "cockpit", "cabin", "window", "detail"] as const;
+export const PHOTO_KINDS = ["exterior", "cockpit", "cabin", "window", "detail"] as const;
 
 const sourceColumns = [
   c.enum("sourceKind", SOURCE_KINDS),
@@ -141,7 +141,7 @@ export const photoLinks = table("photo_links", "child", [
  * the start of a hash of the export's content: the export itself is `<file>.jpg`, its copies `<file>-2048.jpg` and
  * `<file>-480.jpg` (core photos.ts). `source` is the export's file name, so the same export read again adds nothing.
  * `preview` is a tiny blurred copy as a data URL, shown until the photo is read. `kind` is what it shows, the same on
- * every row of one photo; empty on a row from before kinds, which is of the outside.
+ * every row of one photo; empty on a row from before kinds, which is exterior.
  */
 export const photos = table("photos", "child", [
   c.enum("ownerTable", ["flights", "sightings"], { required: true }),

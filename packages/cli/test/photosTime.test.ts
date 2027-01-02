@@ -25,7 +25,7 @@ vi.mock("../src/agents.ts", async (actual) => ({
   runAgentOnPhotos: async (_agent: unknown, _prompt: string, payload: string) => {
     const p = JSON.parse(payload) as { day: string; photos: { n: number }[] };
     asked.push(`${p.day}: ${p.photos.length}`);
-    return { answer: { photos: p.photos.map(({ n }) => ({ n, aircraft: true, kind: "outside", registration: "N123AB", how: "read", sure: true, airline: null, type: null, note: "Read on the tail.", box: null, others: [] })) } };
+    return { answer: { photos: p.photos.map(({ n }) => ({ n, aircraft: true, kind: "exterior", registration: "N123AB", how: "read", sure: true, airline: null, type: null, note: "Read on the tail.", box: null, others: [] })) } };
   },
 }));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -145,7 +145,7 @@ describe("what the agent read", () => {
     const stale = await photo("DSC0003.jpg", "2026:03:15 09:40:00", "+08:00", "#44aa88");
     const kept = await photo("DSC0004.jpg", "2026:03:14 21:45:00", "-04:00", "#aa4488");
     const name = async (path: string) => photoName(new Uint8Array(readFileSync(path)));
-    // Readings made before kinds, of the aircraft seen whole: they stand as of the outside.
+    // Readings made before kinds, of the aircraft seen whole: they stand as exterior.
     const reading = { aircraft: true, view: "whole", registration: "N123AB", how: "read", airline: null, type: null, others: [] };
     // DSC0003 was read before its time was given at its place, with the records of the camera's day (the 15th), which lack N123AB.
     mkdirSync(join(dir, "private", "cache"), { recursive: true });
@@ -164,7 +164,7 @@ describe("what the agent read", () => {
     expect(photos.find((p) => p.source === "DSC0003.jpg")).toMatchObject({ sure: true, match: { id: sightingId }, reading: { note: "Read on the tail." } });
     expect(photos.find((p) => p.source === "DSC0004.jpg")).toMatchObject({ sure: true, reading: { note: "Kept." } });
     expect(photos.find((p) => p.source === "DSC0004.jpg")?.reading).not.toHaveProperty("day");
-    expect(JSON.parse(readFileSync(cache, "utf8"))[`4:claude:${await name(stale)}`]).toMatchObject({ day: "2026-03-14", note: "Read on the tail.", kind: "outside" });
+    expect(JSON.parse(readFileSync(cache, "utf8"))[`4:claude:${await name(stale)}`]).toMatchObject({ day: "2026-03-14", note: "Read on the tail.", kind: "exterior" });
   });
 });
 
@@ -196,7 +196,7 @@ describe("photos taken on board", () => {
     expect(r.code).toBe(0);
     const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0008.jpg");
     expect(mine).toMatchObject({ kind: "cockpit", match: { table: "flights", id: flightId }, sure: false, takenAt: "2026-03-20T17:45-04:00" });
-    expect((await run([path, "--kind", "hangar"])).text).toContain("--kind takes what the photos show: outside, cockpit, cabin, window, detail.");
+    expect((await run([path, "--kind", "hangar"])).text).toContain("--kind takes what the photos show: exterior, cockpit, cabin, window, detail.");
   });
 
   it("imports a photo with the kind the review gives it", async () => {

@@ -52,7 +52,7 @@
   "photos.total": "{count, plural, one {# photo} other {# photos}}",
   "photos.noRegistration": "No registration",
   "photos.yourFlight": "Your flight {flight}",
-  "photos.kindName": "{kind, select, cockpit {Cockpit} cabin {Cabin} window {Window view} detail {Detail} other {Outside}}",
+  "photos.kindName": "{kind, select, cockpit {Cockpit} cabin {Cabin} window {Window view} detail {Detail} other {Exterior}}",
   "photos.kind": "Kind of photo",
   "photos.allKinds": "All",
   "photos.page.lead": "You have {count, plural, one {#\u00a0photo} other {#\u00a0photos}} of {aircraft, plural, one {#\u00a0aircraft} other {#\u00a0aircraft}}.",

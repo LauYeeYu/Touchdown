@@ -14,15 +14,18 @@ import { PHOTO_NAME_RE } from "./names.ts";
 export const PHOTOS_SCHEMA = "touchdown-photos";
 /**
  * Version 2 adds the other aircraft on a photo (`also`), and version 3 what each photo shows (`kind`); a version 1 file
- * is read as one with none, and a file before version 3 as one of photos of the outside.
+ * is read as one with none, and a file before version 3 as one of exterior photos.
  */
 export const PHOTOS_VERSION = 3;
 
 /** What a photo shows (docs/25, "Kinds of photo"). */
 export type PhotoKind = (typeof PHOTO_KINDS)[number];
 
-/** A kind, as given: one of PHOTO_KINDS, or null. */
-export const readPhotoKind = (v: unknown): PhotoKind | null => (typeof v === "string" && (PHOTO_KINDS as readonly string[]).includes(v) ? (v as PhotoKind) : null);
+/**
+ * A kind, as given: one of PHOTO_KINDS, or null. "outside", the exterior's first name, kept in readings of the agent and
+ * in photos files written before it was renamed, and still accepted on the command line, is the exterior.
+ */
+export const readPhotoKind = (v: unknown): PhotoKind | null => (v === "outside" ? "exterior" : typeof v === "string" && (PHOTO_KINDS as readonly string[]).includes(v) ? (v as PhotoKind) : null);
 const MAX_PHOTOS = 5000;
 
 /** How the agent knows the registration it gives. */
@@ -70,8 +73,8 @@ export interface PhotoReading {
  */
 export const photoLeftOut = (r: PhotoReading | null): boolean => !!r && !r.aircraft;
 
-/** The kind a reading gives a photo: the agent's, else of the outside, as every photo was before kinds. */
-export const readingKind = (r: PhotoReading | null): PhotoKind => readPhotoKind(r?.kind) ?? "outside";
+/** The kind a reading gives a photo: the agent's, else exterior, as every photo was before kinds. */
+export const readingKind = (r: PhotoReading | null): PhotoKind => readPhotoKind(r?.kind) ?? "exterior";
 
 /** A sighting a photo may make: its aircraft read clearly, but no record of that day has it. Filled as `spot` fills one. */
 export interface NewSighting {
@@ -133,11 +136,11 @@ export interface InboxPhoto {
   proposal?: NewSighting | null;
   /** The other aircraft whose whole body is on it, each with its own match. */
   also?: AlsoOnPhoto[];
-  /** What it shows, as the agent or the user said; none in a file before version 3, whose photos are of the outside. */
+  /** What it shows, as the agent or the user said; none in a file before version 3, whose photos are exterior. */
   kind?: PhotoKind;
 }
 
-/** The kind of a photo in a photos file: its own, else the agent's reading's, else of the outside. */
+/** The kind of a photo in a photos file: its own, else the agent's reading's, else exterior. */
 export const inboxPhotoKind = (p: Pick<InboxPhoto, "kind" | "reading">): PhotoKind => readPhotoKind(p.kind) ?? readingKind(p.reading);
 
 /**

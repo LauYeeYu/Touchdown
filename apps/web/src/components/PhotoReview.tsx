@@ -105,7 +105,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
     const saved = loadSaved(name)?.kinds ?? {};
     return new Map(photos.map((p) => [p.file, readPhotoKind(saved[p.file]) ?? inboxPhotoKind(p)]));
   });
-  const kindOf = (p: InboxPhoto): PhotoKind => kinds.get(p.file) ?? "outside";
+  const kindOf = (p: InboxPhoto): PhotoKind => kinds.get(p.file) ?? "exterior";
   // The sections are fixed when the review opens, so a photo changed stays where it is.
   const [sureFiles] = useState(() => new Set(photos.filter(photoSure).map((p) => p.file)));
   // The photo open in the viewer, by its place in the review's order.
@@ -123,11 +123,11 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
 
   /**
    * The registration of a photo's subject, the first aircraft chosen for it: the aircraft whose photo it may be made.
-   * Only a photo of the outside is an aircraft's photo.
+   * Only an exterior photo is an aircraft's photo.
    */
   const subjectOf = (p: InboxPhoto): string | null => {
     const d = decisions.get(p.file);
-    return d && !d.out && d.picks[0] && kindOf(p) === "outside" ? pickRegistration(app.store, d.picks[0], proposals, fixes) : null;
+    return d && !d.out && d.picks[0] && kindOf(p) === "exterior" ? pickRegistration(app.store, d.picks[0], proposals, fixes) : null;
   };
   const isPicture = (p: InboxPhoto) => {
     const reg = subjectOf(p);
@@ -241,7 +241,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
         <div className="photo-tile__words">
           <p className="photo-tile__title">
             <span>{title}</span>
-            {kindOf(p) !== "outside" && <span className="photo-tile__how">{photoKindName(kindOf(p))}</span>}
+            {kindOf(p) !== "exterior" && <span className="photo-tile__how">{photoKindName(kindOf(p))}</span>}
             {uncertain && <span className="photo-tile__how">{t("import.photos.how", { how: uncertain })}</span>}
             {isPicture(p) && <span className="photo-tile__how">{t("ui.photos.isAircraft")}</span>}
           </p>

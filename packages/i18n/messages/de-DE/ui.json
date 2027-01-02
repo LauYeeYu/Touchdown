@@ -52,7 +52,7 @@
   "photos.total": "{count, plural, one {# Foto} other {# Fotos}}",
   "photos.noRegistration": "Kein Kennzeichen",
   "photos.yourFlight": "Dein Flug {flight}",
-  "photos.kindName": "{kind, select, cockpit {Cockpit} cabin {Kabine} window {Fensterblick} detail {Detail} other {Außen}}",
+  "photos.kindName": "{kind, select, cockpit {Cockpit} cabin {Kabine} window {Fensterblick} detail {Detail} other {Außenansicht}}",
   "photos.kind": "Fotoart",
   "photos.allKinds": "Alle",
   "photos.page.lead": "Du hast {count, plural, one {#\u00a0Foto} other {#\u00a0Fotos}} von {aircraft, plural, one {#\u00a0Flugzeug} other {#\u00a0Flugzeugen}}.",

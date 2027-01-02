@@ -56,7 +56,7 @@ export const MIGRATIONS: { to: number; addColumns?: { table: TableName | "*"; co
   // The photo chosen as an aircraft's picture, and the one shown for a flight in place of its aircraft's (docs/25, "The
   // aircraft's photo"): empty on older rows, which show the newest as before.
   { to: 13, addColumns: [{ table: "airframes", column: "picture" }, { table: "flights", column: "picture" }] },
-  // What each photo shows (docs/25, "Kinds of photo"): empty on older rows, which are of the aircraft from outside.
+  // What each photo shows (docs/25, "Kinds of photo"): empty on older rows, which are exterior.
   { to: 14, addColumns: [{ table: "photos", column: "kind" }] },
 ];
 

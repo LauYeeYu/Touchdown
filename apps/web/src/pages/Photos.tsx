@@ -64,7 +64,7 @@ export function Photos() {
         <div className="photo-tile__words">
           <p className="photo-tile__title">
             <span>{i.labels.map((l) => l.registration).join(" · ")}</span>
-            {i.kind !== "outside" && <span className="photo-tile__how">{photoKindName(i.kind)}</span>}
+            {i.kind !== "exterior" && <span className="photo-tile__how">{photoKindName(i.kind)}</span>}
           </p>
           <p className="photo-tile__detail">{one ? one.detail : t("import.photos.aircraftCount", { count: i.labels.length })}</p>
         </div>

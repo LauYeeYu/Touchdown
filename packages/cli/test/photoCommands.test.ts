@@ -93,8 +93,8 @@ describe("the photo an aircraft or a flight shows, from the command line", () =>
     const r = await run("kind", ["cockpit", "OLDER.jpg", "NEWER.jpg", "--json"]);
     expect(r.code).toBe(0);
     expect(await changesIn(r.json().written.file)).toEqual([{ op: "photoKind", file: older, kind: "cockpit" }, { op: "photoKind", file: newer, kind: "cockpit" }]);
-    expect((await run("kind", ["outside", "OLDER.jpg", "--json"])).json()).toMatchObject({ ok: true, changes: 0 });
-    expect((await run("kind", ["hangar", "OLDER.jpg"])).text).toContain("hangar is not a kind of photo. The kinds are outside, cockpit, cabin, window, detail.");
+    expect((await run("kind", ["exterior", "OLDER.jpg", "--json"])).json()).toMatchObject({ ok: true, changes: 0 });
+    expect((await run("kind", ["hangar", "OLDER.jpg"])).text).toContain("hangar is not a kind of photo. The kinds are exterior, cockpit, cabin, window, detail.");
   });
 
   it("refuses a photo of another aircraft", async () => {
@@ -106,7 +106,7 @@ describe("the photo an aircraft or a flight shows, from the command line", () =>
 describe("every photo in the log, from the command line", () => {
   it("lists every photo newest first, narrowed by kind, year and search, as the Photos page does", async () => {
     const all = (await run("list", ["--json"])).json() as { photos: { source: string; kind: string }[]; count: number };
-    expect(all.photos.map((p) => [p.source, p.kind])).toEqual([["OTHER.jpg", "outside"], ["NEWER.jpg", "outside"], ["OLDER.jpg", "outside"]]);
+    expect(all.photos.map((p) => [p.source, p.kind])).toEqual([["OTHER.jpg", "exterior"], ["NEWER.jpg", "exterior"], ["OLDER.jpg", "exterior"]]);
     expect(((await run("list", ["--year", "2025", "--json"])).json() as { photos: { source: string }[] }).photos.map((p) => p.source)).toEqual(["OLDER.jpg"]);
     expect(((await run("list", ["--search", "n456", "--json"])).json() as { photos: { source: string }[] }).photos.map((p) => p.source)).toEqual(["OTHER.jpg"]);
     expect(((await run("list", ["--kind", "cockpit", "--json"])).json() as { count: number }).count).toBe(0);

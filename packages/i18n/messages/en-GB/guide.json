@@ -48,7 +48,7 @@
   "add.button": "Use the + button at the top of every page.",
   "add.flight": "A <link>flight</link> needs its flight number and date first. The rest is optional. A flight still to come is saved as planned, and once it has flown Touchdown asks you to confirm it. A flight that landed somewhere else keeps the airport it was going to, with the one it landed at in Diverted to, and its page then adds the flight that took you on.",
   "add.session": "A <link>spotting session</link> takes the day and the airport once, then one registration after another.",
-  "add.photos": "A saved sighting's or flight's page takes your own photos of it, from this device, if you like: the aircraft from outside, or its cockpit, its cabin and the view from its window. They are kept in your storage, show on its aircraft's page, and zoom to full size, where Kind of photo says what each shows and Make it the aircraft's photo chooses the one shown for the aircraft and its flights. Photos, in the More menu, lists them all by kind, year and search, and Spotting's Photos filter lists the sightings still without one.",
+  "add.photos": "A saved sighting's or flight's page takes your own photos of it, from this device, if you like: the aircraft's exterior, or its cockpit, its cabin and the view from its window. They are kept in your storage, show on its aircraft's page, and zoom to full size, where Kind of photo says what each shows and Make it the aircraft's photo chooses the one shown for the aircraft and its flights. Photos, in the More menu, lists them all by kind, year and search, and Spotting's Photos filter lists the sightings still without one.",
   "add.figure.flight": "Flight",
   "add.figure.flight.sub": "Flight number and date first",
   "add.figure.sighting": "Sighting",

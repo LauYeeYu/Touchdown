@@ -148,8 +148,8 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
   const resolverFor = (p: InboxPhoto) => (registration: string) => pickFor(store, proposals, photoDay(p.takenAt), registration, fixes, p.takenAt);
   // What each photo shows: as the file says, or as --kind gives it.
   const kinds = new Map<string, PhotoKind>(photos.map((p) => [p.file, inboxPhotoKind(p)]));
-  const kindOf = (p: InboxPhoto) => kinds.get(p.file) ?? "outside";
-  const kindNote = (p: InboxPhoto) => (kindOf(p) === "outside" ? "" : `  ${dim(photoKindName(kindOf(p)))}`);
+  const kindOf = (p: InboxPhoto) => kinds.get(p.file) ?? "exterior";
+  const kindNote = (p: InboxPhoto) => (kindOf(p) === "exterior" ? "" : `  ${dim(photoKindName(kindOf(p)))}`);
   const label = (k: PhotoPick) => photoPickLabel(store, ref, k, proposals, fixes);
   const regs = (picks: PhotoPick[]) => series(picks.map((k) => label(k).registration));
 
@@ -250,8 +250,8 @@ export async function reviewPhotos(w: WritableLog, place: InboxPlace, name: stri
 
   // Each aircraft's photo: as the file has it, then --picture, or asked at the terminal (docs/25, "The aircraft's photo").
   const readPhoto = (n: string) => w.storage.backend.readFile("photos", n);
-  // Only a photo of the outside is an aircraft's photo.
-  const newPictures: NewPicture[] = placed.filter((p) => kindOf(p) === "outside").map((p) => ({ file: p.file, source: p.source, takenAt: p.takenAt, pick: decisions.get(p.file)!.picks[0]!, look: () => lookFromStorage(p, readPhoto) }));
+  // Only an exterior photo is an aircraft's photo.
+  const newPictures: NewPicture[] = placed.filter((p) => kindOf(p) === "exterior").map((p) => ({ file: p.file, source: p.source, takenAt: p.takenAt, pick: decisions.get(p.file)!.picks[0]!, look: () => lookFromStorage(p, readPhoto) }));
   let pictures = file.pictures ?? [];
   if (o.pictures.length) {
     const named = picturesNamed(o.pictures, newPictures, store, proposals, fixes);

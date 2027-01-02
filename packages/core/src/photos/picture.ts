@@ -16,10 +16,10 @@ export interface PicturePhoto {
 }
 
 /**
- * Whether a photo is of the aircraft seen from outside (docs/25, "Kinds of photo"): only these are shown as an aircraft's
+ * Whether a photo is exterior, the aircraft seen whole from outside (docs/25, "Kinds of photo"): only these are shown as an aircraft's
  * or a record's picture. A row from before kinds is one.
  */
-export const isOutside = (p: Pick<PicturePhoto, "kind">): boolean => !p.kind || p.kind === "outside";
+export const isExterior = (p: Pick<PicturePhoto, "kind">): boolean => !p.kind || p.kind === "exterior";
 
 /** What a page needs to show a photo as a picture: its file and its size, with its blurred preview. */
 export type ShownPicture = Pick<Row<"photos">, "file" | "width" | "height" | "preview">;
@@ -65,27 +65,27 @@ export function aircraftPhotosIn<P extends PicturePhoto>(rows: PictureRows<P>, a
     .filter((p) => !seen.has(p.file) && !!seen.add(p.file));
 }
 
-/** An aircraft's picture: the photo chosen, while it is one of its photos from outside, else its newest from outside. */
+/** An aircraft's picture: the photo chosen, while it is one of its exterior photos, else its newest exterior one. */
 export function aircraftPictureIn<P extends PicturePhoto>(rows: PictureRows<P>, airframeId: string): P | null {
-  const photos = aircraftPhotosIn(rows, airframeId).filter(isOutside);
+  const photos = aircraftPhotosIn(rows, airframeId).filter(isExterior);
   const chosen = rows.airframe(airframeId)?.picture;
   return (chosen ? photos.find((p) => p.file === chosen) : undefined) ?? photos[0] ?? null;
 }
 
 /**
- * The photos a picture is chosen from: an aircraft's from outside, and for a flight its aircraft's, or its own when it
+ * The photos a picture is chosen from: an aircraft's exterior ones, and for a flight its aircraft's, or its own when it
  * has no aircraft.
  */
 export function pictureChoicesIn<P extends PicturePhoto>(rows: PictureRows<P>, table: "airframes" | "flights", id: string): P[] {
-  if (table === "airframes") return aircraftPhotosIn(rows, id).filter(isOutside);
+  if (table === "airframes") return aircraftPhotosIn(rows, id).filter(isExterior);
   const f = rows.flight(id);
   if (!f) return [];
-  return (f.airframeId ? aircraftPhotosIn(rows, f.airframeId) : photosIn(rows, "flights", id)).filter(isOutside);
+  return (f.airframeId ? aircraftPhotosIn(rows, f.airframeId) : photosIn(rows, "flights", id)).filter(isExterior);
 }
 
 /**
  * The picture for a record: for a flight, the photo chosen for it among its aircraft's; else the record's own first
- * photo from outside, else its aircraft's picture. A cockpit or a cabin is never a record's picture.
+ * exterior photo, else its aircraft's picture. A cockpit or a cabin is never a record's picture.
  */
 export function pictureIn<P extends PicturePhoto>(rows: PictureRows<P>, ownerTable: "flights" | "sightings", ownerId: string, airframeId?: string | null): P | null {
   if (ownerTable === "flights") {
@@ -93,5 +93,5 @@ export function pictureIn<P extends PicturePhoto>(rows: PictureRows<P>, ownerTab
     const hit = chosen ? pictureChoicesIn(rows, "flights", ownerId).find((p) => p.file === chosen) : null;
     if (hit) return hit;
   }
-  return photosIn(rows, ownerTable, ownerId).find(isOutside) ?? (airframeId ? aircraftPictureIn(rows, airframeId) : null);
+  return photosIn(rows, ownerTable, ownerId).find(isExterior) ?? (airframeId ? aircraftPictureIn(rows, airframeId) : null);
 }

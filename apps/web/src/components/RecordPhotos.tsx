@@ -242,7 +242,7 @@ export function PhotoSection({ photos: all, name, also, actions }: { photos: Pho
  */
 export function AircraftPhotoChoice({ airframeId, photo }: { airframeId: string; photo: Photo }) {
   const { app } = useApp();
-  // One photo of the outside is its photo whatever is chosen, and a cockpit or a cabin is never one.
+  // One exterior photo is its photo whatever is chosen, and a cockpit or a cabin is never one.
   const choices = pictureChoices(app.store, "airframes", airframeId);
   if (choices.length < 2 || !choices.some((p) => p.file === photo.file)) return null;
   if (aircraftPicture(app.store, airframeId)?.file === photo.file) return <span className="photo-viewer__first">{t("ui.photos.isAircraft")}</span>;

@@ -133,7 +133,7 @@ describe("schema versions", () => {
     expect(back.tables.get("settings")?.[0]).toMatchObject({ theme: "dark", codeDisplay: "icao", language: null, dateFormat: null });
   });
 
-  it("reads a version 13 backup's photos as photos of the outside", () => {
+  it("reads a version 13 backup's photos as exterior photos", () => {
     const store = new Store({ deviceId: "dev_a" });
     const s = store.insert("sightings", { seenOn: "2026-03-14", registration: "N123AB" });
     store.insert("photos", { ownerTable: "sightings", ownerId: s.id, file: "a".repeat(32) });

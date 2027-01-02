@@ -82,13 +82,13 @@ const readingKey = (checker: string, name: string) => `${READING}:${checker}:${n
 type KeptReading = PhotoReading & { day?: string | null };
 /**
  * The reading kept for a photo. One made before kinds stands where it says the kind: a photo of no aircraft, or at
- * version 3 one of the aircraft seen whole, of the outside. One of a part, left out then, is read again for its kind.
+ * version 3 one of the aircraft seen whole, exterior. One of a part, left out then, is read again for its kind.
  */
 const keptOf = (readings: Record<string, KeptReading>, checker: string, name: string): KeptReading | undefined => {
   const now = readings[readingKey(checker, name)];
   if (now) return now;
   const three = readings[`3:${checker}:${name}`];
-  if (three && (!three.aircraft || three.view === "whole")) return three.aircraft ? { ...three, kind: "outside" } : three;
+  if (three && (!three.aircraft || three.view === "whole")) return three.aircraft ? { ...three, kind: "exterior" } : three;
   const two = readings[`2:${checker}:${name}`];
   return two && !two.aircraft ? two : undefined;
 };
@@ -206,7 +206,7 @@ export function parseChoose(v: string): Chosen | null {
 /** The reading of a photo whose aircraft the user gave: each registration read in full and sure. */
 export function givenReading(registrations: string[]): PhotoReading {
   const read = (registration: string) => ({ registration, how: "read" as const, sure: true, airline: null, type: null });
-  return { aircraft: true, kind: "outside", ...read(registrations[0]!), note: null, others: registrations.slice(1).map(read), given: true };
+  return { aircraft: true, kind: "exterior", ...read(registrations[0]!), note: null, others: registrations.slice(1).map(read), given: true };
 }
 
 /** Whether a photo is the one named: its file name, with or without its directory and extension, or its name in the storage. */
@@ -387,7 +387,7 @@ export async function photosCommand(args: string[]): Promise<void> {
   const noAircraft: Found[] = [];
   for (const f of fresh) {
     if (target) {
-      placed.push({ f, kind: o.kind ?? "outside", reading: null, match: target, sure: true, proposal: null, also: alsoGiven });
+      placed.push({ f, kind: o.kind ?? "exterior", reading: null, match: target, sure: true, proposal: null, also: alsoGiven });
       continue;
     }
     const reading = given.get(f.name) ?? (agent ? (readingOf(readings, agent.checker, f) ?? null) : null);
@@ -400,7 +400,7 @@ export async function photosCommand(args: string[]): Promise<void> {
     const day = photoDay(f.takenAt);
     const candidates = day ? photoCandidates(log, day) : [];
     // Taken on board (a cockpit, a cabin, a window view): the flight the user was on then (core matchOnBoard). With no
-    // flight near its time, a cockpit seen at a museum, as a photo of the outside is matched.
+    // flight near its time, a cockpit seen at a museum, as an exterior photo is matched.
     const onBoard = isInside(kind) ? matchOnBoard(reading, flightsNear(log, f.takenAt), ref) : null;
     const { match, sure } = onBoard?.match ? onBoard : matchReading(reading, candidates);
     if (match) atPlace(f, match);
@@ -482,9 +482,9 @@ export async function photosCommand(args: string[]): Promise<void> {
   // The photo each aircraft shows from now on (docs/25, "The aircraft's photo"): named with --picture, or asked at a
   // terminal before the uploads, and kept in the photos file for its review to make with the import.
   const proposals = new Map(placed.flatMap((p) => (p.proposal ? [[proposalKey(p.proposal), p.proposal] as const] : [])));
-  // Only a photo of the outside is an aircraft's photo.
+  // Only an exterior photo is an aircraft's photo.
   const newPictures: NewPicture[] = placed.flatMap((p) => {
-    const pick = p.kind !== "outside" ? null : p.match ? matchKey(p.match) : p.proposal ? proposalKey(p.proposal) : null;
+    const pick = p.kind !== "exterior" ? null : p.match ? matchKey(p.match) : p.proposal ? proposalKey(p.proposal) : null;
     return pick ? [{ file: p.f.name, source: p.f.source, takenAt: p.f.takenAt, pick, look: async () => p.f.path }] : [];
   });
   let pictures: PhotoPicture[] = [];
@@ -696,7 +696,7 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
   // An aircraft the agent found but could not read: a close-up of it, cut from the export, may show the registration.
   const again = batch.filter((f, i) => {
     const a = first.get(i + 1);
-    return a?.aircraft && (a.kind ?? "outside") === "outside" && a.how === "none" && a.box && a.box[2]! < 0.7;
+    return a?.aircraft && (a.kind ?? "exterior") === "exterior" && a.how === "none" && a.box && a.box[2]! < 0.7;
   });
   if (again.length) {
     try {
@@ -712,8 +712,8 @@ async function readBatch(agent: Agent, prompt: string, batch: Found[], log: Stor
   batch.forEach((f, i) => {
     const a = first.get(i + 1);
     if (!a) return;
-    const kind = a.aircraft ? (readPhotoKind(a.kind) ?? "outside") : null;
-    out.set(f.name, { ...readingOfAircraft(a), aircraft: a.aircraft, kind, note: clean(a.note, 300), others: kind === "outside" ? a.others.slice(0, MAX_OTHERS).map(readingOfAircraft) : [] });
+    const kind = a.aircraft ? (readPhotoKind(a.kind) ?? "exterior") : null;
+    out.set(f.name, { ...readingOfAircraft(a), aircraft: a.aircraft, kind, note: clean(a.note, 300), others: kind === "exterior" ? a.others.slice(0, MAX_OTHERS).map(readingOfAircraft) : [] });
   });
   return out;
 }

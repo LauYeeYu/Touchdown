@@ -295,6 +295,8 @@ export function readChanges(list: unknown): { changes: InboxChange[] } | { error
       case "photoKind":
         if (keys(["file", "kind"]).length || typeof c.file !== "string" || !PHOTO_NAME_RE.test(c.file)) return bad(t("importer.changes.photo"));
         if (!readPhotoKind(c.kind)) return bad(t("importer.changes.malformed"));
+        // A kind by its first name ("outside") is taken by its name now.
+        (c as { kind: unknown }).kind = readPhotoKind(c.kind);
         break;
       case "picture":
         if (keys(["table", "id", "file"]).length || !(c.file === null || (typeof c.file === "string" && PHOTO_NAME_RE.test(c.file)))) return bad(t("importer.changes.photo"));
