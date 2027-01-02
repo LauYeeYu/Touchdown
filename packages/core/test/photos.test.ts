@@ -487,6 +487,10 @@ describe("the flight a photo taken on board goes with", () => {
     expect([typeFits(ref, "A321", "A21N"), typeFits(ref, "b738", "B738"), typeFits(ref, "B738", "B752"), typeFits(ref, null, "B738")]).toEqual([true, true, false, false]);
     expect(matchOnBoard(reading({ type: "A333" }), near, ref)).toEqual({ match: { table: "flights", id: inbound.id }, sure: false });
     expect(matchOnBoard(reading({ registration: "N202XY", how: "read", sure: true }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: true });
+    // A registration read without certainty names the flight, and the type seen makes it sure only when it fits that flight alone.
+    expect(matchOnBoard(reading({ registration: "N202XY", how: "partial", sure: false, type: "B752" }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: true });
+    expect(matchOnBoard(reading({ registration: "N202XY", how: "partial", sure: false, type: "B738" }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: false });
+    expect(matchOnBoard(reading({ registration: "N202XY", how: "partial", sure: false }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: false });
     expect(matchOnBoard(reading({ type: "B752" }), [], ref)).toEqual({ match: null, sure: false });
   });
 });

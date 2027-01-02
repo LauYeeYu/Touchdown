@@ -302,18 +302,21 @@ export function typeFits(ref: RefIndex, seen: string | null, flown: string | nul
 /**
  * The flight a photo taken on board goes with (docs/25, "Matching"): the one whose registration the agent read (on a
  * placard in the cockpit), else the one whose type fits what it saw, else the nearest in time. Sure when the
- * registration was read and sure, or when the type fits one of the flights alone. The time alone leaves it to the
- * review, with that flight chosen to start with.
+ * registration was read and sure, or when the type fits that flight alone. The time alone leaves it to the review,
+ * with that flight chosen to start with.
  */
 export function matchOnBoard(reading: PhotoReading | null, near: readonly FlightNear[], ref: RefIndex): { match: PhotoMatch | null; sure: boolean } {
   if (!near.length) return { match: null, sure: false };
+  let read: PhotoMatch | null = null;
   if (reading?.registration && reading.how !== "none") {
     const m = matchAircraft(reading, near.map((f) => ({ table: "flights", id: f.id, registration: f.registration })));
-    if (m.match) return m;
+    if (m.sure) return m;
+    read = m.match;
   }
+  // A registration read without certainty still names the flight; the type it saw may make it sure.
   const fits = near.filter((f) => typeFits(ref, reading?.type ?? null, f.typeCode));
-  const hit = fits[0] ?? near[0]!;
-  return { match: { table: "flights", id: hit.id }, sure: fits.length === 1 };
+  const hit = read?.id ?? fits[0]?.id ?? near[0]!.id;
+  return { match: { table: "flights", id: hit }, sure: fits.length === 1 && fits[0]!.id === hit };
 }
 
 /**
