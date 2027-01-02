@@ -6,14 +6,23 @@ import { arrivalAirportId } from "../derive.ts";
 import { factsProblem, type AirframeFacts } from "../identity/facts.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
 import type { RefIndex } from "../ref/index.ts";
-import type { Row } from "../schema/tables.ts";
+import { PHOTO_KINDS, type Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import type { NewPhoto, PhotoForFix, PhotoForNew, PhotoOwner } from "./index.ts";
 import { PHOTO_NAME_RE } from "./names.ts";
 
 export const PHOTOS_SCHEMA = "touchdown-photos";
-/** Version 2 adds the other aircraft on a photo (`also`); a version 1 file is read as one with none. */
-export const PHOTOS_VERSION = 2;
+/**
+ * Version 2 adds the other aircraft on a photo (`also`), and version 3 what each photo shows (`kind`); a version 1 file
+ * is read as one with none, and a file before version 3 as one of photos of the outside.
+ */
+export const PHOTOS_VERSION = 3;
+
+/** What a photo shows (docs/25, "Kinds of photo"). */
+export type PhotoKind = (typeof PHOTO_KINDS)[number];
+
+/** A kind, as given: one of PHOTO_KINDS, or null. */
+export const readPhotoKind = (v: unknown): PhotoKind | null => (typeof v === "string" && (PHOTO_KINDS as readonly string[]).includes(v) ? (v as PhotoKind) : null);
 const MAX_PHOTOS = 5000;
 
 /** How the agent knows the registration it gives. */
@@ -33,7 +42,9 @@ export interface OtherAircraft {
 export interface PhotoReading {
   /** Whether an aircraft is the photo's subject: false for a photo of something else. */
   aircraft: boolean;
-  /** Most of the aircraft's fuselage, from outside ("whole"), or a part of it: a cockpit, a cabin, an engine, a detail. */
+  /** What the photo shows (docs/25, "Kinds of photo"). None in a reading made before kinds, which said `view` instead. */
+  kind?: PhotoKind | null;
+  /** Before kinds: most of the aircraft's fuselage, from outside ("whole"), or a part of it. */
   view?: "whole" | "part" | null;
   registration: string | null;
   /** Read in full, in part with one record fitting it, from a livery and type only one record has, or not at all. */
@@ -53,11 +64,14 @@ export interface PhotoReading {
 }
 
 /**
- * Whether a photo is left out (Decided with the user, docs/25, "touchdown photos DIR…"): one of no aircraft, or of a
- * part of one (a cockpit, the cabin's decoration, an engine, the landing gear alone). A photo of an aircraft seen whole
- * goes in, wherever it is, a museum's included.
+ * Whether a photo is left out (Decided with the user, docs/25, "Rules for photos"): one of no aircraft. A photo of an
+ * aircraft goes in with its kind, seen whole wherever it is (a museum's included), or its cockpit, its cabin, the view
+ * from its window or a detail of it.
  */
-export const photoLeftOut = (r: PhotoReading | null): boolean => !!r && (!r.aircraft || r.view === "part");
+export const photoLeftOut = (r: PhotoReading | null): boolean => !!r && !r.aircraft;
+
+/** The kind a reading gives a photo: the agent's, else of the outside, as every photo was before kinds. */
+export const readingKind = (r: PhotoReading | null): PhotoKind => readPhotoKind(r?.kind) ?? "outside";
 
 /** A sighting a photo may make: its aircraft read clearly, but no record of that day has it. Filled as `spot` fills one. */
 export interface NewSighting {
@@ -119,7 +133,12 @@ export interface InboxPhoto {
   proposal?: NewSighting | null;
   /** The other aircraft whose whole body is on it, each with its own match. */
   also?: AlsoOnPhoto[];
+  /** What it shows, as the agent or the user said; none in a file before version 3, whose photos are of the outside. */
+  kind?: PhotoKind;
 }
+
+/** The kind of a photo in a photos file: its own, else the agent's reading's, else of the outside. */
+export const inboxPhotoKind = (p: Pick<InboxPhoto, "kind" | "reading">): PhotoKind => readPhotoKind(p.kind) ?? readingKind(p.reading);
 
 /**
  * The photo chosen as an aircraft's picture with a photos file (docs/25, "The aircraft's photo"): one of the file's
@@ -132,7 +151,7 @@ export interface PhotoPicture {
 
 export interface PhotosFile {
   schema: typeof PHOTOS_SCHEMA;
-  version: 1 | typeof PHOTOS_VERSION;
+  version: 1 | 2 | typeof PHOTOS_VERSION;
   createdAt: string;
   checker: "claude" | "codex" | null;
   photos: InboxPhoto[];
@@ -170,7 +189,7 @@ const isProposal = (n: NewSighting | null | undefined): boolean =>
 export function readPhotosFile(json: unknown): PhotosFile | { error: string } {
   const f = json as Partial<PhotosFile> | null;
   if (!f || typeof f !== "object" || f.schema !== PHOTOS_SCHEMA) return { error: "not a photos file" };
-  if (f.version !== 1 && f.version !== PHOTOS_VERSION) return { error: `photos file version ${String(f.version)}` };
+  if (f.version !== 1 && f.version !== 2 && f.version !== PHOTOS_VERSION) return { error: `photos file version ${String(f.version)}` };
   if (f.checker !== null && f.checker !== "claude" && f.checker !== "codex") return { error: "unknown checker" };
   if (!Array.isArray(f.photos) || !f.photos.length || f.photos.length > MAX_PHOTOS) return { error: "no photos" };
   if (f.pictures !== undefined) {
@@ -180,13 +199,14 @@ export function readPhotosFile(json: unknown): PhotosFile | { error: string } {
   for (const [i, p] of f.photos.entries()) {
     const bad = (what: string) => ({ error: `photo ${i + 1}: ${what}` });
     if (!p || typeof p !== "object") return bad("not an object");
-    const extra = Object.keys(p).filter((k) => !["file", "width", "height", "bytes", "takenAt", "source", "preview", "match", "sure", "reading", "proposal", ...(f.version === 1 ? [] : ["also"])].includes(k));
+    const extra = Object.keys(p).filter((k) => !["file", "width", "height", "bytes", "takenAt", "source", "preview", "match", "sure", "reading", "proposal", ...(f.version === 1 ? [] : ["also"]), ...(f.version === PHOTOS_VERSION ? ["kind"] : [])].includes(k));
     if (extra.length) return bad(`unexpected ${extra.join(", ")}`);
     if (typeof p.file !== "string" || !PHOTO_NAME_RE.test(p.file)) return bad("file");
     if (!isCount(p.width) || !isCount(p.height) || !isCount(p.bytes)) return bad("size");
     if (p.takenAt !== null && (typeof p.takenAt !== "string" || !DATETIME_RE.test(p.takenAt))) return bad("takenAt");
     if (typeof p.source !== "string" || !p.source || p.source.length > 300) return bad("source");
     if (p.preview !== null && (typeof p.preview !== "string" || !PREVIEW_RE.test(p.preview))) return bad("preview");
+    if (p.kind !== undefined && !readPhotoKind(p.kind)) return bad("kind");
     if (!isMatch(p.match)) return bad("match");
     if (typeof p.sure !== "boolean" || (p.sure && !p.match)) return bad("sure");
     const r = p.reading;
@@ -194,6 +214,7 @@ export function readPhotosFile(json: unknown): PhotosFile | { error: string } {
       if (typeof r !== "object" || typeof r.aircraft !== "boolean" || typeof r.sure !== "boolean" || !(READ_HOW as readonly string[]).includes(r.how)) return bad("reading");
       if (![r.registration, r.airline, r.type].every((x) => isText(x, 80)) || !isText(r.note, 500)) return bad("reading");
       if (r.view !== undefined && r.view !== null && r.view !== "whole" && r.view !== "part") return bad("reading");
+      if (r.kind !== undefined && r.kind !== null && !readPhotoKind(r.kind)) return bad("reading");
       if (r.given !== undefined && typeof r.given !== "boolean") return bad("reading");
       if (r.others !== undefined) {
         if (!Array.isArray(r.others) || r.others.length > MAX_OTHERS) return bad("reading");
@@ -459,9 +480,9 @@ export function photoProposals(photos: readonly InboxPhoto[]): Map<PhotoPick, Ne
   return m;
 }
 
-/** The rows `importPhotos` takes for a photo placed with these aircraft: one for each. */
-export function photoImportRows(p: InboxPhoto, picks: readonly PhotoPick[]): (NewPhoto | PhotoForNew | PhotoForFix)[] {
-  const values = { file: p.file, width: p.width, height: p.height, bytes: p.bytes, takenAt: p.takenAt, source: p.source, preview: p.preview };
+/** The rows `importPhotos` takes for a photo placed with these aircraft: one for each, of the kind the review gave it. */
+export function photoImportRows(p: InboxPhoto, picks: readonly PhotoPick[], kind: PhotoKind = inboxPhotoKind(p)): (NewPhoto | PhotoForNew | PhotoForFix)[] {
+  const values = { file: p.file, width: p.width, height: p.height, bytes: p.bytes, takenAt: p.takenAt, source: p.source, preview: p.preview, kind };
   return picks.map((k) => {
     const r = pickRecord(k);
     if (r) return { ...values, ownerTable: r.table, ownerId: r.id };

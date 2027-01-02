@@ -52,6 +52,7 @@
   "photos.total": "{count, plural, other {#張照片}}",
   "photos.noRegistration": "無註冊號",
   "photos.yourFlight": "你搭乘的{flight}航班",
+  "photos.kindName": "{kind, select, cockpit {駕駛艙} cabin {客艙} window {窗外} detail {細節} other {外觀}}",
   "photos.aircraft": "照片中的飛機",
   "photos.also": "照片中的其他飛機",
   "photos.alsoIn": "照片中還有：{aircraft}",

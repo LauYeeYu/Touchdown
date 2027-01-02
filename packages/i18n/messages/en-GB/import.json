@@ -153,6 +153,7 @@
   "photos.given": "{registration}, as you gave it.",
   "photos.unreadable": "No registration could be read.",
   "photos.seen": "Looks like {what}.",
+  "photos.onBoard": "Put with the flight you were on when it was taken.",
   "photos.notThatDay": "Not among your records that day.",
   "photos.leaveOut": "Leave out",
   "photos.zoom": "Look at {file} full screen",

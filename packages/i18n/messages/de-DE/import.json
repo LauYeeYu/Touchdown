@@ -153,6 +153,7 @@
   "photos.given": "{registration}, wie du es angegeben hast.",
   "photos.unreadable": "Kein Kennzeichen lesbar.",
   "photos.seen": "Sieht aus wie {what}.",
+  "photos.onBoard": "Dem Flug zugeordnet, in dem du zu der Zeit warst.",
   "photos.notThatDay": "Nicht unter deinen Einträgen dieses Tages.",
   "photos.leaveOut": "Auslassen",
   "photos.zoom": "{file} im Vollbild ansehen",

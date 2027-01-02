@@ -29,7 +29,7 @@ import {
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 import { aircraftPicture, mergeAirframes, photoKind, photosNamedIn, pickAirframe, pictureChoices, pictureFor, removePhotoFrom, saveFlight, setPhotoKind, setPicture, Store, unusedPhotos } from "../src/index.ts";
-import { applyChanges, firstPicks, fixKey, flightsNear, matchOnBoard, photoAirport, photoCandidatesAt, typeFits, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
+import { applyChanges, firstPicks, fixKey, flightsNear, inboxPhotoKind, readingKind, matchOnBoard, photoAirport, photoCandidatesAt, typeFits, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, photoReadingShort, photoReadingText, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
@@ -294,12 +294,13 @@ describe("photos in the log", () => {
     expect(aircraftPhotos(store, a.airframeId!)).toHaveLength(1);
   });
 
-  it("leaves out a photo of no aircraft or of a part of one, and keeps one of an aircraft seen whole", () => {
+  it("leaves out a photo of no aircraft, and keeps one of an aircraft, seen whole or in part, with its kind", () => {
     const r = (o: object) => ({ aircraft: true, registration: null, how: "none" as const, sure: false, airline: null, type: null, note: null, ...o });
-    expect(photoLeftOut(r({ view: "whole" }))).toBe(false);
-    expect(photoLeftOut(r({ view: "part" }))).toBe(true);
+    expect(photoLeftOut(r({ kind: "outside" }))).toBe(false);
+    expect(photoLeftOut(r({ kind: "cockpit" }))).toBe(false);
     expect(photoLeftOut(r({ aircraft: false }))).toBe(true);
     expect(photoLeftOut(null)).toBe(false);
+    expect([readingKind(r({ kind: "window" })), readingKind(r({ view: "whole" })), readingKind(null)]).toEqual(["window", "outside", "outside"]);
   });
 
   it("takes a record's photos with it when the record is deleted", () => {
@@ -347,8 +348,24 @@ describe("a photos file", () => {
     expect(readPhotosFile(file([{ ...others, also: [{ registration: "N456CD", match: { table: "airframes", id: "01DEF" }, sure: false }] }]))).toMatchObject({ error: expect.stringContaining("also") });
     expect("error" in readPhotosFile(file([photo], 1))).toBe(false);
     expect(readPhotosFile(file([others], 1))).toMatchObject({ error: expect.stringContaining("also") });
-    expect(readPhotosFile(file([photo], 3))).toMatchObject({ error: "photos file version 3" });
+    expect(readPhotosFile(file([photo], 4))).toMatchObject({ error: "photos file version 4" });
     expect(photoMatches({ match: m as never, also: [{ registration: "N456CD", match: { table: "sightings", id: "01DEF" }, sure: true }, { registration: null, match: null, sure: false }, { registration: "N123AB", match: m as never, sure: true }] })).toEqual([m, { table: "sightings", id: "01DEF" }]);
+  });
+
+  it("reads what each photo shows, a file before version 3 as photos of the outside, and imports each with its kind", () => {
+    const cockpit = { ...photo, kind: "cockpit", reading: reading({ registration: null, how: "none", sure: false, kind: "cockpit", type: "B752" }) };
+    expect("error" in readPhotosFile(file([cockpit], 3))).toBe(false);
+    expect(readPhotosFile(file([{ ...cockpit, kind: "hangar" }], 3))).toMatchObject({ error: expect.stringContaining("kind") });
+    expect(readPhotosFile(file([{ ...photo, reading: reading({ kind: "hangar" as never }) }], 3))).toMatchObject({ error: expect.stringContaining("reading") });
+    expect(readPhotosFile(file([cockpit], 2))).toMatchObject({ error: expect.stringContaining("kind") });
+    expect([inboxPhotoKind(cockpit as InboxPhoto), inboxPhotoKind({ ...photo, reading: reading({ kind: "cabin" }) } as InboxPhoto), inboxPhotoKind(photo as InboxPhoto)]).toEqual(["cockpit", "cabin", "outside"]);
+    const p = { ...(cockpit as InboxPhoto), match: { table: "flights" as const, id: "01F1" } };
+    expect(photoImportRows(p, ["flights:01F1"])).toEqual([expect.objectContaining({ kind: "cockpit", ownerId: "01F1" })]);
+    expect(photoImportRows(p, ["flights:01F1"], "cabin")).toEqual([expect.objectContaining({ kind: "cabin" })]);
+    // Put with a flight by its time: the review says so.
+    const ref = new RefIndex(refTables);
+    expect(photoReadingText(p, ref)).toBe("No registration could be read. Looks like Boeing 757-200. Put with the flight you were on when it was taken.");
+    expect(photoReadingText({ ...p, reading: null }, ref)).toBe("Not read by an agent. Put with the flight you were on when it was taken.");
   });
 
   it("reads the aircraft the user gave for a photo, and the review says the user gave them", () => {

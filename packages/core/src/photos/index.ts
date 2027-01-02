@@ -8,7 +8,7 @@ import { PHOTO_KINDS, type Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import { addDays, toZoned } from "../time/index.ts";
 import { aircraftPhotosIn, aircraftPictureIn, isOutside, photosIn, pictureChoicesIn, pictureIn, type PictureRows } from "./picture.ts";
-import { fixKey, flightPhotoDay, photoCandidates, photoDay, photoMatches, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoMatch, type PhotoPick } from "./inbox.ts";
+import { fixKey, flightPhotoDay, photoCandidates, photoDay, photoMatches, readPhotoKind, registrationsClose, type InboxPhoto, type NewSighting, type PhotoFix, type PhotoKind, type PhotoMatch, type PhotoPick } from "./inbox.ts";
 
 export { photoTakenAt, readPhotoFacts, type PhotoFacts } from "./exif.ts";
 export * from "./inbox.ts";
@@ -19,15 +19,10 @@ export { isOutside, sortPhotos, type PicturePhoto, type PictureRows, type ShownP
 export type PhotoOwner = "flights" | "sightings";
 export type Photo = Row<"photos">;
 
-/** What a photo shows (docs/25, "Kinds of photo"). */
-export type PhotoKind = (typeof PHOTO_KINDS)[number];
 export { PHOTO_KINDS };
 
 /** A photo's kind: a row from before kinds, or with one this version does not know, is of the outside. */
-export const photoKind = (p: { kind?: string | null }): PhotoKind => ((PHOTO_KINDS as readonly string[]).includes(p.kind ?? "") ? (p.kind as PhotoKind) : "outside");
-
-/** A kind, as given: one of PHOTO_KINDS, or null. */
-export const readPhotoKind = (v: unknown): PhotoKind | null => (typeof v === "string" && (PHOTO_KINDS as readonly string[]).includes(v) ? (v as PhotoKind) : null);
+export const photoKind = (p: { kind?: string | null }): PhotoKind => readPhotoKind(p.kind) ?? "outside";
 
 /**
  * The kinds taken inside the aircraft, the user on board (docs/25, "Matching"): they go with the flight the user was on

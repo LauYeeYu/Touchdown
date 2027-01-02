@@ -167,6 +167,7 @@ translated word for word.
 | ticket number | Ticketnummer | 票号 | 票號 |
 | booking reference | Buchungscode | 订座编号 | 訂位代號 |
 | flight number | Flugnummer | 航班号 | 航班號碼 |
+| kinds of photo: outside, cockpit, cabin (the inside, not the class), window view, detail | Außen, Cockpit, Kabine, Fensterblick, Detail | 外观, 驾驶舱, 客舱, 窗外, 细节 | 外觀, 駕駛艙, 客艙, 窗外, 細節 |
 | phases: approaching, landing, taking off, taxiing, parked, towing, overflight | Anflug, Landung, Start, Rollen, Geparkt, Schleppen, Überflug | 进近, 降落, 起飞, 滑行, 停放, 拖曳, 飞越 | 進場, 降落, 起飛, 滑行, 停放, 拖曳, 飛越 |
 | finding, issue | Hinweis | 问题 | 問題 |
 | Issues (the page) | Hinweise | 问题 | 問題 |

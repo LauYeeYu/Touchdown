@@ -153,6 +153,7 @@
   "photos.given": "{registration}，由你给出。",
   "photos.unreadable": "无法读出注册号。",
   "photos.seen": "看起来是{what}。",
+  "photos.onBoard": "已按拍摄时间归入你当时乘坐的航班。",
   "photos.notThatDay": "不在你当天的记录中。",
   "photos.leaveOut": "不添加这张照片",
   "photos.zoom": "全屏查看{file}",

@@ -2360,6 +2360,7 @@ export interface MessageArgs {
   "import.photos.given": { registration: "text" };
   "import.photos.unreadable": {};
   "import.photos.seen": { what: "text" };
+  "import.photos.onBoard": {};
   "import.photos.notThatDay": {};
   "import.photos.leaveOut": {};
   "import.photos.zoom": { file: "text" };
@@ -3740,6 +3741,7 @@ export interface MessageArgs {
   "ui.photos.total": { count: "number" };
   "ui.photos.noRegistration": {};
   "ui.photos.yourFlight": { flight: "text" };
+  "ui.photos.kindName": { kind: "choice" };
   "ui.photos.aircraft": {};
   "ui.photos.also": {};
   "ui.photos.alsoIn": { aircraft: "text" };

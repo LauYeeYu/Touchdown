@@ -4,9 +4,9 @@
 // them, as on a photo site: its aircraft, where and when it was taken, and the camera, lens and exposure.
 
 import { series, sentenceGap, t } from "@touchdown/i18n";
-import type { InboxPhoto, NewSighting, PhotoFix, PhotoPick } from "../photos/inbox.ts";
-import { offerFor, pickRecord } from "../photos/inbox.ts";
-import type { PhotoOwner } from "../photos/index.ts";
+import type { InboxPhoto, NewSighting, PhotoFix, PhotoKind, PhotoPick } from "../photos/inbox.ts";
+import { inboxPhotoKind, offerFor, pickRecord } from "../photos/inbox.ts";
+import { isInside, type PhotoOwner } from "../photos/index.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Store } from "../store.ts";
 import { airportWithCode, type CodeStyle } from "./codes.ts";
@@ -66,14 +66,16 @@ export const photoLabelLine = (l: PhotoAircraftLabel) => (l.detail ? `${l.regist
  */
 export function photoReadingText(p: InboxPhoto, ref: RefIndex, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): string {
   const r = p.reading;
-  if (!r) return t("import.photos.notRead");
-  if (!r.aircraft) return t("import.photos.noAircraft");
+  // Taken on board and put with a flight by its time, no registration read: said so.
+  const onBoard = isInside(inboxPhotoKind(p)) && p.match?.table === "flights" && !r?.registration ? t("import.photos.onBoard") : null;
+  if (!r || !r.aircraft) return [r ? t("import.photos.noAircraft") : t("import.photos.notRead"), onBoard].filter(Boolean).join(sentenceGap());
   const how = !r.registration ? t("import.photos.unreadable") : r.given ? t("import.photos.given", { registration: r.registration }) : t("import.photos.read", { how: r.how, registration: r.registration });
   const seen = [r.airline, r.type ? typeName(r.type, ref) : null].filter(Boolean).join(" · ");
   const others = (r.others ?? []).map((o) => o.registration ?? ([o.airline, o.type ? typeName(o.type, ref) : null].filter(Boolean).join(" ") || t("import.photos.unknownAircraft")));
   return [
     how,
     seen ? t("import.photos.seen", { what: seen }) : null,
+    onBoard,
     p.match || !r.registration ? null : p.proposal ? notLogged(p.proposal, fixes) : t("import.photos.notThatDay"),
     others.length ? t("import.photos.alsoSeen", { aircraft: series(others) }) : null,
   ]
@@ -86,6 +88,9 @@ function notLogged(n: NewSighting, fixes?: ReadonlyMap<PhotoPick, PhotoFix>): st
   const fix = fixes?.get(offerFor(n, fixes));
   return fix ? t("import.photos.fixOffered", { was: fix.was }) : t("import.photos.notLogged");
 }
+
+/** A kind of photo in words: "Cockpit", "Window view". */
+export const photoKindName = (kind: PhotoKind): string => t("ui.photos.kindName", { kind });
 
 /** What the agent read, in short, for a photo still to place: "Read N123AB · Delta Air Lines · Boeing 737-900". */
 export function photoReadingShort(p: InboxPhoto, ref: RefIndex): string {
