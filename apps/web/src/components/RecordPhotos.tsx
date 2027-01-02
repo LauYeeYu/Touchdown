@@ -50,7 +50,7 @@ export function PhotoKindChips({ total, kinds, kind, onChange }: { total: number
  * The photos the viewer goes through: those shown when it opened, by file, as they are now. A photo given another
  * kind stays in it while it is open, though the chips no longer show it.
  */
-function useViewing<P extends Photo>(all: P[], shown: P[]) {
+export function useViewing<P extends Pick<Photo, "file">>(all: P[], shown: P[]) {
   const [open, setOpen] = useState<{ files: string[]; start: number } | null>(null);
   const list = open ? open.files.map((f) => all.find((p) => p.file === f)).filter((p): p is P => !!p) : [];
   return { list, start: open?.start ?? 0, open: (i: number) => setOpen({ files: shown.map((p) => p.file), start: i }), close: () => setOpen(null), isOpen: !!open && list.length > 0 };

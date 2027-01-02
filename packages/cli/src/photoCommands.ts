@@ -10,8 +10,8 @@ import { series, t } from "@touchdown/i18n/cli";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { join } from "node:path";
-import { aircraftPhotos, aircraftPicture, photoFileName, photoRecords, photosNamedIn, photosOf, photoTimeAtPlace, pictureChoices, pictureFor, readPhotoFacts, RefIndex, REMOVED_KEPT_DAYS, UNUSED_AFTER_DAYS, unusedPhotos, type InboxChange, type Photo, type PhotoOwner, type PhotoSize, type PictureOwner, type UnusedPhoto } from "@touchdown/core";
-import { byteSize, dateTimeYearLabel, photoAircraftDetails, photoCameraDetails, recordTitle } from "@touchdown/core/view";
+import { aircraftPhotos, aircraftPicture, photoFileName, photoKind, PHOTO_KINDS, photoRecords, photosNamedIn, photosOf, photoTimeAtPlace, pictureChoices, pictureFor, readPhotoFacts, readPhotoKind, RefIndex, REMOVED_KEPT_DAYS, UNUSED_AFTER_DAYS, unusedPhotos, type InboxChange, type Photo, type PhotoOwner, type PhotoSize, type PictureOwner, type UnusedPhoto } from "@touchdown/core";
+import { byteSize, dateOnly, dateTimeYearLabel, photoAircraftDetails, photoCameraDetails, photoKindName, photoList, recordTitle, shownPhotos } from "@touchdown/core/view";
 import { changeOptions, changesAfter, findRecord, parse, writeChanges } from "./change.ts";
 import { inboxPlace } from "./log.ts";
 import { privatePath, shownPath, userPath } from "./paths.ts";
@@ -203,15 +203,26 @@ async function photoTimes(args: string[]) {
   return writeChanges(log, "photo", changes, c);
 }
 
-/** `photos list REF`: a record's photos in their order, or an aircraft's, newest first, with the other aircraft on each. */
+/**
+ * `photos list [REF] [--kind KIND] [--year YEAR] [--search TEXT]`: every photo of the log, once each, newest first, as
+ * the Photos page lists them (docs/25, "The Photos page"); or a record's photos in their order, or an aircraft's,
+ * newest first, with the other aircraft on each. `--kind` keeps one kind (docs/25, "Kinds of photo").
+ */
 async function listPhotos(args: string[]) {
-  const c = parse(args, help("list"));
-  if (c.positional.length !== 1) return fail(c.json, `${t("cliWrite.photoCmd.giveRef")}\n\n${help("list")}`);
+  const c = parse(args, help("list"), { values: ["--kind", "--year", "--search"] });
+  if (c.positional.length > 1) return fail(c.json, `${t("cliWrite.photoCmd.giveRef")}\n\n${help("list")}`);
+  const kindText = c.values.get("--kind");
+  const kind = kindText === undefined ? null : readPhotoKind(kindText);
+  if (kindText !== undefined && !kind) return fail(c.json, t("cliWrite.photos.kindFlag", { kinds: PHOTO_KINDS.join(", ") }));
+  const year = c.values.get("--year") ?? null;
+  if (year !== null && !/^\d{4}$/.test(year)) return fail(c.json, t("cliWrite.photoCmd.yearFlag"));
   const log = await openOrFail(c.json, c.log);
+  if (!c.positional.length) return listAllPhotos(log, c.json, { kind, year, search: c.values.get("--search") ?? "" });
+  if (year !== null || c.values.has("--search")) return fail(c.json, t("cliWrite.photoCmd.allOnly"));
   const found = findSubject(log, c.positional[0]!);
   if (!("row" in found)) return notFound(c.json, found);
   const s = found.row;
-  const photos = s.kind === "record" ? photosOf(log.store, s.table, s.id) : aircraftPhotos(log.store, s.id);
+  const photos = (s.kind === "record" ? photosOf(log.store, s.table, s.id) : aircraftPhotos(log.store, s.id)).filter((p) => !kind || photoKind(p) === kind);
   const title =
     s.kind === "record"
       ? plain(recordTitle(log.store, log.ref, s.table, s.id, log.codes))
@@ -230,6 +241,7 @@ async function listPhotos(args: string[]) {
         width: p.width,
         height: p.height,
         bytes: p.bytes,
+        kind: photoKind(p),
         record: { table: p.ownerTable, id: p.ownerId, registration: registrationOf(log, p) },
         alsoOn: others(p).map((r) => ({ table: r.ownerTable, id: r.ownerId, registration: registrationOf(log, r) })),
       })),
@@ -245,17 +257,58 @@ async function listPhotos(args: string[]) {
     if (picture) console.log(`\n${t("cliWrite.photoCmd.shown", { photo: picture.photo.source ?? picture.photo.file, why: picture.why })}`);
     process.exit(EXIT.ok);
   }
-  const rows = photos.map((p, i) => [String(i + 1), p.source ?? "", p.takenAt ? plain(dateTimeYearLabel(p.takenAt)) : "", ...(s.kind === "aircraft" ? [registrationOf(log, p)] : []), series(others(p).map((r) => registrationOf(log, r))), p.file]);
+  const rows = photos.map((p, i) => [String(i + 1), p.source ?? "", p.takenAt ? plain(dateTimeYearLabel(p.takenAt)) : "", photoKindName(photoKind(p)), ...(s.kind === "aircraft" ? [registrationOf(log, p)] : []), series(others(p).map((r) => registrationOf(log, r))), p.file]);
   const columns = [
     { head: "#", align: "right" as const },
     { head: t("cliWrite.photoCmd.col.photo") },
     { head: t("cliWrite.photoCmd.col.taken") },
+    { head: t("cliWrite.photoCmd.col.kind") },
     ...(s.kind === "aircraft" ? [{ head: t("cliWrite.photoCmd.col.record") }] : []),
     { head: t("cliWrite.photoCmd.col.also"), flex: true },
     { head: t("cliWrite.photoCmd.col.file") },
   ];
   for (const line of table(columns, rows)) console.log(line);
   if (picture) console.log(`\n${t("cliWrite.photoCmd.shown", { photo: picture.photo.source ?? picture.photo.file, why: picture.why })}`);
+  console.log(dim(`\n${t("cliWrite.photoCmd.listNext")}`));
+  process.exit(EXIT.ok);
+}
+
+/** Every photo of the log, as the Photos page lists them, narrowed by kind, year and search. */
+function listAllPhotos(log: OpenedLog, json: boolean, o: { kind: ReturnType<typeof readPhotoKind>; year: string | null; search: string }): never {
+  const all = photoList(log.store, log.ref);
+  const items = shownPhotos(all, o);
+  if (json) {
+    printJson({
+      photos: items.map((i, n) => ({
+        n: n + 1,
+        file: i.photo.file,
+        source: i.photo.source,
+        takenAt: i.photo.takenAt,
+        day: i.day,
+        kind: i.kind,
+        records: i.records.map((m, k) => ({ ...m, registration: i.labels[k]!.registration, about: i.labels[k]!.detail })),
+      })),
+      count: items.length,
+      total: all.length,
+    });
+    process.exit(EXIT.ok);
+  }
+  console.log(dim(readFrom(log)));
+  console.log(bold(t("cliWrite.photoCmd.allTitle", { count: items.length, total: all.length, filtered: items.length === all.length ? "no" : "yes" })));
+  if (!items.length) {
+    console.log(all.length ? t("ui.photos.page.none") : t("cliWrite.photoCmd.none"));
+    process.exit(EXIT.ok);
+  }
+  const rows = items.map((i, n) => [String(n + 1), i.photo.source ?? "", i.photo.takenAt ? plain(dateTimeYearLabel(i.photo.takenAt)) : i.day ? plain(dateOnly(i.day, { day: "numeric", month: "short", year: "numeric" })) : "", photoKindName(i.kind), series(i.labels.map((l) => l.registration)), i.photo.file]);
+  const columns = [
+    { head: "#", align: "right" as const },
+    { head: t("cliWrite.photoCmd.col.photo") },
+    { head: t("cliWrite.photoCmd.col.taken") },
+    { head: t("cliWrite.photoCmd.col.kind") },
+    { head: t("cliWrite.photoCmd.col.aircraft"), flex: true },
+    { head: t("cliWrite.photoCmd.col.file") },
+  ];
+  for (const line of table(columns, rows)) console.log(line);
   console.log(dim(`\n${t("cliWrite.photoCmd.listNext")}`));
   process.exit(EXIT.ok);
 }

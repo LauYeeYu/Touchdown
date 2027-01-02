@@ -921,3 +921,17 @@ a.photo-viewer__btn {
   font-size: 0.8125rem;
   color: var(--viewer-ink-2);
 }
+
+/* The Photos page: the kinds' chips share the filters' row, with no space of their own under them. */
+.filters .photo-kinds {
+  margin-bottom: 0;
+}
+
+.photos-page .photo-day {
+  margin-top: 24px;
+}
+
+.photos-page__none {
+  margin: 24px 0 0;
+  color: var(--ink-3);
+}

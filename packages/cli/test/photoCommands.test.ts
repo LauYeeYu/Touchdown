@@ -95,6 +95,20 @@ describe("the photo an aircraft or a flight shows, from the command line", () =>
   });
 });
 
+describe("every photo in the log, from the command line", () => {
+  it("lists every photo newest first, narrowed by kind, year and search, as the Photos page does", async () => {
+    const all = (await run("list", ["--json"])).json() as { photos: { source: string; kind: string }[]; count: number };
+    expect(all.photos.map((p) => [p.source, p.kind])).toEqual([["OTHER.jpg", "outside"], ["NEWER.jpg", "outside"], ["OLDER.jpg", "outside"]]);
+    expect(((await run("list", ["--year", "2025", "--json"])).json() as { photos: { source: string }[] }).photos.map((p) => p.source)).toEqual(["OLDER.jpg"]);
+    expect(((await run("list", ["--search", "n456", "--json"])).json() as { photos: { source: string }[] }).photos.map((p) => p.source)).toEqual(["OTHER.jpg"]);
+    expect(((await run("list", ["--kind", "cockpit", "--json"])).json() as { count: number }).count).toBe(0);
+    expect((await run("list", ["--kind", "hangar"])).text).toContain("--kind takes what the photos show");
+    expect((await run("list", ["N123AB", "--year", "2025"])).text).toContain("--year and --search list every photo");
+    expect((await run("list", ["--year", "26"])).text).toContain("--year takes a year");
+    expect((await run("list", ["--year", "2025"])).text).toContain("Your photos: 1 photo of 3");
+  });
+});
+
 describe("photos' files nothing uses", () => {
   it("lists the files no photo, picture or waiting file names once they are a week old, and removes them when asked", async () => {
     const [unused, recent, waiting] = ["d", "e", "f"].map((c) => c.repeat(32)) as [string, string, string];

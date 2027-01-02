@@ -30,7 +30,7 @@ import {
 import { newStore, refTables } from "./fixtures.ts";
 import { aircraftPicture, mergeAirframes, photoKind, photosNamedIn, pickAirframe, pictureChoices, pictureFor, removePhotoFrom, saveFlight, setPhotoKind, setPicture, Store, unusedPhotos } from "../src/index.ts";
 import { applyChanges, firstPicks, fixKey, flightsNear, inboxPhotoKind, readingKind, matchOnBoard, photoAirport, photoCandidatesAt, typeFits, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
-import { photoCameraDetails, photoReadingShort, photoReadingText, planChanges } from "../src/view/index.ts";
+import { photoCameraDetails, photoList, photoReadingShort, photoReadingText, planChanges, shownPhotos } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
 
@@ -488,6 +488,35 @@ describe("the flight a photo taken on board goes with", () => {
     expect(matchOnBoard(reading({ type: "A333" }), near, ref)).toEqual({ match: { table: "flights", id: inbound.id }, sure: false });
     expect(matchOnBoard(reading({ registration: "N202XY", how: "read", sure: true }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: true });
     expect(matchOnBoard(reading({ type: "B752" }), [], ref)).toEqual({ match: null, sure: false });
+  });
+});
+
+describe("every photo in the log", () => {
+  const ref = new RefIndex(refTables);
+
+  it("lists each photo once, newest first, with its aircraft, and narrows them by kind, year and search", () => {
+    const store = newStore();
+    const a = saveSighting(store, ref, { seenOn: "2025-03-14", registrationRaw: "N123AB", airportRaw: "BOS", typeCodeRaw: "B738" }).row;
+    const b = saveSighting(store, ref, { seenOn: "2025-03-14", registrationRaw: "N456CD", airportRaw: "BOS" }).row;
+    const f = saveFlight(store, ref, { scheduledDate: "2026-06-01", flightNumber: "XY101", fromRaw: "SEA", toRaw: "JFK", registrationRaw: "N777XY", typeCodeRaw: "B752" }).row;
+    addPhotos(store, [
+      { ownerTable: "sightings", ownerId: a.id, file: "a".repeat(32), takenAt: "2025-03-14T10:00-04:00", source: "DSC0001.jpg" },
+      { ownerTable: "sightings", ownerId: b.id, file: "a".repeat(32), takenAt: "2025-03-14T10:00-04:00", source: "DSC0001.jpg" },
+      { ownerTable: "flights", ownerId: f.id, file: "b".repeat(32), takenAt: "2026-06-01T12:00-04:00", source: "DSC0002.jpg", kind: "cockpit" },
+    ]);
+    const all = photoList(store, ref);
+    expect(all.map((i) => [i.photo.file[0], i.kind, i.day, i.labels.map((l) => l.registration)])).toEqual([
+      ["b", "cockpit", "2026-06-01", ["N777XY"]],
+      ["a", "outside", "2025-03-14", ["N123AB", "N456CD"]],
+    ]);
+    const files = (o: Parameters<typeof shownPhotos>[1]) => shownPhotos(all, o).map((i) => i.photo.file[0]);
+    expect(files({ kind: "cockpit" })).toEqual(["b"]);
+    expect(files({ year: "2025" })).toEqual(["a"]);
+    expect(files({ search: "n456" })).toEqual(["a"]);
+    expect(files({ search: "XY101 JFK" })).toEqual(["b"]);
+    expect(files({ search: "Cockpit" })).toEqual(["b"]);
+    expect(files({ search: "757" })).toEqual(["b"]);
+    expect(files({ kind: "", year: null, search: "" })).toEqual(["b", "a"]);
   });
 });
 

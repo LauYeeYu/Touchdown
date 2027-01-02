@@ -1508,11 +1508,16 @@ export interface MessageArgs {
   "cliWrite.photoCmd.noPhoto": { photo: "text" };
   "cliWrite.photoCmd.severalPhotos": { count: "text"; photo: "text" };
   "cliWrite.photoCmd.giveRef": {};
+  "cliWrite.photoCmd.yearFlag": {};
+  "cliWrite.photoCmd.allOnly": {};
   "cliWrite.photoCmd.title": { count: "number"; subject: "text" };
+  "cliWrite.photoCmd.allTitle": { count: "number"; filtered: "choice"; total: "text" };
   "cliWrite.photoCmd.none": {};
   "cliWrite.photoCmd.col.photo": {};
   "cliWrite.photoCmd.col.taken": {};
   "cliWrite.photoCmd.col.record": {};
+  "cliWrite.photoCmd.col.kind": {};
+  "cliWrite.photoCmd.col.aircraft": {};
   "cliWrite.photoCmd.col.also": {};
   "cliWrite.photoCmd.col.file": {};
   "cliWrite.photoCmd.listNext": {};
@@ -3224,6 +3229,7 @@ export interface MessageArgs {
   "shell.more.import": {};
   "shell.more.issues": {};
   "shell.more.shares": {};
+  "shell.more.photos": {};
   "shell.more.types": {};
   "shell.more.airports": {};
   "shell.more.settings": {};
@@ -3746,6 +3752,13 @@ export interface MessageArgs {
   "ui.photos.kindName": { kind: "choice" };
   "ui.photos.kind": {};
   "ui.photos.allKinds": {};
+  "ui.photos.page.lead": { aircraft: "number"; count: "number" };
+  "ui.photos.page.empty": {};
+  "ui.photos.page.search": {};
+  "ui.photos.page.searchPlaceholder": {};
+  "ui.photos.page.year": {};
+  "ui.photos.page.allYears": {};
+  "ui.photos.page.none": {};
   "ui.photos.aircraft": {};
   "ui.photos.also": {};
   "ui.photos.alsoIn": { aircraft: "text" };

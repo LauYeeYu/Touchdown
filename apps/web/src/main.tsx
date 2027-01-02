@@ -25,6 +25,7 @@ import { AircraftDetail } from "./pages/AircraftDetail.tsx";
 import { Stats } from "./pages/Stats.tsx";
 import { AirportPage } from "./pages/AirportPage.tsx";
 import { Airports } from "./pages/Airports.tsx";
+import { Photos } from "./pages/Photos.tsx";
 import { ImportPage } from "./pages/ImportPage.tsx";
 import { Issues } from "./pages/Issues.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
@@ -67,6 +68,7 @@ const stats = createRoute({ getParentRoute: () => root, path: "/stats", componen
 const map = createRoute({ getParentRoute: () => root, path: "/map", beforeLoad: () => { throw redirect({ to: "/stats", replace: true }); } });
 const airports = createRoute({ getParentRoute: () => root, path: "/airports", component: Airports });
 const airport = createRoute({ getParentRoute: () => root, path: "/airports/$id", component: AirportPage, params: airportParams });
+const photos = createRoute({ getParentRoute: () => root, path: "/photos", component: Photos });
 const globeR = createRoute({ getParentRoute: () => root, path: "/globe", beforeLoad: () => { throw redirect({ to: "/stats", replace: true }); } });
 // ?inbox= opens a spotting session waiting in the inbox (src/data/inbox.ts).
 const importR = createRoute({ getParentRoute: () => root, path: "/import", component: ImportPage, validateSearch: (s: Record<string, unknown>): { inbox?: string } => (typeof s.inbox === "string" ? { inbox: s.inbox } : {}) });
@@ -87,7 +89,7 @@ const typeCompare = createRoute({
 });
 const guide = createRoute({ getParentRoute: () => root, path: "/guide", component: Guide });
 
-const routeTree = root.addChildren([home, flights, flightNew, flight, flightEdit, spotting, sightingNew, session, sightingEdit, aircraft, aircraftOne, airports, airport, stats, map, globeR, importR, issues, settings, sharedLinks, types, typeCompare, typeMaker, typeFamily, typeOne, guide]);
+const routeTree = root.addChildren([home, flights, flightNew, flight, flightEdit, spotting, sightingNew, session, sightingEdit, aircraft, aircraftOne, airports, airport, photos, stats, map, globeR, importR, issues, settings, sharedLinks, types, typeCompare, typeMaker, typeFamily, typeOne, guide]);
 
 // Back returns to where the page was scrolled; a new page starts at the top.
 const router = createRouter({ routeTree, defaultPreload: false, scrollRestoration: true });

@@ -4,9 +4,11 @@
 // them, as on a photo site: its aircraft, where and when it was taken, and the camera, lens and exposure.
 
 import { series, sentenceGap, t } from "@touchdown/i18n";
-import type { InboxPhoto, NewSighting, PhotoFix, PhotoKind, PhotoPick } from "../photos/inbox.ts";
-import { inboxPhotoKind, offerFor, pickRecord } from "../photos/inbox.ts";
-import { isInside, type PhotoOwner } from "../photos/index.ts";
+import type { InboxPhoto, NewSighting, PhotoFix, PhotoKind, PhotoMatch, PhotoPick } from "../photos/inbox.ts";
+import { flightPhotoDay, inboxPhotoKind, offerFor, photoDay, pickRecord } from "../photos/inbox.ts";
+import { isInside, photoKind, sortPhotos, type Photo, type PhotoOwner } from "../photos/index.ts";
+import { airportName } from "../ref/index.ts";
+import { searchMatcher, searchText } from "./search.ts";
 import type { RefIndex } from "../ref/index.ts";
 import type { Store } from "../store.ts";
 import { airportWithCode, type CodeStyle } from "./codes.ts";
@@ -178,4 +180,56 @@ export function photoCameraDetails(facts: PhotoFacts | null, photo: { takenAt: s
   add("size", t("ui.photos.details.size"), [photo.width && photo.height ? t("ui.photos.details.pixels", { width: photo.width, height: photo.height }) : null, mb].filter(Boolean).join(" · ") || null);
   add("file", t("ui.photos.details.file"), photo.source);
   return out;
+}
+
+// ---------- every photo in the log (the Photos page and `touchdown photos list`) ----------
+
+/** A photo of the log, once whatever the number of aircraft on it. */
+export interface PhotoListItem {
+  /** Its first row: its file, size, time, preview and kind. */
+  photo: Photo;
+  /** The records it goes with, one per aircraft on it. */
+  records: PhotoMatch[];
+  /** Each aircraft, as a chip shows it: its registration over its airline and type, or the flight. */
+  labels: PhotoAircraftLabel[];
+  kind: PhotoKind;
+  /** The day it was taken, else its record's. */
+  day: string | null;
+  /** What a search reads (docs/31, "Searching"): the registrations, airlines, types, flights, airports, kind and file name. */
+  text: string;
+}
+
+/** Every photo of the log, once each, newest first (docs/25, "The Photos page"). */
+export function photoList(store: Store, ref: RefIndex): PhotoListItem[] {
+  const byFile = new Map<string, Photo[]>();
+  for (const p of store.all("photos")) byFile.set(p.file, [...(byFile.get(p.file) ?? []), p]);
+  const out: PhotoListItem[] = [];
+  for (const rows of byFile.values()) {
+    const [photo] = sortPhotos([...rows]);
+    const records = rows.map((r) => ({ table: r.ownerTable as PhotoOwner, id: r.ownerId }));
+    const words: (string | null | undefined)[] = [photo!.source, photoKindName(photoKind(photo!))];
+    let recordDay: string | null = null;
+    for (const m of records) {
+      const s = m.table === "sightings" ? store.get("sightings", m.id) : null;
+      const f = m.table === "flights" ? store.get("flights", m.id) : null;
+      const r = s ?? f;
+      if (!r) continue;
+      recordDay ??= s ? s.seenOn : f ? flightPhotoDay(f) : null;
+      const operator = s ? s.operatorId : f?.airlineId;
+      const airports = s ? [s.airportId] : f ? [f.fromAirportId, f.toAirportId, f.divertedToAirportId] : [];
+      words.push(r.registration, r.typeCode, r.typeCode ? typeName(r.typeCode, ref) : null, operator ? airlineLabel(operator, ref) : null, f?.flightNumber);
+      for (const id of airports) {
+        const a = ref.airport(id);
+        if (a) words.push(a.iata, a.icao, airportName(a));
+      }
+    }
+    out.push({ photo: photo!, records, labels: records.map((m) => photoRecordLabel(store, ref, m.table, m.id)), kind: photoKind(photo!), day: photoDay(photo!.takenAt) ?? recordDay, text: searchText(words) });
+  }
+  return out.sort((a, b) => String(b.photo.takenAt ?? b.day ?? "").localeCompare(String(a.photo.takenAt ?? a.day ?? "")) || a.photo.file.localeCompare(b.photo.file));
+}
+
+/** The photos a kind, a year and a search leave, each as given or all. */
+export function shownPhotos(items: readonly PhotoListItem[], o: { kind?: PhotoKind | "" | null; year?: string | null; search?: string }): PhotoListItem[] {
+  const match = searchMatcher(o.search ?? "");
+  return items.filter((i) => (!o.kind || i.kind === o.kind) && (!o.year || i.day?.startsWith(o.year)) && (!match || match(i.text)));
 }

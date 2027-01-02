@@ -39,7 +39,7 @@ function pageList(page: number, pages: number): (number | "gap")[] {
 }
 
 /** The lists a pager counts, each with its own words in `ui.pager.*`. */
-export type PagerKind = "flights" | "sightings" | "aircraft" | "daysOut" | "airports";
+export type PagerKind = "flights" | "sightings" | "aircraft" | "daysOut" | "airports" | "photos";
 
 export function Pager({ paging, kind }: { paging: ReturnType<typeof usePaging<unknown>>; kind: PagerKind }) {
   const { page, pages, start, total, size, go } = paging;

@@ -192,6 +192,20 @@ Built:
 - **Details.** As a photo site's photo page lists them, beside the photo (a sheet over its foot on a phone), open at first on a wide screen and as the user last left them after that: each aircraft on it, by registration over its airline and type, with its serial number and where it was seen or flown; then when it was taken, the camera, lens, focal length and exposure (shutter, aperture, ISO), the photographer and copyright the export names, its size and its file, and who took it ("Your photo", "Photo by Sam"). The camera's details are read from the export's metadata in the browser (core `readPhotoFacts`, `@touchdown/core/view` `photoCameraDetails`), never the place it was taken. `touchdown photos show PHOTO` prints the same.
 - **Download.** The viewer's download button, and one at the end of the details, save the export as it is, under its own file name. Where the browser can hand a photo to the system's share sheet (phones, and some browsers on a computer: `navigator.canShare` with a file), a share button beside it sends the same file. A browser opens the share sheet only inside the press itself, so the file is made as soon as the export is read, and until then the button shows the turning loader. Closing the sheet without choosing is no fault, and a share that fails says so in a toast. On a record's page the viewer can make a photo the first one, or remove it from the record, and lists the other aircraft on it ("Also in this photo") as chips, each with a button to take the photo off that record, with "Add an aircraft" to put it with another record of that day. An aircraft's page names the other aircraft on a photo under its time. The command line has each of these: `photos list REF` and `photos save PHOTO…` (a copy from the storage to look at), and the viewer's changes as change files for a review, `photos link PHOTO REF…`, `photos unlink PHOTO [REF…]`, `photos first PHOTO [REF]` and `photos picture PHOTO [REF]` ([34](34-command-line.md)).
 
+## The Photos page
+
+Decided, built. Every photo of the user's own in one place, to find them across records: the cockpits the user has been in, a year's photos, an airline's or a type's. `/photos`, from the More menu once the log has photos ([31](31-ui.md), "Photos"):
+
+| Part | What it does |
+|---|---|
+| The list | Each photo once, whatever the number of aircraft on it, newest first under the day it was taken (core `photoList`) |
+| Search | The aircraft's registration, airline and type, the flight and its airports, the kind and the file name, read as every search is |
+| Kind | Chips: "All" and each kind the search and the year leave, with its count |
+| Year | Once the photos span two years |
+| The viewer | "Kind of photo", and the aircraft on the photo, each opening its record |
+
+`touchdown photos list` without a record lists the same, with `--kind`, `--year` and `--search` (core `shownPhotos`).
+
 ## The aircraft's photo
 
 Decided, built. An aircraft has one photo shown for it, chosen by the user: its newest until one is chosen. A flight shows that photo too, unless the user chooses another of the aircraft's photos for it. An aircraft repainted since it was flown keeps its photo in the new livery, while the flight shows one in the special livery it flew in.

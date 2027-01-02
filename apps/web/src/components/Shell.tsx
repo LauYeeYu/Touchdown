@@ -279,6 +279,8 @@ export function Shell() {
                 { label: t("shell.more.issues"), icon: <Icon name="list-checks" />, onSelect: () => navigate({ to: "/issues" }) },
                 // Share links are a Standard-mode feature (docs/32).
                 ...(app.connection?.mode === "standard" ? [{ label: t("shell.more.shares"), icon: <Icon name="link" />, onSelect: () => navigate({ to: "/shares" }) }] : []),
+                // Once the log has photos of the user's own (docs/25, "The Photos page").
+                ...(app.store.all("photos").length ? [{ label: t("shell.more.photos"), icon: <Icon name="images" />, onSelect: () => navigate({ to: "/photos" }) }] : []),
                 { label: t("shell.more.types"), icon: <Icon name="plane" />, onSelect: () => navigate({ to: "/types" }) },
                 { label: t("shell.more.airports"), icon: <Icon name="tower-control" />, onSelect: () => navigate({ to: "/airports" }) },
                 { label: t("shell.more.settings"), icon: <Icon name="settings" />, onSelect: () => navigate({ to: "/settings" }) },
