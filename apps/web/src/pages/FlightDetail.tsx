@@ -28,7 +28,7 @@ import type { FigureContent } from "../lib/figure.ts";
 import { flightFigure } from "../lib/preview.ts";
 import { flightWords } from "../lib/figureWords.ts";
 import { Credit, Photo } from "../components/Photo.tsx";
-import { FlightPhotoChoice } from "../components/RecordPhotos.tsx";
+import { FlightPhotoChoice, RecordPhotos } from "../components/RecordPhotos.tsx";
 import { Silhouette, trackMarker } from "../components/Silhouette.tsx";
 import { flownIn, LiveryBand, photographedIn } from "../components/LiveryBand.tsx";
 import { FindingList } from "../components/Findings.tsx";
@@ -884,6 +884,9 @@ export function FlightDetail() {
           )}
         </div>
       </section>
+
+      {/* The flight's own photos: taken on board (its cockpit, its cabin, the view from its window), or of it at the gate. */}
+      <RecordPhotos table="flights" id={f.id} name={flightName(f) ?? f.registration ?? typeText} look="section" />
 
       <nav className="pager-foot" aria-label={t("flights.detail.pager")}>
         {prev ? (

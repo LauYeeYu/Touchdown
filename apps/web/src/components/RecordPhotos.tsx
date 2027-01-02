@@ -5,7 +5,7 @@
 // without the controls.
 
 import { useRef, useState, type ReactNode } from "react";
-import { aircraftPicture, photoDay, photoKind, photoRecords, photosOf, pictureChoices, pictureFor, PHOTO_KINDS, type Photo, type PhotoKind, type PhotoOwner } from "@touchdown/core";
+import { aircraftPicture, photoDay, photoKind, photoRecords, photosOf, pictureChoices, pictureFor, PHOTO_KINDS, usesPhotos, type Photo, type PhotoKind, type PhotoOwner } from "@touchdown/core";
 import { photoAircraftDetails, photoKindName } from "@touchdown/core/view";
 import { codeStyle } from "../lib/codes.ts";
 import { series, t } from "@touchdown/i18n";
@@ -56,7 +56,7 @@ function useViewing<P extends Photo>(all: P[], shown: P[]) {
   return { list, start: open?.start ?? 0, open: (i: number) => setOpen({ files: shown.map((p) => p.file), start: i }), close: () => setOpen(null), isOpen: !!open && list.length > 0 };
 }
 
-export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: string; name: string }) {
+export function RecordPhotos({ table, id, name, look = "form" }: { table: PhotoOwner; id: string; name: string; look?: "form" | "section" }) {
   const { app } = useApp();
   const all = photosOf(app.store, table, id);
   const { kinds, kind, setKind, shown: photos } = useKindFilter(all);
@@ -66,6 +66,8 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
   const input = useRef<HTMLInputElement>(null);
   const canAdd = !app.readOnly && !!app.sync;
   if (app.readOnly && !all.length) return null;
+  // A flight's photos show once the log keeps photos: a user who adds none sees no change (docs/25, "Decisions").
+  if (table === "flights" && !all.length && !usesPhotos(app.store)) return null;
 
   // The photo's rows for its other records: the other aircraft on it.
   const others = (p: Photo) => photoRecords(app.store, p.file).filter((r) => !(r.ownerTable === table && r.ownerId === id));
@@ -110,9 +112,9 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
   };
 
   return (
-    <section className="record-photos" aria-label={t("ui.photos.title")}>
-      <div className="record-photos__head">
-        <h2 className="form-section">{t("ui.photos.title")}</h2>
+    <section className={look === "section" ? "section record-photos record-photos--section" : "record-photos"} aria-label={t("ui.photos.title")}>
+      <div className={look === "section" ? "section__head record-photos__head" : "record-photos__head"}>
+        <h2 className={look === "section" ? "section__title" : "form-section"}>{t("ui.photos.title")}</h2>
         {canAdd && (
           <button type="button" className="btn btn--quiet btn--small" disabled={!!adding} onClick={() => input.current?.click()}>
             <Icon name={adding ? "loader-circle" : "image-plus"} />
