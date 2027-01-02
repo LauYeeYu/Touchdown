@@ -53,6 +53,8 @@
   "photos.noRegistration": "Kein Kennzeichen",
   "photos.yourFlight": "Dein Flug {flight}",
   "photos.kindName": "{kind, select, cockpit {Cockpit} cabin {Kabine} window {Fensterblick} detail {Detail} other {Außen}}",
+  "photos.kind": "Fotoart",
+  "photos.allKinds": "Alle",
   "photos.aircraft": "Flugzeuge auf diesem Foto",
   "photos.also": "Auch auf diesem Foto",
   "photos.alsoIn": "Auch auf diesem Foto: {aircraft}",

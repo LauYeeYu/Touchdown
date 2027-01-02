@@ -4,13 +4,14 @@
 // and downloads the export. Used on records' pages, on share links and in the review of a photos file.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { type Photo, type PhotoSize } from "@touchdown/core";
-import { photoCameraDetails, type PhotoAircraftDetails } from "@touchdown/core/view";
+import { PHOTO_KINDS, type Photo, type PhotoKind, type PhotoSize } from "@touchdown/core";
+import { photoCameraDetails, photoKindName, type PhotoAircraftDetails } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
 import { useModal } from "../lib/dialog.ts";
 import { Icon } from "../lib/icons.tsx";
 import { copySize, halvedPhotoUrl, halvings, usePhotoFacts, usePhotoFile, type PhotoState } from "../lib/photos.ts";
 import { toast } from "./overlay.tsx";
+import { Select } from "./Select.tsx";
 
 /** What a photo needs to be shown: its file, its size and its preview. Rows of the log and of a photos file both have it. */
 export type ShownPhoto = Pick<Photo, "file" | "width" | "height" | "preview"> & Partial<Pick<Photo, "source" | "takenAt">>;
@@ -506,6 +507,14 @@ export function PhotoViewer<P extends ShownPhoto>({ photos, start, caption, acti
       )}
     </dialog>
   );
+}
+
+/**
+ * What a photo shows, in the viewer (docs/25, "Kinds of photo"): the site's select as a dark pill, with the five kinds.
+ * A photo of several aircraft has one kind, so the change is the photo's, on every record it goes with.
+ */
+export function PhotoKindSelect({ value, onChange }: { value: PhotoKind; onChange: (kind: PhotoKind) => void }) {
+  return <Select value={value} options={PHOTO_KINDS.map((k) => ({ value: k, label: photoKindName(k) }))} onChange={onChange} label={t("ui.photos.kind")} className="photo-viewer__select photo-viewer__kind" />;
 }
 
 function DetailList({ lines }: { lines: { key: string; label: string; value: string }[] }) {

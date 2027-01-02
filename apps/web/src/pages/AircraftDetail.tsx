@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { inSentence, sentenceGap, series, t } from "@touchdown/i18n";
 import { Link } from "../lib/link.tsx";
 import { BackLink } from "../lib/back.tsx";
-import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos, aircraftPicture, photoRecords, type Photo as OwnPhotoRow } from "@touchdown/core";
+import { flightDay, isValidDate, liveryName, liveryNames, pastedFactsFor, phasesOf, sameLivery, type Flight, type Sighting, aircraftPhotos, aircraftPicture, photoKind, photoRecords, type Photo as OwnPhotoRow } from "@touchdown/core";
 import { useApp } from "../data/context.tsx";
 import { aircraftViews } from "../lib/views.ts";
 import { airportWithCode, textCode } from "../lib/codes.ts";
@@ -16,6 +16,7 @@ import { Icon } from "../lib/icons.tsx";
 import { Credit, Photo } from "../components/Photo.tsx";
 import { ShareButton } from "../components/ShareDialog.tsx";
 import { AircraftPhotoChoice, PhotoSection } from "../components/RecordPhotos.tsx";
+import { PhotoKindSelect } from "../components/OwnPhotos.tsx";
 import { periodVideo } from "../lib/videoContent.ts";
 import { aircraftWords } from "../lib/figureWords.ts";
 import { sortedFlights } from "@touchdown/core/view";
@@ -230,7 +231,23 @@ export function AircraftDetail() {
         />
       )}
 
-      {own.length > 0 && <PhotoSection photos={own} name={reg || typeText} also={alsoOn} actions={shared || own.length < 2 ? undefined : (p) => <AircraftPhotoChoice airframeId={a.id} photo={p} />} />}
+      {own.length > 0 && (
+        <PhotoSection
+          photos={own}
+          name={reg || typeText}
+          also={alsoOn}
+          actions={
+            shared
+              ? undefined
+              : (p) => (
+                  <>
+                    <PhotoKindSelect value={photoKind(p)} onChange={(k) => app.setPhotoKind(p.file, k)} />
+                    <AircraftPhotoChoice airframeId={a.id} photo={p} />
+                  </>
+                )
+          }
+        />
+      )}
 
       <section className="section detail-grid">
         <div>

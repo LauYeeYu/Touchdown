@@ -12,15 +12,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { afterPaint } from "../lib/motion.ts";
-import { firstPicks, matchKey, photoDay, photoFixes, photoImportRows, photoProposals, photoSuggestions, photoSure, pickRecord, pickRegistration, registrationMatchForm, type InboxPhoto, type PhotoFix, type PhotoPick, type PhotoPicture, type PhotosFile } from "@touchdown/core";
-import { photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
+import { firstPicks, flightsNear, inboxPhotoKind, isInside, matchKey, photoDay, photoFixes, photoImportRows, photoProposals, PHOTOS_VERSION, photoSuggestions, photoSure, pickRecord, pickRegistration, readPhotoKind, registrationMatchForm, type InboxPhoto, type PhotoFix, type PhotoKind, type PhotoPick, type PhotoPicture, type PhotosFile } from "@touchdown/core";
+import { photoKindName, photoPickLabel, photoReadingShort, photoReadingText } from "@touchdown/core/view";
 import { inSentence, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
 import { beforeImport, markImported, removePhotoFiles, rewritePhotosFile, sessionLabel, useImportUnderway, waitingNow } from "../data/inbox.ts";
 import { dateOnly, dateTimeYearLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { REVIEW_KEY as SAVED } from "../lib/photos.ts";
-import { OwnPhoto, PhotoViewer } from "./OwnPhotos.tsx";
+import { OwnPhoto, PhotoKindSelect, PhotoViewer } from "./OwnPhotos.tsx";
 import { chipLabel, dayChips, PhotoAircraft, type AircraftChip } from "./PhotoAircraft.tsx";
 
 const BURST_MS = 30_000;
@@ -29,7 +29,7 @@ const BURST_MS = 30_000;
 type Decision = { out: boolean; picks: PhotoPick[] };
 
 
-type Saved = { decisions: Record<string, Decision>; followed: string[]; pictures?: PhotoPicture[] };
+type Saved = { decisions: Record<string, Decision>; followed: string[]; pictures?: PhotoPicture[]; kinds?: Record<string, PhotoKind> };
 
 function loadSaved(name: string): Saved | null {
   try {
@@ -100,6 +100,12 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
     };
   });
   const { decisions, followed } = state;
+  // What each photo shows: as the file says (core inboxPhotoKind), or as changed here.
+  const [kinds, setKinds] = useState<Map<string, PhotoKind>>(() => {
+    const saved = loadSaved(name)?.kinds ?? {};
+    return new Map(photos.map((p) => [p.file, readPhotoKind(saved[p.file]) ?? inboxPhotoKind(p)]));
+  });
+  const kindOf = (p: InboxPhoto): PhotoKind => kinds.get(p.file) ?? "outside";
   // The sections are fixed when the review opens, so a photo changed stays where it is.
   const [sureFiles] = useState(() => new Set(photos.filter(photoSure).map((p) => p.file)));
   // The photo open in the viewer, by its place in the review's order.
@@ -109,16 +115,19 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
 
   useEffect(() => {
     try {
-      localStorage.setItem(SAVED + name, JSON.stringify({ decisions: Object.fromEntries(decisions), followed: [...followed], pictures: [...pictures.values()] } satisfies Saved));
+      localStorage.setItem(SAVED + name, JSON.stringify({ decisions: Object.fromEntries(decisions), followed: [...followed], pictures: [...pictures.values()], kinds: Object.fromEntries(kinds) } satisfies Saved));
     } catch {
       // A private window or a full disk: the choices last as long as the page.
     }
-  }, [name, decisions, followed, pictures]);
+  }, [name, decisions, followed, pictures, kinds]);
 
-  /** The registration of a photo's subject, the first aircraft chosen for it: the aircraft whose photo it may be made. */
+  /**
+   * The registration of a photo's subject, the first aircraft chosen for it: the aircraft whose photo it may be made.
+   * Only a photo of the outside is an aircraft's photo.
+   */
   const subjectOf = (p: InboxPhoto): string | null => {
     const d = decisions.get(p.file);
-    return d && !d.out && d.picks[0] ? pickRegistration(app.store, d.picks[0], proposals, fixes) : null;
+    return d && !d.out && d.picks[0] && kindOf(p) === "outside" ? pickRegistration(app.store, d.picks[0], proposals, fixes) : null;
   };
   const isPicture = (p: InboxPhoto) => {
     const reg = subjectOf(p);
@@ -183,7 +192,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
       const inLog = new Set(app.store.all("photos").map((p) => p.file));
       if (state === "changed") return onChanged("file");
       if (photos.some((p) => inLog.has(p.file))) return onChanged("log");
-      const rows = placed.flatMap((p) => photoImportRows(p, decisionOf(p).picks));
+      const rows = placed.flatMap((p) => photoImportRows(p, decisionOf(p).picks, kindOf(p)));
       let added = 0;
       let batchId: string | null = null;
       if (rows.length) {
@@ -201,7 +210,8 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
           const rest = photos.filter((p) => !decisionOf(p).out && !decisionOf(p).picks.length);
           // A picture chosen among the photos still to place waits with them.
           const kept = [...pictures.values()].filter((c) => rest.some((p) => p.file === c.file));
-          await rewritePhotosFile(app, name, { ...file, photos: rest, ...(kept.length ? { pictures: kept } : { pictures: undefined }) });
+          // Each with its kind as given here: a file before kinds is written as one of this version.
+          await rewritePhotosFile(app, name, { ...file, version: PHOTOS_VERSION, photos: rest.map((p) => ({ ...p, kind: kindOf(p) })), ...(kept.length ? { pictures: kept } : { pictures: undefined }) });
         }
         else if (batchId) await markImported(app, name, batchId);
         else await rewritePhotosFile(app, name, null);
@@ -231,6 +241,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
         <div className="photo-tile__words">
           <p className="photo-tile__title">
             <span>{title}</span>
+            {kindOf(p) !== "outside" && <span className="photo-tile__how">{photoKindName(kindOf(p))}</span>}
             {uncertain && <span className="photo-tile__how">{t("import.photos.how", { how: uncertain })}</span>}
             {isPicture(p) && <span className="photo-tile__how">{t("ui.photos.isAircraft")}</span>}
           </p>
@@ -263,12 +274,14 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
   const panel = (p: InboxPhoto) => {
     const d = decisionOf(p);
     const day = photoDay(p.takenAt);
-    const suggested = photoSuggestions(p, d.picks, fixes).map(chipOf);
+    // Taken on board with no flight chosen: the flight the user was on then, as the nearest in time, to add with one press.
+    const onBoard = isInside(kindOf(p)) && !d.picks.some((k) => k.startsWith("flights:")) ? flightsNear(app.store, p.takenAt)[0] : undefined;
+    const suggested = [...photoSuggestions(p, d.picks, fixes), ...(onBoard && !d.picks.includes(`flights:${onBoard.id}`) ? [`flights:${onBoard.id}`] : [])].filter((k, i, all) => all.indexOf(k) === i).map(chipOf);
     const free = (k: PhotoPick) => !d.picks.includes(k) && !suggested.some((c) => c.key === k);
     const corrections = [...fixes].filter(([k, f]) => f.proposal.date === day && free(k)).map(([k]) => k);
     const offered = [...proposals.keys()].filter((k) => proposals.get(k)!.date === day && free(k));
     // A sighting offered for correction stays among the day's records too, as it is now.
-    const records = dayChips(app, day, new Set([...d.picks, ...suggested.map((c) => c.key)]));
+    const records = dayChips(app, day, new Set([...d.picks, ...suggested.map((c) => c.key)]), p.takenAt);
     const options = [
       ...(corrections.length ? [{ group: t("import.photos.fixesOffered"), options: corrections.map((k) => ({ value: k, label: chipLabel(chipOf(k)) })) }] : []),
       ...(offered.length ? [{ group: t("import.photos.offered"), options: offered.map((k) => ({ value: k, label: chipLabel(chipOf(k)) })) }] : []),
@@ -357,6 +370,7 @@ export function PhotoReview({ name, file, open, notice, onBack, onDiscard, onImp
             const d = decisionOf(p);
             return (
               <>
+                <PhotoKindSelect value={kindOf(p)} onChange={(k) => setKinds(new Map(kinds).set(p.file, k))} />
                 {subjectOf(p) && (
                   <button type="button" className="photo-viewer__text-btn" aria-pressed={isPicture(p)} onClick={() => togglePicture(p)}>
                     {isPicture(p) ? t("ui.photos.isAircraft") : t("ui.photos.makeAircraft")}

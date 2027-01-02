@@ -845,6 +845,11 @@ a.photo-viewer__btn {
   color: var(--viewer-ink);
 }
 
+/* What the photo shows, among the viewer's actions: as wide as its longest kind, beside the text buttons. */
+.photo-viewer .photo-viewer__kind {
+  min-width: 0;
+}
+
 /* A record's photos on its page: a title row with Add photos, then the thumbnails. */
 .record-photos {
   display: grid;
@@ -861,6 +866,26 @@ a.photo-viewer__btn {
 
 .record-photos__head .form-section {
   margin: 0;
+}
+
+/* The photos' kinds, over the thumbnails: each chip with its count after its name. A record's photos space their
+   rows with the grid's gap. */
+.photo-kinds {
+  margin-bottom: 12px;
+}
+
+.record-photos .photo-kinds {
+  margin-bottom: 0;
+}
+
+.photo-kinds .chip__count {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-kinds .chip[aria-checked="true"] .chip__count {
+  color: inherit;
+  opacity: 0.72;
 }
 
 .record-photos__none {

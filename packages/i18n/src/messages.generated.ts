@@ -3744,6 +3744,8 @@ export interface MessageArgs {
   "ui.photos.noRegistration": {};
   "ui.photos.yourFlight": { flight: "text" };
   "ui.photos.kindName": { kind: "choice" };
+  "ui.photos.kind": {};
+  "ui.photos.allKinds": {};
   "ui.photos.aircraft": {};
   "ui.photos.also": {};
   "ui.photos.alsoIn": { aircraft: "text" };

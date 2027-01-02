@@ -2,7 +2,7 @@
 // photo goes with, a button to take one off, the aircraft the agent saw but did not place as chips to add, and a
 // select of that day's other records. Used by the review of a photos file and on a record's page.
 
-import { photoCandidates, type PhotoOwner } from "@touchdown/core";
+import { photoCandidates, photoCandidatesAt, type PhotoOwner } from "@touchdown/core";
 import { photoLabelLine, photoRecordLabel } from "@touchdown/core/view";
 import { t } from "@touchdown/i18n";
 import type { AppData } from "../data/app.ts";
@@ -22,10 +22,13 @@ export const recordChip = (app: AppData, table: PhotoOwner, id: string): Aircraf
 /** A chip's words on one line, for a select's option: "N123AB · Delta Air Lines · Boeing 737-900". */
 export const chipLabel = photoLabelLine;
 
-/** The records of a day a photo may go with, by registration, leaving out those it has. */
-export function dayChips(app: AppData, day: string | null, leave: ReadonlySet<string>): AircraftChip[] {
-  if (!day) return [];
-  return photoCandidates(app.store, day)
+/**
+ * The records of a day a photo may go with, by registration, leaving out those it has; with the photo's time, the
+ * flights near it too, of the day before or after (core photoCandidatesAt), for a photo taken on board.
+ */
+export function dayChips(app: AppData, day: string | null, leave: ReadonlySet<string>, takenAt?: string | null): AircraftChip[] {
+  const candidates = takenAt ? photoCandidatesAt(app.store, takenAt) : day ? photoCandidates(app.store, day) : [];
+  return candidates
     .map((c) => recordChip(app, c.table, c.id))
     .filter((c) => !leave.has(c.key))
     .sort((a, b) => a.registration.localeCompare(b.registration) || chipLabel(a).localeCompare(chipLabel(b)));

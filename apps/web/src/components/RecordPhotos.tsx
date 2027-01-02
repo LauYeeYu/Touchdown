@@ -5,8 +5,8 @@
 // without the controls.
 
 import { useRef, useState, type ReactNode } from "react";
-import { aircraftPicture, photoDay, photoRecords, photosOf, pictureChoices, pictureFor, type Photo, type PhotoOwner } from "@touchdown/core";
-import { photoAircraftDetails } from "@touchdown/core/view";
+import { aircraftPicture, photoDay, photoKind, photoRecords, photosOf, pictureChoices, pictureFor, PHOTO_KINDS, type Photo, type PhotoKind, type PhotoOwner } from "@touchdown/core";
+import { photoAircraftDetails, photoKindName } from "@touchdown/core/view";
 import { codeStyle } from "../lib/codes.ts";
 import { series, t } from "@touchdown/i18n";
 import { useApp } from "../data/context.tsx";
@@ -14,18 +14,58 @@ import { dateTimeYearLabel } from "../lib/format.ts";
 import { Icon } from "../lib/icons.tsx";
 import { addPhotoFiles, PhotoAddFailed } from "../lib/photos.ts";
 import { toast } from "./overlay.tsx";
-import { PhotoStrip, PhotoViewer } from "./OwnPhotos.tsx";
+import { useViewState } from "../lib/viewState.ts";
+import { PhotoKindSelect, PhotoStrip, PhotoViewer } from "./OwnPhotos.tsx";
 import { chipLabel, dayChips, PhotoAircraft, recordChip } from "./PhotoAircraft.tsx";
+
+/**
+ * The kinds of photo a list holds, in their order, with how many of each (docs/25, "Kinds of photo"), and the chosen
+ * kind's photos, or all of them. A kind no photo has any more shows all.
+ */
+export function useKindFilter<P extends Pick<Photo, "kind">>(photos: P[]): { kinds: [PhotoKind, number][]; kind: PhotoKind | ""; setKind: (k: PhotoKind | "") => void; shown: P[] } {
+  const [chosen, setKind] = useViewState<PhotoKind | "">("photoKind", "", ["", ...PHOTO_KINDS]);
+  const kinds = PHOTO_KINDS.map((k) => [k, photos.filter((p) => photoKind(p) === k).length] as [PhotoKind, number]).filter(([, n]) => n > 0);
+  const kind = chosen && kinds.some(([k]) => k === chosen) ? chosen : "";
+  return { kinds, kind, setKind, shown: kind ? photos.filter((p) => photoKind(p) === kind) : photos };
+}
+
+/** The photos' kinds as chips, All first, each with its count; shown only when there are two kinds or more. */
+export function PhotoKindChips({ total, kinds, kind, onChange }: { total: number; kinds: [PhotoKind, number][]; kind: PhotoKind | ""; onChange: (k: PhotoKind | "") => void }) {
+  if (kinds.length < 2) return null;
+  const chip = (k: PhotoKind | "", label: string, count: number) => (
+    <button key={k || "all"} type="button" role="radio" aria-checked={kind === k} className="chip" onClick={() => onChange(k)}>
+      {label}
+      <span className="chip__count">{count}</span>
+    </button>
+  );
+  return (
+    <div className="chips photo-kinds" role="radiogroup" aria-label={t("ui.photos.kind")}>
+      {chip("", t("ui.photos.allKinds"), total)}
+      {kinds.map(([k, n]) => chip(k, photoKindName(k), n))}
+    </div>
+  );
+}
+
+/**
+ * The photos the viewer goes through: those shown when it opened, by file, as they are now. A photo given another
+ * kind stays in it while it is open, though the chips no longer show it.
+ */
+function useViewing<P extends Photo>(all: P[], shown: P[]) {
+  const [open, setOpen] = useState<{ files: string[]; start: number } | null>(null);
+  const list = open ? open.files.map((f) => all.find((p) => p.file === f)).filter((p): p is P => !!p) : [];
+  return { list, start: open?.start ?? 0, open: (i: number) => setOpen({ files: shown.map((p) => p.file), start: i }), close: () => setOpen(null), isOpen: !!open && list.length > 0 };
+}
 
 export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: string; name: string }) {
   const { app } = useApp();
-  const photos = photosOf(app.store, table, id);
-  const [viewing, setViewing] = useState<number | null>(null);
+  const all = photosOf(app.store, table, id);
+  const { kinds, kind, setKind, shown: photos } = useKindFilter(all);
+  const viewer = useViewing(all, photos);
   const [adding, setAdding] = useState<{ done: number; count: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const canAdd = !app.readOnly && !!app.sync;
-  if (app.readOnly && !photos.length) return null;
+  if (app.readOnly && !all.length) return null;
 
   // The photo's rows for its other records: the other aircraft on it.
   const others = (p: Photo) => photoRecords(app.store, p.file).filter((r) => !(r.ownerTable === table && r.ownerId === id));
@@ -36,7 +76,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
     const chips = rows.map((r) => recordChip(app, r.ownerTable as PhotoOwner, r.ownerId));
     if (app.readOnly) return chips.length ? <PhotoAircraft label={t("ui.photos.also")} chips={chips} /> : null;
     const day = photoDay(p.takenAt) ?? recordDay;
-    const choices = dayChips(app, day, new Set([`${table}:${id}`, ...chips.map((c) => c.key)]));
+    const choices = dayChips(app, day, new Set([`${table}:${id}`, ...chips.map((c) => c.key)]), p.takenAt);
     return (
       <PhotoAircraft
         label={t("ui.photos.also")}
@@ -93,8 +133,9 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
           }}
         />
       </div>
+      <PhotoKindChips total={all.length} kinds={kinds} kind={kind} onChange={setKind} />
       {photos.length > 0 ? (
-        <PhotoStrip photos={photos} alt={(i) => t("ui.photos.alt", { name, n: i + 1 })} onOpen={setViewing} />
+        <PhotoStrip photos={photos} alt={(i) => t("ui.photos.alt", { name, n: all.indexOf(photos[i]!) + 1 })} onOpen={viewer.open} />
       ) : (
         <p className="record-photos__none">{canAdd ? t("ui.photos.none") : t("ui.photos.noneNoStorage")}</p>
       )}
@@ -104,12 +145,12 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
           <span>{problem}</span>
         </p>
       )}
-      {viewing !== null && photos.length > 0 && (
+      {viewer.isOpen && (
         <PhotoViewer
-          photos={photos}
-          start={viewing}
-          alt={(p) => t("ui.photos.alt", { name, n: photos.indexOf(p) + 1 })}
-          onClose={() => setViewing(null)}
+          photos={viewer.list}
+          start={viewer.start}
+          alt={(p) => t("ui.photos.alt", { name, n: all.indexOf(p) + 1 })}
+          onClose={viewer.close}
           caption={(p) => (
             <>
               {name}
@@ -122,14 +163,15 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
           actions={
             app.readOnly
               ? undefined
-              : (p, i) => (
+              : (p) => (
                   <>
-                    {i > 0 && (
-                      <button type="button" className="photo-viewer__text-btn" onClick={() => app.orderPhotos([p.id, ...photos.filter((x) => x.id !== p.id).map((x) => x.id)])}>
+                    <PhotoKindSelect value={photoKind(p)} onChange={(k) => app.setPhotoKind(p.file, k)} />
+                    {all.indexOf(p) > 0 && (
+                      <button type="button" className="photo-viewer__text-btn" onClick={() => app.orderPhotos([p.id, ...all.filter((x) => x.id !== p.id).map((x) => x.id)])}>
                         {t("ui.photos.makeFirst")}
                       </button>
                     )}
-                    {i === 0 && photos.length > 1 && <span className="photo-viewer__first">{t("ui.photos.isFirst")}</span>}
+                    {all.indexOf(p) === 0 && all.length > 1 && <span className="photo-viewer__first">{t("ui.photos.isFirst")}</span>}
                     {record?.airframeId && <AircraftPhotoChoice airframeId={record.airframeId} photo={p} />}
                     <button
                       type="button"
@@ -137,8 +179,7 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
                       onClick={() => {
                         if (!window.confirm(t("ui.photos.removeConfirm"))) return;
                         app.removePhoto(p.id);
-                        if (photos.length <= 1) setViewing(null);
-                        else setViewing(Math.min(i, photos.length - 2));
+                        if (viewer.list.length <= 1) viewer.close();
                       }}
                     >
                       {t("ui.photos.remove")}
@@ -156,22 +197,24 @@ export function RecordPhotos({ table, id, name }: { table: PhotoOwner; id: strin
  * Photos to look at, with no controls: an aircraft's on its page, a sighting's on a share link. `also` names the other
  * aircraft on a photo, where the page knows them.
  */
-export function PhotoSection({ photos, name, also, actions }: { photos: Photo[]; name: string; also?: (p: Photo) => string[]; actions?: (p: Photo, i: number) => ReactNode }) {
+export function PhotoSection({ photos: all, name, also, actions }: { photos: Photo[]; name: string; also?: (p: Photo) => string[]; actions?: (p: Photo, i: number) => ReactNode }) {
   const { app } = useApp();
-  const [viewing, setViewing] = useState<number | null>(null);
+  const { kinds, kind, setKind, shown: photos } = useKindFilter(all);
+  const viewer = useViewing(all, photos);
   return (
     <section className="section">
       <div className="section__head">
         <h2 className="section__title">{t("ui.photos.title")}</h2>
-        <span className="section__aside">{t("ui.photos.total", { count: photos.length })}</span>
+        <span className="section__aside">{t("ui.photos.total", { count: all.length })}</span>
       </div>
-      <PhotoStrip photos={photos} alt={(i) => t("ui.photos.alt", { name, n: i + 1 })} onOpen={setViewing} />
-      {viewing !== null && (
+      <PhotoKindChips total={all.length} kinds={kinds} kind={kind} onChange={setKind} />
+      <PhotoStrip photos={photos} alt={(i) => t("ui.photos.alt", { name, n: all.indexOf(photos[i]!) + 1 })} onOpen={viewer.open} />
+      {viewer.isOpen && (
         <PhotoViewer
-          photos={photos}
-          start={viewing}
-          alt={(p) => t("ui.photos.alt", { name, n: photos.indexOf(p) + 1 })}
-          onClose={() => setViewing(null)}
+          photos={viewer.list}
+          start={viewer.start}
+          alt={(p) => t("ui.photos.alt", { name, n: all.indexOf(p) + 1 })}
+          onClose={viewer.close}
           aircraft={(p) => photoAircraftDetails(app.store, app.ref, p.file, codeStyle())}
           credit={creditOf(app)}
           actions={actions}

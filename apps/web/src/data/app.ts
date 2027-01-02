@@ -64,6 +64,8 @@ import {
   addPhotos,
   addPhotoTo,
   orderPhotos,
+  setPhotoKind,
+  type PhotoKind,
   setPicture,
   type PictureOwner,
   type NewPhoto,
@@ -951,6 +953,13 @@ export class AppData {
   removePhoto(id: string) {
     this.store.remove("photos", id);
     this.notify();
+  }
+
+  /** Say what a photo shows, on every record it goes with (docs/25, "Kinds of photo"). */
+  setPhotoKind(file: string, kind: PhotoKind) {
+    const done = setPhotoKind(this.store, file, kind);
+    this.notify();
+    return done;
   }
 
   /** Put a record's photos in this order: the first is its picture. */

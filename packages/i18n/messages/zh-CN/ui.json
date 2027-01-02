@@ -53,6 +53,8 @@
   "photos.noRegistration": "无注册号",
   "photos.yourFlight": "你乘坐的{flight}航班",
   "photos.kindName": "{kind, select, cockpit {驾驶舱} cabin {客舱} window {窗外} detail {细节} other {外观}}",
+  "photos.kind": "照片类型",
+  "photos.allKinds": "全部",
   "photos.aircraft": "照片中的飞机",
   "photos.also": "照片中的其他飞机",
   "photos.alsoIn": "照片中还有：{aircraft}",
