@@ -5,6 +5,7 @@
 import { arrivalAirportId } from "../derive.ts";
 import { factsProblem, type AirframeFacts } from "../identity/facts.ts";
 import { registrationMatchForm } from "../normalise/registration.ts";
+import type { RefIndex } from "../ref/index.ts";
 import type { Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
 import type { NewPhoto, PhotoForFix, PhotoForNew, PhotoOwner } from "./index.ts";
@@ -229,6 +230,79 @@ export function photoCandidates(store: Store, day: string): PhotoCandidate[] {
   const out: PhotoCandidate[] = [];
   for (const s of store.all("sightings")) if (s.seenOn === day) out.push({ table: "sightings", id: s.id, registration: s.registration ?? null });
   for (const f of store.all("flights")) if (flightPhotoDay(f) === day && f.registration) out.push({ table: "flights", id: f.id, registration: f.registration });
+  return out;
+}
+
+/**
+ * How far from a flight's takeoff or landing a photo taken on board may be, in each direction: half a day. A photo on
+ * board is taken within an hour or two of takeoff or landing, at boarding or once the aircraft is at the gate, and the
+ * margin covers a delay the log's timetable times do not show. A cockpit seen elsewhere on a day of flying is caught at
+ * the review, where the type the agent sees must fit the flight's.
+ */
+export const ON_BOARD_REACH_MS = 12 * 3600_000;
+
+/** A flight a photo taken on board may be of, and how far the photo was from it: 0 while it was in the air. */
+export interface FlightNear {
+  id: string;
+  registration: string | null;
+  typeCode: string | null;
+  gapMs: number;
+}
+
+/**
+ * The flights a photo taken on board (a cockpit, a cabin, a window view) may be of (docs/25, "Matching"): the one the
+ * user had just got off, or was in while it was in the air, and the one they were about to board, of those within
+ * `ON_BOARD_REACH_MS`, nearest first. By the instant, not the date, so a photo before a departure after midnight, or
+ * after a landing the next morning, finds its flight. Each flight's takeoff and landing, else its timetable times.
+ */
+export function flightsNear(store: Store, takenAt: string | null): FlightNear[] {
+  const at = takenAt ? Date.parse(takenAt) : NaN;
+  if (!Number.isFinite(at)) return [];
+  const legs = store
+    .all("flights")
+    .map((f) => ({ f, up: Date.parse(f.takeoffAt ?? f.departureScheduledAt ?? ""), down: Date.parse(f.landingAt ?? f.arrivalScheduledAt ?? "") }))
+    .filter((l) => Number.isFinite(l.up) && Number.isFinite(l.down));
+  const before = legs.filter((l) => l.up <= at).sort((a, b) => b.up - a.up)[0];
+  const after = legs.filter((l) => l.up > at).sort((a, b) => a.up - b.up)[0];
+  return [before ? { l: before, gapMs: Math.max(0, at - before.down) } : null, after ? { l: after, gapMs: after.up - at } : null]
+    .filter((x): x is NonNullable<typeof x> => !!x && x.gapMs <= ON_BOARD_REACH_MS)
+    .sort((a, b) => a.gapMs - b.gapMs)
+    .map(({ l, gapMs }) => ({ id: l.f.id, registration: l.f.registration ?? null, typeCode: l.f.typeCode ?? null, gapMs }));
+}
+
+/** Whether the type seen on a photo fits a flight's: the same type code, or one of its family, whose cockpits and cabins look alike. */
+export function typeFits(ref: RefIndex, seen: string | null, flown: string | null): boolean {
+  if (!seen || !flown) return false;
+  if (seen.toUpperCase() === flown.toUpperCase()) return true;
+  const family = ref.familyIdOf(seen);
+  return !!family && family === ref.familyIdOf(flown);
+}
+
+/**
+ * The flight a photo taken on board goes with (docs/25, "Matching"): the one whose registration the agent read (on a
+ * placard in the cockpit), else the one whose type fits what it saw, else the nearest in time. Sure when the
+ * registration was read and sure, or when the type fits one of the flights alone. The time alone leaves it to the
+ * review, with that flight chosen to start with.
+ */
+export function matchOnBoard(reading: PhotoReading | null, near: readonly FlightNear[], ref: RefIndex): { match: PhotoMatch | null; sure: boolean } {
+  if (!near.length) return { match: null, sure: false };
+  if (reading?.registration && reading.how !== "none") {
+    const m = matchAircraft(reading, near.map((f) => ({ table: "flights", id: f.id, registration: f.registration })));
+    if (m.match) return m;
+  }
+  const fits = near.filter((f) => typeFits(ref, reading?.type ?? null, f.typeCode));
+  const hit = fits[0] ?? near[0]!;
+  return { match: { table: "flights", id: hit.id }, sure: fits.length === 1 };
+}
+
+/**
+ * The records a photo may go with, for the review's list and the agent: those of its day, and the flights near its time,
+ * a flight of the day before or after among them (`flightsNear`).
+ */
+export function photoCandidatesAt(store: Store, takenAt: string | null): PhotoCandidate[] {
+  const day = photoDay(takenAt);
+  const out = day ? photoCandidates(store, day) : [];
+  for (const f of flightsNear(store, takenAt)) if (!out.some((c) => c.table === "flights" && c.id === f.id)) out.push({ table: "flights", id: f.id, registration: f.registration });
   return out;
 }
 

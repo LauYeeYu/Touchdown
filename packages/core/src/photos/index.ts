@@ -2,6 +2,7 @@
 // record, and adding them to and taking them off records. A photo of several aircraft is one row for each of their
 // records, all naming the same file. The import of a reviewed photos file is in import/photos.ts.
 
+import { arrivalAirportId } from "../derive.ts";
 import type { RefIndex } from "../ref/index.ts";
 import { PHOTO_KINDS, type Row } from "../schema/tables.ts";
 import type { Store } from "../store.ts";
@@ -196,8 +197,9 @@ const offsetOf = (s: string): number | null => {
  * A photo's time at the place of the record it belongs to (docs/25, "The time a photo was taken, at its place"). A
  * camera may keep another time zone than the place's: daylight saving time not set, or home time after a flight. The
  * instant is right, but the clock and offset are the camera's, a day off at times, so its records are not found.
- * - With its record known (`owner`): given in the offset of the record's airport (a sighting's, a flight's departure)
- *   whenever it differs, when the time there falls on the record's date.
+ * - With its record known (`owner`): given in the offset of the record's airport (a sighting's, a flight's departure, or
+ *   its arrival for a photo taken once it landed) whenever it differs, when the time there falls on the record's date
+ *   (or at the arrival, the day it landed).
  * - Not known: when no record has the camera's date but one within two days has an airport whose time puts the photo
  *   on that record's date, given in that airport's offset, so the records of that day are found. Records that day at
  *   airports of two offsets leave it as the camera has it.
@@ -207,15 +209,18 @@ export function photoTimeAtPlace(store: Store, ref: RefIndex, takenAt: string | 
   const at = takenAt ? Date.parse(takenAt) : NaN;
   if (!takenAt || !Number.isFinite(at)) return takenAt;
   const cameraDay = photoDay(takenAt)!;
-  // A sighting's airport, or a flight's departure: where its date is.
+  // A sighting's airport, or a flight's departure, where its date is: its arrival for a photo taken once it landed (a
+  // cockpit at the gate), on its date or the day it landed there.
   const atPlace = (m: PhotoMatch): string | null => {
     const s = m.table === "sightings" ? store.get("sightings", m.id) : null;
     const f = m.table === "flights" ? store.get("flights", m.id) : null;
-    const day = s ? s.seenOn : f ? flightPhotoDay(f) : null;
-    const tz = ref.airport(s ? s.airportId : f ? f.fromAirportId : null)?.tz;
-    if (!day || !tz) return null;
+    const landed = f ? (f.landingAt ?? f.arrivalScheduledAt ?? null) : null;
+    const arrived = !!landed && at >= Date.parse(landed);
+    const days = s ? [s.seenOn] : f ? [flightPhotoDay(f), ...(arrived ? [landed!.slice(0, 10)] : [])] : [];
+    const tz = ref.airport(s ? s.airportId : f ? (arrived ? arrivalAirportId(f) : f.fromAirportId) : null)?.tz;
+    if (!tz) return null;
     const there = toZoned(at, tz);
-    return there.slice(0, 10) === day && offsetOf(there) !== offsetOf(takenAt) ? there : null;
+    return days.includes(there.slice(0, 10)) && offsetOf(there) !== offsetOf(takenAt) ? there : null;
   };
   if (owner) return atPlace(owner) ?? takenAt;
   if (photoCandidates(store, cameraDay).length) return takenAt;

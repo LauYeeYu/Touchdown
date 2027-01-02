@@ -29,7 +29,7 @@ import {
 } from "../src/index.ts";
 import { newStore, refTables } from "./fixtures.ts";
 import { aircraftPicture, mergeAirframes, photoKind, photosNamedIn, pickAirframe, pictureChoices, pictureFor, removePhotoFrom, saveFlight, setPhotoKind, setPicture, Store, unusedPhotos } from "../src/index.ts";
-import { applyChanges, firstPicks, fixKey, photoAirport, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
+import { applyChanges, firstPicks, fixKey, flightsNear, matchOnBoard, photoAirport, photoCandidatesAt, typeFits, photoFixes, photoTimeAtPlace, photoImportRows, photoProposals, photoSuggestions, photoSure, readChanges, registrationsClose, type InboxPhoto } from "../src/index.ts";
 import { photoCameraDetails, photoReadingShort, photoReadingText, planChanges } from "../src/view/index.ts";
 
 // Every registration and date here is made up.
@@ -436,6 +436,44 @@ describe("the airport a photo was taken at", () => {
   });
 });
 
+describe("the flight a photo taken on board goes with", () => {
+  const ref = new RefIndex(refTables);
+  // A connection: in on a 737 that lands at 11:30, out on a 757 that takes off at 13:30, and a night flight after midnight.
+  const setUp = () => {
+    const store = newStore();
+    const inbound = saveFlight(store, ref, { scheduledDate: "2026-03-14", flightNumber: "XY101", fromRaw: "SEA", toRaw: "JFK", registrationRaw: "N101XY", typeCodeRaw: "B738", takeoffAt: "2026-03-14T03:00-07:00", landingAt: "2026-03-14T11:30-04:00" }).row;
+    const outbound = saveFlight(store, ref, { scheduledDate: "2026-03-14", flightNumber: "XY202", fromRaw: "JFK", toRaw: "BOS", registrationRaw: "N202XY", typeCodeRaw: "B752", takeoffAt: "2026-03-14T13:30-04:00", landingAt: "2026-03-14T14:40-04:00" }).row;
+    const night = saveFlight(store, ref, { scheduledDate: "2026-03-21", flightNumber: "XY303", fromRaw: "PVG", toRaw: "FRA", typeCodeRaw: "A333", takeoffAt: "2026-03-21T00:10+08:00", landingAt: "2026-03-21T06:30+01:00" }).row;
+    return { store, inbound, outbound, night };
+  };
+  const reading = (o: object = {}) => ({ aircraft: true, registration: null, how: "none" as const, sure: false, airline: null, type: null, note: null, ...o });
+
+  it("finds the flight just left and the one about to board, by the instant, over midnight too", () => {
+    const { store, inbound, outbound, night } = setUp();
+    expect(flightsNear(store, "2026-03-14T12:00:00-04:00").map((f) => [f.id, f.gapMs / 60_000])).toEqual([[inbound.id, 30], [outbound.id, 90]]);
+    // In the air it is the flight alone, the next one more than half a day away.
+    expect(flightsNear(store, "2026-03-14T14:00:00-04:00").map((f) => [f.id, f.gapMs])).toEqual([[outbound.id, 0]]);
+    // The evening before a departure after midnight, dated the next day.
+    expect(flightsNear(store, "2026-03-20T23:30:00+08:00").map((f) => f.id)).toEqual([night.id]);
+    expect(photoCandidatesAt(store, "2026-03-20T23:30:00+08:00").map((c) => c.id)).toEqual([night.id]);
+    // Far from every flight, or with no time: none.
+    expect(flightsNear(store, "2026-03-17T12:00:00-04:00")).toEqual([]);
+    expect(flightsNear(store, null)).toEqual([]);
+  });
+
+  it("matches by the registration read, then by the type seen, then by the nearest in time, sure only when the photo says which", () => {
+    const { store, inbound, outbound } = setUp();
+    const near = flightsNear(store, "2026-03-14T12:00:00-04:00");
+    expect(matchOnBoard(reading(), near, ref)).toEqual({ match: { table: "flights", id: inbound.id }, sure: false });
+    expect(matchOnBoard(reading({ type: "B752" }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: true });
+    // An A321neo's cockpit looks like an A321's: the same family fits.
+    expect([typeFits(ref, "A321", "A21N"), typeFits(ref, "b738", "B738"), typeFits(ref, "B738", "B752"), typeFits(ref, null, "B738")]).toEqual([true, true, false, false]);
+    expect(matchOnBoard(reading({ type: "A333" }), near, ref)).toEqual({ match: { table: "flights", id: inbound.id }, sure: false });
+    expect(matchOnBoard(reading({ registration: "N202XY", how: "read", sure: true }), near, ref)).toEqual({ match: { table: "flights", id: outbound.id }, sure: true });
+    expect(matchOnBoard(reading({ type: "B752" }), [], ref)).toEqual({ match: null, sure: false });
+  });
+});
+
 describe("the time a photo was taken, at its place", () => {
   const ref = new RefIndex(refTables);
 
@@ -459,6 +497,15 @@ describe("the time a photo was taken, at its place", () => {
     saveSighting(two, ref, { seenOn: "2026-03-14", registrationRaw: "N123AB", airportRaw: "BOS" });
     saveSighting(two, ref, { seenOn: "2026-03-14", registrationRaw: "N789EF", airportRaw: "SEA" });
     expect(photoTimeAtPlace(two, ref, "2026-03-15T11:30:00+08:00")).toBe("2026-03-15T11:30:00+08:00");
+  });
+
+  it("gives a photo taken once a flight landed the time at its arrival, the camera still on the departure's", () => {
+    const store = newStore();
+    const f = saveFlight(store, ref, { scheduledDate: "2026-03-14", flightNumber: "XY101", fromRaw: "SEA", toRaw: "BOS", takeoffAt: "2026-03-14T09:00-07:00", landingAt: "2026-03-14T17:20-04:00" }).row;
+    const at = { table: "flights" as const, id: f.id };
+    expect(photoTimeAtPlace(store, ref, "2026-03-14T14:50:00-07:00", at)).toBe("2026-03-14T17:50-04:00");
+    // Before takeoff, at the departure, it is already at the place's time.
+    expect(photoTimeAtPlace(store, ref, "2026-03-14T08:20:00-07:00", at)).toBe("2026-03-14T08:20:00-07:00");
   });
 
   it("gives a photo with its record the time at the record's airport: another day, or daylight saving time not set", () => {
