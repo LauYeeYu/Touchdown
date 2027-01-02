@@ -15,6 +15,7 @@ const LOG = join(dir, "Touchdown");
 process.env.TOUCHDOWN_PRIVATE_DIR = join(dir, "private");
 const { saveSendPhotos, saveStorage } = await import("../src/settings.ts");
 const { photosCommand } = await import("../src/photos.ts");
+const { reviewCommand } = await import("../src/review.ts");
 
 // The agent, as the run sees it: it reads N123AB on every photo, sure, and says which day's records it was shown.
 const asked = vi.hoisted(() => [] as string[]);
@@ -84,7 +85,7 @@ class Exit extends Error {
   }
 }
 
-async function run(args: string[]) {
+async function run(args: string[], command: (args: string[]) => Promise<void> = photosCommand) {
   const out: string[] = [];
   vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
   vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void out.push(a.join(" ")));
@@ -94,7 +95,7 @@ async function run(args: string[]) {
   }) as never);
   let code = 0;
   try {
-    await photosCommand(args);
+    await command(args);
   } catch (e) {
     if (!(e instanceof Exit)) throw e;
     code = e.code;
@@ -196,6 +197,14 @@ describe("photos taken on board", () => {
     const mine = (await inbox()).flatMap((f) => ("error" in f ? [] : f.photos)).find((p) => p.source === "DSC0008.jpg");
     expect(mine).toMatchObject({ kind: "cockpit", match: { table: "flights", id: flightId }, sure: false, takenAt: "2026-03-20T17:45-04:00" });
     expect((await run([path, "--kind", "hangar"])).text).toContain("--kind takes what the photos show: outside, cockpit, cabin, window, detail.");
+  });
+
+  it("imports a photo with the kind the review gives it", async () => {
+    const [name] = await filesWith("DSC0008.jpg");
+    expect((await run([name!, "--yes", "--json", "--kind", "DSC0008.jpg=hangar"], reviewCommand)).text).toContain("--kind takes a photo and what it shows");
+    const r = await run([name!, "--yes", "--json", "--kind", "DSC0008.jpg=cabin"], reviewCommand);
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.text)).toMatchObject({ ok: true, imported: { photos: 1 }, photos: [{ source: "DSC0008.jpg", kind: "cabin", state: "placed" }] });
   });
 });
 

@@ -1552,6 +1552,7 @@ export interface MessageArgs {
   "cliWrite.photoReview.severalNamed": { photo: "text" };
   "cliWrite.photoReview.notInFile": { photo: "text" };
   "cliWrite.photoReview.chooseForm": {};
+  "cliWrite.photoReview.kindForm": { kinds: "text" };
   "cliWrite.photoReview.unknown": { day: "text"; registrations: "text" };
   "cliWrite.photoReview.chosen": {};
   "cliWrite.photoReview.seen": {};

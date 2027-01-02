@@ -686,6 +686,7 @@
   "photoReview.severalNamed": "檔案中有多張照片名為{photo}。請指定它在儲存空間中的名稱。",
   "photoReview.notInFile": "檔案中沒有名為{photo}的照片。",
   "photoReview.chooseForm": "--choose需要一張照片和它的飛機：--choose 20260829-DSC02696.jpg=N123AB,N456CD",
+  "photoReview.kindForm": "--kind需要一張照片和它拍的是什麼（{kinds}）：--kind 20260829-DSC02696.jpg=cockpit",
   "photoReview.unknown": "不在你{day}的紀錄中，也不是檔案提供的新拍攝紀錄：{registrations}。",
   "photoReview.chosen": "飛機：",
   "photoReview.seen": "看到但未選擇：",

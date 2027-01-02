@@ -686,6 +686,7 @@
   "photoReview.severalNamed": "Mehrere Fotos in der Datei heißen {photo}. Gib seinen Namen im Speicher an.",
   "photoReview.notInFile": "Kein Foto in der Datei heißt {photo}.",
   "photoReview.chooseForm": "--choose braucht ein Foto und seine Flugzeuge: --choose 20260829-DSC02696.jpg=N123AB,N456CD",
+  "photoReview.kindForm": "--kind braucht ein Foto und das, was es zeigt, {kinds}: --kind 20260829-DSC02696.jpg=cockpit",
   "photoReview.unknown": "Weder unter deinen Einträgen vom {day} noch eine neue Sichtung, die die Datei anbietet: {registrations}.",
   "photoReview.chosen": "Flugzeuge:",
   "photoReview.seen": "Gesehen, nicht gewählt:",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RefIndex, saveSighting, Store } from "@touchdown/core";
+import { RefIndex, saveFlight, saveSighting, Store } from "@touchdown/core";
 import { loadRefTables } from "@touchdown/refdata";
 import { answerFor, pickFor } from "../src/photoReview.ts";
 
@@ -25,6 +25,12 @@ describe("the photo review's answers at the terminal", () => {
     expect(pickFor(store, proposals, "2026-03-14", "N555ZZ", fixes)).toBe(`fix:${b.id}|new:N555ZZ|2026-03-14`);
     // The sighting as it is now is still there to choose by its own registration.
     expect(pickFor(store, proposals, "2026-03-14", "N456CD", fixes)).toBe(`sightings:${b.id}`);
+  });
+
+  it("finds a flight near the photo's time, of the day before or after, when the photo's time is given", () => {
+    const f = saveFlight(store, ref, { scheduledDate: "2026-03-16", flightNumber: "XY101", fromRaw: "PVG", toRaw: "FRA", registrationRaw: "D-AXYZ", takeoffAt: "2026-03-16T00:10+08:00", landingAt: "2026-03-16T06:30+01:00" }).row;
+    expect(pickFor(store, proposals, "2026-03-15", "D-AXYZ")).toBeNull();
+    expect(pickFor(store, proposals, "2026-03-15", "D-AXYZ", undefined, "2026-03-15T23:30:00+08:00")).toBe(`flights:${f.id}`);
   });
 
   it("keeps the choice on Enter, leaves out on -, waits on ?, adds those seen on +, and takes registrations", () => {

@@ -686,6 +686,7 @@
   "photoReview.severalNamed": "Several photos in the file are called {photo}. Give its name in the storage.",
   "photoReview.notInFile": "No photo in the file is called {photo}.",
   "photoReview.chooseForm": "--choose takes a photo and its aircraft: --choose 20260829-DSC02696.jpg=N123AB,N456CD",
+  "photoReview.kindForm": "--kind takes a photo and what it shows, {kinds}: --kind 20260829-DSC02696.jpg=cockpit",
   "photoReview.unknown": "Not among your records of {day}, nor a new sighting the file offers: {registrations}.",
   "photoReview.chosen": "Aircraft:",
   "photoReview.seen": "Seen, not chosen:",
